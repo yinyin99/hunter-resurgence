@@ -49,13 +49,13 @@
         @if (data.Tiers.Length > 0)
         {
             <h4>@L["Referral.Rewards"]</h4>
-            <ReferralLadder Tiers="data.Tiers" Head="@L["Referral.TierHead"]" />
+            <ReferralLadder Tiers="data.Tiers" Head="@L["Referral.TierHead"]" Extra="data.ExtraRecruit?.Reward" ExtraKey="Referral.ExtraTier" />
         }
 
         @if (data.Discord.Milestones.Length > 0)
         {
             <h4>@L["Referral.Discord"]</h4>
-            <ReferralLadder Tiers="data.Discord.Milestones" Head="@L["Referral.DiscordHead"]" />
+            <ReferralLadder Tiers="data.Discord.Milestones" Head="@L["Referral.DiscordHead"]" Extra="data.Discord.Extra?.Reward" ExtraKey="Referral.ExtraDiscord" />
         }
 
         @if (!FormFirst) { @Join() }

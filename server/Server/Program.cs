@@ -24,7 +24,9 @@ const string AdminUsage = """
     admin sales lists the store sales of settings.json (docs/server.md#store-sales): each sale, then its current and its next period with the items (and bundles) on sale in it and what each costs then, so the picks of a random sale can be read before it starts. Nothing is written.
     admin referral list [--account <id or handle>] lists the recruiters with their code, their recruits (hours and hunterscore since the entry of 'referral' in settings.json, and the state: waiting, qualified over the weekly cap, paid, dropped) and the tiers and Discord milestones reached (docs/server.md#referrals); with --account, that account as recruiter and as recruit. Nothing is written.
     admin referral revoke <recruit: id or handle> drops his entry while the recruiter has not been paid for him (the entry stays on record: he cannot enter another code; paid rewards stay).
-    admin referral pay-qualified [--apply] pays the tier and Discord milestone rewards that are set now to the recruiters who already reached them while the reward was unset, once each. Without --apply it only lists them.
+    admin referral pay-qualified [--apply] pays the tier, Discord milestone and extra (past the last step) rewards that are set now to the recruiters who already reached them while the reward was unset, once each. Without --apply it only lists them.
+    admin referral pay-welcome [--apply] pays the welcome reward that is set now (`recruit_reward`) to the recruits whose entry paid nothing (they entered a code while it was unset), once each; dropped entries and banned accounts are skipped. Without --apply it only lists them.
+    admin referral mark-welcome --since <ISO time> [--apply] marks the entries made at or after that time (no zone means UTC) that have no mark and whose recruit has a "Referral reward" wallet row written at the entry (a server from before `welcome_ts` paid them), so `pay-welcome` skips them: the recovery after a rollback (docs/deploy.md#rollback). Without --apply it lists each entry it would mark and the count.
     admin bounty pay <issue number> <Discord user id or handle> <level> (--thread <forum post id> | --no-thread) [--apply] pays the bug bounty (docs/server.md#bug-bounty) of the level in settings.json 'bug_bounty' for the issue to the account that has that Discord id linked (or the account of that handle or user id), once; the forum post of a report is recorded (--thread: one thread is one reward), a private report has none (--no-thread). Without --apply it only says what it would pay. Refused: an issue or forum post already paid, an unlinked Discord id, a banned account, an unknown level.
     admin bounty list [--account <id or handle>] lists the bug bounty ledger, newest first (issue, time, account, level, gm$, em$, items, forum post) and the total per currency.
     admin backfill-rewards --events <file> [--apply] gives every payment made before the events log existed its base: the file is a JSON array of {"name", "start", "end", "multiplier", "applies_to": "harvest_gm"} bonuses (and name/start/end periods, no multiplier, for events with no bonus);
@@ -402,6 +404,7 @@ void Admin(string[] a)
         Directory.CreateDirectory(settings.DataDir);
         var loaded = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+        if (loaded.ReferralRefusal is { } refused) { Die(refused); return; }
         long? Resolve(string name) => AdminApi.ResolveAccount(loaded, name) is { } id && loaded.Store.AccountExists(id) ? id : null;
         switch (a[1..])
         {
@@ -421,6 +424,13 @@ void Admin(string[] a)
             case ["pay-qualified"] or ["pay-qualified", "--apply"]:
                 foreach (var line in loaded.PayReferralMilestones(a.Contains("--apply"))) Console.WriteLine(line);
                 break;
+            case ["mark-welcome", "--since", var marked, ..] when a.Length <= 5 && a.Skip(4).All(x => x == "--apply"):
+                if (!DateTimeOffset.TryParse(marked, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var from)) { Die($"--since needs an ISO time (no zone means UTC), not {marked}"); return; }
+                foreach (var line in loaded.MarkWelcomePaid(from.ToUnixTimeSeconds(), a.Contains("--apply"))) Console.WriteLine(line);
+                break;
+            case ["pay-welcome"] or ["pay-welcome", "--apply"]:
+                foreach (var line in loaded.PayWelcomeRewards(a.Contains("--apply"))) Console.WriteLine(line);
+                break;
             default:
                 Die(AdminUsage);
                 break;
@@ -432,6 +442,7 @@ void Admin(string[] a)
         Directory.CreateDirectory(settings.DataDir);
         var loaded = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+        if (loaded.BountyRefusal is { } refused) { Die(refused); return; }
         switch (a[1..])
         {
             case ["list"]:

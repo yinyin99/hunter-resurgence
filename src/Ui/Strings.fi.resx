@@ -1880,8 +1880,9 @@
   <data name="Referral.Enter" xml:space="preserve"><value>Syötä koodi</value></data>
   <data name="Referral.EnterUntil" xml:space="preserve"><value>Voit syöttää koodin {0} asti.</value></data>
   <data name="Referral.EnterReward" xml:space="preserve"><value>Palkinto koodin syöttämisestä: {0}</value></data>
-  <data name="Referral.Entered" xml:space="preserve"><value>Koodi hyväksytty: {0} kutsui sinut.</value></data>
-  <data name="Referral.EnteredReward" xml:space="preserve"><value>Sait: {0}</value></data>
+  <data name="Referral.Accepted" xml:space="preserve"><value>Koodi hyväksytty. {0} kutsui sinut.</value></data>
+  <data name="Referral.Received" xml:space="preserve"><value>Sait:</value></data>
+  <data name="Referral.ReceivedInstead" xml:space="preserve"><value>{0} gm$ kohteesta {1}, koska omistat sen jo</value></data>
   <data name="Referral.EnteredBy" xml:space="preserve"><value>Syötit pelaajan {1} koodin {0}.</value></data>
   <data name="Referral.Closed" xml:space="preserve"><value>Et voi enää syöttää koodia.</value></data>
   <data name="Referral.JoinSignIn" xml:space="preserve"><value>Sinut kutsuttiin koodilla {0}. Kirjaudu sisään tai luo tili syöttääksesi sen.</value></data>
@@ -1903,6 +1904,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Seuraava</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Seuraava palkintotaso: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Palkinto julkistetaan myöhemmin</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Jokainen lisäkaveri: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Jokainen lisäkaveri, jolla Discord on yhdistetty: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord-välitavoitteet</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Kaikki Discord-välitavoitteet on saavutettu.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Kaverit, joilla Discord on yhdistetty</value></data>

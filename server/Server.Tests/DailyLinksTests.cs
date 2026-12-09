@@ -15,10 +15,11 @@ public class DailyLinksTests : StateTestBase
         {"species": [], "reserves": [], "locations": [],
          "items": [
            {"id": 0, "name": "Test Rifle", "variationname": "Blue", "subcat": {"id": 4}, "price": 100, "inventory": {}, "fit": {}},
-           {"id": 2, "name": "Test Refill", "subcat": {"id": 5}, "price": 5, "units": {"count": 3, "name": "uses"}, "inventory": {}, "fit": {}}],
+           {"id": 2, "name": "Test Refill", "subcat": {"id": 5}, "price": 5, "units": {"count": 3, "name": "uses"}, "inventory": {}, "fit": {}},
+           {"id": 3, "name": "Test Limited", "subcat": {"id": 4}, "price": 5, "ownLimit": 1, "inventory": {}, "fit": {}}],
          "categories": [{"id": 1, "title": "Weapons", "subcategories": [{"id": 4, "title": "Rifles"}], "default": 4},
                         {"id": 2, "title": "Supplies", "subcategories": [{"id": 5, "title": "Refills"}], "default": 5}],
-         "bundles": []}
+         "bundles": [{"id": 900, "name": "Test Set", "price": 8, "items": [3]}]}
         """;
 
     const string Two = """
@@ -95,6 +96,29 @@ public class DailyLinksTests : StateTestBase
         var gmB = Gm(b);
         await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => state.ClaimDailyLink(b, "profile"), TestContext.Current.CancellationToken)));
         Assert.Equal((gmB + 50, 1L), (Gm(b), Rows(b)));
+    }
+
+    [Fact]
+    public void AnItemTheAccountOwnsUpToItsLimitPaysItsGmPriceInTheSameDailyRewardRow()
+    {
+        Links("""
+            [{"key": "item", "url": "https://example.com/item", "label": "Item", "reward": {"gm": 10, "items": [{"id": 3, "count": 1}]}},
+             {"key": "set", "url": "https://example.com/set", "label": "Set", "reward": {"bundles": [900]}}]
+            """);
+        var (a, b) = (Account("alice"), Account("bob"));
+        foreach (var who in new[] { a, b })
+        {
+            using var own = state.Store.Open(who);
+            own.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata) VALUES ($a, 990003, 3, 0, '{}')");
+        }
+        var (gmA, gmB) = (Gm(a), Gm(b));
+        state.ClaimDailyLink(a, "item");
+        state.ClaimDailyLink(b, "set");
+
+        Assert.Equal((gmA + 10 + 85, gmB + 136), (Gm(a), Gm(b)));  // 5 em$ x 17 and the bundle's 8 em$ x 17 as gm$
+        Assert.Equal((1L, 1L), (Rows(a), Rows(b)));  // one row each, still called "Daily reward"
+        using var con = state.Store.Open(a);
+        Assert.Equal(1L, (long)con.Scalar("SELECT COUNT(*) FROM items WHERE account_id = $a AND item_id = 3")!);
     }
 
     [Fact]

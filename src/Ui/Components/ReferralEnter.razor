@@ -1,10 +1,32 @@
 @inject IReferralService Service
+@inject HostMode Mode
 
-@* enters a friend's referral code (once, within the window the server gives): the result of the last entry, the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over; the page (not Compact) says the amounts only and shows the items as pictures *@
+@* enters a friend's referral code (once, within the window the server gives): the result of the last entry as a short list (the reward's gm$ and em$, each item given, each item paid in gm$ instead, one per line; on the page, not Compact, the items with their pictures), the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over; the page (not Compact) says the amounts only in the note about the reward and shows the items as pictures *@
 @if (done is not null)
 {
-    <p class="ok" role="status">@L["Referral.Entered", done.Recruiter] @(done.Reward is { Any: true } ? L["Referral.EnteredReward", Said(done.Reward)] : Tba)</p>
-    @if (!Compact && done.Reward?.Items is { Length: > 0 } got) { <ReferralItems Items="got" /> }
+    <div class="ok" role="status">
+        <p>@L["Referral.Accepted", done.Recruiter]</p>
+        @if (done.Reward is { Any: true } got)
+        {
+            <p>@L["Referral.Received"]</p>
+            <ul class="received">
+                @foreach (var (text, item) in L.Received(got))
+                {
+                    <li>
+                        @if (!Compact && item is { } id)
+                        {
+                            <a href="/store/item/@id"><AssetSlot Name="@Mode.ItemSlot(id)" Alt="" Width="56" Height="41" Class="pic" /><span>@text</span></a>
+                        }
+                        else { <span>@text</span> }
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>@Tba</p>
+        }
+    </div>
 }
 else if (Data.CanEnter)
 {

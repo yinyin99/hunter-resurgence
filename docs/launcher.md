@@ -75,7 +75,7 @@ Social and content: `friends:requests` (three friend requests), `friends:incomin
 
 Seasonal events: `events:running` (a Halloween 2026 event runs on the game's reserves 0, 1, 2, 8 and 9, so the launch map asks for the event's badges, and the banner and the event window show made-up numbers: the community has 1,240 hogs of the levels 500 to 2,500, the player 18 of the 30 to qualify, 12 hunters on the board); `event:qualified` is the same event with a player who has 34 hogs, so the window shows "Qualified for the community prizes!".
 
-Referral: `referral:none` (no recruit yet), `referral:entered` (a code was entered already), `referral:closed` (the window to enter a code is over), `referral:rewards` (every reward is set, with items) and `referral:rewards:first` (the same before any recruit qualified; without a state they are "to be announced").
+Referral: `referral:none` (no recruit yet), `referral:entered` (a code was entered already), `referral:closed` (the window to enter a code is over), `referral:rewards` (every reward is set, with items, and the extra ones past the last steps; a code entered there has one item paid in gm$ instead) and `referral:rewards:first` (the same before any recruit qualified; without a state they are "to be announced").
 
 Daily rewards: three invented links with one claimed; `dailylinks:none` (no link is set: no section) and `dailylinks:claimed` (all three claimed).
 

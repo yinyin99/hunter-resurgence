@@ -30,7 +30,6 @@ public sealed class ReferralTests : UiContext
         }
     }
 
-    const string WelcomeText = "250 em$, 1× Heated Tent A, 1× Rifle A, 2× Rifle Ammo A, 1× Rifle Scope A, 1× Handgun Scope A, 1× Dog A, 1× Lure A, 1× Jacket A, 1× Upgrade A";
 
     string T(string key, params object[] args) => Services.GetRequiredService<IStringLocalizer<Strings>>()[key, args].Value;
 
@@ -176,12 +175,14 @@ public sealed class ReferralTests : UiContext
         cut.Find("#referral-enter").Input("ABCD2345");
         cut.Find("form").Submit();
 
-        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " (" + T("Referral.Tba") + ")", cut.Find("p.ok").TextContent);
+        Assert.Equal(T("Referral.Accepted", "Moss_Walker"), cut.Find(".ok p").TextContent);
+        Assert.Equal("(" + T("Referral.Tba") + ")", cut.FindAll(".ok p")[1].TextContent);
+        Assert.Empty(cut.FindAll(".ok ul"));
         Assert.Empty(cut.FindAll("form"));
     }
 
     [Fact]
-    public void AnAcceptedCodeShowsTheRewardWhenOneIsSet()
+    public void AnAcceptedCodeListsOneThingReceivedPerLineAndTheItemPaidInGmWithItsOwnAmountAndTheReason()
     {
         Use("referral:rewards");
         Shell();
@@ -190,7 +191,38 @@ public sealed class ReferralTests : UiContext
         cut.Find("#referral-enter").Input("ABCD2345");
         cut.Find("form").Submit();
 
-        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", WelcomeText), cut.Find("p.ok").TextContent);
+        Assert.Equal([T("Referral.Accepted", "Moss_Walker"), T("Referral.Received")], cut.FindAll(".ok p").Select(p => p.TextContent));
+        // the reward's own em$ and the items given, then the rifle scope the recruit already owns: its 340 gm$ on a line of their own, never added to the reward's gm$; the block has no pictures
+        Assert.Equal(["250 em$", "1× Heated Tent A", "1× Rifle A", "2× Rifle Ammo A", "1× Handgun Scope A", "1× Dog A", "1× Lure A", "1× Jacket A", "1× Upgrade A", T("Referral.ReceivedInstead", "340", "Rifle Scope A")], cut.FindAll(".ok ul.received li").Select(li => li.TextContent));
+        Assert.Empty(cut.FindAll(".ok .pic"));
+    }
+
+    [Fact]
+    public void AnAcceptedCodeOfAPlayerWhoOwnsNoneOfTheItemsHasTheSameListWithoutAPaidInGmLine()
+    {
+        Use("referral:rewards");
+        Shell();
+        var cut = Render<ReferralBlock>();
+
+        cut.Find("#referral-enter").Input("FRESH222");
+        cut.Find("form").Submit();
+
+        Assert.Equal(["250 em$", "1× Heated Tent A", "1× Rifle A", "2× Rifle Ammo A", "1× Rifle Scope A", "1× Handgun Scope A", "1× Dog A", "1× Lure A", "1× Jacket A", "1× Upgrade A"], cut.FindAll(".ok ul.received li").Select(li => li.TextContent));
+    }
+
+    [Fact]
+    public void TheRewardsOwnGmAndSeveralCopiesPaidInGmAreEachOnALineOfTheirOwn()
+    {
+        var page = new MockReferralService().GetAsync().Result!;
+        var paid = new ReferralReward(670, 0, [new(2, "Loose", 1)], [new(4, "Limited", 2, 170)]);  // 500 gm$ of the reward and 2 copies at 85
+        Services.AddSingleton<IReferralService>(new Fixed(page, Result<ReferralEntered>.Success(new("Moss_Walker", paid))));
+        Shell();
+        var cut = Render<ReferralBlock>();
+
+        cut.Find("#referral-enter").Input("ABCD2345");
+        cut.Find("form").Submit();
+
+        Assert.Equal(["500 gm$", "1× Loose", T("Referral.ReceivedInstead", "170", "2× Limited")], cut.FindAll(".ok ul.received li").Select(li => li.TextContent));
     }
 
     [Fact]
@@ -404,8 +436,13 @@ public sealed class ReferralTests : UiContext
         cut.Find("#referral-enter").Input("ABCD2345");
         cut.Find("form").Submit();
 
-        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", "250 em$"), cut.Find("p.ok").TextContent);
-        Assert.Equal(9, cut.Find("p.ok + ul.items").QuerySelectorAll("li a[href^='/store/item/']").Length);
+        // each item given keeps its picture on its line, and so does the scope paid in gm$ instead
+        var lines = cut.FindAll(".ok ul.received li");
+        Assert.Equal(10, lines.Count);
+        Assert.Equal(9, cut.FindAll(".ok ul.received li a[href^='/store/item/'] .pic").Count);
+        Assert.Equal("/store/item/1224", lines[^1].QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal(T("Referral.ReceivedInstead", "340", "Rifle Scope A"), lines[^1].TextContent);
+        Assert.Null(lines[0].QuerySelector(".pic"));  // the em$ has no picture
     }
 
     [Fact]
@@ -418,6 +455,25 @@ public sealed class ReferralTests : UiContext
 
         Assert.NotEmpty(items);
         Assert.All(items, i => Assert.Equal(i.Name, store.ItemAsync(i.Id).Result!.Name));
+    }
+
+    [Fact]
+    public void TheExtraRewardIsOneLineUnderTheLastTierAndOneUnderTheLastDiscordMilestoneOnlyWhenSet()
+    {
+        Use("referral:rewards");
+        Shell();
+        var cut = Render<ReferralProgress>();
+
+        Assert.Equal([T("Referral.ExtraTier", "1,500 gm$"), T("Referral.ExtraDiscord", "150 em$")], cut.FindAll(".ladder-box .note.extra").Select(p => p.TextContent));
+        Assert.All(cut.FindAll(".ladder-box"), box => Assert.Equal("OL", box.QuerySelector(".note.extra")!.PreviousElementSibling!.TagName));  // under the ladder
+    }
+
+    [Fact]
+    public void WithoutAnExtraRewardSetThereIsNoLineUnderTheLadders()
+    {
+        Use();
+        Shell();
+        Assert.Empty(Render<ReferralProgress>().FindAll(".note.extra"));
     }
 
     [Fact]

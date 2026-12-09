@@ -2017,7 +2017,7 @@ public sealed partial class State
         var bundles = new JsonArray();
         foreach (var b in Arr(G(application, "bundles", null)).Where(x => !LeftOut(x!)))
         {
-            var (list, price, glist, gprice) = (Whole(b!["price"]), BundlePrice(b), GmPerEm * Whole(b["price"]), BundlePrice(b, true));
+            var (list, price, glist, gprice) = (Whole(b!["price"]), BundlePrice(b), BundleGmList(b), BundlePrice(b, true));
             SaleHit? emOn = price < list ? BundleSaleOn(b, Clock()) : null, gmOn = gprice < glist ? BundleSaleOn(b, Clock(), "silver_price") : null;
             var sale = emOn is not null && (gmOn is null || emOn.Percent >= gmOn.Percent) ? emOn : gmOn;  // the larger discount, as for an item
             bundles.Add(new JsonObject

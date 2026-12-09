@@ -1880,8 +1880,9 @@
   <data name="Referral.Enter" xml:space="preserve"><value>Kodu gir</value></data>
   <data name="Referral.EnterUntil" xml:space="preserve"><value>Kodu {0} tarihine kadar girebilirsiniz.</value></data>
   <data name="Referral.EnterReward" xml:space="preserve"><value>Kod girme ödülü: {0}</value></data>
-  <data name="Referral.Entered" xml:space="preserve"><value>Kod kabul edildi: sizi {0} davet etti.</value></data>
-  <data name="Referral.EnteredReward" xml:space="preserve"><value>Aldığınız: {0}</value></data>
+  <data name="Referral.Accepted" xml:space="preserve"><value>Kod kabul edildi. Sizi {0} davet etti.</value></data>
+  <data name="Referral.Received" xml:space="preserve"><value>Aldığınız:</value></data>
+  <data name="Referral.ReceivedInstead" xml:space="preserve"><value>{1} için {0} gm$, çünkü ona zaten sahipsiniz</value></data>
   <data name="Referral.EnteredBy" xml:space="preserve"><value>{1} oyuncusunun {0} kodunu girdiniz.</value></data>
   <data name="Referral.Closed" xml:space="preserve"><value>Artık kod giremezsiniz.</value></data>
   <data name="Referral.JoinSignIn" xml:space="preserve"><value>{0} koduyla davet edildiniz. Kodu girmek için oturum açın veya hesap oluşturun.</value></data>
@@ -1903,6 +1904,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Sonraki</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Sonraki ödül seviyesi: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Ödül daha sonra duyurulacak</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Her ek davetli için: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Discord'u bağlı her ek davetli için: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord kilometre taşları</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Tüm Discord kilometre taşlarına ulaşıldı.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Discord'u bağlı davetliler</value></data>

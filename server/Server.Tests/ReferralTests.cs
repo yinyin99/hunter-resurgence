@@ -19,10 +19,29 @@ public class ReferralTests : StateTestBase
          "items": [
            {"id": 0, "name": "Test Rifle", "variationname": "Blue", "subcat": {"id": 4}, "price": 100, "inventory": {}, "fit": {}},
            {"id": 2, "name": "Test Refill", "subcat": {"id": 5}, "price": 5, "units": {"count": 3, "name": "uses"}, "inventory": {}, "fit": {}},
-           {"id": 3, "name": "Test Loose", "price": 5, "inventory": {}, "fit": {}}],
+           {"id": 3, "name": "Test Loose", "price": 5, "inventory": {}, "fit": {}},
+           {"id": 4, "name": "Test Limited", "price": 5, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 5, "name": "Test Silver", "price": 5, "silver_price": 40, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 6, "name": "Test Unpriced", "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 7, "name": "Test Licence", "type": 13, "price": 5, "inventory": {}, "fit": {}},
+           {"id": 8, "name": "Test Ammo", "cat": 3, "price": 5, "inventory": {}, "fit": {}},
+           {"id": 9, "name": "Test Hidden", "price": 4, "notbuyable": true, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 10, "name": "Test Service", "type": 45, "price": 10, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 11, "name": "Piece A", "price": 273, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 12, "name": "Piece B", "price": 200, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 13, "name": "Piece C", "price": 200, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 14, "name": "Piece D", "price": 150, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 15, "name": "Piece E", "price": 127, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 16, "name": "Test Consumable", "price": 10, "ownLimit": 3, "inventory": {}, "fit": {}},
+           {"id": 17, "name": "Test Tool", "price": 30, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 18, "name": "Test Free", "price": 0, "ownLimit": 1, "inventory": {}, "fit": {}}],
          "categories": [{"id": 1, "title": "Weapons", "subcategories": [{"id": 4, "title": "Rifles"}], "default": 4},
                         {"id": 2, "title": "Supplies", "subcategories": [{"id": 5, "title": "Refills"}], "default": 5}],
-         "bundles": []}
+         "bundles": [{"id": 900, "name": "Test Set", "price": 570, "items": [11, 12, 13, 14, 15]},
+                     {"id": 901, "name": "Set with a licence", "price": 10, "items": [7, 3]}, {"id": 902, "name": "Set with ammunition", "price": 10, "items": [8, 3]},
+                     {"id": 903, "name": "Set with a service", "price": 10, "items": [10, 3]}, {"id": 904, "name": "Set with a missing item", "price": 10, "items": [3, 777]},
+                     {"id": 905, "name": "Second set", "price": 10, "items": [15, 3]},
+                     {"id": 906, "name": "Consumables", "price": 50, "items": [16, 16, 17]}, {"id": 907, "name": "Set with a free piece", "price": 10, "items": [18, 3]}]}
         """;
 
     const long Hour = 3600, Day = 86400;
@@ -39,7 +58,7 @@ public class ReferralTests : StateTestBase
         Sql("UPDATE referral_release SET ts = ?", (long)at - 10 * Day);  // the feature is ten days old: an account made now is a new one
     }
 
-    State Open(bool live = true) => new(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false, facts: Ranks) { Clock = () => at, PlaytimeSince = 0, LiveReferrals = live };
+    State Open(bool live = true, bool free = false) => new(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false, facts: Ranks) { Clock = () => at, PlaytimeSince = 0, LiveReferrals = live, AllLicenses = free, UnlimitedAmmo = free };
 
     string SettingsFile => Path.Combine(tmp, "settings.json");
 
@@ -201,6 +220,163 @@ public class ReferralTests : StateTestBase
         Assert.Null(Status(c)["recruitReward"]);
     }
 
+    long Marked(long recruit)
+    {
+        using var con = state.Store.Open();
+        return (long)con.Scalar("SELECT COUNT(*) FROM referrals WHERE recruit_id = ? AND welcome_ts IS NOT NULL", recruit)!;
+    }
+
+    long Messages(long account)
+    {
+        using var con = state.Store.Open(account);
+        return (long)con.Scalar("SELECT COUNT(*) FROM pending WHERE account_id = $a AND body <> '{}'")!;
+    }
+
+    [Fact]
+    public void PayWelcomePaysTheRewardSetLaterOnceToTheEntriesThatPaidNothingAndTheDryRunWritesNothing()
+    {
+        var (a, b, c, d) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"));
+        Recruit(b, a);
+        Recruit(c, a);
+        Assert.Equal(["recruit_reward is not set: nothing to pay"], state.PayWelcomeRewards(apply: true));  // nothing to pay yet
+
+        Referral("""{"recruit_reward": {"gm": 500, "em": 20, "items": [{"id": 3, "count": 1}]}}""");
+        Recruit(d, a);  // entered with the reward set: paid and marked at entry
+        Assert.Equal((0L, 0L, 1L), (Marked(b), Marked(c), Marked(d)));
+        var (gm, em, rows, messages) = (Gm(d), Em(d), Paid(d), Messages(d));
+
+        var (gmB, emB) = (Gm(b), Em(b));
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Equal(3, dry.Count);
+        Assert.Contains("bob: would pay 500 gm$, 20 em$, 1 x item 3", dry[0]);
+        Assert.Contains("carol: would pay", dry[1]);
+        Assert.Equal("dry run: 2 to pay; add --apply to pay", dry[2]);
+        Assert.Equal((gmB, emB, 0L, 0L, 0, 0L), (Gm(b), Em(b), Paid(b), Marked(b), Owned(b, 3), Messages(b)));  // the dry run wrote nothing
+
+        Assert.Equal("paid 2", state.PayWelcomeRewards(apply: true)[^1]);
+        Assert.Equal((gmB + 500, emB + 20, 1, 2L, 1L), (Gm(b), Em(b), Owned(b, 3), Paid(b), Marked(b)));  // a wallet row per currency, marked
+        Assert.Equal(messages, Messages(b));  // the same wallet updates and notices as the payment at an entry
+        Assert.Equal(1, Owned(c, 3));
+
+        Assert.Equal(["paid 0"], state.PayWelcomeRewards(apply: true));  // once
+        Assert.Equal((gmB + 500, 2L), (Gm(b), Paid(b)));
+        Assert.Equal((gm, em, rows, messages), (Gm(d), Em(d), Paid(d), Messages(d)));  // dave was paid at his entry and not again
+        Assert.Contains(state.ReferralReport(null), l => l.Contains("bob") && l.EndsWith("welcome reward paid"));
+    }
+
+    string[] Notices(long account)  // the inbox rows from the notice sender, oldest first
+    {
+        using var con = state.Store.Open(account);
+        return [.. con.Rows("SELECT content FROM messages WHERE account_id = $a AND sender = ? ORDER BY rowid", State.SYSTEM_SENDER).Select(r => (string)r[0])];
+    }
+
+    [Fact]
+    public void EveryReferralPaymentWritesOneInboxMessageInEnglishInItsTransactionSayingWhatWasReceived()
+    {
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);  // no reward yet: no message
+        Assert.Empty(Notices(b));
+        Own(b, 4);
+        Own(a, 4);
+        Referral("""{"weekly_cap": 100, "recruit_reward": {"gm": 500, "em": 20, "items": [{"id": 3, "count": 1}, {"id": 4, "count": 1}]}, "tiers": [{"recruits": 1, "reward": {"gm": 100}}, {"recruits": 2, "reward": null}]}""");
+
+        Assert.Equal(["dry run: 1 to pay; add --apply to pay"], state.PayWelcomeRewards(apply: false)[^1..]);
+        Assert.Empty(Notices(b));  // the dry run writes nothing
+        state.PayWelcomeRewards(apply: true);
+        Assert.Equal(["Thank you for entering a referral code: you received 500 gm$, 20 em$, 1 x Test Loose and 85 gm$ for the Test Limited, because you already own it."], Notices(b));
+        state.PayWelcomeRewards(apply: true);
+        Assert.Single(Notices(b));  // a second run pays and writes nothing
+
+        Recruit(c, a);  // paid at the entry: one message
+        Assert.Equal("Thank you for entering a referral code: you received 500 gm$, 20 em$, 1 x Test Loose and 1 x Test Limited.", Assert.Single(Notices(c)));  // he owns none of it
+
+        Qualify(b);  // the recruiter reaches level 1: one message
+        Assert.Equal(["Referral reward: reward level 1 reached: you received 100 gm$."], Notices(a));
+    }
+
+    [Fact]
+    public void PayQualifiedWritesOneMessageToTheRecruiterPerPaymentAndNoneInTheDryRun()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": null}, {"recruits": 2, "reward": null}], "extra_recruit_reward": null}""");
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);
+        Recruit(c, a);
+        Qualify(b);
+        Qualify(c);
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}, {"recruits": 2, "reward": {"em": 5}}]}""");
+        state.PayReferralMilestones(apply: false);
+        Assert.Empty(Notices(a));
+        state.PayReferralMilestones(apply: true);
+        Assert.Equal(["Referral reward: reward level 1 reached: you received 100 gm$.", "Referral reward: reward level 2 reached: you received 5 em$."], Notices(a));
+    }
+
+    [Fact]
+    public void MarkWelcomeMarksOnlyTheEntriesThatWereReallyPaidAndListsEachOne()
+    {
+        var (a, b, c, d, e, f) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"), Account("erin"), Account("fay"));
+        Recruit(b, a);  // the reward is unset: nothing is paid, nothing to mark
+        Sql("UPDATE referrals SET entered_ts = entered_ts - 2 * 3600 WHERE recruit_id = ?", b);  // earlier than the time given (the wallet rows are stamped by the real clock, so the test clock stays put)
+        var since = (long)at;
+        Referral("""{"recruit_reward": {"gm": 5}}""");
+        Recruit(c, a);  // what the older server did: the reward paid at the entry, the marker left empty
+        Sql("UPDATE referrals SET welcome_ts = NULL WHERE recruit_id = ?", c);
+        Recruit(d, a);  // made by this server after the roll-forward: paid and marked
+        Recruit(e, a);
+        Sql("UPDATE referrals SET welcome_ts = NULL WHERE recruit_id = ?", e);
+        using (var con = state.Store.Open(e))
+            con.Exec("DELETE FROM wallet_log WHERE account_id = $a AND summary = ?", State.ReferralSummary);  // an entry with no payment on record
+        Sql("UPDATE referrals SET entered_ts = entered_ts - 3 * 86400 WHERE recruit_id = ?", e);
+        Recruit(f, a);  // after the time given, but with no payment on record (the wallet row is the evidence, not the time): stays unmarked
+        Sql("UPDATE referrals SET welcome_ts = NULL WHERE recruit_id = ?", f);
+        using (var con = state.Store.Open(f))
+            con.Exec("DELETE FROM wallet_log WHERE account_id = $a AND summary = ?", State.ReferralSummary);
+
+        var dry = state.MarkWelcomePaid(since, apply: false);
+        Assert.Equal(2, dry.Count);
+        Assert.StartsWith($"{c} carol: entered at ", dry[0]);
+        Assert.EndsWith(": would mark", dry[0]);
+        Assert.Equal("dry run: 1 to mark; add --apply to mark", dry[1]);
+        Assert.Equal(0L, Marked(c));  // the dry run writes nothing
+        Assert.Equal(["marked 1"], state.MarkWelcomePaid(since, apply: true)[^1..]);
+        Assert.Equal((0L, 1L, 1L, 0L, 0L), (Marked(b), Marked(c), Marked(d), Marked(e), Marked(f)));
+
+        var left = state.PayWelcomeRewards(apply: false);  // bob (no payment) and erin (no payment, before the time) are still to pay, the marked ones are not
+        Assert.Equal(4, left.Count);
+        Assert.Contains("erin: would pay 5 gm$", left[0]);  // in the order of the entries
+        Assert.Contains("bob: would pay 5 gm$", left[1]);
+        Assert.Contains("fay: would pay 5 gm$", left[2]);
+    }
+
+    [Fact]
+    public void PayWelcomeSkipsADroppedEntryAndABannedRecruitAndPaysAnItemOverTheOwnLimitInGmInstead()
+    {
+        var (a, b, c, d) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"));
+        var (gmB, gmC, gmD) = (Gm(b), Gm(c), Gm(d));
+        foreach (var r in new[] { b, c, d }) Recruit(r, a);
+        Referral("""{"recruit_reward": {"gm": 100, "items": [{"id": 3, "count": 1}, {"id": 4, "count": 2}]}}""");  // two copies of an item the player may own one of
+        Assert.True(state.RevokeReferral(b).Done);
+        Ban("carol");
+
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Equal(2, dry.Count);
+        Assert.Contains("dave: would pay 185 gm$, 1 x item 3, 1 x item 4; the gm$ include, instead of items the account may not own more of: 1 x item 4 = 85 gm$", dry[0]);  // count 2 with room for 1: one given, one paid
+        Assert.Equal("paid 1", state.PayWelcomeRewards(apply: true)[^1]);
+        Assert.Equal((gmD + 185, 1, 1), (Gm(d), Owned(d, 3), Owned(d, 4)));
+        Assert.Equal((gmB, gmC, 0L, 0L), (Gm(b), Gm(c), Marked(b), Marked(c)));
+    }
+
+    [Fact]
+    public void AStoreMadeBeforeTheWelcomeMarkerGetsItsColumnAtStartWithEveryEntryUnmarked()
+    {
+        var (a, b) = (Account("alice"), Account("bob"));
+        Referral("""{"recruit_reward": {"gm": 1}}""");
+        Recruit(b, a);
+        Assert.Equal(1L, Marked(b));
+        Sql("ALTER TABLE referrals DROP COLUMN welcome_ts");  // the schema of a server before #1558
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, (JsonObject)JsonNode.Parse(Catalogue)!, LOCALE, TEXTURES, offline: false, facts: Ranks) { Clock = () => at };
+        Assert.Equal(0L, Marked(b));
+    }
+
     [Fact]
     public void ARecruitQualifiesWithTheHoursAndTheScoreGainedAfterTheEntryAndNotBefore()
     {
@@ -354,6 +530,411 @@ public class ReferralTests : StateTestBase
         Assert.Equal(1L, Paid(a));
     }
 
+    const string ExtraBlock = """
+        {"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}, {"recruits": 2, "reward": {"gm": 200}}], "discord_milestones": [{"recruits": 1, "reward": {"em": 50}}],
+         "extra_recruit_reward": {"gm": 7}, "extra_discord_reward": {"em": 3}}
+        """;
+
+    int brought;
+
+    /// <summary>`n` new accounts that enter the recruiter's code.</summary>
+    long[] Bring(long recruiter, int n)
+    {
+        var recruits = Enumerable.Range(0, n).Select(_ => Account($"recruit{brought++}")).ToArray();
+        foreach (var r in recruits) Recruit(r, recruiter);
+        return recruits;
+    }
+
+    void Link(long account) => Sql("INSERT INTO discord_links (account_id, discord_id, linked_ts) VALUES (?, ?, 1)", account, $"d-{account}");
+
+    [Fact]
+    public void EveryCountedRecruitPastTheLastTierPaysTheExtraRewardOnceAndTheLastTierOnlyItsOwn()
+    {
+        Referral(ExtraBlock);
+        var a = Account("alice");
+        var recruits = Bring(a, 4);
+        var gm = Gm(a);
+        Qualify(recruits[0]);
+        Assert.Equal(gm + 100, Gm(a));
+        Qualify(recruits[1]);
+        Assert.Equal(gm + 300, Gm(a));  // the last tier: its own reward and no extra
+        Qualify(recruits[2]);
+        Assert.Equal(gm + 307, Gm(a));
+        Qualify(recruits[3]);
+        Assert.Equal(gm + 314, Gm(a));
+        Score(recruits[0], 11);  // the check again: nothing is paid twice
+        Assert.Equal((gm + 314, 4L), (Gm(a), Paid(a)));
+        var extra = Status(a)["extraRecruit"]!;
+        Assert.Equal((7L, 2L), ((long)extra["reward"]!["gm"]!, (long)extra["reached"]!));
+    }
+
+    [Fact]
+    public void EveryCountedAndLinkedRecruitPastTheLastDiscordMilestoneAloneCountsForTheExtraDiscordReward()
+    {
+        Referral(ExtraBlock);
+        var a = Account("alice");
+        var recruits = Bring(a, 4);
+        foreach (var r in recruits[..3]) Link(r);
+        var em = Em(a);
+        Qualify(recruits[3]);  // counted, not linked: no Discord step
+        Assert.Equal(em, Em(a));
+        Qualify(recruits[0]);  // the first linked one: the milestone
+        Assert.Equal(em + 50, Em(a));
+        Qualify(recruits[1]);
+        Assert.Equal(em + 53, Em(a));
+        Qualify(recruits[2]);
+        Assert.Equal(em + 56, Em(a));
+        var discord = Status(a)["discord"]!;
+        Assert.Equal((3L, 2L, 3L), ((long)discord["linkedCount"]!, (long)discord["extra"]!["reached"]!, (long)discord["extra"]!["reward"]!["em"]!));
+    }
+
+    [Fact]
+    public void TheWeeklyCapStillHoldsForTheExtraRewardAHeldBackRecruitPaysWhenHeIsCounted()
+    {
+        Referral("""{"weekly_cap": 2, "tiers": [{"recruits": 1, "reward": {"gm": 100}}], "extra_recruit_reward": {"gm": 7}}""");
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 4)) Qualify(r);
+        Assert.Equal((gm + 107, 2), (Gm(a), (int)Status(a)["countedCount"]!));
+        at += 8 * Day;
+        Assert.Equal(4, (int)Status(a)["countedCount"]!);
+        Assert.Equal(gm + 121, Gm(a));
+    }
+
+    [Fact]
+    public void WithoutTheExtraKeysNothingIsPaidPastTheLastStepAndAnUnknownItemRefusesTheBlockAndKeepsTheOneInForce()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}]}""");
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 3)) Qualify(r);
+        Assert.Equal((gm + 100, 1L), (Gm(a), Paid(a)));
+        var extra = Status(a)["extraRecruit"]!;
+        Assert.Null(extra["reward"]);  // reached, nothing to pay
+        Assert.Equal(2L, (long)extra["reached"]!);
+
+        Referral(ExtraBlock);
+        var bad = Assert.Throws<InvalidDataException>(() => Referral("""{"extra_discord_reward": {"items": [{"id": 99999, "count": 1}]}}"""));
+        Assert.Contains("item 99999 is not in the catalogue", bad.Message);
+        var b = Account("bob");
+        gm = Gm(b);
+        foreach (var r in Bring(b, 3)) Qualify(r);
+        Assert.Equal(gm + 307, Gm(b));  // the block in force still has the extra
+    }
+
+    [Fact]
+    public void AnExtraRewardSetAfterTheRecruitsWereCountedIsPaidByPayQualifiedOnceAndTheDryRunWritesNothing()
+    {
+        const string Tiers = "\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": null}]";
+        Referral("{" + Tiers + "}");
+        var a = Account("alice");
+        var recruits = Bring(a, 5);
+        foreach (var r in recruits[..4]) Qualify(r);  // the 2nd to the 4th are past the last tier, and no extra reward is set
+        var gm = Gm(a);
+
+        Referral("{" + Tiers + ", \"extra_recruit_reward\": {\"gm\": 7}}");
+        Assert.Equal(gm, Gm(a));  // no back-payment
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Equal(4, dry.Count);
+        Assert.Contains("alice: tier_extra 2: would pay 7 gm$", dry[0]);
+        Assert.Equal("dry run: 3 to pay; add --apply to pay", dry[3]);
+        Assert.Equal((gm, 0L), (Gm(a), Paid(a)));
+
+        Assert.Equal("paid 3", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal(gm + 21, Gm(a));
+        Assert.Equal(["paid 0"], state.PayReferralMilestones(apply: true));
+        Qualify(recruits[4]);  // a recruit counted after the reward was set pays at once
+        Assert.Equal(gm + 28, Gm(a));
+        Assert.Contains(state.ReferralReport(null), l => l.Contains("tier_extra 5 reached: reward paid"));
+    }
+
+    void Own(long account, long item, int copies = 1)  // the account already owns copies of the item
+    {
+        using var con = state.Store.Open(account);
+        for (var k = 0; k < copies; k++) con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata) VALUES ($a, ?, ?, 0, '{}')", 900000 + item * 10 + k, item);
+    }
+
+    [Fact]
+    public void AnItemTheRecruitMayNotOwnMoreOfPaysItsStoreValueInGmInTheSameWalletRowAndTheReplySaysSo()
+    {
+        var (a, b) = (Account("alice"), Account("bob"));
+        Own(b, 4);
+        Referral("""{"recruit_reward": {"gm": 500, "items": [{"id": 4, "count": 1}]}}""");
+        var gm = Gm(b);
+        var (status, _, paid) = state.EnterReferralCode(b, Code(a));
+        Assert.Equal("ok", status);
+        Assert.Equal(gm + 585, Gm(b));  // 500 and 17 x the em$ price of 5
+        Assert.Equal(1, Owned(b, 4));  // no item row is added
+        Assert.Equal((585L, 1), (paid!.Gm, paid.Instead!.Length));
+        using var con = state.Store.Open(b);
+        var row = Assert.Single(con.Rows("SELECT amount, base, bonus_event, summary FROM wallet_log WHERE account_id = $a AND summary LIKE 'Referral reward%'"));
+        Assert.Equal((585.0, 585.0), (Convert.ToDouble(row[0]), Convert.ToDouble(row[1])));  // the base includes it
+        Assert.True(row[2] is DBNull);  // no bonus event
+        Assert.Equal("Referral reward (in gm$ instead of 1 x Test Limited)", (string)row[3]);
+        var said = state.RewardJson(paid)!["instead"]![0]!;
+        Assert.Equal(("Test Limited", 1L, 85L), ((string)said["name"]!, (long)said["count"]!, (long)said["gm"]!));
+        Assert.Null(state.RewardJson(new Reward(1, 0, []))!["instead"]);  // nothing instead: the reply is as it was
+    }
+
+    [Fact]
+    public void PayQualifiedDryRunPlansEachStepAfterTheOnesBeforeItSoItsLinesEqualWhatApplyPays()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": null}, {"recruits": 2, "reward": null}]}""");
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);
+        Recruit(c, a);
+        Qualify(b);
+        Qualify(c);
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"items": [{"id": 4, "count": 1}]}}, {"recruits": 2, "reward": {"items": [{"id": 4, "count": 1}]}}]}""");  // both steps give the item the player may own one of
+        var gm = Gm(a);
+
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Equal(3, dry.Count);
+        Assert.Contains("tier 1: would pay 1 x item 4", dry[0]);
+        Assert.DoesNotContain("instead", dry[0]);
+        Assert.Contains("tier 2: would pay 85 gm$; the gm$ include, instead of items the account may not own more of: 1 x item 4 = 85 gm$", dry[1]);
+        Assert.Equal((gm, 0), (Gm(a), Owned(a, 4)));
+        Assert.Equal("paid 2", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal((gm + 85, 1), (Gm(a), Owned(a, 4)));
+    }
+
+    [Fact]
+    public void ARewardThatListsTheSameItemTwiceIsRefusedWithTheBlockAndTheOneInForceStays()
+    {
+        Referral("""{"recruit_reward": {"gm": 7}}""");
+        var e = Assert.Throws<InvalidDataException>(() => Referral("""{"recruit_reward": {"items": [{"id": 4, "count": 1}, {"id": 4, "count": 1}]}}"""));
+        Assert.Contains("referral.recruit_reward.items: item 4 is listed twice", e.Message);
+        Assert.Equal(7L, state.ReferralStatus(Account("alice"), Site)["recruitReward"]!["gm"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void LicensesAmmunitionAndFuelThatEveryPlayerHasAreSkippedAndListedNotPaidInGm()
+    {
+        state = Open(free: true);
+        var (a, b) = (Account("alice"), Account("bob"));
+        Recruit(b, a);
+        Referral("""{"recruit_reward": {"items": [{"id": 7, "count": 1}, {"id": 8, "count": 500}, {"id": 3, "count": 1}]}}""");
+        var gm = Gm(b);
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Contains("bob: would pay 1 x item 3; not given and not paid (every player has it, or no gm$ price): 1 x item 7, 500 x item 8", dry[0]);
+        Assert.Equal("paid 1", state.PayWelcomeRewards(apply: true)[^1]);
+        Assert.Equal((gm, 1, 0, 0), (Gm(b), Owned(b, 3), Owned(b, 7), Owned(b, 8)));
+    }
+
+    [Fact]
+    public void AnItemTheStoreDoesNotSellPaysItsPriceWhenSkippedAndAServiceOrAnUnpricedItemPaysNothing()
+    {
+        var (a, b) = (Account("alice"), Account("bob"));
+        Recruit(b, a);
+        foreach (var item in new long[] { 9, 10, 6 }) Own(b, item);
+        Referral("""{"recruit_reward": {"items": [{"id": 9, "count": 1}, {"id": 10, "count": 1}, {"id": 6, "count": 1}]}}""");
+        var gm = Gm(b);
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Contains("bob: would pay 68 gm$; the gm$ include, instead of items the account may not own more of: 1 x item 9 = 68 gm$; not given and not paid (every player has it, or no gm$ price): 1 x item 10, 1 x item 6", dry[0]);  // 17 x the em$ price of 4
+        Assert.Equal("paid 1", state.PayWelcomeRewards(apply: true)[^1]);
+        Assert.Equal(gm + 68, Gm(b));
+    }
+
+    [Fact]
+    public void AnItemOfABundleThatIsSkippedPaysItsShareOfTheBundlesGmListPriceRoundedUp()
+    {
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);
+        Recruit(c, a);
+        foreach (var piece in new long[] { 11, 12, 13, 14, 15 }) Own(b, piece);
+        Own(c, 11);
+        Referral("""{"recruit_reward": {"bundles": [900]}}""");
+        // 570 em$ x 17 = 9690 gm$ for pieces worth 273, 200, 200, 150 and 127 of 950: 2784.6, 2040, 2040, 1530 and 1295.4 rounded up per piece
+        Assert.Equal(new long[] { 2785, 2040, 2040, 1530, 1296 }, new[] { 11L, 12, 13, 14, 15 }.Select(i => state.ExpandBundles(new Reward(0, 0, [], null, [900]), "t").Shares!.Single(x => x.Id == i).Gm));
+        var (gmB, gmC) = (Gm(b), Gm(c));
+
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Contains("bob: would pay 9691 gm$; the gm$ include, instead of items the account may not own more of: 1 x item 11 = 2785 gm$, 1 x item 12 = 2040 gm$, 1 x item 13 = 2040 gm$, 1 x item 14 = 1530 gm$, 1 x item 15 = 1296 gm$", dry[0]);
+        Assert.Contains("carol: would pay 2785 gm$, 1 x item 12, 1 x item 13, 1 x item 14, 1 x item 15; the gm$ include, instead of items the account may not own more of: 1 x item 11 = 2785 gm$", dry[1]);  // the one piece he owns pays its share, he is given the other four
+        Assert.Equal("paid 2", state.PayWelcomeRewards(apply: true)[^1]);
+        Assert.Equal((gmB + 9691, gmC + 2785), (Gm(b), Gm(c)));
+        Assert.Equal([1, 1, 1, 1, 1], new[] { 11L, 12, 13, 14, 15 }.Select(i => Owned(c, i)));
+        Assert.Equal(["Thank you for entering a referral code: you received 1 x Piece B, 1 x Piece C, 1 x Piece D, 1 x Piece E and 2785 gm$ for the Piece A, because you already own it."], Notices(c));
+        Assert.Equal(5, state.ReferralStatus(a, Site)["recruitReward"]!["items"]!.AsArray().Count);  // the page sees plain items
+    }
+
+    [Fact]
+    public void ABlockTheCatalogueRefusesIsNotAppliedAndItsReasonIsKept()
+    {
+        using var host = new ProgramHost(offline: true);
+        foreach (var (block, why) in new[] { ("""{"recruit_reward": {"items": [{"id": 424242, "count": 1}]}}""", "referral: item 424242 is not in the catalogue"), ("""{"recruit_reward": {"bundles": [999]}}""", "referral.bundles: bundle 999 is not in the catalogue") })
+        {
+            host.Config["referral"] = JsonNode.Parse(block);
+            Assert.Equal(why, host.Open().ReferralRefusal);  // logged by the start, kept for `admin referral` to stop with
+        }
+    }
+
+    [Fact]
+    public void ABundleThatListsAConsumableSeveralTimesGivesThatManyCopiesUpToTheLimitAndAPieceWithAZeroSharePaysNothing()
+    {
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);
+        Recruit(c, a);
+        Own(b, 16, 2);  // limit 3: room for one of the two copies
+        Own(b, 17);
+        Referral("""{"recruit_reward": {"bundles": [906]}}""");  // 50 em$ x 17 = 850 gm$ for two consumables at 10 and a tool at 30 of 50 em$: 170 a copy, 510 the tool
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Contains("bob: would pay 680 gm$, 1 x item 16; the gm$ include, instead of items the account may not own more of: 1 x item 16 = 170 gm$, 1 x item 17 = 510 gm$", dry[0]);
+        Assert.Contains("carol: would pay 2 x item 16, 1 x item 17", dry[1]);  // he owns none: every copy is given
+        state.PayWelcomeRewards(apply: true);
+        Assert.Equal((3, 1), (Owned(b, 16), Owned(b, 17)));
+
+        Referral("{}");
+        var e = Account("erin");
+        Recruit(e, a);  // no reward at the entry
+        Own(e, 18);
+        Referral("""{"recruit_reward": {"bundles": [907]}}""");  // a piece whose share is 0 pays nothing and is listed
+        var free = state.PayWelcomeRewards(apply: false);
+        Assert.Contains("erin: would pay 1 x item 3; not given and not paid (every player has it, or no gm$ price): 1 x item 18", free.Single(l => l.Contains("erin")));
+    }
+
+    [Theory]
+    [InlineData("""{"recruit_reward": {"bundles": [999]}}""", "referral.bundles: bundle 999 is not in the catalogue")]
+    [InlineData("""{"recruit_reward": {"bundles": [901]}}""", "a license, ammunition, fuel or service")]
+    [InlineData("""{"recruit_reward": {"bundles": [902]}}""", "a license, ammunition, fuel or service")]
+    [InlineData("""{"recruit_reward": {"bundles": [903]}}""", "a license, ammunition, fuel or service")]
+    [InlineData("""{"recruit_reward": {"bundles": [904]}}""", "item 777, which is not in the catalogue")]
+    [InlineData("""{"recruit_reward": {"items": [{"id": 11, "count": 1}], "bundles": [900]}}""", "item 11 of bundle 900 is also listed in items or in another bundle")]
+    [InlineData("""{"recruit_reward": {"bundles": [900, 905]}}""", "item 15 of bundle 905 is also listed in items or in another bundle")]
+    [InlineData("""{"recruit_reward": {"bundles": [900, 900]}}""", "item 11 of bundle 900 is also listed in items or in another bundle")]
+    [InlineData("""{"recruit_reward": {"bundles": "900"}}""", "referral.recruit_reward.bundles: a list of store bundle ids")]
+    public void ABundleThatCannotBePaidIsRefusedWithTheBlockAndTheOneInForceStays(string block, string why)
+    {
+        Referral("""{"recruit_reward": {"gm": 7}}""");
+        var e = Assert.Throws<InvalidDataException>(() => Referral(block));
+        Assert.Contains(why, e.Message);
+        Assert.Equal(7L, state.ReferralStatus(Account("alice"), Site)["recruitReward"]!["gm"]!.GetValue<long>());
+    }
+
+    [Fact]
+    public void ThePriceIsTheCatalogueGmPriceElse17TimesTheEmPriceNeverASalePriceAndAnItemWithNoPricePaysNothingAndIsListed()
+    {
+        var (a, b) = (Account("alice"), Account("bob"));
+        Recruit(b, a);
+        foreach (var item in new long[] { 4, 5, 6 }) Own(b, item);
+        state.LoadStoreSales(JsonNode.Parse("""[{"name": "Test Sale", "from": "2000-01-01T00:00:00Z", "until": "2999-01-01T00:00:00Z", "percent": 50, "currencies": ["em", "gm"], "items": [4, 5]}]"""));
+        Referral("""{"recruit_reward": {"items": [{"id": 4, "count": 1}, {"id": 5, "count": 1}, {"id": 6, "count": 1}]}}""");
+        var gm = Gm(b);
+
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Contains("bob: would pay 125 gm$; the gm$ include, instead of items the account may not own more of: 1 x item 4 = 85 gm$, 1 x item 5 = 40 gm$; not given and not paid (every player has it, or no gm$ price): 1 x item 6", dry[0]);
+        Assert.Equal(gm, Gm(b));
+        Assert.Equal("paid 1", state.PayWelcomeRewards(apply: true)[^1]);
+        Assert.Equal(gm + 125, Gm(b));  // the amount the dry run said, with the items on sale
+        Assert.Equal([1, 1, 1], new[] { 4L, 5, 6 }.Select(i => Owned(b, i)));
+        Assert.Equal(["paid 0"], state.PayWelcomeRewards(apply: true));
+    }
+
+    [Fact]
+    public void PayQualifiedListsTheItemsGivenAndThePaidInGmWithTheAmountAndApplyPaysExactlyThatOnce()
+    {
+        Referral("""{"tiers": [{"recruits": 1, "reward": null}]}""");
+        var (a, b) = (Account("alice"), Account("bob"));
+        Recruit(b, a);
+        Qualify(b);
+        Own(a, 4);
+        Referral("""{"tiers": [{"recruits": 1, "reward": {"gm": 100, "items": [{"id": 3, "count": 1}, {"id": 4, "count": 2}]}}]}""");  // two copies of an item the player may own one of, and he owns it
+        var gm = Gm(a);
+
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Contains("tier 1: would pay 270 gm$, 1 x item 3; the gm$ include, instead of items the account may not own more of: 2 x item 4 = 170 gm$", dry[0]);
+        Assert.Equal((gm, 0, 1), (Gm(a), Owned(a, 3), Owned(a, 4)));
+        Assert.Equal("paid 1", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal((gm + 270, 1, 1), (Gm(a), Owned(a, 3), Owned(a, 4)));
+        Assert.Equal(["paid 0"], state.PayReferralMilestones(apply: true));
+    }
+
+    void LinkNow(long recruit)  // a recruit links Discord on the serving server (LinkedRoles.Link)
+    {
+        Link(recruit);
+        using var con = state.Store.Open(recruit);
+        con.Begin();
+        state.SettleReferralOf(con, recruit, linkedNow: true);
+        con.Commit();
+    }
+
+    [Fact]
+    public void ATierAddedAboveRecruitsAlreadyPaidAsExtrasPaysNothingAtOnceAndPayQualifiedListsNothingForThem()
+    {
+        const string Extra = ", \"extra_recruit_reward\": {\"gm\": 7}}";
+        Referral("{\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": {\"gm\": 100}}]" + Extra);
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 3)) Qualify(r);
+        Assert.Equal(gm + 114, Gm(a));  // the tier, and recruits 2 and 3 as extras
+
+        Referral("{\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": {\"gm\": 100}}, {\"recruits\": 3, \"reward\": {\"gm\": 1000}}]" + Extra);
+        Status(a);  // a check
+        Assert.Equal(gm + 114, Gm(a));  // the new tier is not paid for recruits already paid
+        Assert.Equal(["dry run: 0 to pay; add --apply to pay"], state.PayReferralMilestones(apply: false));  // and a position paid as an extra is not paid again as the tier
+        Assert.Equal(["paid 0"], state.PayReferralMilestones(apply: true));
+        Assert.Equal(gm + 114, Gm(a));
+    }
+
+    [Fact]
+    public void AnExtraRewardSetOnAStoreWithNoExtraRowsPaysNothingAtOnceAndPayQualifiedPaysTheRecruitsOnce()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}]}""");
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 3)) Qualify(r);
+        Sql("DELETE FROM referral_payouts WHERE kind IN ('tier_extra', 'discord_extra')");  // the store of a server before the extra rewards
+
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}], "extra_recruit_reward": {"gm": 7}}""");
+        Status(a);
+        Assert.Equal(gm + 100, Gm(a));
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Equal(3, dry.Count);
+        Assert.Contains("tier_extra 2: would pay 7 gm$", dry[0]);
+        Assert.Equal(gm + 100, Gm(a));
+        Assert.Equal("paid 2", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal(gm + 114, Gm(a));
+        Assert.Equal(["paid 0"], state.PayReferralMilestones(apply: true));
+    }
+
+    [Fact]
+    public void LoweringTheLastTierPaysTheExtraNothingAtOnceForRecruitsCountedBeforeAndPayQualifiedPaysThemOnce()
+    {
+        const string Extra = ", \"extra_recruit_reward\": {\"gm\": 7}}";
+        Referral("{\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": {\"gm\": 100}}, {\"recruits\": 5, \"reward\": {\"gm\": 500}}]" + Extra);
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 3)) Qualify(r);
+        Assert.Equal(gm + 100, Gm(a));
+
+        Referral("{\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": {\"gm\": 100}}]" + Extra);  // the last tier is now 1
+        Status(a);
+        Assert.Equal(gm + 100, Gm(a));
+        Assert.Equal("paid 2", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal(gm + 114, Gm(a));
+        Qualify(Bring(a, 1)[0]);  // the next recruit pays its extra at once
+        Assert.Equal(gm + 121, Gm(a));
+    }
+
+    [Fact]
+    public void AnExtraPaidAsATierIsNotPaidAgainWhenTheTierIsRemovedAndTheDiscordStepsFollowTheLinkThatReachesThem()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}, {"recruits": 3, "reward": {"gm": 300}}], "extra_recruit_reward": {"gm": 7}, "discord_milestones": [{"recruits": 1, "reward": {"em": 50}}], "extra_discord_reward": {"em": 3}}""");
+        var a = Account("alice");
+        var (gm, em) = (Gm(a), Em(a));
+        var recruits = Bring(a, 3);
+        foreach (var r in recruits) Qualify(r);
+        Assert.Equal(gm + 400, Gm(a));
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}], "extra_recruit_reward": {"gm": 7}, "discord_milestones": [{"recruits": 1, "reward": {"em": 50}}], "extra_discord_reward": {"em": 3}}""");
+        Status(a);
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Equal(2, dry.Count);  // position 2 was never paid; position 3 was paid as the removed tier
+        Assert.Contains("tier_extra 2: would pay 7 gm$", dry[0]);
+
+        foreach (var r in recruits) LinkNow(r);  // each new link is the step it reaches, the first the milestone and the others the extra
+        Assert.Equal(em + 56, Em(a));
+    }
+
     [Fact]
     public void TheRecruitsAreSortedWithTheClosestToQualifyingFirstThenTheQualifiedLatestFirst()
     {
@@ -391,8 +972,8 @@ public class ReferralTests : StateTestBase
 
         var report = state.ReferralReport(null);
         Assert.Contains(report, l => l.Contains("alice") && l.Contains("1 counted"));
-        Assert.Contains(report, l => l.Contains("bob") && l.EndsWith("dropped"));
-        Assert.Contains(report, l => l.Contains("carol") && l.EndsWith("paid"));
+        Assert.Contains(report, l => l.Contains("bob") && l.Contains(": dropped;"));
+        Assert.Contains(report, l => l.Contains("carol") && l.Contains(": paid;") && l.EndsWith("welcome reward not paid"));
         Assert.Contains(state.ReferralReport(b), l => l.Contains("entered the code of"));
         Assert.Equal(["no referral"], state.ReferralReport(Account("dave")));
     }
@@ -453,6 +1034,8 @@ public class ReferralTests : StateTestBase
     [InlineData("""{"recruit_reward": {"coins": 1}}""", "referral.recruit_reward")]
     [InlineData("""{"recruit_reward": {"items": [{"id": 1}]}}""", "referral.recruit_reward.items")]
     [InlineData("""{"tiers": [{"recruits": 2, "reward": {"items": [{"id": 1, "count": 0}]}}]}""", "referral.tiers[2].reward.items")]
+    [InlineData("""{"extra_recruit_reward": {"gm": -1}}""", "referral.extra_recruit_reward.gm")]
+    [InlineData("""{"extra_discord_reward": {"coins": 1}}""", "referral.extra_discord_reward")]
     [InlineData("""[]""", "referral: an object")]
     public void AWrongReferralBlockIsRefusedWithWhatIsWrong(string block, string why)
     {
@@ -472,6 +1055,9 @@ public class ReferralTests : StateTestBase
         Assert.All(status["tiers"]!.AsArray(), t => Assert.Null(t!["reward"]));
         Assert.Equal([1L], status["discord"]!["milestones"]!.AsArray().Select(t => (long)t!["recruits"]!));
         Assert.Null(status["recruitReward"]);
+        Assert.Null(status["extraRecruit"]!["reward"]);
+        Assert.Null(status["discord"]!["extra"]!["reward"]);
+        Assert.Equal((0L, 0L), ((long)status["extraRecruit"]!["reached"]!, (long)status["discord"]!["extra"]!["reached"]!));
     }
 
     [Fact]

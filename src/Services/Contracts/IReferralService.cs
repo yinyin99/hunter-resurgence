@@ -3,8 +3,11 @@ namespace Resurgence.Services;
 /// <summary>An item of a referral reward, named by the server from its catalogue.</summary>
 public sealed record ReferralItem(int Id, string Name, int Count);
 
-/// <summary>What a referral reward gives: gm$, em$ and items. The server sends none (null) for a reward the operator has not set yet: "to be announced".</summary>
-public sealed record ReferralReward(int Gm, int Em, ReferralItem[]? Items)
+/// <summary>An item the player may not own more of, paid as its store price in gm$ instead (the gm$ are in <see cref="ReferralReward.Gm"/>).</summary>
+public sealed record ReferralInstead(int Id, string Name, int Count, int Gm);
+
+/// <summary>What a referral reward gives: gm$, em$ and items; what a payment paid also says the items paid in gm$ instead (<see cref="Instead"/>). The server sends none (null) for a reward the operator has not set yet: "to be announced".</summary>
+public sealed record ReferralReward(int Gm, int Em, ReferralItem[]? Items, ReferralInstead[]? Instead = null)
 {
     public bool Any => Gm > 0 || Em > 0 || Items is { Length: > 0 };
 }
@@ -20,7 +23,10 @@ public sealed record ReferralRecruit(string Handle, double Hours, int Score, boo
 /// <summary>A milestone: reaching <see cref="Recruits"/> pays <see cref="Reward"/> once (null: to be announced).</summary>
 public sealed record ReferralTier(int Recruits, ReferralReward? Reward, bool Reached);
 
-public sealed record ReferralDiscord(int LinkedCount, ReferralTier[] Milestones);
+/// <summary>What every further recruit past the last step of a list pays (<see cref="Reward"/>, null: none is set) and how many times the count has gone past it.</summary>
+public sealed record ReferralExtra(ReferralReward? Reward, int Reached);
+
+public sealed record ReferralDiscord(int LinkedCount, ReferralTier[] Milestones, ReferralExtra? Extra = null);
 
 /// <summary>The signed-in player's referral page (<see cref="ServerAccountApi.Referral"/>).</summary>
 /// <param name="Link">The invitation link, <c>/join/&lt;code&gt;</c> on the website's host.</param>
@@ -30,8 +36,9 @@ public sealed record ReferralDiscord(int LinkedCount, ReferralTier[] Milestones)
 /// <param name="QualifiedCount">Recruits that qualified.</param>
 /// <param name="CountedCount">Qualified recruits counted for the reward levels: the server counts at most its weekly cap of them per week, so this can be below <paramref name="QualifiedCount"/>; the levels and their bars follow it.</param>
 /// <param name="RecruitReward">What a player gets for entering a code (null: to be announced).</param>
+/// <param name="ExtraRecruit">The reward of every counted recruit past the last tier (<see cref="Discord"/>'s <c>Extra</c> is the same for the Discord milestones); null from a server that has none.</param>
 public sealed record Referral(string Code, string Link, bool CanEnter, long? EnterUntil, string? EnteredCode, string? Recruiter, ReferralQualification Qualification,
-    ReferralRecruit[] Recruits, int QualifiedCount, int CountedCount, ReferralTier[] Tiers, ReferralDiscord Discord, ReferralReward? RecruitReward);
+    ReferralRecruit[] Recruits, int QualifiedCount, int CountedCount, ReferralTier[] Tiers, ReferralDiscord Discord, ReferralReward? RecruitReward, ReferralExtra? ExtraRecruit = null);
 
 /// <param name="Recruiter">The handle of the code's owner.</param>
 /// <param name="Reward">What the player got at once; null: to be announced.</param>

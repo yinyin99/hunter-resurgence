@@ -1880,8 +1880,9 @@
   <data name="Referral.Enter" xml:space="preserve"><value>Inserisci il codice</value></data>
   <data name="Referral.EnterUntil" xml:space="preserve"><value>Puoi inserire un codice fino al {0}.</value></data>
   <data name="Referral.EnterReward" xml:space="preserve"><value>Ricompensa per l'inserimento di un codice: {0}</value></data>
-  <data name="Referral.Entered" xml:space="preserve"><value>Codice accettato: {0} è il tuo reclutatore.</value></data>
-  <data name="Referral.EnteredReward" xml:space="preserve"><value>Hai ricevuto: {0}</value></data>
+  <data name="Referral.Accepted" xml:space="preserve"><value>Codice accettato. {0} è il tuo reclutatore.</value></data>
+  <data name="Referral.Received" xml:space="preserve"><value>Hai ricevuto:</value></data>
+  <data name="Referral.ReceivedInstead" xml:space="preserve"><value>{0} gm$ per {1}, perché lo possiedi già</value></data>
   <data name="Referral.EnteredBy" xml:space="preserve"><value>Hai inserito il codice {0} di {1}.</value></data>
   <data name="Referral.Closed" xml:space="preserve"><value>Non puoi più inserire un codice.</value></data>
   <data name="Referral.JoinSignIn" xml:space="preserve"><value>Sei stato invitato con il codice {0}. Accedi o crea il tuo account per inserirlo.</value></data>
@@ -1903,6 +1904,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Prossimo</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Prossimo livello di ricompensa: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Ricompensa da annunciare</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Ogni recluta in più: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Ogni recluta in più con Discord collegato: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Traguardi Discord</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Tutti i traguardi Discord sono raggiunti.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Reclute con Discord collegato</value></data>

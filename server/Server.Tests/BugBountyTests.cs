@@ -24,10 +24,13 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
          "items": [
            {"id": 0, "name": "Test Rifle", "variationname": "Blue", "subcat": {"id": 4}, "price": 100, "inventory": {}, "fit": {}},
            {"id": 2, "name": "Test Refill", "subcat": {"id": 5}, "price": 5, "units": {"count": 3, "name": "uses"}, "inventory": {}, "fit": {}},
-           {"id": 3, "name": "Test Loose", "price": 5, "inventory": {}, "fit": {}}],
+           {"id": 3, "name": "Test Loose", "price": 5, "inventory": {}, "fit": {}},
+           {"id": 7, "name": "Test Limited", "price": 5, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 8, "name": "Piece A", "price": 10, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 9, "name": "Piece B", "price": 30, "ownLimit": 1, "inventory": {}, "fit": {}}],
          "categories": [{"id": 1, "title": "Weapons", "subcategories": [{"id": 4, "title": "Rifles"}], "default": 4},
                         {"id": 2, "title": "Supplies", "subcategories": [{"id": 5, "title": "Refills"}], "default": 5}],
-         "bundles": []}
+         "bundles": [{"id": 900, "name": "Test Set", "price": 20, "items": [8, 9]}]}
         """;
 
     static string Config(string extra = "", string levels = """{"P3": {"gm": 1500}, "P2": {"gm": 3750, "items": [{"id": 3, "count": 1}]}, "P1": {"gm": 7500, "em": 150}, "P0": {"gm": 15000, "em": 375}, "P4": null, "exploit": {"gm": 30000, "em": 750}}""") => $$"""
@@ -226,6 +229,44 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         using (var con = state.Store.Open(alice))  // what a running game reads: the wallet and the items
             Assert.Equal((1L, 1L), ((long)con.Scalar("SELECT COUNT(*) FROM pending WHERE account_id = $a AND json_extract(body, '$.update') = 15")!, (long)con.Scalar("SELECT COUNT(*) FROM pending WHERE account_id = $a AND json_extract(body, '$.update') = 10")!));
         Assert.Contains(Lines(), l => l == $"bug bounty: issue #101: paid P2 to account {alice}, thread {thread}");
+    }
+
+    [Fact]
+    public void AnItemTheReporterMayNotOwnMoreOfPaysItsGmPriceInTheSameRowAndTheLedgerAndTheMessageSayWhatWasPaid()
+    {
+        state.LoadBugBounty(JsonNode.Parse(Config(levels: """{"P2": {"gm": 3750, "items": [{"id": 7, "count": 1}]}}""")));
+        using (var con = state.Store.Open(alice))
+            con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata) VALUES ($a, 990001, 7, 0, '{}')");  // he owns the item already
+        var gm = Gm(alice);
+
+        var dry = state.PayBounty(130, null, alice, Reporter, "P2", apply: false);  // what apply pays: no copy, the price in gm$
+        Assert.Equal((BountyResult.WouldPay, 3835L, 0), (dry.Result, dry.Reward!.Gm, dry.Reward.Items.Length));
+        Assert.Equal(gm, Gm(alice));
+
+        Assert.Equal(BountyResult.Paid, state.PayBounty(130, null, alice, Reporter, "P2").Result);
+
+        Assert.Equal(gm + 3750 + 85, Gm(alice));  // 17 x the em$ price of 5
+        Assert.Equal(1L, Copies(alice, 7));  // no second copy
+        using var con2 = state.Store.Open(alice);
+        var row = Assert.Single(con2.Rows("SELECT amount, base, bonus_event, summary FROM wallet_log WHERE account_id = $a AND summary LIKE ?", State.BugBountySummary + "%"));
+        Assert.Equal((3835.0, 3835.0, true, "Bug report reward (in gm$ instead of 1 x Test Limited)"), (Convert.ToDouble(row[0]), Convert.ToDouble(row[1]), row[2] is DBNull, (string)row[3]));
+        var l = con2.Rows("SELECT gm, em, item_ids FROM bug_bounty WHERE issue = 130").Single();
+        Assert.Equal((3835L, 0L, "[]"), ((long)l[0], (long)l[1], (string)l[2]));  // the ledger records the gm$ really paid
+        Assert.Contains(Inbox(alice), m => m == "Thank you for your bug report: your wallet got 3835 gm$ (including 85 gm$ for 1 x Test Limited, which you already own).");
+    }
+
+    [Fact]
+    public void ALevelMayListABundleAndTheItemTheReporterOwnsPaysItsShareOfTheBundlesPrice()
+    {
+        state.LoadBugBounty(JsonNode.Parse(Config(levels: """{"P2": {"gm": 100, "bundles": [900]}}""")));
+        using (var con = state.Store.Open(alice))
+            con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata) VALUES ($a, 990002, 9, 0, '{}')");
+        var gm = Gm(alice);
+
+        Assert.Equal(BountyResult.Paid, state.PayBounty(131, null, alice, Reporter, "P2").Result);
+
+        // 20 em$ x 17 = 340 gm$ for pieces worth 10 and 30 of 40: the piece he owns pays 255
+        Assert.Equal((gm + 355, 1L, 1L), (Gm(alice), Copies(alice, 8), Copies(alice, 9)));
     }
 
     [Fact]

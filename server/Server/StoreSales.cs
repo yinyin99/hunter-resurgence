@@ -169,10 +169,13 @@ public sealed partial class State
     /// <summary>The sale that applies to the bundle `id` at `now` for the price `key` (default em$; `silver_price` gm$): the larger discount when two do.</summary>
     SaleHit? BundleSaleOn(JsonNode bundle, double now, string key = "price") => SaleFor(Py.L(bundle["id"]), true, key, now);
 
+    /// <summary>A bundle's gm$ list price, before any sale: <see cref="GmPerEm"/> x its em$ list price (the store's and the rewards' one rule, docs/server.md "The gm$ rate").</summary>
+    internal static long BundleGmList(JsonNode bundle) => GmPerEm * Whole(bundle["price"]);
+
     /// <summary>What the store asks for the bundle before the share of what the player owns is taken off (<see cref="Offer"/>): its list price (gm$: <see cref="GmPerEm"/> × the em$ one) at the sale's percentage while a sale of that currency lists it.</summary>
     long BundlePrice(JsonNode bundle, bool gm = false)
     {
-        var list = Whole(bundle["price"]) * (gm ? GmPerEm : 1);
+        var list = gm ? BundleGmList(bundle) : Whole(bundle["price"]);
         return BundleSaleOn(bundle, Clock(), gm ? "silver_price" : "price") is { } sale ? Discounted(list, sale.Percent) : list;
     }
 

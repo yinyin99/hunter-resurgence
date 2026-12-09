@@ -33,6 +33,13 @@ public sealed class BugBountyConfig
     public required string Secret { get; init; }
     public string? RewardedTag { get; init; }
 
+    /// <summary>The same settings with `f` applied to every level's reward (the bundles expanded).</summary>
+    public BugBountyConfig Map(Func<Reward, Reward> f) => new()
+    {
+        Levels = Levels.ToDictionary(l => l.Key, l => l.Value is null ? null : f(l.Value), StringComparer.OrdinalIgnoreCase), Repository = Repository, Forum = Forum, Closers = Closers,
+        SkipReporters = SkipReporters, Secret = Secret, RewardedTag = RewardedTag,
+    };
+
     public override string ToString() => $"bug_bounty of {Repository}";  // never the secret
 
     /// <summary>The level of that name as the settings write it (the names are matched without case); null when there is none.</summary>
@@ -96,7 +103,7 @@ public sealed partial class State
     /// <summary>Sets the bug bounty settings from settings.json `bug_bounty` (Settings.cs checked its shape); an item id that is not in the catalogue is refused (InvalidDataException) and what is in force stays.</summary>
     public void LoadBugBounty(JsonNode? cfg)
     {
-        var read = BugBountyConfig.Parse(cfg);
+        var read = BugBountyConfig.Parse(cfg)?.Map(r => ExpandBundles(r, "bug_bounty"));
         foreach (var reward in read?.Levels.Values.OfType<Reward>() ?? [])
             foreach (var (id, _) in reward.Items)
                 if (!Py.Truthy(ItemInfo(id))) throw new InvalidDataException($"bug_bounty: item {id} is not in the catalogue");
@@ -126,7 +133,7 @@ public sealed partial class State
         return con.Scalar("SELECT account_id FROM discord_links WHERE discord_id = ?", discordId) as long?;
     }
 
-    /// <summary>Pays the level's reward for the issue (and the forum post `thread`, null for none) to the account, in one transaction: the wallet rows "Bug report reward" and the items (<see cref="PayReferral"/>, so the wallet and item updates a running
+    /// <summary>Pays the level's reward for the issue (and the forum post `thread`, null for none) to the account, in one transaction: the wallet rows "Bug report reward" and the items (<see cref="PayReferral"/>: an item the account may not own more of pays its gm$ price in the gm$ row; so the wallet and item updates a running
     /// game reads too), the ledger row and an inbox message. `discordId` (null: not checked) must still be the account's linked Discord id. The issue and the thread are looked up under the write lock and are unique in the ledger, so two
     /// requests at once pay one. A dry run (<paramref name="apply"/> false) writes nothing and takes no lock.</summary>
     public BountyOutcome PayBounty(long issue, string? thread, long account, string? discordId, string level, bool apply = true)
@@ -138,22 +145,23 @@ public sealed partial class State
         if (discordId is not null && con.Scalar("SELECT 1 FROM discord_links WHERE account_id = $a AND discord_id = ?", discordId) is null) return new(BountyResult.Unlinked);
         if (IsBanned(con, account)) return new(BountyResult.Banned);
         if (BountyHeld(con, issue, thread) is not null) return new(BountyResult.Already);
-        if (!apply) return new(BountyResult.WouldPay, reward);
-        var items = PayReferral(con, reward, BugBountySummary);
+        if (!apply) return new(BountyResult.WouldPay, PlanReferral(con, reward).Paid);  // what apply pays: items given, items paid in gm$ instead
+        var paid = PayReferral(con, reward, BugBountySummary);  // what was really paid: the gm$ include the price of an item the reporter may not own more of
+        List<long> items = [.. paid.Items.SelectMany(i => Enumerable.Repeat(i.Id, (int)i.Count))];
         con.Exec("INSERT INTO bug_bounty (issue, thread, account_id, level, gm, em, item_ids, ts) VALUES (?, ?, $a, ?, ?, ?, ?, ?)",
-                 issue, thread, key, reward.Gm, reward.Em, Py.Dumps(new JsonArray([.. items.Select(i => (JsonNode?)i)])), (long)Clock());
+                 issue, thread, key, paid.Gm, paid.Em, Py.Dumps(new JsonArray([.. items.Select(i => (JsonNode?)i)])), (long)Clock());
         con.Exec("INSERT INTO bug_bounty_paid (hash) VALUES (?)", BountyKey("issue", issue.ToString(CultureInfo.InvariantCulture)));
         if (thread is not null) con.Exec("INSERT INTO bug_bounty_paid (hash) VALUES (?)", BountyKey("thread", thread));
-        Uploads.Notify(con, BountyNotice(reward, items));
+        Uploads.Notify(con, BountyNotice(paid, items));
         con.Commit();
-        return new(BountyResult.Paid, reward, items);
+        return new(BountyResult.Paid, paid, items);
     }
 
     string BountyNotice(Reward reward, List<long> items)
     {
         var parts = new List<string>();
         var money = new[] { reward.Gm > 0 ? $"{reward.Gm} gm$" : null, reward.Em > 0 ? $"{reward.Em} em$" : null }.OfType<string>().ToList();
-        if (money.Count > 0) parts.Add($"your wallet got {string.Join(" and ", money)}");
+        if (money.Count > 0) parts.Add($"your wallet got {string.Join(" and ", money)}" + (reward.Instead is { } instead ? $" (including {string.Join(", ", instead.Select(i => $"{i.Gm} gm$ for {i.Count} x {(ItemInfo(i.Id) is { } info ? Py.Str(info["name"]) : $"item {i.Id}")}"))}, which you already own)" : ""));
         if (items.Count > 0)
             parts.Add("your inventory got " + string.Join(", ", items.GroupBy(i => i).Select(g => $"{g.Count()} x {(ItemInfo(g.Key) is { } info ? Py.Str(info["name"]) : $"item {g.Key}")}")));
         return $"Thank you for your bug report: {string.Join(" and ", parts)}.";

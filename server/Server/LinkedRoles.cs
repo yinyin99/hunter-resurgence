@@ -194,6 +194,7 @@ public sealed class LinkedRoles(State state, HttpClient http, string clientId, s
             return LinkResult.Taken;
         if (con.Scalar("SELECT discord_id FROM discord_links WHERE account_id = $a") is string mine && mine != discordId)
             return LinkResult.Other;
+        var fresh = con.Scalar("SELECT 1 FROM discord_links WHERE account_id = $a") is null;  // a first link, not the same pair again
         con.Exec("INSERT INTO discord_links (account_id, discord_id, access_token, refresh_token, expires_ts, pushed_score, linked_ts) VALUES ($a, ?1, ?2, ?3, ?4, NULL, ?5)"
                  + " ON CONFLICT (account_id) DO UPDATE SET access_token = ?2, refresh_token = ?3, expires_ts = ?4, pushed_score = NULL",
                  discordId, Seal(tokens.Access, discordId), Seal(tokens.Refresh, discordId), Store.Now() + tokens.Life, Store.Now());
@@ -207,7 +208,7 @@ public sealed class LinkedRoles(State state, HttpClient http, string clientId, s
             }
             Uploads.Notify(con, $"Thank you for linking your Discord account: {RewardGm} gm$ and {RewardEm} em$ were added to your wallet.");
         }
-        state.SettleReferralOf(con, account);  // a recruit who links Discord counts toward his recruiter's Discord milestone (Referrals.cs)
+        state.SettleReferralOf(con, account, fresh);  // a recruit who links Discord counts toward his recruiter's Discord milestone (Referrals.cs)
         con.Commit();
         return paid ? LinkResult.Paid : LinkResult.Linked;
     }

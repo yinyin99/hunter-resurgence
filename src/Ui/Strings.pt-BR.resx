@@ -1880,8 +1880,9 @@
   <data name="Referral.Enter" xml:space="preserve"><value>Digitar código</value></data>
   <data name="Referral.EnterUntil" xml:space="preserve"><value>Você pode digitar um código até {0}.</value></data>
   <data name="Referral.EnterReward" xml:space="preserve"><value>Recompensa por digitar um código: {0}</value></data>
-  <data name="Referral.Entered" xml:space="preserve"><value>Código aceito: {0} é quem te convidou.</value></data>
-  <data name="Referral.EnteredReward" xml:space="preserve"><value>Você recebeu: {0}</value></data>
+  <data name="Referral.Accepted" xml:space="preserve"><value>Código aceito. {0} é quem te convidou.</value></data>
+  <data name="Referral.Received" xml:space="preserve"><value>Você recebeu:</value></data>
+  <data name="Referral.ReceivedInstead" xml:space="preserve"><value>{0} gm$ por {1}, porque você já tem</value></data>
   <data name="Referral.EnteredBy" xml:space="preserve"><value>Você digitou o código {0} de {1}.</value></data>
   <data name="Referral.Closed" xml:space="preserve"><value>Você não pode mais digitar um código.</value></data>
   <data name="Referral.JoinSignIn" xml:space="preserve"><value>Você foi convidado com o código {0}. Entre ou crie sua conta para digitá-lo.</value></data>
@@ -1903,6 +1904,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Próximo</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Próximo nível de recompensa: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Recompensa a ser anunciada</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Cada convidado adicional: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Cada convidado adicional com Discord vinculado: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Marcos do Discord</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Todos os marcos do Discord foram alcançados.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Convidados com Discord vinculado</value></data>

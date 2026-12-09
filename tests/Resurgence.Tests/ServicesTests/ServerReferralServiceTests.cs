@@ -28,8 +28,9 @@ public class ServerReferralServiceTests
                      {"handle":"Bear","hours":3,"score":12,"qualified":true,"qualifiedAt":1795000000,"discordLinked":false,"paid":true}],
          "qualifiedCount":1,"countedCount":1,
          "tiers":[{"recruits":1,"reward":null,"reached":true},{"recruits":3,"reward":{"gm":0,"em":100,"items":[{"id":384,"name":"Shotgun","count":1}]},"reached":false}],
-         "discord":{"linkedCount":1,"milestones":[{"recruits":1,"reward":null,"reached":true}]},
-         "recruitReward":{"gm":0,"em":250,"items":[]}}
+         "discord":{"linkedCount":1,"milestones":[{"recruits":1,"reward":null,"reached":true}],"extra":{"reward":{"gm":0,"em":150,"items":[]},"reached":2}},
+         "recruitReward":{"gm":0,"em":250,"items":[]},
+         "extraRecruit":{"reward":{"gm":1500,"em":0,"items":[]},"reached":3}}
         """;
 
     [Fact]
@@ -50,6 +51,8 @@ public class ServerReferralServiceTests
         Assert.Equal((1, 1), (page.QualifiedCount, page.CountedCount));
         Assert.Equal(1, page.Discord.LinkedCount);
         Assert.True(page.RecruitReward!.Any);
+        Assert.Equal((1500, 3), (page.ExtraRecruit!.Reward!.Gm, page.ExtraRecruit.Reached));
+        Assert.Equal((150, 2), (page.Discord.Extra!.Reward!.Em, page.Discord.Extra.Reached));
     }
 
     [Fact]
@@ -67,12 +70,13 @@ public class ServerReferralServiceTests
     [Fact]
     public async Task ACodeIsPostedAsJsonAndTheRecruiterAndRewardComeBack()
     {
-        var fake = new Fake(HttpStatusCode.OK, """{"status":"ok","recruiter":"Elk","reward":{"gm":500,"em":0,"items":[]}}""");
+        var fake = new Fake(HttpStatusCode.OK, """{"status":"ok","recruiter":"Elk","reward":{"gm":585,"em":0,"items":[],"instead":[{"id":4,"name":"Shotgun","count":1,"gm":85}]}}""");
         var r = await Make(fake).EnterAsync("ab-cd 2345");
 
         Assert.Equal((HttpMethod.Post, "/account/referral/code", "hr_session=abc", true, """{"code":"ab-cd 2345"}"""), (fake.Seen[0].Method, fake.Seen[0].Path, fake.Seen[0].Cookie, fake.Seen[0].Own, fake.Seen[0].Body));
         Assert.True(r.Ok);
-        Assert.Equal(("Elk", 500), (r.Value!.Recruiter, r.Value.Reward!.Gm));
+        Assert.Equal(("Elk", 585), (r.Value!.Recruiter, r.Value.Reward!.Gm));
+        Assert.Equal(("Shotgun", 85), (r.Value.Reward.Instead!.Single().Name, r.Value.Reward.Instead.Single().Gm));  // what was paid in gm$ instead of an item
     }
 
     [Theory]

@@ -1880,8 +1880,9 @@
   <data name="Referral.Enter" xml:space="preserve"><value>Zadat kód</value></data>
   <data name="Referral.EnterUntil" xml:space="preserve"><value>Kód můžete zadat do {0}.</value></data>
   <data name="Referral.EnterReward" xml:space="preserve"><value>Odměna za zadání kódu: {0}</value></data>
-  <data name="Referral.Entered" xml:space="preserve"><value>Kód přijat: naverboval vás {0}.</value></data>
-  <data name="Referral.EnteredReward" xml:space="preserve"><value>Získali jste: {0}</value></data>
+  <data name="Referral.Accepted" xml:space="preserve"><value>Kód přijat. Naverboval vás {0}.</value></data>
+  <data name="Referral.Received" xml:space="preserve"><value>Získali jste:</value></data>
+  <data name="Referral.ReceivedInstead" xml:space="preserve"><value>{0} gm$ za {1}, protože to už vlastníte</value></data>
   <data name="Referral.EnteredBy" xml:space="preserve"><value>Zadali jste kód {0} hráče {1}.</value></data>
   <data name="Referral.Closed" xml:space="preserve"><value>Kód už zadat nelze.</value></data>
   <data name="Referral.JoinSignIn" xml:space="preserve"><value>Byli jste pozváni kódem {0}. Přihlaste se nebo si vytvořte účet a zadejte jej.</value></data>
@@ -1903,6 +1904,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Další</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Další úroveň odměny: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Odměna bude oznámena</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Každý další rekrut: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Každý další rekrut s propojeným Discordem: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Milníky Discordu</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Všechny milníky Discordu jsou dosaženy.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Rekruti s propojeným Discordem</value></data>

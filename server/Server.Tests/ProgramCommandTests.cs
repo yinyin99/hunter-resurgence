@@ -161,6 +161,20 @@ public class ProgramCommandTests : IDisposable
 
     [Fact]
     [Trait("Category", "Integration")]
+    public void ABlockTheCatalogueRefusesStopsOnlyTheReferralAndBountyCommandsWithOneLine()
+    {
+        Seed();
+        host.Config["referral"] = JsonNode.Parse("""{"recruit_reward": {"items": [{"id": 424242, "count": 1}]}}""");
+        host.Config["bug_bounty"] = JsonNode.Parse("""
+            {"levels": {"P1": {"items": [{"id": 424243, "count": 1}]}}, "repository": "owner/name", "forum": "123456789012345678", "closers": ["closer"], "secret": "a-shared-secret-of-16+"}
+            """);
+        Assert.Equal("referral: item 424242 is not in the catalogue", Fails("admin", "referral", "list"));
+        Assert.Equal("bug_bounty: item 424243 is not in the catalogue", Fails("admin", "bounty", "list"));
+        Assert.Equal([$"banned Steam id {AliceSteam} and its account {Alice}"], Lines(host.Run(["admin", "ban", "alice", "cheated"]).Out).Where(l => l.StartsWith("banned")).ToList());  // every other command runs
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
     public void BanAndUnbanSetAndLiftTheSteamIdsBanAndItsAccounts()
     {
         Seed();
