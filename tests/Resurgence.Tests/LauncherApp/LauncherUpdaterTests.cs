@@ -12,6 +12,21 @@ public class LauncherUpdaterTests
 {
     const string Id = "test-app";
 
+    // #1552: the patch screens ask every half second; the game probe (a WMI query while a game runs) is asked at most once per span
+    [Fact]
+    public void TheGameProbeIsAskedOncePerSpanAndItsLastAnswerHolds()
+    {
+        var asked = 0;
+        var slow = LauncherUpdater.Every(TimeSpan.FromHours(1), () => ++asked == 1);
+        Assert.True(slow() && slow() && slow());
+        Assert.Equal(1, asked);
+        asked = 0;
+        var always = LauncherUpdater.Every(TimeSpan.Zero, () => ++asked == 1);
+        Assert.True(always());
+        Assert.False(always());
+        Assert.Equal(2, asked);
+    }
+
     // a feed folder with one full package of the given version; the package is a few bytes (the checksum is all that is verified)
     static string Feed(TempDir dir, string version, bool badChecksum = false)
     {
@@ -25,11 +40,11 @@ public class LauncherUpdaterTests
         return feed;
     }
 
-    static (LauncherUpdater Updater, string Packages) Updater(TempDir dir, string installed, string feedVersion, Func<bool> running, bool badChecksum = false)
+    static (LauncherUpdater Updater, string Packages) Updater(TempDir dir, string installed, string feedVersion, Func<bool> running, bool badChecksum = false, Func<bool>? status = null)
     {
         var packages = Path.Combine(dir.Path, "packages");
         var manager = new UpdateManager(Feed(dir, feedVersion, badChecksum), null, new TestVelopackLocator(Id, installed, packages));
-        return (new LauncherUpdater(manager, running), packages);
+        return (new LauncherUpdater(manager, running, status), packages);
     }
 
     [Fact]
@@ -71,6 +86,20 @@ public class LauncherUpdaterTests
         running = true;
         Assert.Equal(PatchStatus.Idle, await u.StatusAsync());
         Assert.False(u.ApplyAndRestart());
+    }
+
+    // #1552: only what the patch screens show may follow the cached answer; applying and checking ask the game fresh
+    [Fact]
+    public async Task OnlyTheStatusPollMayUseAStaleAnswerAndAnApplyNeverDoes()
+    {
+        using var dir = new TempDir("updater-");
+        var running = false;
+        var (u, _) = Updater(dir, "1.0.0", "1.1.0", () => running, status: () => false); // the cached answer says: no game
+        Assert.True(await u.CheckAsync());
+        running = true; // a game started from Steam's library since the cache was filled
+        Assert.NotEqual(PatchStatus.Idle, await u.StatusAsync()); // the screen still shows the notice: that is all the cache decides
+        Assert.False(u.ApplyAndRestart()); // pressing OK asks the game itself
+        Assert.False(await u.CheckAsync());
     }
 
     [Fact]

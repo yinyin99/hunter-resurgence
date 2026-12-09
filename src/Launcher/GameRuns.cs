@@ -193,7 +193,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
         return found;
     }
 
-    const uint QueryLimited = 4096, StillActive = 259; // PROCESS_QUERY_LIMITED_INFORMATION; the "has no exit code yet" value
+    internal const uint QueryLimited = 4096, StillActive = 259; // PROCESS_QUERY_LIMITED_INFORMATION; the "has no exit code yet" value
 
     delegate bool EnumWindowsProc(nint window, nint param);
 
@@ -203,9 +203,9 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     [DllImport("user32.dll")] static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] static extern bool ShowWindow(nint window, int command);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(nint window);
-    [DllImport("kernel32.dll", SetLastError = true)] static extern nint OpenProcess(uint access, bool inherit, uint pid);
-    [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(nint process, out uint code);
-    [DllImport("kernel32.dll")] static extern bool CloseHandle(nint handle);
+    [DllImport("kernel32.dll", SetLastError = true)] internal static extern nint OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll")] internal static extern bool GetExitCodeProcess(nint process, out uint code);
+    [DllImport("kernel32.dll")] internal static extern bool CloseHandle(nint handle);
 }
 
 /// <summary>A direct start: the game, null when it did not start; <paramref name="Refused"/> is why the host patch refused (that game was ended, never resumed); <paramref name="CrashRedirected"/> whether the crash reporter's call was retargeted, null when not tried.</summary>

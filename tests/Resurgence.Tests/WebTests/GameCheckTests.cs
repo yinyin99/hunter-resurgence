@@ -237,6 +237,7 @@ public sealed class GameCheckTests : UiContext
 
     [Theory]
     [InlineData("close:denied", "The game runs with administrator rights; close it from Task Manager or start the launcher as administrator.")]
+    [InlineData("close:helpers", "Windows cannot end some background copies of the game. They are not the game itself, and the game can still start. Restarting the PC clears them. An overlay (Discord, NVIDIA, Steam, …) is a likely cause: turn it off in that program’s settings.")]
     [InlineData("close:stuck", "Windows could not end the game; restart the PC.")]
     public void TheCloseGameButtonSaysWhyTheGameCouldNotBeClosed(string state, string text)
     {
