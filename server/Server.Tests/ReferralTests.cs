@@ -178,7 +178,7 @@ public class ReferralTests : StateTestBase
     }
 
     [Fact]
-    public void ACodeThatIsUnknownOwnLoopingOrOfABannedPlayerIsRefused()
+    public void ACodeThatIsUnknownOwnOfABannedPlayerOrASecondOneIsRefused()
     {
         var (a, b, c, d) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"));
         Assert.Equal("own", state.EnterReferralCode(a, Code(a)).Status);
@@ -187,14 +187,57 @@ public class ReferralTests : StateTestBase
         Assert.Equal("unknown", state.EnterReferralCode(a, null).Status);
 
         Recruit(b, a);
-        Assert.Equal("loop", state.EnterReferralCode(a, Code(b)).Status);  // a recruited b: b's code is not a's to enter
-        Assert.Equal("ok", state.EnterReferralCode(a, Code(d)).Status);  // another one is
+        Assert.Equal("already", state.EnterReferralCode(b, Code(d)).Status);  // one code per account
+        Assert.Equal("ok", state.EnterReferralCode(a, Code(d)).Status);
 
         var codeOfC = Code(c);
         Ban("carol");
         var e = Account("erin");
         Assert.Equal("banned", state.EnterReferralCode(e, codeOfC).Status);
         Assert.True((bool)Status(e)["canEnter"]!);  // nothing was recorded
+    }
+
+    [Fact]
+    public void APlayerMayEnterTheCodeOfAPlayerHeRecruitedAndBothAreListedAndTheWelcomeRewardIsPaidOnce()
+    {
+        var (a, b) = (Account("alice"), Account("bob"));
+        Referral("""{"recruit_reward": {"gm": 500}}""");
+        Recruit(b, a);
+        var gm = Gm(a);
+        Assert.Equal("ok", state.EnterReferralCode(a, Code(b)).Status);
+        Assert.Equal(gm + 500, Gm(a));
+        Assert.Equal(1L, Marked(a));
+        Assert.Equal(["bob"], Recruits(a).Select(r => (string)r!["handle"]!));
+        Assert.Equal(["alice"], Recruits(b).Select(r => (string)r!["handle"]!));
+        Assert.Equal("already", state.EnterReferralCode(a, Code(b)).Status);  // still once per account
+        Assert.Equal(gm + 500, Gm(a));
+    }
+
+    [Fact]
+    public void ThePairWhoRecruitedEachOtherQualifyAndArePaidIndependentlyAndARevokeDropsOnlyOneEntry()
+    {
+        Referral("""{"tiers": [{"recruits": 1, "reward": {"gm": 100}}]}""");
+        var (a, b, c, d) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"));
+        Recruit(b, a);
+        Recruit(a, b);
+        Recruit(d, c);
+        Recruit(c, d);
+        var (gmA, gmB, gmC, gmD) = (Gm(a), Gm(b), Gm(c), Gm(d));
+
+        Qualify(b);  // bob qualifies: alice is paid for him and bob for nobody yet
+        Assert.Equal((gmA + 100, gmB), (Gm(a), Gm(b)));
+        Assert.Equal((1, 0), ((int)Status(a)["qualifiedCount"]!, (int)Status(b)["qualifiedCount"]!));
+        Qualify(a);
+        Assert.Equal((gmA + 100, gmB + 100), (Gm(a), Gm(b)));
+        Assert.Equal((1, 1), ((int)Status(a)["qualifiedCount"]!, (int)Status(b)["qualifiedCount"]!));
+
+        Assert.True(state.RevokeReferral(d).Done);  // dave's entry (carol recruited him) only
+        Assert.Empty(Recruits(c));
+        Assert.Equal(["carol"], Recruits(d).Select(r => (string)r!["handle"]!));
+        Qualify(c);  // carol qualifies for dave, whose own entry still stands
+        Assert.Equal((gmC, gmD + 100), (Gm(c), Gm(d)));
+        Qualify(d);  // dave's dropped entry pays carol nothing
+        Assert.Equal(gmC, Gm(c));
     }
 
     [Fact]

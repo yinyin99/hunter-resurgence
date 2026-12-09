@@ -392,7 +392,7 @@ _Avoid_: daily bonus, login reward
 ## Referrals
 
 **Referral code**:
-The 8-character code (letters A-Z and digits 2-9, no look-alikes) every account has, with its `/join/<code>` invitation link. A player enters one friend's code once, at sign-up or within 72 hours after registering (31 days from the feature's release for an account made before it); never his own, and never the code of a player he recruited.
+The 8-character code (letters A-Z and digits 2-9, no look-alikes) every account has, with its `/join/<code>` invitation link. A player enters one friend's code once, at sign-up or within 72 hours after registering (31 days from the feature's release for an account made before it); never his own. Two players may recruit each other.
 _Avoid_: invite code, promo code
 
 **Recruit**:

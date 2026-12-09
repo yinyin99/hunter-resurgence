@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Povabljenci s povezanim Discordom</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Te kode ni. Preveri jo in poskusi znova.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>To je tvoja lastna koda.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Ta koda pripada igralcu, ki si ga povabil.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Kodo si že vnesel.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Čas za vnos kode je potekel.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Te kode ni mogoče uporabiti.</value></data>

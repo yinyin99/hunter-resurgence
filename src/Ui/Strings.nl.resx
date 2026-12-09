@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Uitgenodigden met gekoppelde Discord</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Deze code bestaat niet. Controleer hem en probeer het opnieuw.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Dit is je eigen code.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Deze code is van een speler die jij hebt uitgenodigd.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Je hebt al een code ingevoerd.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>De tijd om een code in te voeren is voorbij.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Deze code kan niet worden gebruikt.</value></data>

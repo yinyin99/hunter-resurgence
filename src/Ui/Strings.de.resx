@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Geworbene mit verknüpftem Discord</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Diesen Code gibt es nicht. Prüfen Sie ihn und versuchen Sie es erneut.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Das ist Ihr eigener Code.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Dieser Code gehört einem Spieler, den Sie geworben haben.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Sie haben bereits einen Code eingegeben.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Die Zeit zur Eingabe eines Codes ist abgelaufen.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Dieser Code kann nicht verwendet werden.</value></data>

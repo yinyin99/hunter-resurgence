@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Rekrutter med Discord koblet</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Denne koden finnes ikke. Sjekk den og prøv igjen.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Dette er din egen kode.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Denne koden tilhører en spiller du har rekruttert.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Du har allerede skrevet inn en kode.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Tiden for å skrive inn en kode er ute.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Denne koden kan ikke brukes.</value></data>

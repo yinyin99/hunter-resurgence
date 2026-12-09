@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Rekryter med länkad Discord</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Den här koden finns inte. Kontrollera den och försök igen.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Det här är din egen kod.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Den här koden tillhör en spelare du har rekryterat.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Du har redan angett en kod.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Tiden för att ange en kod är slut.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Den här koden kan inte användas.</value></data>

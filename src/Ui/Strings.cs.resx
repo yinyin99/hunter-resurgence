@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Rekruti s propojeným Discordem</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Tento kód neexistuje. Zkontrolujte ho a zkuste to znovu.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Toto je váš vlastní kód.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Tento kód patří hráči, kterého jste naverbovali.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Kód jste již zadali.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Doba pro zadání kódu skončila.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Tento kód nelze použít.</value></data>

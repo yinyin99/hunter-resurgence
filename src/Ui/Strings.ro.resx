@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Recruți cu Discord asociat</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Acest cod nu există. Verificați-l și încercați din nou.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Acesta este propriul dumneavoastră cod.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Acest cod aparține unui jucător pe care l-ați recrutat.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Ați introdus deja un cod.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Timpul pentru introducerea unui cod a expirat.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Acest cod nu poate fi folosit.</value></data>
