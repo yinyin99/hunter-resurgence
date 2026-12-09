@@ -112,6 +112,7 @@ public sealed partial class State
         Check.Stand => "stand: " + Names(t.Ids!.Select(i => i is >= 0 and < 7 ? StandNames[i] : "stand " + i)),
         Check.Reserve => "reserve: " + Names(t.Ids!.Select(i => reserves.GetValueOrDefault(i) ?? "reserve " + i)),
         Check.Named => double.IsInfinity(t.X) ? "named animal, no place" : $"named animal near ({Num(t.X)}, {Num(t.Z)}) m" + (t.Herd > 1 ? $", {t.Herd} animals" : "") + (t.Place is not null ? ", otherwise place " + t.Place : ""),
+        Check.Spawn => $"spawn {t.Herd} {SpeciesNames(t.Ids!)} near ({Num(t.X)}, {Num(t.Z)}) m",
         Check.EachSpecies => $"footprints of each of {SpeciesNames(t.Ids!)} within {t.Radius} m of ({Num(t.X)}, {Num(t.Z)})",
         Check.Species => "species: " + SpeciesNames(t.Ids!),
         Check.Clue => "clues: " + (t.Ids!.Count == 0 ? "any" : Names(t.Ids.Select(i => ((ClueKind)i).ToString().ToLowerInvariant()))) + " x" + Num(Math.Max(t.Min, 1)),
@@ -174,7 +175,7 @@ public sealed partial class State
 
     /// <summary>Warnings, one line each, where a rule disagrees with the data its mission carries beside the titles; a lead to look at, not an error. In order: `weapons` (the mission's `weapons`
     /// list has a weapon of the family of one the objectives accept, which none accepts), `description` (the `desc` names a weapon or an ammunition no objective accepts while the
-    /// objectives name others), `species` (a rule accepts no species of the mission's `species` list) and `never met` (a condition no event can meet); each by mission, then objective.</summary>
+    /// objectives name others), `species` (a rule accepts no species of the mission's `species` list), `never met` (a condition no event can meet) and, with `spawn_named_animals`, `spawn` (a `spawn` clause that places nothing); each by mission, then objective.</summary>
     public IEnumerable<string> RuleWarnings()
     {
         var found = new List<(long Mission, long Objective, int Kind, string Text)>();
@@ -214,6 +215,8 @@ public sealed partial class State
                 if (r.Kind is Kind.Harvest or Kind.Spot or Kind.Track && !r.Unknown && listed.Count > 0
                     && (r.Tests?.FirstOrDefault(t => t.Check == Check.Species)?.Ids ?? (r.Species is { } s ? new HashSet<long> { s } : null)) is { } accepts && !accepts.Overlaps(listed) && !IsExcept(accepts))  // `any animal except <species>` leaves the mission's own out on purpose
                     found.Add((m.Id, o.Id, 2, $"warning species: mission {m.Id} objective {o.Id}: the rule accepts {SpeciesNames(accepts)}, none of the mission's species ({SpeciesNames(listed)})"));
+                if (placesNamedAnimals && !r.Unknown && r.Tests?.Any(t => t.Check == Check.Spawn) == true && !(NamedAnimalOf(r) is { } group && namedPopulations.ContainsKey(group)))
+                    found.Add((m.Id, o.Id, 4, $"warning spawn: mission {m.Id} objective {o.Id}: the spawn places nothing (it needs one reserve: a \"reserve\" condition or a mission with one reserve, and a free place among its {NamedSlots})"));
                 if (!r.Unknown)
                     foreach (var t in r.Tests ?? [])
                         if (Never(t) is { } why)
@@ -235,7 +238,8 @@ public sealed partial class State
     /// <summary>Why no event can meet the condition, or null: no id is accepted, the lower bound is above the upper one, a named animal has no place (it needs a `special` other than 0, which
     /// the game never sends).</summary>
     string? Never(Test t) =>
-        t.Check == Check.Named ? double.IsInfinity(t.Min) ? "a named animal without a place" : null
+        t.Check == Check.Spawn ? null  // its point is no bound
+        : t.Check == Check.Named ? double.IsInfinity(t.Min) ? "a named animal without a place" : null
         : t.Check is not (Check.Clue or Check.NotAmmo or Check.NotState or Check.NotCoat) && t.Ids is { Count: 0 } ? Describe(t) + " accepts nothing"
         : t.Min > t.Max ? Describe(t) + ": the lower bound is above the upper one" : null;
 }

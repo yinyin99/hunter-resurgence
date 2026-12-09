@@ -14,7 +14,7 @@ public sealed partial class State
     enum Check
     {
         Weapon, Ammo, NotAmmo, Permitted, OneShot, Organ, OrganOnly, OrganAvoid, Value, Distance, Weight, Score, Points, State, NotState, FirstState, Pose, Stand, Scope, NoScope, Reserve, Named, Species, Clue, Coat, NotCoat,
-        Beard, Spurs, Tusks, Place, Within, Each, SameShot, Different, EachSpecies
+        Beard, Spurs, Tusks, Place, Within, Each, SameShot, Different, EachSpecies, Spawn
     }
 
     /// <summary>One condition. `Min` and `Max` bound a number (an open bound is the next number up or down); `Ids` are the accepted ids (species, weapon, ammunition, sight,
@@ -25,10 +25,10 @@ public sealed partial class State
     /// not of one hunt: an animal's number is reused by the next hunt, so the same number in two hunts is two animals. `Place` is met when the player was in the place the game names `Place`.</summary>
     sealed record Test(Check Check, double Min = double.NegativeInfinity, double Max = double.PositiveInfinity, HashSet<long>? Ids = null, string? Place = null, bool Across = false, string? Basis = null, Dictionary<long, HashSet<long>>? When = null, long Count = 1)
     {
-        // `Named` and `EachSpecies` carry a point in `Min` and `Max` and a number in `Count`: these name them (`Min` is infinite for a named animal with no place)
+        // `Named`, `EachSpecies` and `Spawn` carry a point in `Min` and `Max` and a number in `Count`: these name them (`Min` is infinite for a named animal with no place)
         public double X => Min;
         public double Z => Max;
-        /// <summary>`Named`: the animals of the group the server places (1: one animal).</summary>
+        /// <summary>`Named` and `Spawn`: the animals of the group the server places (1: one animal).</summary>
         public long Herd => Count;
         /// <summary>`EachSpecies`: the metres around the point a footprint is found within.</summary>
         public long Radius => Count;
@@ -143,6 +143,7 @@ public sealed partial class State
             Check.Within or Check.Each or Check.SameShot or Check.Different => rule is not null && Sequenced(t, k, after, rule) >= t.Min,
             // a clue of footprints of each of the species, each within the radius of the point, in the mission (since `after`); the clue met now is one of them
             Check.EachSpecies => t.Ids!.Any(s => FootprintNear(k, s, t)) && t.Ids!.All(s => k.Steps(after, true).Any(st => FootprintNear(st.Kill, s, t))),
+            Check.Spawn => true,  // places animals (<see cref="PlaceNamedAnimals"/>), judges nothing
             _ => false,
         };
     }
@@ -1133,7 +1134,8 @@ public sealed partial class State
         if (placesNamedAnimals)
         {
             var named = all.Select(x => x.Objective.Rule.Tests?.FirstOrDefault(t => t.Check == Check.Named)).Where(t => t is not null).ToList();
-            yield return $"named animals placed (spawn_named_animals): {named.Count(t => t!.Ids is not null)} objectives in {namedPopulations.Count} populations, {named.Count(t => t!.Ids is null)} named-animal objectives keep the 1000 m guess or are never met";
+            var spawned = all.Count(x => x.Objective.Rule.Tests?.Any(t => t.Check == Check.Spawn) == true && NamedAnimalOf(x.Objective.Rule) is { } a && namedPopulations.ContainsKey(a));
+            yield return $"named animals placed (spawn_named_animals): {named.Count(t => t!.Ids is not null) + spawned} objectives in {namedPopulations.Count} populations, {named.Count(t => t!.Ids is null)} named-animal objectives keep the 1000 m guess or are never met";
         }
         yield return "objectives not understood, by mission:";
         foreach (var x in not.OrderBy(x => x.Mission))
