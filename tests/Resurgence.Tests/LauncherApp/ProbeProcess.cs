@@ -23,7 +23,16 @@ sealed class ProbeProcess : IDisposable
 
     public ProcessStartInfo Info(string extra = "") => new(Exe, "/c set /p x= & rem " + extra) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true };
 
-    public Process Start(string extra = "") => Process.Start(Info(extra))!;
+    /// <summary>Starts it and returns once it runs its commands: it prints a line first, so Windows has finished loading it (a process just created cannot have its modules read yet, and the launcher reads an old program's path from them).</summary>
+    public Process Start(string extra = "")
+    {
+        var info = Info(extra);
+        info.Arguments = "/c echo.& " + info.Arguments[3..];
+        info.RedirectStandardOutput = true;
+        var p = Process.Start(info)!;
+        p.StandardOutput.ReadLine();
+        return p;
+    }
 
     /// <summary>Takes the right to end it (and every other write) away from everybody but the handle <paramref name="p"/> already holds: a process Windows refuses to let the launcher end (OpenProcess for PROCESS_TERMINATE: access denied), as a game that runs elevated or is guarded by something. The test ends it through its own handle.
     /// <paramref name="everything"/>: no right at all is left (not even PROCESS_QUERY_LIMITED_INFORMATION): a process the launcher can neither read nor end, #1552.</summary>

@@ -92,19 +92,25 @@ static class Cleanup
         return [.. found];
     }
 
-    /// <summary>Deletes what <see cref="Folders"/> (<paramref name="recursive"/>) or <see cref="Logs"/> found, a path that is already gone counts as done. A folder of the logs is only ever deleted when empty. The messages of what could not be deleted.</summary>
+    /// <summary>Deletes what <see cref="Folders"/> (<paramref name="recursive"/>) or <see cref="Logs"/> found, a path that is already gone counts as done. A folder of the logs is only ever deleted when empty. The messages of what could not be deleted.
+    /// A refusal (access denied) is tried again every 50 ms for up to <see cref="RefusedFor"/>: the exe of a program <see cref="Stop"/> has just ended stays mapped (its image section) for some tens of ms after its process is signalled, and Windows gives no event for that release.</summary>
     public static string[] Delete(IEnumerable<string> paths, bool recursive)
     {
         var failed = new List<string>();
         foreach (var path in paths)
-            try
-            {
-                if (Directory.Exists(path)) Directory.Delete(path, recursive);
-                else File.Delete(path);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { failed.Add(e.Message); }
+            for (var waited = Stopwatch.StartNew(); ; Thread.Sleep(50))
+                try
+                {
+                    if (Directory.Exists(path)) Directory.Delete(path, recursive);
+                    else File.Delete(path);
+                    break;
+                }
+                catch (UnauthorizedAccessException) when (waited.Elapsed < RefusedFor) { }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { failed.Add(e.Message); break; }
         return [.. failed];
     }
+
+    static readonly TimeSpan RefusedFor = TimeSpan.FromSeconds(2);
 
     /// <summary>Velopack's uninstall step: what the old connection setup left (<see cref="LegacyCleanup.Remove"/>: the hosts block, the authority, the certificate's key and its folder), the link scheme and,
     /// when <paramref name="deleteData"/> says yes, <paramref name="dataDir"/> (<c>%APPDATA%\hunter-resurgence</c>; the question has a default of No and the hook is stopped after 30 seconds, so no answer keeps the data).

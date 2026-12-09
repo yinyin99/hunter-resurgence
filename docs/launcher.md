@@ -553,7 +553,7 @@ Press Play in Steam. The game's own files stay untouched: the launcher points th
 |---|---|---|
 
 | A running `play.exe` (next to a `settings.json`) or a `resurgence-launcher.exe` that is not this install | any process | Listed; Delete asks it to close and stops it if it does not within a few seconds. |
-| Old unpacked folders `launcher-win-x64` and `play-win-x64`, each with its exe still inside | Downloads, the desktop, the folder above a running old program's folder | Listed; Delete removes each with everything in it. |
+| Old unpacked folders `launcher-win-x64` and `play-win-x64`, each with its exe still inside | Downloads, the desktop, the folder above a running old program's folder | Listed; Delete removes each with everything in it. Windows keeps the exe of a program Delete has just stopped locked for a moment after it ended, so a delete refused with access denied is tried again for up to 2 seconds. |
 | Stray game logs: `*.netlog`, `cef.log`, an empty `icons` folder | the game's install folder itself, never inside the game's own `game` folder | Listed; Delete removes them. |
 
 What the player kit of older launchers left is not in this dialog: the launcher removes it by itself after a direct game session that connected ([Removing the old connection setup](#removing-the-old-connection-setup)).
