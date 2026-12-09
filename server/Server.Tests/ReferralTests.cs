@@ -434,10 +434,12 @@ public class ReferralTests : StateTestBase
          "extra_recruit_reward": {"gm": 7}, "extra_discord_reward": {"em": 3}}
         """;
 
+    int brought;
+
     /// <summary>`n` new accounts that enter the recruiter's code.</summary>
     long[] Bring(long recruiter, int n)
     {
-        var recruits = Enumerable.Range(0, n).Select(i => Account($"r{recruiter}x{i}")).ToArray();
+        var recruits = Enumerable.Range(0, n).Select(_ => Account($"recruit{brought++}")).ToArray();
         foreach (var r in recruits) Recruit(r, recruiter);
         return recruits;
     }
@@ -543,6 +545,92 @@ public class ReferralTests : StateTestBase
         Qualify(recruits[4]);  // a recruit counted after the reward was set pays at once
         Assert.Equal(gm + 28, Gm(a));
         Assert.Contains(state.ReferralReport(null), l => l.Contains("tier_extra 5 reached: reward paid"));
+    }
+
+    void LinkNow(long recruit)  // a recruit links Discord on the serving server (LinkedRoles.Link)
+    {
+        Link(recruit);
+        using var con = state.Store.Open(recruit);
+        con.Begin();
+        state.SettleReferralOf(con, recruit, linkedNow: true);
+        con.Commit();
+    }
+
+    [Fact]
+    public void ATierAddedAboveRecruitsAlreadyPaidAsExtrasPaysNothingAtOnceAndPayQualifiedListsNothingForThem()
+    {
+        const string Extra = ", \"extra_recruit_reward\": {\"gm\": 7}}";
+        Referral("{\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": {\"gm\": 100}}]" + Extra);
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 3)) Qualify(r);
+        Assert.Equal(gm + 114, Gm(a));  // the tier, and recruits 2 and 3 as extras
+
+        Referral("{\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": {\"gm\": 100}}, {\"recruits\": 3, \"reward\": {\"gm\": 1000}}]" + Extra);
+        Status(a);  // a check
+        Assert.Equal(gm + 114, Gm(a));  // the new tier is not paid for recruits already paid
+        Assert.Equal(["dry run: 0 to pay; add --apply to pay"], state.PayReferralMilestones(apply: false));  // and a position paid as an extra is not paid again as the tier
+        Assert.Equal(["paid 0"], state.PayReferralMilestones(apply: true));
+        Assert.Equal(gm + 114, Gm(a));
+    }
+
+    [Fact]
+    public void AnExtraRewardSetOnAStoreWithNoExtraRowsPaysNothingAtOnceAndPayQualifiedPaysTheRecruitsOnce()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}]}""");
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 3)) Qualify(r);
+        Sql("DELETE FROM referral_payouts WHERE kind IN ('tier_extra', 'discord_extra')");  // the store of a server before the extra rewards
+
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}], "extra_recruit_reward": {"gm": 7}}""");
+        Status(a);
+        Assert.Equal(gm + 100, Gm(a));
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Equal(3, dry.Count);
+        Assert.Contains("tier_extra 2: would pay 7 gm$", dry[0]);
+        Assert.Equal(gm + 100, Gm(a));
+        Assert.Equal("paid 2", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal(gm + 114, Gm(a));
+        Assert.Equal(["paid 0"], state.PayReferralMilestones(apply: true));
+    }
+
+    [Fact]
+    public void LoweringTheLastTierPaysTheExtraNothingAtOnceForRecruitsCountedBeforeAndPayQualifiedPaysThemOnce()
+    {
+        const string Extra = ", \"extra_recruit_reward\": {\"gm\": 7}}";
+        Referral("{\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": {\"gm\": 100}}, {\"recruits\": 5, \"reward\": {\"gm\": 500}}]" + Extra);
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 3)) Qualify(r);
+        Assert.Equal(gm + 100, Gm(a));
+
+        Referral("{\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": {\"gm\": 100}}]" + Extra);  // the last tier is now 1
+        Status(a);
+        Assert.Equal(gm + 100, Gm(a));
+        Assert.Equal("paid 2", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal(gm + 114, Gm(a));
+        Qualify(Bring(a, 1)[0]);  // the next recruit pays its extra at once
+        Assert.Equal(gm + 121, Gm(a));
+    }
+
+    [Fact]
+    public void AnExtraPaidAsATierIsNotPaidAgainWhenTheTierIsRemovedAndTheDiscordStepsFollowTheLinkThatReachesThem()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}, {"recruits": 3, "reward": {"gm": 300}}], "extra_recruit_reward": {"gm": 7}, "discord_milestones": [{"recruits": 1, "reward": {"em": 50}}], "extra_discord_reward": {"em": 3}}""");
+        var a = Account("alice");
+        var (gm, em) = (Gm(a), Em(a));
+        var recruits = Bring(a, 3);
+        foreach (var r in recruits) Qualify(r);
+        Assert.Equal(gm + 400, Gm(a));
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}], "extra_recruit_reward": {"gm": 7}, "discord_milestones": [{"recruits": 1, "reward": {"em": 50}}], "extra_discord_reward": {"em": 3}}""");
+        Status(a);
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Equal(2, dry.Count);  // position 2 was never paid; position 3 was paid as the removed tier
+        Assert.Contains("tier_extra 2: would pay 7 gm$", dry[0]);
+
+        foreach (var r in recruits) LinkNow(r);  // each new link is the step it reaches, the first the milestone and the others the extra
+        Assert.Equal(em + 56, Em(a));
     }
 
     [Fact]

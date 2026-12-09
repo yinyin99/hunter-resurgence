@@ -210,12 +210,16 @@ public sealed partial class State
          (long)con.Scalar("SELECT COUNT(*) FROM referrals r WHERE r.recruiter_id = ? AND r.paid_ts IS NOT NULL AND EXISTS (SELECT 1 FROM discord_links l WHERE l.account_id = r.recruit_id)", recruiter)!);
 
     /// <summary>Brings a recruiter's recruits up to date, inside the caller's transaction: an unpaid recruit who is banned is dropped; one who now has the hours and the score qualifies; a qualified one is paid (counted)
-    /// while fewer than `weekly_cap` were in the last 7 days; then each tier and Discord milestone the counts reach for the first time is written down and its reward, when one is set, paid. A milestone reached while its reward
-    /// is unset is written down unpaid and never paid by this: a reward set later is for the next ones, as is a milestone listed later that the recruiter had already passed (`admin referral pay-qualified` pays the reached ones).</summary>
-    void SettleReferrals(Db con, long recruiter)
+    /// while fewer than `weekly_cap` were in the last 7 days; then each tier and Discord milestone the counts reach is written down and its reward, when one is set, paid. Only a step above what the recruiter had **before this
+    /// check** is paid (the highest step on record or the count before the check, whichever is higher): a step the settings put within reach later (a reward set after the recruits were counted, a tier listed or an extra reward
+    /// started later, a last tier lowered or raised) is written down unpaid and left to `admin referral pay-qualified`, whose dry run the operator reads first. `linkedNow`: the recruit whose new Discord link this check follows
+    /// (he counts as not linked before it).</summary>
+    void SettleReferrals(Db con, long recruiter, long? linkedNow = null)
     {
         var cfg = referral;
         var now = (long)Clock();
+        var (countedBefore, linkedBefore) = ReferralCounts(con, recruiter);
+        if (linkedNow is { } fresh && con.Scalar("SELECT 1 FROM referrals WHERE recruit_id = ? AND recruiter_id = ? AND paid_ts IS NOT NULL", fresh, recruiter) is not null) linkedBefore--;
         var paidThisWeek = (long)con.Scalar("SELECT COUNT(*) FROM referrals WHERE recruiter_id = ? AND paid_ts > ?", recruiter, now - 7 * 86400)!;
         foreach (var r in con.Rows("SELECT recruit_id, score_at_entry, seconds_at_entry, qualified_ts FROM referrals WHERE recruiter_id = ? AND revoked = 0 AND paid_ts IS NULL ORDER BY COALESCE(qualified_ts, 1 << 62), recruit_id", recruiter))
         {
@@ -233,22 +237,28 @@ public sealed partial class State
         }
         if (IsBanned(con, recruiter)) return;  // a banned recruiter is paid nothing (his recruits are still brought up to date above)
         var (counted, linked) = ReferralCounts(con, recruiter);
-        var tops = new Dictionary<string, long>();
-        foreach (var (kind, recruits, reward) in ReachedSteps(cfg, counted, linked))
+        var before = new Dictionary<string, long> { ["tier"] = countedBefore, ["discord"] = linkedBefore };
+        var onRecord = new Dictionary<string, long>();
+        long OnRecord(string ladder)  // the highest number of the ladder on record, read once per ladder, before this check writes its rows
         {
-            if (!tops.TryGetValue(kind, out var top))
-                tops[kind] = top = (long)con.Scalar("SELECT COALESCE(MAX(recruits), 0) FROM referral_payouts WHERE recruiter_id = ? AND kind = ?", recruiter, kind)!;  // the steps up to it were reached before: only a higher one is reached by this check
-            var pay = reward is not null && recruits > top;
+            if (!onRecord.TryGetValue(ladder, out var top))
+                onRecord[ladder] = top = (long)con.Scalar("SELECT COALESCE(MAX(recruits), 0) FROM referral_payouts WHERE recruiter_id = ? AND kind IN (?, ?)", recruiter, ladder, ladder + "_extra")!;
+            return top;
+        }
+        foreach (var (kind, recruits, reward) in ReachedSteps(cfg, counted, linked, OnRecord))
+        {
+            var ladder = Ladder(kind);
+            var pay = reward is not null && recruits > Math.Max(before[ladder], OnRecord(ladder));
             if (con.Exec("INSERT OR IGNORE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, ?)", recruiter, kind, recruits, now, pay ? 1 : 0) > 0 && pay)
                 PayReferral(con.Sharing(recruiter), reward!);
         }
     }
 
     /// <summary>A recruit's hunterscore or hunt time changed (<see cref="HunterscoreIn"/>), or he linked Discord: his recruiter's recruits are brought up to date. Inside the caller's transaction.</summary>
-    internal void SettleReferralOf(Db con, long recruit)
+    internal void SettleReferralOf(Db con, long recruit, bool linkedNow = false)
     {
         if (LiveReferrals && con.Scalar("SELECT recruiter_id FROM referrals WHERE recruit_id = ? AND revoked = 0", recruit) is long recruiter)
-            SettleReferrals(con, recruiter);
+            SettleReferrals(con, recruiter, linkedNow ? recruit : null);
     }
 
     /// <summary>A restore or claim changed the account's hunterscore by what the backup held (<see cref="Restorer"/>): the same amount moves the score its entry counted from, so what the backup brought is not gained.</summary>
@@ -359,8 +369,8 @@ public sealed partial class State
         return (true, $"account {recruit}: the entry is dropped");
     }
 
-    /// <summary>`admin referral pay-qualified`: pays the tier and Discord milestone rewards that are set now to the recruiters who already reached them (while the reward was unset, or before the tier was listed), once each.
-    /// Without `apply` only says what it would pay.</summary>
+    /// <summary>`admin referral pay-qualified`: pays the tier, Discord milestone and extra rewards that are set now to the recruiters who already reached them (while the reward was unset, or before the step was listed), once each.
+    /// A position is paid once whichever step it is: a recruit's number already paid as a tier (or Discord milestone) is not paid again as an extra, and the reverse, so a tier listed above recruits already paid as extras lists nothing for them. Without `apply` only says what it would pay.</summary>
     public List<string> PayReferralMilestones(bool apply)
     {
         var cfg = referral;
@@ -374,9 +384,9 @@ public sealed partial class State
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             if (IsBanned(con, recruiter)) continue;  // a banned recruiter is paid nothing
             var (counted, linked) = ReferralCounts(con, recruiter);
-            foreach (var (kind, recruits, reward) in ReachedSteps(cfg, counted, linked).Where(s => s.Reward is not null))
+            foreach (var (kind, recruits, reward) in ReachedSteps(cfg, counted, linked, _ => 0).Where(s => s.Reward is not null))
             {
-                if (con.Scalar("SELECT paid FROM referral_payouts WHERE recruiter_id = ? AND kind = ? AND recruits = ?", recruiter, kind, recruits) is 1L) continue;
+                if (con.Scalar("SELECT 1 FROM referral_payouts WHERE recruiter_id = ? AND kind IN (?, ?) AND recruits = ? AND paid = 1", recruiter, Ladder(kind), Ladder(kind) + "_extra", recruits) is not null) continue;
                 lines.Add($"{recruiter} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruiter)}: {kind} {recruits}: {(apply ? "paid" : "would pay")} {DescribeReward(reward!)}");
                 if (!apply) continue;
                 con.Exec("INSERT OR REPLACE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, 1)", recruiter, kind, recruits, (long)Clock());
@@ -389,15 +399,19 @@ public sealed partial class State
     }
 
     /// <summary>What a recruiter's counts reach, as the rows of `referral_payouts`: each listed tier (`tier`) and Discord milestone (`discord`) the count has reached and, past the last one, each further recruit (`tier_extra`, `discord_extra`,
-    /// `recruits` the number it is) with the extra reward (null: none is set). An empty list has no extra: a list with no steps pays nothing past them.</summary>
-    static IEnumerable<(string Kind, long Recruits, Reward? Reward)> ReachedSteps(ReferralConfig cfg, long counted, long linked)
+    /// `recruits` the number it is) with the extra reward (null: none is set). An empty list has no extra: a list with no steps pays nothing past them. `rowsUpTo(ladder)`: the extra positions up to it already have a row (or are covered
+    /// by one of the ladder's other rows) and are left out, which keeps the work of a check constant as the count grows.</summary>
+    static IEnumerable<(string Kind, long Recruits, Reward? Reward)> ReachedSteps(ReferralConfig cfg, long counted, long linked, Func<string, long> rowsUpTo)
     {
         foreach (var (kind, steps, extra, n) in new[] { ("tier", cfg.Tiers, cfg.ExtraRecruitReward, counted), ("discord", cfg.DiscordMilestones, cfg.ExtraDiscordReward, linked) })
         {
             foreach (var step in steps.Where(t => t.Recruits <= n)) yield return (kind, step.Recruits, step.Reward);
-            for (var k = steps.Length > 0 ? steps[^1].Recruits + 1 : n + 1; k <= n; k++) yield return (kind + "_extra", k, extra);
+            for (var k = steps.Length > 0 ? Math.Max(steps[^1].Recruits, rowsUpTo(kind)) + 1 : n + 1; k <= n; k++) yield return (kind + "_extra", k, extra);
         }
     }
+
+    /// <summary>The ladder a `referral_payouts` kind belongs to: `tier` for `tier` and `tier_extra`, `discord` for the other two.</summary>
+    static string Ladder(string kind) => kind.Split('_')[0];
 
     /// <summary>How many further recruits the count has past the last step of the list (0 for an empty list).</summary>
     static long ExtraReached(ReferralTier[] steps, long n) => steps.Length > 0 ? Math.Max(0, n - steps[^1].Recruits) : 0;
