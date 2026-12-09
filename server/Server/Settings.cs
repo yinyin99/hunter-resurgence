@@ -94,6 +94,7 @@ public sealed class Settings
         cfg["mission_reward_bonus"] = ParseMissionRewardBonus(root["mission_reward_bonus"], DateTimeOffset.UtcNow.ToUnixTimeSeconds());  // the same for the rewards of missions (docs/server.md#mission-reward-bonus)
         cfg["store_sales"] = ParseStoreSales(root["store_sales"]);  // the store's sales (docs/server.md#store-sales), read again by State.LoadStoreSales and when the file changes
         cfg["referral"] = ParseReferral(root["referral"]);  // the referral codes' rules and rewards (docs/server.md#referrals), read again by State.LoadReferral and when the file changes
+        cfg["bug_bounty"] = ParseBugBounty(root["bug_bounty"]);  // the bug bounty's levels, repository, forum, closers and secret (docs/server.md#bug-bounty), read again by State.LoadBugBounty and when the file changes
         // a seasonal event (docs/server.md#seasonal-events): checked here, read again from cfg by Replay.LoadState
         cfg["event"] = SeasonalEvent.Parse(root["event"]) is null ? null : root["event"]!.DeepClone();
         cfg["event_community_divisor"] = root["event_community_divisor"] switch
@@ -269,6 +270,13 @@ public sealed class Settings
     public static JsonNode? ParseReferral(JsonNode? node)
     {
         ReferralConfig.Parse(node);
+        return node?.DeepClone();
+    }
+
+    /// <summary>`bug_bounty`: checked as <see cref="BugBountyConfig.Parse"/> does (InvalidDataException says what is wrong, never with the secret in it; the item ids are checked by <see cref="State.LoadBugBounty"/>); returns the setting as it is, absent: null.</summary>
+    public static JsonNode? ParseBugBounty(JsonNode? node)
+    {
+        BugBountyConfig.Parse(node);
         return node?.DeepClone();
     }
 

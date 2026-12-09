@@ -63,6 +63,12 @@ public sealed class LinkedRoles(State state, HttpClient http, string clientId, s
     /// <summary>Where the lines of the links, the pushes and the roles go: the server's error output.</summary>
     public Action<string> Log { get; set; } = line => Console.Error.WriteLine(line);
 
+    /// <summary>A call to Discord's API as the role bot (`Authorization: Bot`, the 429 retry of <see cref="Send"/>), for the bug bounty (BugBounty.cs): it reads a forum post and sets its tags. InvalidOperationException without the role bot;
+    /// HttpRequestException and TaskCanceledException for the network's sake.</summary>
+    public Task<(int Status, JsonObject? Body)> BotCall(HttpMethod method, string path, JsonObject? json = null) =>
+        bot is null ? throw new InvalidOperationException("the role bot is not set")
+            : Send(method, path, json is null ? null : new StringContent(json.ToJsonString(), Encoding.UTF8, "application/json"), bot.Token, "Bot");
+
     string RedirectUri => $"https://{webHost}/discord/callback";
 
     // ---- the keyed values: the server's secret key file (<db>.jwtkey) gives each purpose its own key, so a copy of the database holds nothing readable

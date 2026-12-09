@@ -209,6 +209,7 @@ public static class GameApi
             app.MapAuth(game);
             app.MapAccount(game);
             app.MapLinkedRoles(game);
+            app.MapBugBounty(game);
             app.MapHunters(game);
             app.MapCatalog(game);
             app.MapStats(game);
