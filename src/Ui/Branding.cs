@@ -23,6 +23,9 @@ public sealed class Branding
     /// <summary>External link by short key (news, support, ...); null when not configured.</summary>
     public string? Link(string key) => Get("link_" + key);
 
+    /// <summary>The release tag the Download page links the Setup of (setup_release, from SETUP_RELEASE); null: the latest release.</summary>
+    public string? SetupRelease => Get("setup_release");
+
     /// <summary>This branding with <paramref name="key"/> (link_backup, ...) set to <paramref name="value"/>, which wins over settings.json; an empty or missing value keeps the current one.</summary>
     public Branding With(string key, string? value) => string.IsNullOrEmpty(value) ? this : new(new Dictionary<string, string>(values) { [key] = value });
 }

@@ -16,10 +16,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning).AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-// LINK_SOURCE, LINK_DISCORD: set by the deploy (docs/deploy.md); each wins over its key in settings.json
+// LINK_SOURCE, LINK_DISCORD, SETUP_RELEASE: set by the deploy (docs/deploy.md); each wins over its key in settings.json (link_source, link_discord, setup_release)
 var config = builder.Configuration;
 var brand = Branding.Load(Path.Combine(builder.Environment.ContentRootPath, "settings.json"))
-    .With("link_source", config["LINK_SOURCE"]).With("link_discord", config["LINK_DISCORD"]);
+    .With("link_source", config["LINK_SOURCE"]).With("link_discord", config["LINK_DISCORD"]).With("setup_release", config["SETUP_RELEASE"]);
 builder.Services.AddUiLocalization(brand).AddZoneCascade();
 builder.Services.AddMockServices();
 // with SERVER_URL the pages of mock data and the bank are hidden, and the store buys from the server (HostMode.Live, docs/website.md#sign-in)
