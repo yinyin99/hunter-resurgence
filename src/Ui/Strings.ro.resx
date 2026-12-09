@@ -2233,5 +2233,5 @@
   <data name="DailyLinks.Note" xml:space="preserve"><value>Aceste linkuri sunt ale operatorului. Duc în afara acestui site.</value></data>
   <data name="DailyLinks.Visit" xml:space="preserve"><value>Vizitați</value></data>
   <data name="DailyLinks.Claimed" xml:space="preserve"><value>Revendicată</value></data>
-  <data name="DailyLinks.Back" xml:space="preserve"><value>Reveniți mâine ({0})</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Următoarea recompensă: {0}</value></data>
 </root>

@@ -1,6 +1,7 @@
 /* the first section of the page: 32px below it, 8px between its title and its line, 16px between the cards */
 section { margin-bottom: 32px; }
 h3 { margin: 0 0 8px; color: #fff; font-size: var(--fs-h3); line-height: 32px; font-weight: 400; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .note { margin: 0 0 16px; color: var(--text-2); line-height: 20px; }
 
 /* the cards wrap when the page is narrow, nothing is clipped; the button sits at the foot of every card, so a row of cards lines up */

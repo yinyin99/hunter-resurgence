@@ -2233,5 +2233,5 @@
   <data name="DailyLinks.Note" xml:space="preserve"><value>Bu bağlantılar işletmecinin kendisine aittir. Bu siteden dışarı götürür.</value></data>
   <data name="DailyLinks.Visit" xml:space="preserve"><value>Ziyaret et</value></data>
   <data name="DailyLinks.Claimed" xml:space="preserve"><value>Alındı</value></data>
-  <data name="DailyLinks.Back" xml:space="preserve"><value>Yarın tekrar gelin ({0})</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Sonraki ödül: {0}</value></data>
 </root>

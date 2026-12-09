@@ -2233,5 +2233,5 @@
   <data name="DailyLinks.Note" xml:space="preserve"><value>De här länkarna är operatörens egna. De leder bort från den här webbplatsen.</value></data>
   <data name="DailyLinks.Visit" xml:space="preserve"><value>Besök</value></data>
   <data name="DailyLinks.Claimed" xml:space="preserve"><value>Hämtad</value></data>
-  <data name="DailyLinks.Back" xml:space="preserve"><value>Kom tillbaka i morgon ({0})</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Nästa belöning: {0}</value></data>
 </root>

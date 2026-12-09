@@ -2233,5 +2233,5 @@
   <data name="DailyLinks.Note" xml:space="preserve"><value>Te povezave so operaterjeve. Vodijo z tega spletnega mesta.</value></data>
   <data name="DailyLinks.Visit" xml:space="preserve"><value>Obišči</value></data>
   <data name="DailyLinks.Claimed" xml:space="preserve"><value>Prevzeto</value></data>
-  <data name="DailyLinks.Back" xml:space="preserve"><value>Pridi jutri ({0})</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Naslednja nagrada: {0}</value></data>
 </root>

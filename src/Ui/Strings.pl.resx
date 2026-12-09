@@ -2233,5 +2233,5 @@
   <data name="DailyLinks.Note" xml:space="preserve"><value>Te linki należą do operatora. Prowadzą poza tę stronę.</value></data>
   <data name="DailyLinks.Visit" xml:space="preserve"><value>Odwiedź</value></data>
   <data name="DailyLinks.Claimed" xml:space="preserve"><value>Odebrano</value></data>
-  <data name="DailyLinks.Back" xml:space="preserve"><value>Wróć jutro ({0})</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Następna nagroda: {0}</value></data>
 </root>

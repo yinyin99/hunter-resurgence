@@ -44,7 +44,7 @@ public sealed class DailyRewardsTests : UiContext
     void Use(string? mock = null) => Services.AddSingleton<IDailyLinksService>(new MockDailyLinksService(mock));
 
     [Fact]
-    public void TheSectionHasOneCardPerLinkWithItsNameItsRewardAndOneButtonAndTheClaimedOneSaysWhenToComeBack()
+    public void TheSectionHasOneCardPerLinkWithItsNameItsRewardAndOneButtonAndTheClaimedOneSaysWhenTheNextRewardIs()
     {
         Use();
         var cut = Render<DailyRewards>();
@@ -61,8 +61,29 @@ public sealed class DailyRewardsTests : UiContext
         // one is claimed: a check mark and the reset, 00:00 UTC (the page is in UTC without a zone), its button still opens it
         Assert.Equal([true, false, false], cards.Select(c => c.ClassList.Contains("done")));
         Assert.Equal(T("DailyLinks.Claimed"), cards[0].QuerySelector(".ok")!.GetAttribute("aria-label"));
+        Assert.StartsWith(T("DailyLinks.Next", ""), cards[0].QuerySelector(".back")!.TextContent.Trim()[1..].Trim());
         Assert.Contains(" 00:00 UTC", cards[0].QuerySelector(".back")!.TextContent);
         Assert.Empty(cards[1].QuerySelectorAll(".back"));
+    }
+
+    [Fact]
+    public void EveryVisitLinkIsDescribedByItsCardsNameAndAClaimIsAnnouncedPolitely()
+    {
+        Use();
+        var cut = Render<DailyRewards>();
+
+        foreach (var card in cut.FindAll("li.card"))
+        {
+            var name = card.QuerySelector("p.name")!;
+            Assert.Equal(name.Id, card.QuerySelector("a.btn")!.GetAttribute("aria-describedby"));
+        }
+        Assert.Equal(["daily-name-profile", "daily-name-code", "daily-name-site"], cut.FindAll("li.card p.name").Select(n => n.Id));
+        var live = cut.Find("p[role=status]");
+        Assert.Equal(("polite", ""), (live.GetAttribute("aria-live"), live.TextContent));
+
+        cut.FindAll("li.card a.btn")[1].Click();
+
+        Assert.Equal($"Example code page: {T("DailyLinks.Claimed")}", cut.Find("p[role=status]").TextContent);
     }
 
     [Fact]

@@ -117,6 +117,20 @@ public class DailyLinksTests : StateTestBase
     }
 
     [Fact]
+    public void ACaseChangeOfAKeyInTheSettingIsNotANewLink()
+    {
+        Links("""[{"key": "Profile", "url": "https://example.com/profile", "label": "My profile", "reward": {"gm": 50}}]""");
+        var a = Account("alice");
+        var start = Gm(a);
+        state.ClaimDailyLink(a, "Profile");
+
+        Links("""[{"key": "profile", "url": "https://example.com/profile", "label": "My profile", "reward": {"gm": 50}}]""");
+        Assert.True((bool)Status(a)[0]!["claimed"]!);
+        state.ClaimDailyLink(a, "profile");
+        Assert.Equal((start + 50, 1L), (Gm(a), Rows(a)));
+    }
+
+    [Fact]
     public void AnUnknownKeyOrOneInAnotherCaseIsNothing()
     {
         Links(Two);

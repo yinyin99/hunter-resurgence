@@ -2233,5 +2233,5 @@
   <data name="DailyLinks.Note" xml:space="preserve"><value>Diese Links gehören dem Betreiber. Sie führen von dieser Seite weg.</value></data>
   <data name="DailyLinks.Visit" xml:space="preserve"><value>Besuchen</value></data>
   <data name="DailyLinks.Claimed" xml:space="preserve"><value>Abgeholt</value></data>
-  <data name="DailyLinks.Back" xml:space="preserve"><value>Kommen Sie morgen wieder ({0})</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Nächste Belohnung: {0}</value></data>
 </root>

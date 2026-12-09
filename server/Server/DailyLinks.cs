@@ -70,10 +70,10 @@ public sealed partial class State
     public JsonObject DailyLinksStatus(long account)
     {
         using var con = Con(account);
-        var claimed = con.Rows("SELECT link FROM daily_link_claims WHERE account_id = $a AND day = ?", Today()).Select(r => (string)r[0]).ToHashSet();
+        var claimed = con.Rows("SELECT link FROM daily_link_claims WHERE account_id = $a AND day = ?", Today()).Select(r => (string)r[0]).ToHashSet();  // recorded in lower case: a change of capitals in the setting is not another link
         return new JsonObject
         {
-            ["links"] = new JsonArray([.. dailyLinks.Select(l => (JsonNode?)new JsonObject { ["key"] = l.Key, ["label"] = l.Label, ["url"] = l.Url, ["reward"] = RewardJson(l.Reward), ["claimed"] = claimed.Contains(l.Key) })]),
+            ["links"] = new JsonArray([.. dailyLinks.Select(l => (JsonNode?)new JsonObject { ["key"] = l.Key, ["label"] = l.Label, ["url"] = l.Url, ["reward"] = RewardJson(l.Reward), ["claimed"] = claimed.Contains(l.Key.ToLowerInvariant()) })]),
             ["resetAt"] = ((long)Math.Floor(Clock() / 86400) + 1) * 86400,
         };
     }
@@ -84,7 +84,7 @@ public sealed partial class State
         if (dailyLinks.FirstOrDefault(l => l.Key == key) is not { } link) return null;
         using var con = Con(account);
         con.Begin();
-        if (con.Exec("INSERT OR IGNORE INTO daily_link_claims (account_id, link, day, ts) VALUES ($a, ?, ?, ?)", link.Key, Today(), (long)Clock()) > 0)
+        if (con.Exec("INSERT OR IGNORE INTO daily_link_claims (account_id, link, day, ts) VALUES ($a, ?, ?, ?)", link.Key.ToLowerInvariant(), Today(), (long)Clock()) > 0)
             PayReferral(con, link.Reward, DailyLinkSummary);
         con.Commit();
         return link.Url;
