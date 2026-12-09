@@ -2229,4 +2229,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>JUTALMAK</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Jutalmak</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Következő jutalom</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Napi jutalmak</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Ezek a linkek az üzemeltető saját linkjei. Elvezetnek erről az oldalról.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Megnyitás</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Átvéve</value></data>
+  <data name="DailyLinks.Back" xml:space="preserve"><value>Gyere vissza holnap ({0})</value></data>
 </root>

@@ -2229,4 +2229,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>BELØNNINGER</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Belønninger</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Næste belønning</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Daglige belønninger</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Disse links er operatørens egne. De fører væk fra dette websted.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Besøg</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Hentet</value></data>
+  <data name="DailyLinks.Back" xml:space="preserve"><value>Kom tilbage i morgen ({0})</value></data>
 </root>

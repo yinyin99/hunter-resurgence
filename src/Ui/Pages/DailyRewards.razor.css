@@ -1,0 +1,14 @@
+/* a section after the referral section: 32px above it, 8px between its title and its line, 16px between the cards */
+h3 { margin: 32px 0 8px; color: #fff; font-size: var(--fs-h3); line-height: 32px; font-weight: 400; }
+.note { margin: 0 0 16px; color: var(--text-2); line-height: 20px; }
+
+/* the cards wrap when the page is narrow, nothing is clipped; the button sits at the foot of every card, so a row of cards lines up */
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.card { box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 19px; border: 1px solid var(--line-2); }
+.card.done { padding-inline-start: 16px; border-inline-start: 3px solid var(--success); }
+.card p { margin: 0; line-height: 20px; }
+.name { color: #fff; font-size: var(--fs-h4); line-height: 24px; overflow-wrap: anywhere; }
+.reward { color: var(--text-1); }
+.back { color: var(--text-3); font-size: 13px; }
+.ok { color: var(--success); }
+.card .btn { align-self: flex-start; margin-top: auto; }

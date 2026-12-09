@@ -2229,4 +2229,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>RECOMPENSAS</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Recompensas</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Próxima recompensa</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Recompensas diarias</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Estos enlaces son del operador. Salen de este sitio.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Visitar</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Reclamada</value></data>
+  <data name="DailyLinks.Back" xml:space="preserve"><value>Vuelve mañana ({0})</value></data>
 </root>

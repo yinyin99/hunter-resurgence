@@ -2229,4 +2229,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>НАГРАДЫ</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Награды</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Следующая награда</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Ежедневные награды</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Эти ссылки принадлежат оператору. Они ведут за пределы сайта.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Перейти</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Получено</value></data>
+  <data name="DailyLinks.Back" xml:space="preserve"><value>Возвращайтесь завтра ({0})</value></data>
 </root>

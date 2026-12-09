@@ -57,6 +57,7 @@ static class LauncherServices
         services.AddSingleton<IDiscordInviteService>(new MockDiscordInviteService());
         services.AddSingleton<IDonateService>(sp => new MockDonateService(sp.GetRequiredService<ISessionService>(), mock));
         services.AddSingleton<IReferralService>(new MockReferralService(mock));
+        services.AddSingleton<IDailyLinksService>(new MockDailyLinksService(mock));
         services.AddSingleton<IRestoreOfferService>(new MockRestoreOfferService());
         // the feed's Discord frame for link_discord, as on the website (docs/website.md); without the link there is none
         var discord = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
@@ -102,6 +103,7 @@ static class LauncherServices
         services.AddSingleton<IDiscordInviteService>(sp => new ServerDiscordInviteService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDiscordInviteService>>()));
         services.AddSingleton<IDonateService>(sp => new ServerDonateService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDonateService>>()));
         services.AddSingleton<IReferralService>(sp => new ServerReferralService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerReferralService>>()));
+        services.AddSingleton<IDailyLinksService>(sp => new ServerDailyLinksService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDailyLinksService>>()));
         // the main page's online line: the server's public counts
         services.AddSingleton<IOnlineService>(sp => new ServerOnlineService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerOnlineService>>()));
         services.AddSingleton<IMaintenanceService>(sp => new ServerMaintenanceService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerMaintenanceService>>()));
