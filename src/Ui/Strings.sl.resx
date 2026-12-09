@@ -1461,7 +1461,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Vodnik za igralce: vsak korak in rešitve pogostih težav</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Prenesi zaganjalnik</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Korak {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>Ob prvem zagonu zaganjalnik pokaže pogovorno okno gumba Igraj v Steamu: izberite „Zapri Steam in nastavi“. Steam se sam znova zažene. Datoteke igre se nikoli ne spremenijo.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>Nič ni treba nastavljati: zaganjalnik sam poveže igro s strežnikom skupnosti. Ponudi, da prevzame gumb Igraj v Steamu, največ enkrat na dan, dokler ne sprejmete ali ne označite „Ne vprašaj več“: izberite „Zapri Steam in nastavi“ (Steam se sam znova zažene). Datoteke igre se nikoli ne spremenijo.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>V zaganjalniku pritisnite „Prijava s Steamom“ in se v brskalniku, ki se odpre, prijavite z računom Steam, s katerim igrate. Izberite lovišče in začetno točko ter pritisnite Zaženi igro. Prvič požarni zid Windows vpraša o igri: izberite Dovoli. Med igranjem pustite zaganjalnik odprt.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Odpravljanje težav</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Obnovitev varnostne kopije</value></data>
