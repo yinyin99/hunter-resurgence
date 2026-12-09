@@ -1,7 +1,7 @@
 namespace Resurgence.Services.Mocks;
 
 /// <summary>
-/// A fictional referral page kept per circuit (the website) or per run (the launcher). Development states: <c>referral:none</c> (no recruit yet), <c>referral:entered</c> (a code was entered already),
+/// A fictional referral page kept per circuit (the website) or per run (the launcher). Development states: <c>referral:none</c> (no recruit yet), <c>referral:entered</c> (a code was entered already), <c>referral:closed</c> (the window to enter a code is over),
 /// <c>referral:rewards</c> (every reward is set: gm$, em$ and items). Without a state the rewards are not set ("to be announced"), the recruits are at various progress and a code can be entered.
 /// The codes of <see cref="EnterAsync"/>: <c>ZZZZZZZZ</c> is unknown, <c>LOOPLOOP</c> a loop, <c>OLDOLD22</c> expired, <c>BANBAN22</c> banned, one's own code is refused; any other is accepted.
 /// </summary>
@@ -35,7 +35,7 @@ public sealed class MockReferralService(string? mock = null) : IReferralService
             new("Old_Bear", 2.25, 12, true, now - 9 * Day, false, set),
         ];
         var qualified = recruits.Count(r => r.Qualified);
-        var canEnter = entered is null;
+        var canEnter = entered is null && mock != "referral:closed";
         var discord = recruits.Count(r => r.DiscordLinked);
         return Task.FromResult<Referral?>(new(Own, $"https://example.com/join/{Own}", canEnter, canEnter ? now + 2 * Day : null, entered, recruiter, Qualification, recruits, qualified, qualified, Tiers(set, qualified),
             new(discord, [new(1, set ? new(1000, 100, null) : null, discord >= 1), new(3, set ? new(0, 250, [new(384, "20 GA Semi-Automatic Shotgun", 1)]) : null, discord >= 3)]), set ? Welcome : null));
