@@ -2229,4 +2229,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>Le serveur communautaire n’est pas encore prêt pour ce launcher : le jeu ne peut pas démarrer. Réessayez plus tard.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Cette copie du jeu n’est pas prise en charge : son fichier exécutable n’est pas celui que le launcher connaît. Vérifiez les fichiers du jeu dans Steam, puis relancez.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Le jeu n’a pas pu se connecter au serveur communautaire, alors que le serveur répond au launcher.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>RÉCOMPENSES</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Récompenses</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Prochaine récompense</value></data>
 </root>

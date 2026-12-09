@@ -1,6 +1,7 @@
 @inject IReferralService Service
+@inject HostMode Mode
 
-@* enters a friend's referral code (once, within the window the server gives): the result of the last entry, the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over *@
+@* enters a friend's referral code (once, within the window the server gives): the result of the last entry as a short list (the reward's gm$ and em$, each item given, each item paid in gm$ instead, one per line; on the page, not Compact, the items with their pictures), the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over; the page (not Compact) says the amounts only in the note about the reward and shows the items as pictures *@
 @if (done is not null)
 {
     <div class="ok" role="status">
@@ -9,7 +10,16 @@
         {
             <p>@L["Referral.Received"]</p>
             <ul class="received">
-                @foreach (var line in L.Received(got)) { <li>@line</li> }
+                @foreach (var (text, item) in L.Received(got))
+                {
+                    <li>
+                        @if (!Compact && item is { } id)
+                        {
+                            <a href="/store/item/@id"><AssetSlot Name="@Mode.ItemSlot(id)" Alt="" Width="56" Height="41" Class="pic" /><span>@text</span></a>
+                        }
+                        else { <span>@text</span> }
+                    </li>
+                }
             </ul>
         }
         else
@@ -30,7 +40,8 @@ else if (Data.CanEnter)
                 <button type="submit" class="btn btn-primary" disabled="@busy">@L["Referral.Enter"]</button>
             </div>
             @if (error is not null) { <p class="error" role="alert">@L[error]</p> }
-            <p class="note">@(Data.RecruitReward is { Any: true } ? L["Referral.EnterReward", L.Reward(Data.RecruitReward)] : Tba)</p>
+            <p class="note">@(Data.RecruitReward is { Any: true } ? L["Referral.EnterReward", Said(Data.RecruitReward)] : Tba)</p>
+            @if (!Compact && Data.RecruitReward?.Items is { Length: > 0 } items) { <ReferralItems Items="items" /> }
         </form>
     </details>
 }
@@ -58,6 +69,9 @@ else if (!Compact)
     ReferralEntered? done;
 
     /// <summary>No reward set yet: said in brackets, so it never reads as the reward itself.</summary>
+    /// <summary>A reward in words: with its items in the block; on the page (not Compact) the gm$ and em$ only, the pictures under it show the items (a reward of items alone has no amounts and keeps the full words).</summary>
+    string Said(ReferralReward r) => !Compact && Fmt.Cash(r) is { Length: > 0 } cash ? cash : L.Reward(r);
+
     string Tba => $"({L["Referral.Tba"]})";
 
     protected override void OnInitialized() => code = Prefill ?? "";

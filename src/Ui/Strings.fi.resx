@@ -2229,4 +2229,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>Yhteisöpalvelin ei ole vielä valmis tälle launcherille, joten peliä ei voi käynnistää. Yritä myöhemmin uudelleen.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Tätä pelin kopiota ei tueta: sen ohjelmatiedosto ei ole se, jonka launcher tuntee. Tarkista pelin tiedostot Steamissa ja käynnistä sitten uudelleen.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Peli ei voinut yhdistää yhteisöpalvelimeen, vaikka palvelin vastaa launcherille.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>PALKINNOT</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Palkinnot</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Seuraava palkinto</value></data>
 </root>

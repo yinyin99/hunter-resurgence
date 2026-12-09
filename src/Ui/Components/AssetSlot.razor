@@ -8,11 +8,11 @@
 }
 else if (src is not null)
 {
-    <img class="asset-slot has-image @Class" src="@src" style="width:@(Width)px;height:@(Height)px" width="@Width" height="@Height" loading="@(Eager ? null : "lazy")" decoding="async" alt="@(src == Name ? "" : Name)" />
+    <img class="asset-slot has-image @Class" src="@src" style="width:@(Width)px;height:@(Height)px" width="@Width" height="@Height" loading="@(Eager ? null : "lazy")" decoding="async" alt="@(src == Name ? "" : Alt ?? Name)" />
 }
 else
 {
-    <span class="asset-slot @Class" style="width:@(Width)px;height:@(Height)px" role="img" aria-label="@Name">@(Width < 80 ? "" : Name)</span>
+    <span class="asset-slot @Class" style="width:@(Width)px;height:@(Height)px" role="@(Alt == "" ? null : "img")" aria-label="@(Alt == "" ? null : Alt ?? Name)" aria-hidden="@(Alt == "" ? "true" : null)">@(Width < 80 ? "" : Name)</span>
 }
 
 @code {
@@ -21,6 +21,8 @@ else
     [Parameter] public int Width { get; set; } = 100;
     [Parameter] public int Height { get; set; } = 100;
     [Parameter] public string? Class { get; set; }
+    /// <summary>What the picture shows, as its text alternative, when the slot's name does not say it (an item's name for <c>item-&lt;id&gt;</c>); empty when the text beside the picture says it (the box is then hidden from screen readers).</summary>
+    [Parameter] public string? Alt { get; set; }
     /// <summary>A picture on screen at once (the bars' logos and icons, the feed's logo) is fetched with the page; every other slot waits until it is near the screen (#1290).</summary>
     [Parameter] public bool Eager { get; set; }
     /// <summary>Never read: the launcher's late list of pictures (<see cref="AssetImages.Replace"/>) changes it, which runs <c>OnParametersSet</c> again.</summary>

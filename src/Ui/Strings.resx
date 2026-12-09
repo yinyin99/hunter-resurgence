@@ -2229,4 +2229,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>The community server is not ready for this launcher yet, so the game cannot start. Try again later.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>This copy of the game is not supported: its program file is not the one the launcher knows. Verify the game's files in Steam, then start again.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>The game could not connect to the community server, although the server answers the launcher.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>REWARDS</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Rewards</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Next reward</value></data>
 </root>

@@ -32,6 +32,9 @@ public class LauncherGuardTests
     [InlineData("inventoryx", false)]
     [InlineData("referral", true)]                   // the player's own page; /join/<code> is the page's to send to the sign-in, with the code kept
     [InlineData("join/K7M2QX9P", false)]
+    [InlineData("rewards", true)]                    // the Rewards page, the menu entry's: signed in only
+    [InlineData("/Rewards?x=1", true)]
+    [InlineData("rewardsx", false)]
     [InlineData("competitions", true)]               // hidden from a signed-out visitor with its menu entry
     [InlineData("/Competitions/upcoming?x=1", true)]
     [InlineData("competitionsx", false)]
@@ -60,6 +63,7 @@ public class LauncherGuardTests
     [InlineData("bank/ems", true)]
     [InlineData("inventory", false)]                 // the server's: the owner's items, and the sale of those it buys back
     [InlineData("referral", false)]                  // the server's: the owner's code, recruits and levels
+    [InlineData("rewards", false)]
     [InlineData("missions", false)]                  // the server's: the owner's missions
     [InlineData("/Missions/group/3", false)]
     [InlineData("missions/daily", false)]            // the server's: the owner's streak

@@ -2229,4 +2229,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>Fellesskapsserveren er ikke klar for denne launcheren ennå, så spillet kan ikke starte. Prøv igjen senere.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Denne kopien av spillet støttes ikke: programfilen er ikke den launcheren kjenner. Bekreft spillfilene i Steam, og start på nytt.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Spillet kunne ikke koble til fellesskapsserveren, selv om serveren svarer launcheren.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>BELØNNINGER</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Belønninger</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Neste belønning</value></data>
 </root>

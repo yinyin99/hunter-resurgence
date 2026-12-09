@@ -1,0 +1,19 @@
+@page "/rewards"
+@page "/referral"
+@page "/join/{Code}"
+
+<PageTitle>@L["Rewards.Title"]</PageTitle>
+
+@* what a player earns outside hunting, one section each (so far the referral progress); /referral and /join/<code> (the invitation link) are this page too *@
+<div class="page-min">
+    <h2 class="page-title">@L["Rewards.Title"]</h2>
+    <ReferralProgress Code="@Code" FormFirst="@(Code is not null || Enter is not null)" />
+</div>
+
+@code {
+    /// <summary>The code of the invitation link, <c>/join/&lt;code&gt;</c>.</summary>
+    [Parameter] public string? Code { get; set; }
+
+    /// <summary><c>?enter</c>: the link of the Discord page's "Got a friend's code?" line; like the invitation link it puts the form first.</summary>
+    [SupplyParameterFromQuery(Name = "enter")] public string? Enter { get; set; }
+}

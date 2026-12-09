@@ -17,3 +17,6 @@ form { margin-top: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .received { margin: 0 0 8px; padding: 0; list-style: none; }
 .received li { line-height: 20px; }
+.received li + li { margin-top: 4px; }
+.received a { display: flex; align-items: center; gap: 8px; color: inherit; }
+.received ::deep .pic { flex: none; border-radius: var(--r-2); }

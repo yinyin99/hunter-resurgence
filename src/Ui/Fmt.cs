@@ -211,26 +211,25 @@ public static class Fmt
     /// <summary>A number as the server sent it (0, 6, 97.532): no fixed decimals.</summary>
     public static string Raw(double v) => v.ToString(English);
 
-    /// <summary>What a payment gave, one thing per line: the reward's own gm$ (the gm$ paid instead are not in it), its em$, each item given, and each item paid in gm$ instead with its own amount and the reason ("340 gm$ for the Item, because you already own it").</summary>
-    public static IEnumerable<string> Received(this IStringLocalizer l, ReferralReward r)
+    /// <summary>What a payment gave, one thing per line: the reward's own gm$ (the gm$ paid instead are not in it), its em$, each item given, and each item paid in gm$ instead with its own amount and the reason ("340 gm$ for the Item, because you already own it"); the item's id goes with the lines that name an item (the page shows its picture there).</summary>
+    public static IEnumerable<(string Text, int? Item)> Received(this IStringLocalizer l, ReferralReward r)
     {
         var own = r.Gm - (r.Instead ?? []).Sum(i => i.Gm);
-        if (own > 0) yield return Num(own, "#,##0") + " gm$";
-        if (r.Em > 0) yield return Num(r.Em, "#,##0") + " em$";
-        foreach (var i in r.Items ?? []) yield return $"{i.Count}× {i.Name}";
-        foreach (var i in r.Instead ?? []) yield return l["Referral.ReceivedInstead", Num(i.Gm, "#,##0"), i.Count > 1 ? $"{i.Count}× {i.Name}" : i.Name].Value;
+        if (own > 0) yield return (Num(own, "#,##0") + " gm$", null);
+        if (r.Em > 0) yield return (Num(r.Em, "#,##0") + " em$", null);
+        foreach (var i in r.Items ?? []) yield return ($"{i.Count}× {i.Name}", i.Id);
+        foreach (var i in r.Instead ?? []) yield return (l["Referral.ReceivedInstead", Num(i.Gm, "#,##0"), i.Count > 1 ? $"{i.Count}× {i.Name}" : i.Name].Value, i.Id);
     }
 
     /// <summary>A referral reward in words ("2,500 gm$, 250 em$, 1× Item"); "reward to be announced" while the operator has set none.</summary>
     public static string Reward(this IStringLocalizer l, ReferralReward? r)
     {
         if (r is not { Any: true }) return l["Referral.Tba"];
-        List<string> parts = [];
-        if (r.Gm > 0) parts.Add(Num(r.Gm, "#,##0") + " gm$");
-        if (r.Em > 0) parts.Add(Num(r.Em, "#,##0") + " em$");
-        parts.AddRange((r.Items ?? []).Select(i => $"{i.Count}× {i.Name}"));
-        return string.Join(", ", parts);
+        return string.Join(", ", new[] { Cash(r) }.Where(c => c.Length > 0).Concat((r.Items ?? []).Select(i => $"{i.Count}× {i.Name}")));
     }
+
+    /// <summary>The gm$ and em$ of a referral reward ("2,500 gm$, 250 em$"); empty when it gives neither.</summary>
+    public static string Cash(ReferralReward r) => string.Join(", ", new[] { r.Gm > 0 ? Num(r.Gm, "#,##0") + " gm$" : null, r.Em > 0 ? Num(r.Em, "#,##0") + " em$" : null }.OfType<string>());
 
     /// <summary>The CLDR plural category of a whole number in a language (the interface languages only): One, Two, Few, Many or Other, the suffix of a plural string of the catalogue.</summary>
     public static string Plural(string language, long n) => language switch

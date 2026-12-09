@@ -2229,4 +2229,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>Strežnik skupnosti še ni pripravljen za ta launcher, zato se igra ne more zagnati. Poskusite znova pozneje.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Ta kopija igre ni podprta: njena izvršljiva datoteka ni tista, ki jo launcher pozna. Preverite datoteke igre v Steamu in jo znova zaženite.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Igra se ni mogla povezati s strežnikom skupnosti, čeprav strežnik launcherju odgovarja.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>NAGRADE</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Nagrade</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Naslednja nagrada</value></data>
 </root>

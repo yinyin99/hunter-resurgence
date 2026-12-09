@@ -2,6 +2,7 @@ using Bunit;
 using Bunit.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Resurgence.Services;
 using Resurgence.Ui;
 using Resurgence.Ui.Shell;
 
@@ -9,6 +10,12 @@ namespace Resurgence.Tests.WebTests;
 
 public sealed class MenuBarTests : UiContext
 {
+    /// <summary>The server's threshold 0: the Donate entry is not offered.</summary>
+    sealed class Hidden : IDonateService
+    {
+        public Task<Donation?> GetAsync() => Task.FromResult<Donation?>(new(0, 0, []));
+    }
+
     IReadOnlyList<string> ActiveItems(string path, bool launcher)
     {
         Services.GetRequiredService<HostMode>().Launcher = launcher;
@@ -104,5 +111,48 @@ public sealed class MenuBarTests : UiContext
         Assert.Equal(5, cut.FindAll(".hunt-now li a").Count);
         Assert.Empty(cut.FindAll("a.hunt"));
         Assert.Equal(["/store", "/leaderboards", "/missions/daily"], cut.FindAll("a.store, a[href='/leaderboards'], a[href^='/missions']").Select(a => a.GetAttribute("href")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SignedInRewardsIsDirectlyLeftOfDonateAndRightOfHelp(bool launcher)
+    {
+        Services.GetRequiredService<HostMode>().Launcher = launcher;
+        var items = Render<MenuBar>(p => p.Add(m => m.SignedIn, true)).FindAll("ul.items a, ul.items .locked .item").Select(a => a.GetAttribute("href") ?? "locked").ToList();
+
+        Assert.Equal(["/help", "/rewards", "/donate"], items.Skip(items.IndexOf("/help")));
+    }
+
+    [Fact]
+    public void RewardsTakesDonatesPlaceWhenDonateIsHidden()
+    {
+        Services.AddSingleton<IDonateService>(new Hidden());
+        var items = Render<MenuBar>(p => p.Add(m => m.SignedIn, true)).FindAll("ul.items a").Select(a => a.GetAttribute("href")).ToList();
+
+        Assert.Equal(["/help", "/rewards"], items.Skip(items.IndexOf("/help")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SignedOutThereIsNoRewardsEntry(bool launcher)
+    {
+        Services.GetRequiredService<HostMode>().Launcher = launcher;
+        Assert.Empty(Render<MenuBar>().FindAll("a[href='/rewards']"));
+    }
+
+    [Theory]
+    [InlineData("/referral")]
+    [InlineData("/join/ABCD2345")]
+    public void TheRewardsItemIsMarkedOnTheOtherAddressesOfItsPage(string path)
+    {
+        Assert.Equal([Services.GetRequiredService<IStringLocalizer<Strings>>()["Menu.Rewards"].Value], ActiveItems(path, false));
+    }
+
+    [Fact]
+    public void TheRewardsItemIsMarkedOnItsPage()
+    {
+        Assert.Equal([Services.GetRequiredService<IStringLocalizer<Strings>>()["Menu.Rewards"].Value], ActiveItems("/rewards", false));
     }
 }

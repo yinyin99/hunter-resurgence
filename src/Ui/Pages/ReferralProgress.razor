@@ -1,15 +1,10 @@
-@page "/referral"
-@page "/join/{Code}"
 @inject IReferralService Service
 @inject ISessionService Sessions
 @inject NavigationManager Nav
 
-<PageTitle>@L["Referral.Title"]</PageTitle>
-
-@* /referral: three summary cards (the player's code and invitation link, the qualified recruits, the Discord links), the form for a friend's code, the recruits' progress and the reward levels as ladders.
-   /join/<code> is the invitation link: signed in it is this page with the code filled in, signed out it goes to the sign-in (the server brings the player back to this address) *@
-<div class="page-min">
-    <h2 class="page-title">@L["Referral.Title"]</h2>
+@* the referral section of the Rewards page (/rewards, /referral, /join/<code>): three summary cards (the player's code and invitation link, the qualified recruits, the Discord links), the reward levels as ladders (what a player recruits for comes first), the form for a friend's code and the recruits' progress; the form comes before the ladders for a player who came to enter a code (FormFirst).
+   Code is the invitation link's: signed in the form is filled in with it, signed out the visitor goes to the sign-in (the server brings the player back to /join/<code>) *@
+<div>
     @if (!loaded) { }
     else if (signedOut)
     {
@@ -27,6 +22,8 @@
         var nextMilestone = data.Discord.Milestones.FirstOrDefault(t => !t.Reached);
         var tierNote = nextTier is not null ? L["Referral.NextAt", nextTier.Recruits].Value : data.Tiers.Length > 0 ? L["Referral.TierAll"].Value : null;
         var discordNote = nextMilestone is not null ? L["Referral.NextAt", nextMilestone.Recruits].Value : data.Discord.Milestones.Length > 0 ? L["Referral.DiscordAll"].Value : null;
+        <section aria-labelledby="referral-title">
+        <h3 id="referral-title">@L["Referral.Title"]</h3>
         <div class="cards">
             <section class="panel card share">
                 <ReferralCopy Id="referral-code" Label="@L["Referral.Code"].Value" Value="@data.Code" />
@@ -47,10 +44,23 @@
             </section>
         </div>
 
-        @if (Code is not null && !data.CanEnter) { <p class="note" role="status">@L["Referral.JoinClosed", Code]</p> }
-        <section class="enter-box"><ReferralEnter Data="data" Prefill="@Code" Entered="Reload" /></section>
+        @if (FormFirst) { @Join() }
 
-        <h3>@L["Referral.Recruits"]</h3>
+        @if (data.Tiers.Length > 0)
+        {
+            <h4>@L["Referral.Rewards"]</h4>
+            <ReferralLadder Tiers="data.Tiers" Head="@L["Referral.TierHead"]" Extra="data.ExtraRecruit?.Reward" ExtraKey="Referral.ExtraTier" />
+        }
+
+        @if (data.Discord.Milestones.Length > 0)
+        {
+            <h4>@L["Referral.Discord"]</h4>
+            <ReferralLadder Tiers="data.Discord.Milestones" Head="@L["Referral.DiscordHead"]" Extra="data.Discord.Extra?.Reward" ExtraKey="Referral.ExtraDiscord" />
+        }
+
+        @if (!FormFirst) { @Join() }
+
+        <h4>@L["Referral.Recruits"]</h4>
         <p class="note">@L["Referral.Qualification", Fmt.Num(data.Qualification.Hours, "0.##"), data.Qualification.Score]</p>
         @if (data.Recruits.Length == 0)
         {
@@ -64,22 +74,11 @@
             }
             @if (data.Recruits.Any(r => r.Qualified))
             {
-                <h4>@L["Referral.Qualified"] <span class="count">@data.Recruits.Count(r => r.Qualified)</span></h4>
+                <h5>@L["Referral.Qualified"] <span class="count">@data.Recruits.Count(r => r.Qualified)</span></h5>
                 @Recruits(data.Recruits.Where(r => r.Qualified))
             }
         }
-
-        @if (data.Tiers.Length > 0)
-        {
-            <h3>@L["Referral.Rewards"]</h3>
-            @Ladder(data.Tiers, L["Referral.TierHead"], data.ExtraRecruit?.Reward, "Referral.ExtraTier")
-        }
-
-        @if (data.Discord.Milestones.Length > 0)
-        {
-            <h3>@L["Referral.Discord"]</h3>
-            @Ladder(data.Discord.Milestones, L["Referral.DiscordHead"], data.Discord.Extra?.Reward, "Referral.ExtraDiscord")
-        }
+        </section>
     }
 </div>
 
@@ -90,6 +89,8 @@
     [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
     /// <summary>The code of the invitation link, <c>/join/&lt;code&gt;</c>.</summary>
     [Parameter] public string? Code { get; set; }
+    /// <summary>The page was opened to enter a code (the invitation link, the Discord page's line): the form comes before the ladders.</summary>
+    [Parameter] public bool FormFirst { get; set; }
 
     Referral? data;
     bool loaded, signedOut;
@@ -113,6 +114,12 @@
     }
 
     async Task Reload() => data = await Service.GetAsync() ?? data;
+
+    /// <summary>The form for a friend's code (and the note that an invitation link's code cannot be used any more).</summary>
+    RenderFragment Join() => @<div class="join">
+            @if (Code is not null && !data!.CanEnter) { <p class="note" role="status">@L["Referral.JoinClosed", Code]</p> }
+            <section class="enter-box"><ReferralEnter Data="data!" Prefill="@Code" Entered="Reload" /></section>
+        </div>;
 
     /// <summary>The recruits as compact rows: who, one bar for the two goals (their mean: a recruit qualifies when both are met) and the two numbers under it.</summary>
     RenderFragment Recruits(IEnumerable<ReferralRecruit> recruits) => @<ol class="recruits">
@@ -143,23 +150,4 @@
             </li>
         }
     </ol>;
-
-    /// <summary>Reward levels as a ladder: one step per level (reached ticked, the next one marked), the reward under it; (reward to be announced) while none is set. Under the last step, the reward of each further recruit when one is set.</summary>
-    RenderFragment Ladder(ReferralTier[] tiers, string head, ReferralReward? extra, string extraKey) => @<div class="ladder-box">
-            <p class="note">@head</p>
-            <ol class="ladder">
-                @foreach (var t in tiers)
-                {
-                    <li class="@(t.Reached ? "reached" : t == tiers.First(x => !x.Reached) ? "next" : null)">
-                        <span class="step"><b>@t.Recruits</b>
-                            @if (t.Reached) { <span class="ok" role="img" aria-label="@L["Referral.Reached"]">✓</span> }
-                            else if (t == tiers.First(x => !x.Reached)) { <span class="tag">@L["Referral.Next"]</span> }
-                        </span>
-                        @if (t.Reward is { Any: true }) { <span class="reward">@L.Reward(t.Reward)</span> }
-                        else { <span class="reward tba">(@L["Referral.Tba"])</span> }
-                    </li>
-                }
-            </ol>
-            @if (extra is { Any: true }) { <p class="note extra">@L[extraKey, L.Reward(extra)]</p> }
-        </div>;
 }

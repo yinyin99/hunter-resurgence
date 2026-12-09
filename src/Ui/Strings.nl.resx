@@ -2229,4 +2229,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>De communityserver is nog niet klaar voor deze launcher, dus het spel kan niet starten. Probeer het later opnieuw.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Deze kopie van het spel wordt niet ondersteund: het programmabestand is niet het bestand dat de launcher kent. Controleer de spelbestanden in Steam en start opnieuw.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Het spel kon niet verbinden met de communityserver, hoewel de server de launcher antwoordt.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>BELONINGEN</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Beloningen</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Volgende beloning</value></data>
 </root>
