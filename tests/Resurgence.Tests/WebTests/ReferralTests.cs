@@ -8,6 +8,7 @@ using Resurgence.Services.Mocks;
 using Resurgence.Ui;
 using Resurgence.Ui.Components;
 using Resurgence.Ui.Pages;
+using Resurgence.Ui.Pages.SignIn;
 using Resurgence.Ui.Shell;
 
 namespace Resurgence.Tests.WebTests;
@@ -16,11 +17,11 @@ namespace Resurgence.Tests.WebTests;
 public sealed class ReferralTests : UiContext
 {
     /// <summary>The mock's page, with <paramref name="enter"/> as the answer to every code.</summary>
-    sealed class Fixed(Referral page, Result<ReferralEntered>? enter = null) : IReferralService
+    sealed class Fixed(Referral? page, Result<ReferralEntered>? enter = null) : IReferralService
     {
         public List<string> Entered { get; } = [];
 
-        public Task<Referral?> GetAsync() => Task.FromResult<Referral?>(page);
+        public Task<Referral?> GetAsync() => Task.FromResult(page);
 
         public Task<Result<ReferralEntered>> EnterAsync(string code)
         {
@@ -548,6 +549,66 @@ public sealed class ReferralTests : UiContext
         Services.AddSingleton<IReferralService>(new Fixed(done));
         Shell();
         Assert.Empty(Render<ReferralBlock>().FindAll("a.next"));
+    }
+
+    // ---- the page after linking Discord (#1559)
+
+    IRenderedComponent<DiscordLink> LinkPage(string result = "linked")
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/signin/discord?result=" + result);
+        return Render<DiscordLink>();
+    }
+
+    [Theory]
+    [InlineData("linked")]
+    [InlineData("rewarded")]
+    public void AfterLinkingAPlayerWhoCanStillEnterACodeGetsOneLinkToTheRewardsPage(string result)
+    {
+        Use();
+        var cut = LinkPage(result);
+
+        var link = cut.Find("p.code a");
+        Assert.Equal(("/rewards", T("Referral.EnterTitle")), (link.GetAttribute("href"), link.TextContent));
+        Assert.Empty(cut.FindAll("form"));
+    }
+
+    [Theory]
+    [InlineData("referral:entered")]  // a code was entered before
+    [InlineData("referral:closed")]   // the window is over
+    public void WhenNoCodeCanBeEnteredThePageIsAsBefore(string mock)
+    {
+        Use(mock);
+
+        Assert.Empty(LinkPage().FindAll(".code"));
+    }
+
+    [Fact]
+    public void WhenTheReferralPageCannotBeReadThePageIsAsBefore()
+    {
+        Services.AddSingleton<IReferralService>(new Fixed(null));
+        var cut = LinkPage();
+
+        Assert.Empty(cut.FindAll(".code"));
+        Assert.Equal(T("DiscordLink.Linked"), cut.Find("h1").TextContent);
+    }
+
+    [Fact]
+    public void OnlyALinkedResultOffersTheLink()
+    {
+        Use();
+
+        Assert.Empty(LinkPage("taken").FindAll(".code"));
+    }
+
+    [Fact]
+    public async Task SignedOutTheLinkPageIsAsBefore()
+    {
+        Use();
+        await Services.GetRequiredService<ISessionService>().SignOutAsync();
+        var cut = LinkPage();
+
+        Assert.Empty(cut.FindAll(".code"));
+        Assert.Equal(T("DiscordLink.Linked"), cut.Find("h1").TextContent);
     }
 
     // ---- the invitation link
