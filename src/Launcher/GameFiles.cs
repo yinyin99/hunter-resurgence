@@ -70,10 +70,19 @@ public static class GameFiles
     public static bool ClientRunning(string? clientExe)
     {
         if (string.IsNullOrEmpty(clientExe)) return false;
-        var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
+        var all = Named(clientExe);
         foreach (var p in all) p.Dispose();
         return all.Length > 0;
     }
+
+    /// <summary>The processes named like the client exe (without extension), without the ones that have ended: Windows still lists a process for a moment after it has ended (<see cref="GameProcess.Ended"/>). The caller disposes them.</summary>
+    internal static Process[] Named(string clientExe) =>
+        [.. Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe)).Where(p =>
+        {
+            if (!GameProcess.Ended(p.Id)) return true;
+            p.Dispose();
+            return false;
+        })];
 
     /// <summary>
     /// #1551, #1552: the one answer to "does the game's running refuse this?" for Play, Game settings → Save, the file check and the cache clearing (the other readers of <see cref="ClientRunning"/> only ask whether it runs).
@@ -122,7 +131,7 @@ public static class GameFiles
     public static IReadOnlyList<ClientProcess> ClientProcesses(string? clientExe)
     {
         if (string.IsNullOrEmpty(clientExe)) return [];
-        var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
+        var all = Named(clientExe);
         try { return [.. all.Select(p => new ClientProcess(p.Id, p.MainWindowHandle, StartTime(p)))]; }
         finally { foreach (var p in all) p.Dispose(); }
     }
