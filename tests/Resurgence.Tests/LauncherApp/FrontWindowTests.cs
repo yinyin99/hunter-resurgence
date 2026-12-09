@@ -19,7 +19,7 @@ public sealed class FrontWindowTests
     public async Task AnOwnerlessQuestionOfTheThreadIsBroughtToTheFront()
     {
         var caption = "front-window-test-" + Guid.NewGuid().ToString("N");
-        var started = new TaskCompletionSource<uint>();
+        var started = new TaskCompletionSource<uint>(TaskCreationOptions.RunContinuationsAsynchronously); // else the rest of the test can run on the asking thread, inside SetResult, before it shows its window
         var asking = Task.Factory.StartNew(() =>
         {
             started.SetResult(FrontWindow.CurrentThread);
