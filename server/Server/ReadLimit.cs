@@ -6,8 +6,8 @@ public sealed partial class State
 {
     public const int ReadsPerMinute = 120, PicturesPerMinute = 600, SearchesPerHour = 30, RenamesPerHour = 60;
 
-    /// <summary>Called with the account when it keeps hitting a cap (at most once an hour per account): the server alerts the review channel.</summary>
-    public Action<long>? ReadAlert { get; set; }
+    /// <summary>Called with the account and the cap it hit (like `60 renames an hour`) when it keeps hitting caps (at most once an hour per account, whichever cap): the server alerts the review channel.</summary>
+    public Action<long, string>? ReadAlert { get; set; }
 
     // ponytail: in memory, so a restart forgets the counts; one queue of times per account and cap, pruned as it is read
     enum Cap { Read, Picture, Search, Rename, Shot }
@@ -16,16 +16,16 @@ public sealed partial class State
 
     /// <summary>Count one profile or hunt read of the account: false, nothing counted, past <see cref="ReadsPerMinute"/> in the last minute
     /// (the route answers 429 `rate_limited`, or the game's empty reply).</summary>
-    public bool ReadAllowed(long account) => Take(account, Cap.Read, ReadsPerMinute, 60) || Refused(account);
+    public bool ReadAllowed(long account) => Take(account, Cap.Read, ReadsPerMinute, 60) || Refused(account, $"{ReadsPerMinute} profile or hunt reads a minute");
 
     /// <summary>Count one read of another player's picture: false, nothing counted, past <see cref="PicturesPerMinute"/> in the last minute.</summary>
-    public bool PictureAllowed(long account) => Take(account, Cap.Picture, PicturesPerMinute, 60) || Refused(account);
+    public bool PictureAllowed(long account) => Take(account, Cap.Picture, PicturesPerMinute, 60) || Refused(account, $"{PicturesPerMinute} pictures a minute");
 
     /// <summary>Count one friend search of the account: false, nothing counted, past <see cref="SearchesPerHour"/> in the last hour.</summary>
-    public bool SearchAllowed(long account) => Take(account, Cap.Search, SearchesPerHour, 3600) || Refused(account);
+    public bool SearchAllowed(long account) => Take(account, Cap.Search, SearchesPerHour, 3600) || Refused(account, $"{SearchesPerHour} friend searches an hour");
 
     /// <summary>Count one rename or check of a name of the account (`POST /account/rename`, #1268; the page checks as the player types): false, nothing counted, past <see cref="RenamesPerHour"/> in the last hour. A probe of names is what it stops.</summary>
-    public bool RenameAllowed(long account) => Take(account, Cap.Rename, RenamesPerHour, 3600) || Refused(account);
+    public bool RenameAllowed(long account) => Take(account, Cap.Rename, RenamesPerHour, 3600) || Refused(account, $"{RenamesPerHour} renames an hour");
 
     /// <summary>Whether <see cref="Take"/> would count one more now; nothing is counted.</summary>
     bool Room(long account, Cap cap, int max, double seconds)
@@ -53,8 +53,8 @@ public sealed partial class State
         }
     }
 
-    /// <summary>A refusal: raises <see cref="ReadAlert"/> for the account at most once an hour; always false.</summary>
-    bool Refused(long account)
+    /// <summary>A refusal: raises <see cref="ReadAlert"/> for the account and the cap's `limit` at most once an hour; always false.</summary>
+    bool Refused(long account, string limit)
     {
         lock (readTimes)
         {
@@ -62,7 +62,7 @@ public sealed partial class State
             if (readAlerted.TryGetValue(account, out var at) && now - at < 3600) return false;
             readAlerted[account] = now;
         }
-        ReadAlert?.Invoke(account);
+        ReadAlert?.Invoke(account, limit);
         return false;
     }
 }
