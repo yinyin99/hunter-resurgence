@@ -1568,7 +1568,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Seus dados</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>O que este servidor guarda sobre você e como se livrar disso.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>O que é guardado</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Seu id da Steam, o número que a Steam fornece quando você entra. Nada mais do seu perfil da Steam é guardado.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Seu id da Steam, o número que a Steam fornece quando você entra. Nada mais do seu perfil da Steam é guardado. Seu nome na Steam é lido uma única vez, apenas para sugerir um nome quando você escolhe o seu, e não é guardado.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Seu nome de usuário, o nome que os outros caçadores veem.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Os dados de jogo da sua conta: inventário, carteira, habilidades, estatísticas, conquistas, troféus, caçadas, abates e as fotos que você tira no jogo.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Cada zip de backup que você envia, sem alterações: guardado para um operador conferir e, depois de restaurado, para que o operador possa redefinir sua conta e restaurá-la de novo. Um zip contém o que a ferramenta de backup salvou da sua conta.</value></data>

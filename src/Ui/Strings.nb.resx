@@ -1568,7 +1568,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Dine data</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Hva denne serveren lagrer om deg, og hvordan du kan bli kvitt det.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Hva som lagres</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Steam-ID-en din, nummeret Steam gir når du logger inn. Ingenting annet fra Steam-profilen din lagres.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Steam-ID-en din, nummeret Steam gir når du logger inn. Ingenting annet fra Steam-profilen din lagres. Steam-navnet ditt leses bare én gang, kun for å foreslå et navn når du velger ditt eget, og lagres ikke.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Handlen din, navnet andre jegere ser.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Spilldataene på kontoen din: inventar, lommebok, ferdigheter, statistikk, prestasjoner, troféer, jakter, fellinger og bildene du tar i spillet.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Hver zip-fil med sikkerhetskopi du laster opp, uendret: lagres slik at en operatør kan sjekke den, og også etter at den er gjenopprettet, slik at operatøren kan tilbakestille kontoen din og gjenopprette den på nytt. En zip-fil inneholder det sikkerhetskopiverktøyet lagret fra kontoen din.</value></data>

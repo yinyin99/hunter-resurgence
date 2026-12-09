@@ -322,6 +322,32 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
     static string Persona(string name) => new JsonObject { ["response"] = new JsonObject { ["players"] = new JsonArray(new JsonObject { ["personaname"] = name }) } }.ToJsonString();
 
     [Theory]
+    [InlineData("down")]
+    [InlineData("refused")]
+    [InlineData("slow")]
+    [InlineData("not json")]
+    public async Task TestASteamThatDoesNotAnswerForThePersonaStillReachesTheNameStepWithNoSuggestion(string how)
+    {
+        var gate = new TaskCompletionSource();
+        var steamApi = new FakeSteamApi();
+        if (how == "down") steamApi.Down = true;
+        else if (how == "refused") steamApi.Status = System.Net.HttpStatusCode.Forbidden;
+        else if (how == "slow") steamApi.Gate = gate.Task;
+        else steamApi.Body = "not json";
+        var cfg = (JsonObject)Cfg.DeepClone();
+        (cfg["steam_web_api_key"], cfg["steam_app_id"]) = ("a-secret-key", "12345");
+        await StartAsync(false, cfg, new HttpClient(steamApi));
+
+        var begun = await Begin("web.test");
+        var back = await Return("web.test", begun, "99999999999999994");
+
+        Assert.Equal("/signin/handle", Location(back));
+        var step = JsonNode.Parse((await Pending("web.test", begun.Login)).Body)!;
+        Assert.Equal(("handle", ""), ((string)step["step"]!, (string)step["handle"]!));
+        gate.SetResult();
+    }
+
+    [Theory]
     [InlineData("Big Hunter", "Big_Hunter")]  // spaces become underscores
     [InlineData("Hunter_One", "")]  // an account has the name
     [InlineData("Ünïcode", "")]  // not a handle

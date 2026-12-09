@@ -34,6 +34,7 @@ public sealed class ServerSignInService(HttpClient http, ServerCookie cookie, IL
             request.Headers.Add("X-Requested-With", "XMLHttpRequest");
             request.Content = new FormUrlEncodedContent([KeyValuePair.Create("csrf", csrf), KeyValuePair.Create("old", old)]);
             using var response = await http.SendAsync(request);
+            if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests) return new("limit");
             if (!response.IsSuccessStatusCode) return new("unavailable");
             return (await response.Content.ReadFromJsonAsync<ArchiveFindJson>(new JsonSerializerOptions(JsonSerializerDefaults.Web)))?.ToFind() ?? new("unavailable");
         }

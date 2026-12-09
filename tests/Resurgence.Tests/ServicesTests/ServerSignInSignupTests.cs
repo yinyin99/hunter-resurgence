@@ -58,6 +58,7 @@ public class ServerSignInSignupTests
     [Theory]
     [InlineData(HttpStatusCode.OK, """{"found": false}""", "notfound")]
     [InlineData(HttpStatusCode.NotFound, """{"status": "expired"}""", "unavailable")]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"status": "limit"}""", "limit")]
     [InlineData(HttpStatusCode.OK, "not json", "unavailable")]
     public async Task AnOldNameThatIsNotThereOrASignInThatRanOutIsNotFound(HttpStatusCode status, string body, string expected) =>
         Assert.Equal(expected, (await SignIn(new Canned(status, body).Client()).FindAsync("tok1", "x")).Status);

@@ -168,6 +168,24 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestTheNameStepsLookupsAreLimitedPerSteamIdAndAnUnknownOldNameCostsOne()
+    {
+        var origin = ("Origin", "https://web.test");
+        var login = await NewLogin("99999999999999998");
+        for (var i = 0; i < Claims.LookupsPerDay; i++) Assert.Equal(200, (await Find(login, "old=nobody", extra: origin)).Status);
+        var sixth = await Find(login, "old=Alpha", extra: origin);
+        Assert.Equal(429, sixth.Status);
+        Assert.Equal("limit", (string)JsonNode.Parse(Body(sixth))!["status"]!);
+
+        await Post(login, "old=nobody&handle=Fresh");  // an unknown name posted with the form is a lookup too: refused for the day, not answered
+        var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+        Assert.Equal("limit", (string)shown["error"]!);
+        Assert.Null(state.Store.AccountBySteam("99999999999999998"));
+
+        Assert.Equal(200, (await Find(await NewLogin("99999999999999999"), "old=nobody", extra: origin)).Status);  // another Steam id has its own five
+    }
+
+    [Fact]
     public async Task TestASignUpSendsOneSignupAlertWithItsOutcome()
     {
         var fresh = await Post(await NewLogin("99999999999999993"), "handle=Newbie");

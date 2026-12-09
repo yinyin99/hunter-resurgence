@@ -1568,7 +1568,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Twoje dane</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Co ten serwer przechowuje o Tobie i jak się tego pozbyć.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Co jest przechowywane</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Twoje id Steam, czyli numer nadawany przez Steam przy logowaniu. Nic więcej z Twojego profilu Steam nie jest przechowywane.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Twoje id Steam, czyli numer nadawany przez Steam przy logowaniu. Nic więcej z Twojego profilu Steam nie jest przechowywane. Twoja nazwa w Steam jest odczytywana jednorazowo, tylko po to, by zaproponować nazwę przy jej wyborze, i nie jest przechowywana.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Twoja nazwa użytkownika, czyli nazwa widoczna dla innych myśliwych.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Dane z gry na Twoim koncie: ekwipunek, portfel, umiejętności, statystyki, osiągnięcia, trofea, polowania, zdobycze i zdjęcia robione w grze.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Każdy przesłany plik zip kopii, bez zmian: przechowywany do sprawdzenia przez operatora, a także po przywróceniu, aby operator mógł zresetować Twoje konto i przywrócić je ponownie. Zip zawiera to, co narzędzie do kopii zapasowej zapisało z Twojego konta.</value></data>

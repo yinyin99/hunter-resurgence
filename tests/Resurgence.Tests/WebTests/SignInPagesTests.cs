@@ -99,6 +99,18 @@ public sealed class SignInPagesTests : UiContext
         Assert.False(cut.Find("input[name=handle]").HasAttribute("disabled"));
     }
 
+    [Theory]
+    [InlineData("unknown", "Claim.Find.notfound")]
+    [InlineData("limit", "Claim.Find.limit")]
+    public void AnOldNameTheServerRefusedIsShownAsTheFindResultWithoutAskingAgain(string error, string text)
+    {
+        Use(new("handle", "tok-7", Offer: true, Handle: "Fresh", Old: "nobody", Error: error));
+        var cut = Render<Handle>();
+        Assert.Equal(T(text), cut.Find("#old-result").TextContent);
+        Assert.Equal("old-result", cut.Find("input[name=old]").GetAttribute("aria-describedby"));
+        Assert.Empty(used.Searched);
+    }
+
     [Fact]
     public void AFoundProfileWhoseNameIsTakenCannotBeUsedForItsName()
     {

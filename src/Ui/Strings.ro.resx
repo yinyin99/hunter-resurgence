@@ -1568,7 +1568,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Datele dvs.</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Ce păstrează acest server despre dvs. și cum puteți scăpa de aceste date.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Ce este stocat</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>ID-ul dvs. Steam, numărul pe care Steam îl atribuie la conectare. Nimic altceva din profilul dvs. Steam nu este păstrat.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>ID-ul dvs. Steam, numărul pe care Steam îl atribuie la conectare. Nimic altceva din profilul dvs. Steam nu este păstrat. Numele dvs. Steam este citit o singură dată, doar pentru a vă sugera un nume când îl alegeți pe al dvs., și nu este păstrat.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Pseudonimul dvs., numele pe care îl văd ceilalți vânători.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Datele de joc ale contului dvs.: inventar, portofel, abilități, statistici, realizări, trofee, vânători, doborâri și fotografiile pe care le faceți în joc.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Fiecare zip de backup pe care îl încărcați, nemodificat: păstrat pentru ca un operator să îl verifice, iar după restaurare, pentru ca operatorul să vă poată reseta contul și să îl restaureze din nou. Un zip conține ce a salvat instrumentul de backup din contul dvs.</value></data>

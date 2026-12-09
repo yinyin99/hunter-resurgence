@@ -461,7 +461,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         if (restore)  // the lookup is free here: there is no account yet, and each try is one POST of one sign-in
         {
             player = claims!.Peek(old);
-            if (player is null) error = "unknown";
+            if (player is null) error = claims.SpendFor(steamId) ? "unknown" : "limit";  // an unknown name costs a lookup: a form is no way to list the archive
             else if (handle == "")
             {
                 if (Handles.Problem(player.Handle) is null && !Held(player.Handle)) handle = player.Handle;
@@ -508,7 +508,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         return Finish(r, login, account);
     }
 
-    /// <summary>POST /auth/handle/find: the name page's "Find": the archived profile named `old` (form `csrf`, `old`) as `/account/archive` answers it, for a sign-in that has no account yet. No lookup is counted (each needs a Steam sign-in);
+    /// <summary>POST /auth/handle/find: the name page's "Find": the archived profile named `old` (form `csrf`, `old`) as `/account/archive` answers it, for a sign-in that has no account yet. Each try counts against the Steam id's `Claims.LookupsPerDay` of the UTC day (429 `{status: limit}` over it);
     /// `nameFree` is whether its name could be taken now. 404 without a sign-in that waits for its name, or without an archive.</summary>
     public Reply FindOld(Req r)
     {
@@ -517,6 +517,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         string F(string k) => form.TryGetValue(k, out var v) ? v[0] : "";
         if (Current(r) is not { Steam: not null, Account: null } login || claims is not { Enabled: true } || F("csrf") != login.Id)
             return Json(404, new JsonObject { ["status"] = "expired" });
+        if (!claims.SpendFor(login.Steam)) return Json(429, new JsonObject { ["status"] = "limit" });
         if (claims.Peek(F("old").Trim()) is not { } p) return Json(200, new JsonObject { ["found"] = false });
         return Json(200, new JsonObject
         {

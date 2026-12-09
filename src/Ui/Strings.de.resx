@@ -1568,7 +1568,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Ihre Daten</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Was dieser Server über Sie speichert und wie Sie es loswerden.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Was gespeichert wird</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Ihre Steam-ID, die Nummer, die Steam bei der Anmeldung vergibt. Sonst wird nichts aus Ihrem Steam-Profil gespeichert.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Ihre Steam-ID, die Nummer, die Steam bei der Anmeldung vergibt. Sonst wird nichts aus Ihrem Steam-Profil gespeichert. Ihr Steam-Name wird nur einmal gelesen, um Ihnen bei der Namenswahl einen Namen vorzuschlagen, und nicht gespeichert.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Ihr Handle, der Name, den andere Jäger sehen.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Die Spieldaten Ihres Kontos: Inventar, Kontostand, Fertigkeiten, Statistiken, Errungenschaften, Trophäen, Jagden, Abschüsse und die Fotos, die Sie im Spiel aufnehmen.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Jedes Backup-Zip, das Sie hochladen, unverändert: aufbewahrt, damit ein Betreiber es prüfen kann, und nach der Wiederherstellung, damit der Betreiber Ihr Konto zurücksetzen und erneut wiederherstellen kann. Ein Zip enthält, was das Backup-Tool von Ihrem Konto gespeichert hat.</value></data>

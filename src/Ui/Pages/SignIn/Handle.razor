@@ -22,15 +22,15 @@ else if (step is { Step: "handle" })
             <h2>@L["SignInPage.Handle.Old"]</h2>
             <label for="old">@L["Claim.Name"]</label>
             <div class="row">
-                <input id="old" name="old" class="field" value="@old" @oninput="Typed" maxlength="50" autocomplete="off" aria-describedby="old-note" />
+                <input id="old" name="old" class="field" value="@old" @oninput="Typed" maxlength="50" autocomplete="off" aria-describedby="@OldNote" />
                 <button type="button" class="btn btn-primary" disabled="@(busy || old.Trim().Length == 0)" @onclick="Find">@L["Claim.Find"]</button>
             </div>
-            @if (found is { Status: not "found" }) { <p class="error" role="alert">@L["Claim.Find." + found.Status]</p> }
+            @if (found is { Status: not "found" }) { <p id="old-result" class="error" role="alert">@L["Claim.Find." + found.Status]</p> }
             else if (found?.Profile is { } profile)
             {
                 <ArchivedProfileCard Profile="profile" />
                 <label class="use"><input type="checkbox" checked="@useOld" @onchange="e => useOld = (bool)e.Value!" disabled="@(!profile.NameFree)" /> @L["Claim.UseName"]</label>
-                @if (!profile.NameFree) { <p class="error" role="alert">@L["SignInPage.Handle.OldTaken"]</p> }
+                @if (!profile.NameFree) { <p id="old-result" class="error" role="alert">@L["SignInPage.Handle.OldTaken"]</p> }
             }
             else { <p id="old-note" class="note">@L["SignInPage.Handle.OldNote"]</p> }
         }
@@ -49,7 +49,10 @@ else { <SignInProblem Reason="expired" /> }
     // a new tab: the form keeps what was typed
     RenderFragment Link(string href, string text) => @<a href="@href" target="_blank" rel="noopener">@L[text]</a>;
 
-    // the server's fixed keys of the last refused form (an unknown old name is shown by the Find that runs again below)
+    // what describes the old name field: the note before a Find, else the result shown under it (none while a usable profile is shown)
+    string? OldNote => found is null ? "old-note" : found is { Status: not "found" } or { Profile.NameFree: false } ? "old-result" : null;
+
+    // the server's fixed keys of the last refused form (an unknown or limited old name is shown as the Find result it is)
     string? Error => step?.Error switch
     {
         "invalid" => "SignInPage.Handle.Invalid",
@@ -62,7 +65,11 @@ else { <SignInProblem Reason="expired" /> }
     {
         step = await SignIn.PendingAsync();
         (name, old) = (step?.Handle ?? "", step?.Old ?? "");
-        if (step is { Offer: true } && old.Trim().Length > 0) await Find();
+        if (step is { Offer: true } && old.Trim().Length > 0)
+        {
+            if (step.Error is "unknown" or "limit") found = new(step.Error == "limit" ? "limit" : "notfound");  // the server just looked it up: no second lookup
+            else await Find();
+        }
         loaded = true;
     }
 
