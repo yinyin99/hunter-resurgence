@@ -7,12 +7,12 @@
 @if (SignInUrl is { } url)
 {
     @* the community server signs in: a full page load to Steam and back, as the public bar's link (target="_top": Blazor's router does not take the link and leave by a call the closing page cuts off) *@
-    <a class="btn btn-primary" href="@url" target="_top">@L["Public.SignIn"]</a>
+    <a class="btn btn-primary" href="@url" target="_top">@L["Signin.Steam"]</a>
 }
 else
 {
     @* the start screen signs in and then comes back to this page *@
-    <a class="btn btn-primary" href="@LauncherGuard.WithNext("/splash", "/" + Nav.ToBaseRelativePath(Nav.Uri))">@L["Public.SignIn"]</a>
+    <a class="btn btn-primary" href="@LauncherGuard.WithNext("/splash", "/" + Nav.ToBaseRelativePath(Nav.Uri))">@L["Signin.Steam"]</a>
 }
 
 @code {

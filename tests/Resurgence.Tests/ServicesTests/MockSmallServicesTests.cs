@@ -66,6 +66,7 @@ public class MockSmallServicesTests
     [InlineData("signin:app", "app")]
     [InlineData("signin:banned", "banned")]
     [InlineData("signin:restore", "handle")]
+    [InlineData("signin:taken", "handle")]
     [InlineData(null, "handle")]
     public async Task TheSignInStepIsTheOneTheHookAsksForAndTheNameStepByDefault(string? mock, string? step) =>
         Assert.Equal(step, (await new MockSignInService(mock).PendingAsync())?.Step);
@@ -80,8 +81,20 @@ public class MockSmallServicesTests
 
         Assert.NotEmpty(confirm.Code!);
         Assert.NotEmpty(banned.Reason!);
-        Assert.Equal((true, true, "unknown"), (restore.Offer, restore.Restore, restore.Error));
-        Assert.Equal((true, false, null), (plain.Offer, plain.Restore, plain.Error));
+        var taken = (await new MockSignInService("signin:taken").PendingAsync())!;
+        Assert.Equal((true, "NobodyKnown", "unknown"), (restore.Offer, restore.Old, restore.Error));
+        Assert.Equal((true, "taken"), (taken.Offer, taken.Error));
+        Assert.Equal((true, "Big_Hunter", null), (plain.Offer, plain.Handle, plain.Error));  // the name page suggests a name
+    }
+
+    [Theory]
+    [InlineData(" OldHunter ", "found", true)]
+    [InlineData("takenhunter", "found", false)]
+    [InlineData("nobody", "notfound", null)]
+    public async Task TheMockFindKnowsTwoOldNamesOneOfWhichIsTaken(string name, string status, bool? free)
+    {
+        var found = await new MockSignInService().FindAsync("mock", name);
+        Assert.Equal((status, free), (found.Status, found.Profile?.NameFree));
     }
 
     [Fact]

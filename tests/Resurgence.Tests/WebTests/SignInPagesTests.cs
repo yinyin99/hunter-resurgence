@@ -11,40 +11,117 @@ public sealed class SignInPagesTests : UiContext
 {
     const string Invite = "https://discord.test/invite";
 
-    sealed class Step(SignInStep? step) : ISignInService
+    sealed class Step(SignInStep? step, ArchiveFind? find) : ISignInService
     {
+        public readonly List<string> Searched = [];
+
         public Task<SignInStep?> PendingAsync() => Task.FromResult(step);
+
+        public Task<ArchiveFind> FindAsync(string csrf, string old)
+        {
+            Searched.Add(csrf + ":" + old);
+            return Task.FromResult(find ?? new ArchiveFind("notfound"));
+        }
     }
 
-    internal void Use(SignInStep? step, bool discord = false)
+    static ArchiveFind Found(bool nameFree = true) => new("found", new("OldHunter", 1234, 40, 12, 3, true, true, false, nameFree));
+
+    Step used = null!;
+
+    internal void Use(SignInStep? step, bool discord = false, ArchiveFind? find = null)
     {
-        Services.AddSingleton<ISignInService>(new Step(step));
+        Services.AddSingleton<ISignInService>(used = new Step(step, find));
         if (discord) Services.AddSingleton(new Branding(new() { ["link_discord"] = Invite }));
     }
 
     [Fact]
-    public void TheNameFormPostsTheStepsTokenToTheServerAndOffersRestoreOnlyWithAnArchive()
+    public void TheNameFormIsOneNameFieldAndOneContinueThatPostsTheStepsTokenAndOffersOldProfilesOnlyWithAnArchive()
     {
-        Use(new("handle", "tok-1", Offer: false));
+        Use(new("handle", "tok-1", Offer: false, Handle: "Big_Hunter"));
         var plain = Render<Handle>();
         var form = plain.Find("form");
         Assert.Equal(("post", "/auth/handle"), (form.GetAttribute("method"), form.GetAttribute("action")));
         Assert.Equal("tok-1", plain.Find("input[name=csrf]").GetAttribute("value"));
-        Assert.Empty(plain.FindAll("input[name=kind]"));
-        Assert.Single(plain.FindAll("button[type=submit]"));
+        Assert.Equal("Big_Hunter", plain.Find("input[name=handle]").GetAttribute("value"));  // the server's suggestion
+        Assert.Empty(plain.FindAll("input[name=old]"));
+        Assert.Empty(plain.FindAll("input[type=radio]"));
+        Assert.Single(plain.FindAll("button"));
+        Assert.Equal(T("Signup.Continue"), plain.Find("button[type=submit]").TextContent);
+        Assert.Contains(T("SignInPage.Handle.Rule"), plain.Markup);
     }
 
     [Fact]
-    public void TheRestoreOfferShowsTheOldNameFieldAndTheLastError()
+    public void ANewPlayerWithAnArchiveSeesTheOptionalOldNameWithFindAndNoSecondNameField()
     {
-        Use(new("handle", "tok-2", Offer: true, Handle: "Fresh", Old: "nobody", Restore: true, Error: "unknown"));
+        Use(new("handle", "tok-2", Offer: true, Handle: "Big_Hunter"));
         var cut = Render<Handle>();
-        Assert.Equal("nobody", cut.Find("input[name=old]").GetAttribute("value"));
+        Assert.Equal(T("SignInPage.Handle.Old"), cut.Find("h2").TextContent);
+        Assert.Equal(["handle", "old"], cut.FindAll("input[type=text], input:not([type])").Select(i => i.GetAttribute("name")!));
+        Assert.True(cut.Find("button[type=button]").HasAttribute("disabled"));  // nothing typed: nothing to find
+        Assert.Single(cut.FindAll("button[type=submit]"));
+        Assert.Empty(used.Searched);
+    }
+
+    [Fact]
+    public void FindingTheOldProfileShowsItsCardAndUseMyOldNameTakesItsNameInPlaceOfTheTypedOne()
+    {
+        Use(new("handle", "tok-3", Offer: true, Handle: "Big_Hunter"), find: Found());
+        var cut = Render<Handle>();
+        cut.Find("input[name=old]").Input("oldhunter");
+        cut.Find("button[type=button]").Click();
+
+        Assert.Equal(["tok-3:oldhunter"], used.Searched);
+        Assert.Contains("OldHunter", cut.Find(".prof").TextContent);
+        Assert.Contains(T("Claim.Score", 1234L), cut.Find(".prof").TextContent);
+        Assert.Contains(T("Claim.UseName"), cut.Find("label.use").TextContent);
+        // the old name is taken at once: the name field shows it, disabled, so the form posts no name and the server takes the old one
+        Assert.True(cut.Find("label.use input").HasAttribute("checked"));
+        Assert.True(cut.Find("input[name=handle]").HasAttribute("disabled"));
+        Assert.Equal("OldHunter", cut.Find("input[name=handle]").GetAttribute("value"));
+
+        cut.Find("label.use input").Change(false);
+        Assert.False(cut.Find("input[name=handle]").HasAttribute("disabled"));
+        Assert.Equal("Big_Hunter", cut.Find("input[name=handle]").GetAttribute("value"));
+
+        cut.Find("input[name=old]").Input("other");  // a changed old name is no longer the profile that was found
+        Assert.Empty(cut.FindAll(".prof"));
+    }
+
+    [Fact]
+    public void AnOldNameThatIsNotFoundSaysSoAndTheFormStaysUsable()
+    {
+        Use(new("handle", "tok-4", Offer: true), find: new("notfound"));
+        var cut = Render<Handle>();
+        cut.Find("input[name=old]").Input("nobody");
+        cut.Find("button[type=button]").Click();
+        Assert.Equal(T("Claim.Find.notfound"), cut.Find("p.error").TextContent);
+        Assert.Empty(cut.FindAll(".prof, label.use"));
+        Assert.False(cut.Find("input[name=handle]").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void AFoundProfileWhoseNameIsTakenCannotBeUsedForItsName()
+    {
+        Use(new("handle", "tok-5", Offer: true, Handle: "Fresh"), find: Found(nameFree: false));
+        var cut = Render<Handle>();
+        cut.Find("input[name=old]").Input("oldhunter");
+        cut.Find("button[type=button]").Click();
+        Assert.True(cut.Find("label.use input").HasAttribute("disabled"));
+        Assert.False(cut.Find("label.use input").HasAttribute("checked"));
         Assert.Equal("Fresh", cut.Find("input[name=handle]").GetAttribute("value"));
-        Assert.Equal("old", cut.Find("input[name=kind][checked]").GetAttribute("value"));
-        Assert.Contains("did not keep", cut.Find("[role=alert]").TextContent);
-        cut.Find("input[name=kind][value=new]").Change("new");
-        Assert.Empty(cut.FindAll("input[name=old]"));
+        Assert.Contains(T("SignInPage.Handle.OldTaken"), cut.Find("p.error").TextContent);
+    }
+
+    [Fact]
+    public void ARefusedFormComesBackWithWhatWasTypedTheReasonAndTheOldNameLookedUpAgain()
+    {
+        Use(new("handle", "tok-6", Offer: true, Handle: "Taken_One", Old: "nobody", Error: "taken"), find: new("notfound"));
+        var cut = Render<Handle>();
+        Assert.Equal("Taken_One", cut.Find("input[name=handle]").GetAttribute("value"));
+        Assert.Equal("nobody", cut.Find("input[name=old]").GetAttribute("value"));
+        Assert.Equal(T("SignInPage.Handle.Taken"), cut.Find("#handle-note").TextContent);
+        Assert.Equal(T("Claim.Find.notfound"), cut.Find("p.error:not(#handle-note)").TextContent);  // the old name is looked up again
+        Assert.Equal(["tok-6:nobody"], used.Searched);
     }
 
     [Fact]
@@ -78,6 +155,8 @@ public sealed class SignInPagesTests : UiContext
     }
 
     string Text(string key) => Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<Strings>>()[key].Value;
+
+    string T(string key, params object[] args) => Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<Strings>>()[key, args].Value;
 
     [Fact]
     public void WithoutAStepEveryStepPageSaysTheSignInRanOut()

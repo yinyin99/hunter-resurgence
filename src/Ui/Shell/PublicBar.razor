@@ -9,34 +9,19 @@
             @if (SignInUrl is { } url)
             {
                 @* the community server signs in: a full page load to Steam and back. Blazor's router takes a plain link for a page and leaves it by a call the closing page cuts off (an unhandled error in the journal); target="_top" is not intercepted, so the browser itself leaves *@
-                <a class="toggle" href="@url" target="_top"><span class="ask">@L["Public.Already"]</span> <span class="in">@L["Public.SignIn"]</span></a>
+                <a class="toggle" href="@url" target="_top"><span class="ask">@L["Public.Already"]</span> <span class="in">@L["Signin.Steam"]</span></a>
             }
             else
             {
-            <button type="button" class="toggle" popovertarget="signin"><span class="ask">@L["Public.Already"]</span> <span class="in">@L["Public.SignIn"]</span> <Icon Name="caret-down" /></button>
-            <form id="signin" class="panel" popover @onsubmit="Submit" novalidate>
-                @if (!codeSent)
-                {
-                    <input class="field-light" type="text" name="email" autocomplete="email" placeholder="@L["Signin.Email"]" @bind="email" @bind:event="oninput" />
-                }
-                else
-                {
-                    <input class="field-light" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="@L["Signin.Code"]" @bind="code" @bind:event="oninput" />
-                    <p class="hint">@L["Signin.Sent", email]</p>
-                }
-                @if (error is not null) { <div class="error" role="alert">@L[error]</div> }
-                <div class="row">
-                    @if (codeSent) { <a href="#" @onclick="Back" @onclick:preventDefault>@L["Signin.Back"]</a> }
-                    <button type="submit" class="btn btn-primary">@L[codeSent ? "Signin.Submit" : "Signin.SendCode"]</button>
-                </div>
-            </form>
+                @* the development site has no server: its mock session signs in at once *@
+                <button type="button" class="toggle" @onclick="() => Sessions.SignInWithBrowserAsync()"><span class="ask">@L["Public.Already"]</span> <span class="in">@L["Signin.Steam"]</span></button>
             }
         </div>
     </div>
 </header>
 
 @code {
-    /// <summary>Where the community server signs in and comes back to the page the player is on; null: the e-mail panel.</summary>
+    /// <summary>Where the community server signs in and comes back to the page the player is on; null: the mock session signs in.</summary>
     string? SignInUrl => Sessions.SignInUrl("/" + Nav.ToBaseRelativePath(Nav.Uri));
 
     // the bar outlives the pages: its link comes back to the page the player is on
@@ -45,25 +30,4 @@
     void Moved(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
 
     public void Dispose() => Nav.LocationChanged -= Moved;
-
-    bool codeSent;
-    string email = "", code = "";
-    string? error;
-
-    /// <summary>Step 1 asks for the e-mail address, step 2 for the one-time code; a good code signs in (the shell then shows the signed-in bar).</summary>
-    async Task Submit()
-    {
-        var result = codeSent ? await Sessions.SignInAsync(email, code) : await Sessions.RequestCodeAsync(email);
-        error = result.Error;
-        if (!result.Ok) return;
-        if (codeSent) { codeSent = false; code = ""; }
-        else codeSent = true;
-    }
-
-    void Back()
-    {
-        codeSent = false;
-        code = "";
-        error = null;
-    }
 }

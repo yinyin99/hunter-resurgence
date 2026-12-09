@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
 namespace Resurgence.Services;
@@ -17,10 +18,29 @@ public sealed class ServerSignInService(HttpClient http, ServerCookie cookie, IL
             using var response = await http.SendAsync(request);
             return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<SignInStep>() : null;
         }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException)
         {
             log.LogWarning("The server did not answer {Path} ({Reason})", ServerSessionApi.Pending, e.Message);
             return null;
+        }
+    }
+
+    public async Task<ArchiveFind> FindAsync(string csrf, string old)
+    {
+        if (cookie.Login is null) return new("unavailable");
+        try
+        {
+            using var request = cookie.Request(HttpMethod.Post, ServerSessionApi.FindOld);
+            request.Headers.Add("X-Requested-With", "XMLHttpRequest");
+            request.Content = new FormUrlEncodedContent([KeyValuePair.Create("csrf", csrf), KeyValuePair.Create("old", old)]);
+            using var response = await http.SendAsync(request);
+            if (!response.IsSuccessStatusCode) return new("unavailable");
+            return (await response.Content.ReadFromJsonAsync<ArchiveFindJson>(new JsonSerializerOptions(JsonSerializerDefaults.Web)))?.ToFind() ?? new("unavailable");
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            log.LogWarning("The server did not answer {Path} ({Reason})", ServerSessionApi.FindOld, e.Message);
+            return new("unavailable");
         }
     }
 }

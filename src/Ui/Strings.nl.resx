@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Ik accepteer de gebruiksvoorwaarden</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Ik heb de pagina Jouw gegevens gelezen</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Al een jager?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Inloggen</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-mail</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Code</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Code sturen</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Inloggen</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Een ander e-mailadres gebruiken</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>We hebben een code van 6 cijfers naar {0} gestuurd.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Voer een geldig e-mailadres in.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Onjuiste code. Probeer het opnieuw.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>GRATIS SPELEN</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Lees het hier</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Op jacht gaan</value></data>
@@ -410,12 +401,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update voltooid - rond de wizard af om te beginnen met spelen.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Klaar om te spelen!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Even geduld, we proberen je in te loggen...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Hallo. Je start het spel via Steam, maar we konden niet zien of je een account hebt. Kies hieronder een optie:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Log hieronder in om je account aan Steam te koppelen.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Bestaand account aan Steam koppelen</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Een nieuw Hunter Resurgence-account registreren</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- of -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-mailadres</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Log in met je Steam-account om te spelen. Als je hier voor het eerst bent, kies je daarna je jagersnaam.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Doorgaan</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>GEBRUIKERSNAAM EN AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Kies een naam</value></data>
@@ -441,7 +427,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Jaag nu!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Inloggen</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-mailadres</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Inloggen</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Annuleren</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-mailadres is verplicht</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Ongeldig e-mailadres</value></data>
@@ -1674,13 +1659,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Verwijderen</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Ook de gegevens van de launcher verwijderen (taal, spelmap en opgeslagen aanmelding in %APPDATA%\hunter-resurgence)? Kies Nee om ze te bewaren.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Kies je naam</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Dit is de naam die andere jagers zien.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Dit Steam-account heeft nog geen jager. Kies de naam die andere jagers zien.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Je naam</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 tot 30 letters, cijfers, - of _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Ik ben nieuw hier</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Ik heb eerder gespeeld: herstel wat is bewaard van mijn oude profiel</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Eerder gespeeld?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>We hebben een deel van de openbare profielen bewaard: voorwerpen, trofeeën, jachthutten, vaardigheden, statistieken en prestaties. Jachten, foto's en geld zijn niet bewaard. Profielen met een hoge score worden eerst door de operator gecontroleerd.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Laat dit leeg om je oude naam te gebruiken als die vrij is.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Een naam heeft 3 tot 30 letters, cijfers, - of _ en begint met een letter of een cijfer.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Deze naam is al in gebruik.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Kies een naam: de oude is al in gebruik.</value></data>

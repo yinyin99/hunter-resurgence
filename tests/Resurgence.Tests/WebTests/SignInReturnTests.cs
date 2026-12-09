@@ -42,7 +42,7 @@ public sealed class SignInReturnTests : UiContext
         Services.GetRequiredService<BunitNavigationManager>().NavigateTo("/signup/start?next=%2Fleaderboards");
         var cut = Render<Start>();
 
-        cut.WaitForAssertion(() => Assert.EndsWith("/signup/page0/steam?next=%2Fleaderboards", Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri), Slow);
+        cut.WaitForAssertion(() => Assert.EndsWith("/signup/page0?next=%2Fleaderboards", Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri), Slow);
     }
 
     [Fact]

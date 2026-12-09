@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Elfogadom a felhasználási feltételeket</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Elolvastam az Adataid oldalt</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Már vadász vagy?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Bejelentkezés</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-mail</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Kód</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Kód küldése</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Bejelentkezés</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Másik e-mail cím használata</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>6 jegyű kódot küldtünk a következő címre: {0}.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Kérjük, adj meg érvényes e-mail címet.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Helytelen kód. Kérjük, próbáld újra.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>JÁTSZ INGYEN</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Olvasd el itt</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Irány vadászni</value></data>
@@ -410,12 +401,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>A frissítés kész – a játék megkezdéséhez fejezd be a varázslót.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Készen áll a játékra!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Egy pillanat, megpróbálunk bejelentkeztetni...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Üdv! A játékot a Steamről indítod, de nem találtuk meg a fiókodat. Kérjük, válassz az alábbiak közül:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Jelentkezz be lent, hogy összekapcsold a fiókodat a Steammel.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Meglévő fiók összekapcsolása a Steammel</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Új Hunter Resurgence fiók regisztrálása</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- vagy -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-mail cím</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Jelentkezz be a Steam-fiókoddal a játékhoz. Ha először jársz itt, utána kiválasztod a vadásznevedet.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Tovább</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>FELHASZNÁLÓNÉV ÉS AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Válassz nevet</value></data>
@@ -441,7 +427,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Vadássz!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Bejelentkezés</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-mail cím</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Bejelentkezés</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Mégsem</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-mail cím megadása kötelező</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Érvénytelen e-mail cím</value></data>
@@ -1674,13 +1659,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Törlés</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Törli az indító adatait is (nyelv, játékmappa és mentett bejelentkezés itt: %APPDATA%\hunter-resurgence)? A megtartásukhoz válassza a Nemet.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Válaszd ki a neved</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Ezt a nevet látják a többi vadászok.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Ennek a Steam-fióknak még nincs vadásza. Válaszd ki a nevet, amelyet a többi vadász lát.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>A neved</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3–30 betű, számjegy, - vagy _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Új vagyok itt</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Játszottam korábban: állítsd vissza, amit a régi profilomból megőriztünk</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Játszottál már korábban?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>A nyilvános profilok egy részét megőriztük: tárgyakat, trófeákat, vadászházakat, képességeket, statisztikákat és teljesítményeket. A vadászatokat, a fotókat és a pénzt nem őriztük meg. A magas pontszámú profilokat először az üzemeltető ellenőrzi.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Hagyd üresen, ha a régi neved akarod használni, amíg szabad.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>A név 3–30 betűből, számjegyből, - vagy _ jelből áll, és betűvel vagy számjeggyel kezdődik.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Ez a név foglalt.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Válassz nevet: a régi foglalt.</value></data>

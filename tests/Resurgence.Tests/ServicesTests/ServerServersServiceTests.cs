@@ -22,7 +22,6 @@ public class ServerServersServiceTests
     sealed class Bridge : ILauncherBridge
     {
         public List<string> Started { get; } = [];
-        public bool IsSteam => false;
         public bool JoinsLodges { get; set; }
         public bool WaitingForSteam => false;
         public void StartWithoutSteam() { }
