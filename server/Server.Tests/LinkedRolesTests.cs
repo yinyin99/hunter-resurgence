@@ -22,6 +22,11 @@ sealed class FakeDiscord : HttpMessageHandler
     public readonly Dictionary<string, HashSet<string>> Members = [];  // the guild's members by Discord id, with their role ids; anyone else is 404
     public int RoleStatus = 204;  // the answer to a role given or taken away
     public int Limited;  // how many guild calls get a 429 first
+    public readonly Dictionary<string, JsonObject> Channels = [];  // the guild's channels and forum posts by id (a channel object as Discord sends it); anyone else is 404
+    public Action? OnChannelRead;  // runs when a channel is read, before Discord answers: what happens meanwhile
+    public int ChannelStatus = 200;  // the answer to a channel read; another than 200 is an error body
+    public TimeSpan PatchDelay;  // how long a channel edit takes
+    public int PatchStatus = 200;  // the answer to a channel's edit (the forum post's tags); another than 200 changes nothing
     public readonly List<Call> Asked = [];
     int issued;
 
@@ -53,6 +58,26 @@ sealed class FakeDiscord : HttpMessageHandler
         if (path == "/api/v10/users/@me") return Json(200, $$"""{"id": "{{UserId}}", "username": "someone"}""");
         if (path.EndsWith("/role-connection", StringComparison.Ordinal) && request.Method == HttpMethod.Put) return Json(PutStatus, "{}");
         if (path.EndsWith("/role-connection", StringComparison.Ordinal) && request.Method == HttpMethod.Delete) return new(HttpStatusCode.NoContent);
+        if (path.StartsWith("/api/v10/channels/", StringComparison.Ordinal))  // /api/v10/channels/<id>
+        {
+            if (request.Method == HttpMethod.Get) OnChannelRead?.Invoke();
+            if (ChannelStatus != 200) return Json(ChannelStatus, """{"message": "error", "code": 0, "retry_after": 0.01}""");
+            if (request.Method == HttpMethod.Patch && PatchDelay > TimeSpan.Zero) await Task.Delay(PatchDelay, cancellationToken);
+            lock (Channels)
+            {
+                if (!Channels.TryGetValue(path["/api/v10/channels/".Length..], out var channel)) return Json(404, """{"message": "Unknown Channel", "code": 10003}""");
+                if (request.Method == HttpMethod.Patch)
+                {
+                    if (PatchStatus != 200) return Json(PatchStatus, """{"message": "Missing Permissions", "code": 50013}""");
+                    var patch = JsonNode.Parse(body)!.AsObject();
+                    var meta = channel["thread_metadata"] as JsonObject;
+                    if (meta?["archived"]?.GetValue<bool>() == true && patch["archived"]?.GetValue<bool>() != false) return Json(400, """{"message": "Thread is archived", "code": 50083}""");  // an archived thread is edited only while the request unarchives it
+                    if (patch["applied_tags"] is { } tags) channel["applied_tags"] = tags.DeepClone();
+                    if (patch["archived"] is { } archived && meta is not null) meta["archived"] = archived.DeepClone();
+                }
+                return Json(200, channel.ToJsonString());
+            }
+        }
         if (path.StartsWith("/api/v10/guilds/", StringComparison.Ordinal))  // /api/v10/guilds/<guild>/members/<user>[/roles/<role>]
         {
             if (Limited > 0 && Limited-- > 0) return Json(429, """{"message": "You are being rate limited.", "retry_after": 0.01, "global": false}""");

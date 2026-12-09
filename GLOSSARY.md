@@ -407,3 +407,13 @@ _Avoid_: tier (in the pages), rank
 
 **Discord milestone**:
 A reward level of the same system counted on the recruits that are counted and also linked their Discord account (**Linked Roles**); its reward is a setting too.
+
+## Bug bounty
+
+**Bug bounty**:
+The reward the server pays by itself, once, to the player whose Discord bug report led to a GitHub issue, when that issue is closed as completed: gm$, em$ and items by the issue's priority label, all set by the operator. A report that comes after its issue, a thread already paid, a reporter without linked Discord and an issue closed as not planned are paid nothing; a private report of an exploit is paid by command only.
+_Avoid_: reward for bugs, bug payout
+
+**Report thread**:
+The Discord forum post (in #bug-reports) a bug report is made in. The issue that came from it starts with `Discord report: <thread link>`; the thread's owner is the reporter, and its age against the issue's decides whether the report came first.
+_Avoid_: ticket, bug post

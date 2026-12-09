@@ -153,7 +153,7 @@ public sealed partial class State
     }
 
     /// <summary>The code as entered, for the log: control and line-break characters dropped, at most 32 characters (it is user input).</summary>
-    static string Printable(string? raw) => new((raw ?? "").Where(c => !char.IsControl(c) && char.GetUnicodeCategory(c) is not (UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)).Take(32).ToArray());
+    internal static string Printable(string? raw) => new((raw ?? "").Where(c => !char.IsControl(c) && char.GetUnicodeCategory(c) is not (UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)).Take(32).ToArray());
 
     (string Status, string? Recruiter, Reward? Reward) Enter(long account, string? raw)
     {

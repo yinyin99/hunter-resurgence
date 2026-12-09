@@ -266,6 +266,8 @@ public static class Replay
         foreach (var line in state.LoadStoreSales(cfg["store_sales"])) Console.WriteLine(line);
         try { state.LoadReferral(cfg["referral"]); }
         catch (InvalidDataException bad) { Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
+        try { state.LoadBugBounty(cfg["bug_bounty"]); }
+        catch (InvalidDataException bad) { Console.WriteLine($"bug_bounty: not applied, nothing is paid: {bad.Message}"); }  // the same
         try { state.LoadDailyLinks(cfg["daily_links"]); }
         catch (InvalidDataException bad) { Console.WriteLine($"daily_links: not applied, none are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
         if (!upkeep)

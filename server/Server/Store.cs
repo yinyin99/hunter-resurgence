@@ -301,6 +301,17 @@ public sealed class Store
             PRIMARY KEY (account_id, link, day)) WITHOUT ROWID;
         """;
 
+    // the bug bounty's ledger (#1560, BugBounty.cs, docs/server.md#bug-bounty): one row per issue paid. `issue` (the key) and `thread` (the Discord forum post; null for a payment by command without one) are each unique, so an issue and a thread are paid once whatever
+    // the order or the number of the requests; `item_ids` is a JSON array of the items given. It names an account: it goes with it (`DeleteAccount`) and moves with it (`Restorer.Adopt`). It has NO foreign key, like `local_shots` and `handle_history`: a server of an older version, after a rollback, does not know the table, and its `Adopt` (a restore that gives the account another user id) would fail at commit on a row it never moved. Not in PlayerTables: `admin bounty list` reads every account's rows.
+    // `bug_bounty_paid`: a keyed hash (HMAC with a key derived from the secret key file, never the number or id) of every issue and thread paid, no account: it outlives the account, like `discord_rewards`, so deleting the account and linking the same Discord to a new one never pays the same issue or thread again.
+    const string BugBountyTable = """
+        CREATE TABLE IF NOT EXISTS bug_bounty (
+            issue INTEGER PRIMARY KEY, thread TEXT UNIQUE, account_id INTEGER NOT NULL,
+            level TEXT NOT NULL, gm INTEGER NOT NULL, em INTEGER NOT NULL, item_ids TEXT NOT NULL, ts INTEGER NOT NULL);
+        CREATE INDEX IF NOT EXISTS bug_bounty_account ON bug_bounty (account_id);
+        CREATE TABLE IF NOT EXISTS bug_bounty_paid (hash TEXT PRIMARY KEY) WITHOUT ROWID;
+        """;
+
     // the game's crash and error reports (CrashReports): one row per event id and account, kept 30 days; not in PlayerTables, because the purge
     // runs over every account at once. `frames` is a JSON array of "module+offset" texts, the crashing frame first.
     const string CrashReports = $"""
@@ -839,6 +850,7 @@ public sealed class Store
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         con.Script(MissionRewards);  // #1356, the same
         con.Script(RestoreKeeps);  // #1473, the same
+        con.Script(BugBountyTable);  // #1560, the same
         // the lodge counter starts at the highest lodge id any account holds now: a granted lodge a restore deletes later never gives its id back
         con.Script($"INSERT INTO restore_keep SELECT * FROM (SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0), {Now()} FROM lodges) WHERE NOT EXISTS (SELECT 1 FROM restore_keep)");
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: a heartbeat's challenge reads the deaths of the last minutes (Challenges.cs, DeathRows) and the harvests by receive time through it, not all the account's events under the write lock
@@ -1138,6 +1150,7 @@ public sealed class Store
         con.Exec("DELETE FROM friends WHERE account_id = ?1 OR other_id = ?1", id);
         con.Exec("DELETE FROM host_bans WHERE host_id = ?1 OR banned_id = ?1", id);
         con.Exec("DELETE FROM handle_history WHERE account_id = ?", id);
+        con.Exec("DELETE FROM bug_bounty WHERE account_id = ?", id);  // no foreign key (the table's comment); bug_bounty_paid stays
         con.Exec("DELETE FROM local_shots WHERE account_id = ?", id);
         con.Exec("DELETE FROM daily_link_claims WHERE account_id = ?", id);
         con.Exec("DELETE FROM accounts WHERE id = ?", id);
