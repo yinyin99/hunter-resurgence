@@ -2,7 +2,9 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Resurgence.Services;
+using Resurgence.Ui;
 using Resurgence.Ui.Modals;
 using Resurgence.Ui.Pages;
 
@@ -60,8 +62,9 @@ public sealed class RestoreBackupPageTests : UiContext
     public void TheDeleteBoxSaysWhatOutlivesTheAccountIncludingTheRewardedBugReports()
     {
         var box = Page(Empty).Find("button.btn-danger").ParentElement!;
-        Assert.Contains("so that the reward for linking is never paid twice", box.TextContent);
-        Assert.Contains("we keep a scrambled mark of that report", box.TextContent);
+        var text = Services.GetRequiredService<IStringLocalizer<Strings>>();
+        Assert.Contains(text["Restore.Delete.Discord"].Value, box.TextContent);
+        Assert.Contains(text["Data.Keep.Bounty"].Value, box.TextContent);
     }
 
     [Fact]
