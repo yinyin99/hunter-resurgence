@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Management;
+using System.Security.AccessControl;
+using System.Security.Principal;
 
 namespace Resurgence.Tests.LauncherApp;
 
@@ -26,6 +28,22 @@ sealed class ProbeProcess : IDisposable
     public ProcessStartInfo Info(string extra = "") => new(Exe, $"/c ping -n 40 -l {marker} 127.0.0.1 >nul & rem " + extra) { UseShellExecute = false, CreateNoWindow = true };
 
     public Process Start(string extra = "") => Process.Start(Info(extra))!;
+
+    /// <summary>Takes the right to end it (and every other write) away from everybody but the handle <paramref name="p"/> already holds: a process Windows refuses to let the launcher end (OpenProcess for PROCESS_TERMINATE: access denied), as a game that runs elevated or is guarded by something. The test ends it through its own handle.</summary>
+    public static void RefuseEnding(Process p)
+    {
+        const int DaclInformation = 4, ReadOnly = 1048576 + 4096 + 1024 + 16; // SYNCHRONIZE, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_QUERY_INFORMATION, PROCESS_VM_READ: what reading its command line needs; no PROCESS_TERMINATE
+        var everyone = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
+        var acl = new RawAcl(GenericAcl.AclRevision, 1);
+        acl.InsertAce(0, new CommonAce(AceFlags.None, AceQualifier.AccessAllowed, ReadOnly, everyone, false, null));
+        var descriptor = new RawSecurityDescriptor(ControlFlags.DiscretionaryAclPresent, null, null, null, acl);
+        var bytes = new byte[descriptor.BinaryLength];
+        descriptor.GetBinaryForm(bytes, 0);
+        if (!SetKernelObjectSecurity(p.Handle, DaclInformation, bytes)) throw new System.ComponentModel.Win32Exception();
+    }
+
+    [System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError = true)]
+    static extern bool SetKernelObjectSecurity(nint handle, int information, byte[] descriptor);
 
     public void Dispose()
     {

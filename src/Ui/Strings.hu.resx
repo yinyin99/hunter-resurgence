@@ -259,6 +259,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>A játék bezárult. Indítsd újra innen.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>A Windows nem tudta befejezni a játékot. Indítsd újra a gépet.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>A játék rendszergazdai jogokkal fut. Zárd be a Feladatkezelőből, vagy indítsd a launchert rendszergazdaként.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>A Windows nem tudja leállítani a játék néhány háttérben futó másolatát. Ezek nem maga a játék, és a játék ettől még elindulhat. A számítógép újraindítása megszünteti őket. Valószínű ok egy overlay (Discord, NVIDIA, Steam, …): kapcsold ki az adott program beállításaiban.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>A játék bezárása…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Az előző játék bezárása…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>A játék nem található. Ellenőrizd a mappáját a beállításokban.</value></data>

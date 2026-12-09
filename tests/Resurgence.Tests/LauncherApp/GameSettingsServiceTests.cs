@@ -53,6 +53,29 @@ public class GameSettingsServiceTests
         Assert.Equal((1, true), (saves[0], prefs.GameSettingsSaved));
     }
 
+    // #1552: a windowless browser helper of the game that Windows will not let the launcher end is no reason to refuse the save
+    [Fact]
+    public async Task AWindowlessHelperThatCannotBeEndedDoesNotBlockTheSaveButTheMainProcessDoes()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        Write(Path.Combine(temp.Path, "o.bin"), Opt);
+        using var client = new ProbeProcess();
+        using var helper = client.Start("--type=gpu-process");
+        ProbeProcess.RefuseEnding(helper);
+        var (svc, _, saves, o) = Make(temp.Path, Config(client.Exe));
+        try
+        {
+            Assert.True((await svc.SaveAsync(o with { Scene = 3 })).Ok);
+            Assert.Equal(1, saves[0]);
+
+            using var main = client.Start();
+            Assert.Equal("GameSettings.ClientRunning", (await svc.SaveAsync(o with { Scene = 2 })).Error);
+            Assert.Equal(3, GameFiles.ReadGraphics(Path.Combine(temp.Path, "g.cfg")).Value!.Scene);
+        }
+        finally { helper.Kill(true); }
+    }
+
     [Theory]
     [InlineData("nosteam", false, true)]
     [InlineData(null, true, true)]

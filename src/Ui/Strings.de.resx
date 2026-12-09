@@ -259,6 +259,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>Das Spiel ist geschlossen. Starten Sie es von hier aus neu.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows konnte das Spiel nicht beenden. Starten Sie den PC neu.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>Das Spiel läuft mit Administratorrechten. Schließen Sie es im Task-Manager oder starten Sie den Launcher als Administrator.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>Windows kann einige Kopien des Spiels im Hintergrund nicht beenden. Sie sind nicht das Spiel selbst, und das Spiel kann trotzdem starten. Ein Neustart des PCs entfernt sie. Ein Overlay (Discord, NVIDIA, Steam, …) ist eine wahrscheinliche Ursache: Schalten Sie es in den Einstellungen dieses Programms aus.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>Das Spiel wird geschlossen…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Das vorherige Spiel wird geschlossen…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Das Spiel wurde nicht gefunden. Prüfen Sie seinen Ordner in den Einstellungen.</value></data>

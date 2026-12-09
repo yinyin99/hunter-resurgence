@@ -32,10 +32,11 @@ namespace Resurgence.Launcher;
 /// <param name="faults">The Application Error and Windows Error Reporting events naming one of the exes, as read (<see cref="WinEvent"/>), whose process id and fault offset name a dump; default this PC's. Without them every dump counts as the game's.</param>
 /// <param name="modsAnswer">The player's last answer to the "Extra files" dialog at Play (<see cref="Prefs.ModsAnswer"/>, #1342), one line in system.txt. Null, or none: no line.</param>
 /// <param name="webView2">The installed WebView2 Runtime's version (<c>CoreWebView2Environment.GetAvailableBrowserVersionString</c>, which throws when none is installed), one line in system.txt (<c>unknown</c> when it throws, then listed as missing). Null: no line.</param>
+/// <param name="clientCopies">The running copies of the game exe (<see cref="ClientCopies.Read"/> for the exe, with the overlay modules each holds), listed in system.txt: kind (<c>--type=</c> of a browser helper), parent, start, session, window, whether it is already exiting, command line (#1552). Null: no section.</param>
 public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string> settingsFiles, string version, Func<IReadOnlyList<GameRun>> runs, string? outFolder = null,
     Func<IEnumerable<string>>? processes = null, Func<IEnumerable<string>>? antivirus = null, Func<IEnumerable<string>>? gpu = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<InstallCheck>>? installChecks = null,
     Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null,
-    Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null)
+    Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null, Func<string, IReadOnlyList<ClientCopy>>? clientCopies = null)
 {
     public const long Limit = 5 * 1024 * 1024;
     const int LogBytes = 2 * 1024 * 1024, NetLogs = 5, EventDays = 7, EventsMax = 20, EventChars = 2000;
@@ -310,6 +311,11 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         var running = Try(() => (processes ?? Processes)().ToHashSet(StringComparer.OrdinalIgnoreCase), missing, "running programs");
         var names = running is null ? [] : Troublemakers.Where(t => running.Contains(t.Process)).Select(t => $"{t.Name} ({t.Process})").Distinct().ToList();
         sb.AppendLine(running is null ? "Boosters and overlays: unknown" : names.Count == 0 ? "Boosters and overlays: none running" : "Boosters and overlays running: " + string.Join(", ", names));
+        if (exe is not null && clientCopies is not null && Try(() => clientCopies(exe), missing, "game copies") is { } copies)
+        {
+            sb.AppendLine(copies.Count == 0 ? "Copies of the game running: none" : $"Copies of the game running: {copies.Count}");
+            foreach (var line in copies.SelectMany(ClientCopies.Lines)) sb.AppendLine(line);
+        }
         if (checks is not null)
         {
             sb.AppendLine("Install checks:");

@@ -235,6 +235,21 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
+    // #1552: copies of the game that Windows cannot end and that do not block a start are not "the game runs with administrator rights"
+    [Fact]
+    public async Task AKillWindowsRefusesForCopiesThatBlockNothingSaysWindowsCannotEndThemAndNotAdministratorRights()
+    {
+        var log = new GooseCallTests.Lines();
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        var b = new LauncherBridge(() => new(dir, Path.Combine(dir, "client.exe")), Rest, _ => true, LauncherFakes.Up, LauncherFakes.Signed, null, stopClient: (_, _) => Task.FromResult(true), blocks: _ => false, log: log);
+        try
+        {
+            Assert.Equal("Launch.CloseHelpers", (await b.CloseGameAsync()).Error);
+            Assert.Contains(log.Seen, l => l == "Close the game: the client still runs (access denied, only copies that do not block a start)");
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     [Fact]
     public async Task AKillWindowsRefusesSaysTheGameRunsWithAdministratorRights()
     {

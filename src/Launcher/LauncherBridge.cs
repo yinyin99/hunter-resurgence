@@ -68,7 +68,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         return new(new Diagnostics(() => env.Install, settings, env.Version, history.Load, installChecks: () => env.Checks.RunAsync(false).GetAwaiter().GetResult(), launcherLog: LauncherLog.Default.FilePath,
             connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null, clockOffset: () => env.Clock.Offset,
             movedFiles: () => GameFolderMods.Newest(GameFolderMods.RootNextTo(env.PrefsPath), env.Install is { } g ? Path.GetDirectoryName(g.ClientExe) : null), modsAnswer: () => env.Prefs.ModsAnswer,
-            webView2: () => Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString()), env.Prefs, env.Save, http, cookie);
+            webView2: () => Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString(), clientCopies: exe => ClientCopies.Read(exe, true)), env.Prefs, env.Save, http, cookie);
     }
 
     /// <summary>The last game start this watcher saw; null before any.</summary>
@@ -459,8 +459,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             log?.LogInformation("Close the game: the client is closed");
             return Result.Success;
         }
-        log?.LogWarning("Close the game: the client still runs ({Why})", denied ? "access denied" : "not ended");
-        return Result.Fail(denied ? "Launch.CloseDenied" : "Launch.CloseFailed");
+        // access denied: a game that runs with administrator rights, or (#1552) background copies of it that Windows cannot end and that do not block anything (GameFiles.ClientBlocks says so): the text differs
+        var helpers = denied && !await Task.Run(() => Blocks(g.ClientExe));
+        log?.LogWarning("Close the game: the client still runs ({Why})", denied ? helpers ? "access denied, only copies that do not block a start" : "access denied" : "not ended");
+        return Result.Fail(!denied ? "Launch.CloseFailed" : helpers ? "Launch.CloseHelpers" : "Launch.CloseDenied");
     }
 
     /// <summary>A text key while a start waits for the previous game or "Close the game" works; null otherwise.</summary>
