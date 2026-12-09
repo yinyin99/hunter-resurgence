@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Přijímám Podmínky použití</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Přečetl(a) jsem stránku Vaše údaje</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Už jste lovec?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Přihlásit se</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-mail</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Kód</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Poslat kód</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Přihlásit se</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Použít jinou e-mailovou adresu</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>Na adresu {0} jsme poslali 6místný kód.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Zadejte prosím platnou e-mailovou adresu.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Nesprávný kód. Zkuste to prosím znovu.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>HRAJTE ZDARMA</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Přečtěte si to zde</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Jít na lov</value></data>
@@ -411,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Aktualizace dokončena – dokončete průvodce a můžete začít hrát.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Připraveno ke hraní!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Okamžik, zkoušíme vás přihlásit...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Dobrý den. Spouštíte hru ze Steamu, ale nepodařilo se nám zjistit, zda máte účet. Vyberte prosím jednu z možností níže:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Přihlaste se níže a propojte svůj účet se Steamem.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Propojit existující účet se Steamem</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Zaregistrovat nový účet Hunter Resurgence</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>– nebo –</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-mailová adresa</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Přihlaste se svým účtem Steam a hrajte. Pokud jste tu poprvé, hned poté si zvolíte jméno lovce.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Pokračovat</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>UŽIVATELSKÉ JMÉNO A AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Zvolte jméno</value></data>
@@ -442,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Jít lovit!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Přihlásit se</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-mailová adresa</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Přihlásit se</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Storno</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>Zadejte e-mailovou adresu</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Neplatná e-mailová adresa</value></data>
@@ -1584,7 +1569,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Vaše údaje</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Co o vás tento server uchovává a jak se toho zbavit.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Co se ukládá</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Vaše Steam ID, číslo, které Steam přidělí při přihlášení. Nic jiného z vašeho profilu na Steamu se neukládá.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Vaše Steam ID, číslo, které Steam přidělí při přihlášení. Nic jiného z vašeho profilu na Steamu se neukládá. Vaše jméno na Steamu se přečte jen jednou, aby vám navrhlo jméno při jeho výběru, a neukládá se.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Vaše přezdívka, jméno, které vidí ostatní lovci.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Herní data vašeho účtu: inventář, peněženka, dovednosti, statistiky, achievementy, trofeje, lovy, úlovky a fotky, které ve hře pořídíte.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Každý zip zálohy, který nahrajete, beze změny: uchovává se, aby ho operátor zkontroloval, a i po obnovení, aby mohl operátor váš účet resetovat a obnovit znovu. Zip obsahuje to, co zálohovací nástroj uložil z vašeho účtu.</value></data>
@@ -1675,13 +1660,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Smazat</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Smazat také data launcheru (jazyk, složku hry a uložené přihlášení v %APPDATA%\hunter-resurgence)? Zvolte Ne, pokud je chcete zachovat.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Zvolte si jméno</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Toto jméno uvidí ostatní lovci.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Tento účet Steam zatím nemá lovce. Zvolte jméno, které uvidí ostatní lovci.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Vaše jméno</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 až 30 písmen, číslic, - nebo _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Jsem tu nový</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Hrál jsem dříve: obnovit, co se uchovalo z mého starého profilu</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Hráli jste už dříve?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Uchovali jsme část veřejných profilů: předměty, trofeje, chaty, dovednosti, statistiky a úspěchy. Lovy, fotky a peníze uchovány nebyly. Profily s vysokým skóre nejdřív zkontroluje provozovatel.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Nechte prázdné, pokud chcete použít staré jméno, když je volné.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Jméno má 3 až 30 písmen, číslic, - nebo _ a začíná písmenem nebo číslicí.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Toto jméno je obsazené.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Zvolte jméno: staré je obsazené.</value></data>

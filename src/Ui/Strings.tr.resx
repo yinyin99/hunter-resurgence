@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Kullanım Koşullarını kabul ediyorum</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Verileriniz sayfasını okudum</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Zaten bir avcı mısınız?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Oturum aç</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-posta</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Kod</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Kod gönder</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Oturum aç</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Başka bir e-posta adresi kullan</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>6 haneli kod şu adrese gönderildi: {0}</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Lütfen geçerli bir e-posta adresi girin.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Hatalı kod. Lütfen tekrar deneyin.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>ÜCRETSİZ OYNA</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Buradan okuyun</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Ava Çık</value></data>
@@ -411,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Güncelleme tamamlandı - oynamaya başlamak için sihirbazı bitirin.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Oynamaya hazır!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Biraz bekleyin, oturumunuzu açmaya çalışıyoruz...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Merhaba. Oyunu Steam üzerinden başlatıyorsunuz ancak bir hesabınız olup olmadığını göremedik. Lütfen aşağıdan birini seçin:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Hesabınızı Steam'e bağlamak için aşağıdan oturum açın.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Mevcut hesabı Steam'e bağla</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Yeni bir Hunter Resurgence hesabı oluştur</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- veya -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-posta adresi</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Oynamak için Steam hesabınızla oturum açın. İlk kez geliyorsanız, ardından avcı adınızı seçersiniz.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Devam</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>KULLANICI ADI VE AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Bir ad seçin</value></data>
@@ -442,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Ava çık!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Oturum aç</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-posta adresi</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Oturum aç</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>İptal</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-posta adresi gerekli</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Geçersiz e-posta adresi</value></data>
@@ -1584,7 +1569,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Verileriniz</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Bu sunucunun sizin hakkınızda neleri sakladığı ve bunlardan nasıl kurtulacağınız.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Neler saklanır</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Steam id'niz, oturum açtığınızda Steam'in verdiği numara. Steam profilinizden başka hiçbir şey saklanmaz.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Steam id'niz, oturum açtığınızda Steam'in verdiği numara. Steam profilinizden başka hiçbir şey saklanmaz. Steam adınız yalnızca bir kez, kendi adınızı seçerken bir ad önermek için okunur ve saklanmaz.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Kullanıcı adınız, diğer avcıların gördüğü ad.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Hesabınızın oyun verileri: envanter, cüzdan, beceriler, istatistikler, başarılar, ödüller, avlar, avlanan hayvanlar ve oyunda çektiğiniz fotoğraflar.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Yüklediğiniz her yedek zip dosyası, değiştirilmeden: bir operatörün kontrol etmesi için ve geri yüklendikten sonra da operatörün hesabınızı sıfırlayıp yeniden geri yükleyebilmesi için saklanır. Zip dosyası, yedekleme aracının hesabınızdan kaydettiklerini içerir.</value></data>
@@ -1675,13 +1660,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Sil</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Başlatıcı verileri de silinsin mi (%APPDATA%\hunter-resurgence içindeki dil, oyun klasörü ve kayıtlı oturum)? Saklamak için Hayır'ı seçin.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Adınızı seçin</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Diğer avcılar bu adı görür.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Bu Steam hesabının henüz bir avcısı yok. Diğer avcıların göreceği adı seçin.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Adınız</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 ile 30 arasında harf, rakam, - veya _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Buraya yeniyim</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Daha önce oynadım: eski profilimden saklananları geri yükle</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Daha önce oynadınız mı?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Herkese açık profillerin bir bölümünü sakladık: eşyalar, kupalar, kulübeler, beceriler, istatistikler ve başarımlar. Avlar, fotoğraflar ve para saklanmadı. Yüksek puanlı profilleri önce operatör kontrol eder.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Eski adınızı, boşsa kullanmak için boş bırakın.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Bir ad 3 ile 30 arasında harf, rakam, - veya _ içerir ve harf ya da rakamla başlar.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Bu ad alınmış.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Bir ad seçin: eski ad alınmış.</value></data>

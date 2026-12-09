@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Ich akzeptiere die Nutzungsbedingungen</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Ich habe die Seite Ihre Daten gelesen</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Sind Sie schon Jäger?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Anmelden</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-Mail</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Code</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Code senden</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Anmelden</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Andere E-Mail-Adresse verwenden</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>Wir haben einen 6-stelligen Code an {0} gesendet.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Bitte geben Sie eine gültige E-Mail-Adresse ein.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Falscher Code. Bitte versuchen Sie es erneut.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>KOSTENLOS SPIELEN</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Hier lesen</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Zur Jagd</value></data>
@@ -411,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update abgeschlossen – schließen Sie den Assistenten ab, um mit dem Spielen zu beginnen.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Bereit zum Spielen!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Einen Moment, wir versuchen, Sie anzumelden...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Hallo. Sie starten das Spiel über Steam, wir konnten aber kein Konto für Sie finden. Bitte wählen Sie unten eine Möglichkeit:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Melden Sie sich unten an, um Ihr Konto mit Steam zu verknüpfen.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Vorhandenes Konto mit Steam verbinden</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Neues Hunter-Resurgence-Konto registrieren</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- oder -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-Mail-Adresse</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Melden Sie sich mit Ihrem Steam-Konto an, um zu spielen. Wenn Sie zum ersten Mal hier sind, wählen Sie danach Ihren Jägernamen.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Weiter</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>NICKNAME UND AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Nickname wählen</value></data>
@@ -442,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Jagd starten!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Anmelden</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-Mail-Adresse</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Anmelden</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-Mail-Adresse erforderlich</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Ungültige E-Mail-Adresse</value></data>
@@ -1584,7 +1569,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Ihre Daten</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Was dieser Server über Sie speichert und wie Sie es loswerden.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Was gespeichert wird</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Ihre Steam-ID, die Nummer, die Steam bei der Anmeldung vergibt. Sonst wird nichts aus Ihrem Steam-Profil gespeichert.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Ihre Steam-ID, die Nummer, die Steam bei der Anmeldung vergibt. Sonst wird nichts aus Ihrem Steam-Profil gespeichert. Ihr Steam-Name wird nur einmal gelesen, um Ihnen bei der Namenswahl einen Namen vorzuschlagen, und nicht gespeichert.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Ihr Handle, der Name, den andere Jäger sehen.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Die Spieldaten Ihres Kontos: Inventar, Kontostand, Fertigkeiten, Statistiken, Errungenschaften, Trophäen, Jagden, Abschüsse und die Fotos, die Sie im Spiel aufnehmen.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Jedes Backup-Zip, das Sie hochladen, unverändert: aufbewahrt, damit ein Betreiber es prüfen kann, und nach der Wiederherstellung, damit der Betreiber Ihr Konto zurücksetzen und erneut wiederherstellen kann. Ein Zip enthält, was das Backup-Tool von Ihrem Konto gespeichert hat.</value></data>
@@ -1675,13 +1660,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Auch Ihre Launcher-Daten löschen (Sprache, Spielordner und gespeicherte Anmeldung in %APPDATA%\hunter-resurgence)? Wählen Sie Nein, um sie zu behalten.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Wähle deinen Namen</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Diesen Namen sehen andere Jäger.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Dieses Steam-Konto hat noch keinen Jäger. Wähle den Namen, den andere Jäger sehen.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Dein Name</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 bis 30 Buchstaben, Ziffern, - oder _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Ich bin neu hier</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Ich habe früher gespielt: Stelle wieder her, was von meinem alten Profil aufbewahrt wurde</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Schon früher gespielt?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Wir haben einen Teil der öffentlichen Profile aufbewahrt: Gegenstände, Trophäen, Hütten, Fähigkeiten, Statistiken und Erfolge. Jagden, Fotos und Geld wurden nicht aufbewahrt. Profile mit hoher Punktzahl prüft zuerst der Betreiber.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Lass das Feld leer, um deinen alten Namen zu verwenden, wenn er frei ist.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Ein Name hat 3 bis 30 Buchstaben, Ziffern, - oder _ und beginnt mit einem Buchstaben oder einer Ziffer.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Dieser Name ist vergeben.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Wähle einen Namen: Der alte ist vergeben.</value></data>

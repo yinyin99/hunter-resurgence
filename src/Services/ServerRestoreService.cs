@@ -154,8 +154,6 @@ public sealed class ServerRestoreService(HttpClient http, ServerCookie cookie, I
         }
     }
 
-    sealed record FindJson(bool Found, string? Handle, long Hunterscore, int Items, int Trophies, int Lodges, bool Skills, bool Statistics, bool Achievements, bool NameFree);
-
     public async Task<ArchiveFind> FindArchivedAsync(string name)
     {
         try
@@ -164,11 +162,7 @@ public sealed class ServerRestoreService(HttpClient http, ServerCookie cookie, I
             using var response = await http.SendAsync(request);
             if (response.StatusCode == HttpStatusCode.TooManyRequests) return new("limit");
             if (!response.IsSuccessStatusCode) return new("unavailable");
-            var json = await response.Content.ReadFromJsonAsync<FindJson>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
-            if (json is null) return new("unavailable");
-            return json.Found
-                ? new("found", new(json.Handle ?? "", json.Hunterscore, json.Items, json.Trophies, json.Lodges, json.Skills, json.Statistics, json.Achievements, json.NameFree))
-                : new("notfound");
+            return (await response.Content.ReadFromJsonAsync<ArchiveFindJson>(new JsonSerializerOptions(JsonSerializerDefaults.Web)))?.ToFind() ?? new("unavailable");
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException)
         {

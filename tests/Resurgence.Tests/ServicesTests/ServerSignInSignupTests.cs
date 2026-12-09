@@ -7,7 +7,7 @@ namespace Resurgence.Tests.ServicesTests;
 
 public class ServerSignInSignupTests
 {
-    const string Step = """{"step": "handle", "csrf": "tok1", "offer": true, "handle": "Hunter01", "old": "", "restore": false, "error": "taken"}""";
+    const string Step = """{"step": "handle", "csrf": "tok1", "offer": true, "handle": "Hunter01", "old": "", "error": "taken"}""";
 
     static ServerSignInService SignIn(HttpClient http, string? login = "L1", string? session = null) =>
         new(http, new ServerCookie { Login = login, Value = session, Host = "site.test" }, NullLogger<ServerSignInService>.Instance);
@@ -22,8 +22,20 @@ public class ServerSignInSignupTests
 
         var step = await SignIn(fake.Client(), session: "S1").PendingAsync();
 
-        Assert.Equal(new SignInStep("handle", "tok1", true, "Hunter01", "", false, "taken"), step);
+        Assert.Equal(new SignInStep("handle", "tok1", true, "Hunter01", "", "taken"), step);
         Assert.Equal((HttpMethod.Get, "/auth/pending", "hr_session=S1; hr_login=L1", true), (fake.Requests[0].Method, fake.Requests[0].Path, fake.Requests[0].Cookie, fake.Requests[0].Marked));
+    }
+
+    [Fact]
+    public async Task TheOldProfileACardTheServerSentBackWithARefusedFormIsReadIntoTheStep()
+    {
+        var fake = new Canned(HttpStatusCode.OK, """{"step": "handle", "csrf": "tok1", "offer": true, "handle": "Taken_One", "old": "oldhunter", "error": "taken", "find": {"found": true, "handle": "OldHunter", "hunterscore": 1234, "items": 40, "trophies": 12, "lodges": 3, "skills": true, "skillsEstimated": false, "statistics": true, "achievements": false, "nameFree": true}}""");
+
+        var step = await SignIn(fake.Client()).PendingAsync();
+
+        Assert.Equal(new ArchiveFindJson(true, "OldHunter", 1234, 40, 12, 3, true, true, false, true), step!.Find);
+        Assert.Equal(new ArchiveFind("found", new("OldHunter", 1234, 40, 12, 3, true, true, false, true)), step.Find!.ToFind());
+        Assert.Null((await SignIn(new Canned(HttpStatusCode.OK, Step).Client()).PendingAsync())!.Find);  // a step without one has none
     }
 
     [Fact]
@@ -41,6 +53,37 @@ public class ServerSignInSignupTests
     [InlineData(HttpStatusCode.OK, "not json")]
     public async Task ASignInThatRanOutOfTimeOrAnUnreadableAnswerIsNoStep(HttpStatusCode status, string body) =>
         Assert.Null(await SignIn(new Canned(status, body).Client()).PendingAsync());
+
+    [Fact]
+    public async Task TheOldProfileIsLookedUpWithTheLoginCookieTheStepsTokenAndTheTypedName()
+    {
+        var fake = new Canned(HttpStatusCode.OK, """{"found": true, "handle": "OldHunter", "hunterscore": 1234, "items": 40, "trophies": 12, "lodges": 3, "skills": true, "statistics": true, "achievements": false, "nameFree": true}""");
+
+        var found = await SignIn(fake.Client()).FindAsync("tok1", "old hunter&");
+
+        Assert.Equal(new ArchiveFind("found", new("OldHunter", 1234, 40, 12, 3, true, true, false, true)), found);
+        var sent = fake.Requests.Single();
+        Assert.Equal((HttpMethod.Post, "/auth/handle/find", "hr_login=L1", true), (sent.Method, sent.Path, sent.Cookie, sent.Marked));
+        Assert.Equal("csrf=tok1&old=old+hunter%26", sent.Body);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK, """{"found": false}""", "notfound")]
+    [InlineData(HttpStatusCode.NotFound, """{"status": "expired"}""", "unavailable")]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"status": "limit"}""", "limit")]
+    [InlineData(HttpStatusCode.OK, "not json", "unavailable")]
+    public async Task AnOldNameThatIsNotThereOrASignInThatRanOutIsNotFound(HttpStatusCode status, string body, string expected) =>
+        Assert.Equal(expected, (await SignIn(new Canned(status, body).Client()).FindAsync("tok1", "x")).Status);
+
+    [Fact]
+    public async Task WithoutASignInInProgressNothingIsLookedUp()
+    {
+        var fake = new Canned(HttpStatusCode.OK, "{}");
+
+        Assert.Equal("unavailable", (await SignIn(fake.Client(), login: null).FindAsync("tok1", "x")).Status);
+
+        Assert.Empty(fake.Requests);
+    }
 
     [Fact]
     public async Task ADownServerIsNoStep() => Assert.Null(await SignIn(new Down().Client()).PendingAsync());
@@ -97,13 +140,11 @@ public class ServerSignInSignupTests
     }
 
     [Fact]
-    public async Task TheWebsiteSessionSignsInByThePageLoadSoTheEmailStepsFailWithKeysEveryLanguageHas()
+    public async Task TheWebsiteSessionSignsInByThePageLoadSoItsOtherStepsHaveNothingToDo()
     {
         var session = new ServerSessionService(new Canned(HttpStatusCode.Unauthorized, "{}").Client(), new ServerCookie(), NullLogger.Instance);
 
         Assert.Equal("/discord/link", session.DiscordLinkUrl);
-        Assert.Equal(Result.Fail("Validation.Email.Invalid"), await session.RequestCodeAsync("a@example.com"));
-        Assert.Equal(Result.Fail("Validation.Code.Invalid"), await session.SignInAsync("a@example.com", "123456"));
         Assert.Equal(Result.Fail("Signup.P1.Taken"), await session.SetHandleAsync("Hunter01"));
         Assert.True(await session.LicenseAcceptedAsync());
         await session.AcceptLicenseAsync();

@@ -16,8 +16,6 @@ public sealed class LogoutPageTests : UiContext
         public event Action? Changed { add { } remove { } }
         public string? SignInUrl(string next) => signInUrl;
         public Task<Session?> CurrentAsync() => inner.CurrentAsync();
-        public Task<Result> RequestCodeAsync(string email) => inner.RequestCodeAsync(email);
-        public Task<Result> SignInAsync(string email, string code, bool register = false) => inner.SignInAsync(email, code, register);
         public Task<Result> SetHandleAsync(string handle) => inner.SetHandleAsync(handle);
         public Task<StartOutcome> StartAsync() => inner.StartAsync();
         public Task SignOutAsync() { SignOuts++; return Task.CompletedTask; }

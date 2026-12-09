@@ -45,13 +45,12 @@ public class LauncherBridgeContractTests
     }
 
     [Fact]
-    public async Task ASessionThatSignsInByTheEmailStepsOffersNoPageLoadAndNoBrowserSignIn()
+    public async Task TheMockSessionOffersNoPageLoadAndSignsInAtOnce()
     {
         ISessionService session = new MockSessionService();
 
         Assert.Null(session.SignInUrl("/profile"));
-        Assert.False(session.BrowserSignIn);
-        Assert.Equal(Result.Fail("Signin.LinkFailed"), await session.SignInWithBrowserAsync());
+        Assert.True((await session.SignInWithBrowserAsync()).Ok);
         session.CancelBrowserSignIn();
         Assert.NotNull(await session.CurrentAsync());
     }

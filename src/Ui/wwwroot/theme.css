@@ -139,8 +139,6 @@
     --su-btn-hover: linear-gradient(#ffcb9e 0%, #ff7610 39%, #ff7610 100%);
     --su-btn-border: rgba(64, 52, 33, .83);
     --su-btn-disabled: linear-gradient(#ccc 0%, #808080 50%, #505050 100%);
-    --su-link: #ff7a22;
-    --su-link-hover: #ffa05a;
     --su-focus: #f60;
     --su-focus-glow: rgba(255, 102, 0, .6);
     --su-invalid: red;
@@ -415,25 +413,17 @@ html:has(.su) { overflow: hidden; }
 .su-input::placeholder { color: var(--su-placeholder); }
 .su-input:focus { outline: 0; border-color: var(--su-focus); box-shadow: 0 0 6px var(--su-focus-glow); }
 .su-input:focus:invalid { border-color: var(--su-invalid); box-shadow: 0 0 6px var(--su-invalid-glow); }
-.p0 .su-msgs.link { left: 410px; top: 236px; width: 380px; }
-.p0.steam .su-msgs.link { top: 281px; }
+.p0 .su-msgs.link { left: 410px; top: 281px; width: 380px; }
 .su-address { box-sizing: border-box; width: 100%; height: 28px; margin: 0 0 8px; padding: 4px 8px; border: 1px solid var(--su-input-bd); border-radius: var(--su-radius-input); background: var(--su-input-bg); color: var(--su-input-fg); font: 400 11px/18px var(--font-signup); text-overflow: ellipsis; }
 .su-copy { display: block; margin: 0 auto 12px; }
 .su-hint { margin: 0 0 6px; font-size: 12px; line-height: 16px; text-align: center; text-shadow: 0 0 3px #000; }
 .su-login-error { padding: 4px 8px; border: 1px solid #000; border-radius: 2px; background: var(--su-login-error); font-size: 12px; line-height: 16px; text-align: center; }
-.su-link { display: block; margin-top: 6px; color: var(--su-link); font-size: 12px; text-align: center; text-shadow: 0 0 3px #000; }
-.su-link:hover { color: var(--su-link-hover); }
 
 /* the card forms have no box of their own: their parts are placed on the card */
 .su-card .su-form { display: contents; }
-.p0 .su-input { position: absolute; left: 500px; top: 236px; }
-.p0.steam .su-input { top: 281px; }
-.p0 .su-msgs { position: absolute; left: 500px; top: 280px; width: 200px; }
-.p0.steam .su-msgs { top: 325px; }
+.p0 .su-msgs { position: absolute; left: 500px; top: 325px; width: 200px; }
 .p0 .su-actions { position: absolute; left: 600px; top: 461px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-.p0 .su-connect { position: absolute; left: 600px; top: 360px; transform: translateX(-50%); }
-.p0 .su-new { position: absolute; left: 600px; top: 445px; transform: translateX(-50%); }
-.p0 .su-or { position: absolute; left: 449px; top: 415px; width: 301px; text-align: center; font-weight: 700; color: #000; }
+.p0 .su-actions:not(.waiting) { top: 360px; }
 
 .su-carousel { position: absolute; left: 335px; top: 156px; width: 535px; height: 160px; }
 .su-avatar { position: absolute; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: none; cursor: pointer; }
@@ -472,9 +462,8 @@ html:has(.su) { overflow: hidden; }
 .su-dialog .su-input { display: block; width: 100%; margin: 0 0 16px; font-size: 13px; }
 .su-dialog .su-actions { text-align: center; }
 .su-dialog .su-actions .su-btn { margin: 0 4px; }
-.su-dialog .su-hint, .su-dialog .su-link { text-shadow: none; }
+.su-dialog .su-hint { text-shadow: none; }
 .su-dialog .su-login-error { margin-bottom: 10px; }
-.su-required { display: block; margin-bottom: 2px; color: var(--su-error); font-size: 12px; line-height: 14px; text-align: right; }
 .su-alert { margin: 0 0 12px; padding: 6px 10px; border: 1px solid #ebccd1; border-radius: 4px; background: #f2dede; color: #a94442; font-size: 13px; line-height: 18px; }
 .su-dialog.tutorial label { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; margin: 0 0 8px; text-align: right; font: 700 12px/18px var(--font-signup); }
 .su-dialog.tutorial select { justify-self: start; font-size: 12px; }

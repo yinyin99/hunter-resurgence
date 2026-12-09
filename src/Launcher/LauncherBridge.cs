@@ -88,7 +88,6 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// the in-game pages come through the server's CDN, which offers HTTP/3 (QUIC, over UDP); with it a path that drops or delays UDP is suspected of holding a page's load for seconds (the black screen) and ending it as failed (the game's "Error!" page). Not proven; without QUIC the browser uses TCP.</summary>
     public const string BrowserSwitches = "--disable-background-networking --disable-component-update --disable-sync --disable-client-side-phishing-detection --no-pings --disable-quic";
 
-    public bool IsSteam => rest.IsSteam;
     public bool JoinsLodges => lodges;
     volatile bool lodges;
 

@@ -56,8 +56,6 @@ public sealed class LauncherSessionService : ISessionService
     /// <summary>The whole address: the launcher opens it in the player's browser.</summary>
     public string? DiscordLinkUrl => http.BaseAddress is { } site ? new Uri(site, "/discord/link").AbsoluteUri : null;
 
-    public bool BrowserSignIn => true;
-
     public string? BrowserSignInUrl => signInUrl;
 
     public bool BrowserOpenFailed => openFailed;
@@ -165,8 +163,6 @@ public sealed class LauncherSessionService : ISessionService
         log.LogInformation("The session was saved");
     }
 
-    public Task<Result> RequestCodeAsync(string email) => inner.RequestCodeAsync(email);
-    public Task<Result> SignInAsync(string email, string code, bool register = false) => inner.SignInAsync(email, code, register);
     public Task<Result> SetHandleAsync(string handle) => inner.SetHandleAsync(handle);
     public Task<StartOutcome> StartAsync() => inner.StartAsync();
     public Task<bool> LicenseAcceptedAsync() => inner.LicenseAcceptedAsync();

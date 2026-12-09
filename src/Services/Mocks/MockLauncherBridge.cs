@@ -50,7 +50,6 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
         return all;
     }
 
-    public bool IsSteam => true;
     bool installed;
     public void DetectGame() { if (installed) GameInstall = new(Steam, "steam-library", []); }
     public bool SteamInstalled => mock is not ("steam:none" or "licence:nosteam");

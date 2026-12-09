@@ -60,12 +60,7 @@
                     }
                     @if (found?.Profile is { } p)
                     {
-                        <div class="prof">
-                            <b>@p.Handle</b>
-                            <span>@L["Claim.Score", p.Hunterscore]</span>
-                            <span>@L["Claim.Counts", p.Items, p.Trophies, p.Lodges]</span>
-                            <span>@L["Claim.Flags", L[p.Skills ? "Claim.Yes" : "Claim.No"], L[p.Statistics ? "Claim.Yes" : "Claim.No"], L[p.Achievements ? "Claim.Yes" : "Claim.No"]]</span>
-                        </div>
+                        <ArchivedProfileCard Profile="p" />
                         <label class="use"><input type="checkbox" class="tick" @bind="useOldName" disabled="@(!p.NameFree || busy)" /> @L["Claim.UseName"]</label>
                         <p class="note warn">@L["Claim.Warning"]</p>
                         <button type="button" class="btn btn-danger" disabled="@busy" @onclick="Claim">@L["Claim.Button"]</button>

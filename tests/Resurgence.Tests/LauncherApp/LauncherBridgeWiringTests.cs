@@ -44,7 +44,6 @@ public sealed class LauncherBridgeWiringTests : IDisposable
         var bare = new LauncherBridge(() => null, rest, _ => false, LauncherFakes.Up, new(() => false, () => false, () => true), null, restart: () => false);
         Assert.Equal(rest.GameInstall, bare.GameInstall);
         Assert.False(bare.SteamInstalled);
-        Assert.Equal(rest.IsSteam, bare.IsSteam);
         bare.UseAutomaticGameFolder(); // the mock's own: its install is the one it knows afterwards
         Assert.Equal(rest.GameInstall, bare.GameInstall);
         bare.ReportConsent = "auto";

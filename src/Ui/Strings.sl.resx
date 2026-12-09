@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Sprejemam pogoje uporabe</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Prebral/-a sem stran »Vaši podatki«</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Si že lovec?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Prijava</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-naslov</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Koda</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Pošlji kodo</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Prijava</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Uporabi drug e-naslov</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>6-mestno kodo smo poslali na: {0}</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Vnesi veljaven e-naslov.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Napačna koda. Poskusi znova.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>IGRAJ BREZPLAČNO</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Preberite tukaj</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Pojdi na lov</value></data>
@@ -411,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Posodobitev je končana – zaključi čarovnika, da začneš igrati.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Pripravljeno za igranje!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Trenutek, poskušamo te prijaviti ...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Živjo. Igro zaganjaš prek Steama, vendar nismo mogli ugotoviti, ali imaš račun. Izberi eno od možnosti spodaj:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Prijavi se spodaj, da povežeš svoj račun s Steamom.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Poveži obstoječi račun s Steamom</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Ustvari nov račun za Hunter Resurgence</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>– ali –</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-naslov</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Prijavi se s svojim računom Steam in igraj. Če si tu prvič, nato izbereš ime lovca.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Nadaljuj</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>UPORABNIŠKO IME IN AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Izberi ime</value></data>
@@ -442,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Na lov!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Prijava</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-naslov</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Prijava</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Prekliči</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-naslov je obvezen</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Neveljaven e-naslov</value></data>
@@ -1584,7 +1569,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Vaši podatki</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Kaj ta strežnik hrani o vas in kako se tega znebite.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Kaj je shranjeno</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Vaš Steam id, številka, ki jo Steam dodeli ob prijavi. Nič drugega iz vašega profila Steam ni shranjeno.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Vaš Steam id, številka, ki jo Steam dodeli ob prijavi. Nič drugega iz vašega profila Steam ni shranjeno. Vaše ime v Steamu se prebere samo enkrat, le za predlog imena, ko izbirate svojega, in se ne shrani.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Vaš vzdevek, ime, ki ga vidijo drugi lovci.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Podatki o igri vašega računa: inventar, denarnica, spretnosti, statistika, dosežki, trofeje, lovi, odstreli in fotografije, ki jih posnamete v igri.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Vsak zip varnostne kopije, ki ga naložite, nespremenjen: shranjen, da ga operater preveri, in po obnovitvi, da lahko operater ponastavi vaš račun in ga znova obnovi. Zip vsebuje, kar je orodje za varnostno kopiranje shranilo o vašem računu.</value></data>
@@ -1675,13 +1660,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Izbriši</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Izbrišem tudi podatke zaganjalnika (jezik, mapo igre in shranjeno prijavo v %APPDATA%\hunter-resurgence)? Izberite Ne, če jih želite obdržati.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Izberite svoje ime</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>To ime vidijo drugi lovci.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Ta račun Steam še nima lovca. Izberite ime, ki ga vidijo drugi lovci.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Vaše ime</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 do 30 črk, števk, - ali _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Tu sem nov</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Že sem igral: obnovi, kar je bilo shranjeno od mojega starega profila</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Ste že igrali?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Shranili smo del javnih profilov: predmete, trofeje, koče, spretnosti, statistiko in dosežke. Lovi, fotografije in denar niso bili shranjeni. Profile z visokim izidom najprej preveri operater.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Pustite prazno, če želite uporabiti staro ime, ko je prosto.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Ime ima 3 do 30 črk, števk, - ali _ in se začne s črko ali števko.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>To ime je zasedeno.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Izberite ime: staro je zasedeno.</value></data>

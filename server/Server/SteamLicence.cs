@@ -1,4 +1,4 @@
-// Whether a player's Steam account owns the game (docs/server.md#steam-licence): the launcher says it next to its "Install with Steam" button. Steam Web API IPlayerService/GetOwnedGames,
+// Whether a player's Steam account owns the game (docs/server.md#steam-licence): the launcher says it next to its "Install with Steam" button; and the Steam persona the name page suggests (PersonaAsync). Steam Web API IPlayerService/GetOwnedGames,
 // with the operator's key, at most once a day per account; only the yes/no is kept, in memory.
 using System.Collections.Concurrent;
 using System.Text.Json;
@@ -31,6 +31,19 @@ public sealed class SteamLicence(HttpClient http, string key, string appId, Func
         var entry = cache.AddOrUpdate(account, _ => (at, Ask(steamId)), (_, old) => at - old.At < Every ? old : (at, Ask(steamId)));
         try { return await entry.Answer.Value.WaitAsync(wait); }
         catch (TimeoutException) { return Unknown; }  // Steam is slow: this request goes on without it, the call finishes for the next one
+    }
+
+    /// <summary>The player's Steam persona name (Steam Web API ISteamUser/GetPlayerSummaries), for the name page to suggest; null when Steam gives none or does not answer within the wait. Asked once per sign-in, not cached.</summary>
+    public async Task<string?> PersonaAsync(string steamId)
+    {
+        try
+        {
+            var url = $"https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key={Uri.EscapeDataString(key)}&steamids={Uri.EscapeDataString(steamId)}&format=json";
+            using var response = await http.GetAsync(url).WaitAsync(wait);
+            if (!response.IsSuccessStatusCode) return null;
+            return (string?)JsonNode.Parse(await response.Content.ReadAsStringAsync())?["response"]?["players"]?[0]?["personaname"];
+        }
+        catch (Exception) { return null; }  // as the licence check: never the message, it can carry the URL, which holds the key
     }
 
     Lazy<Task<string>> Ask(string steamId) => new(() => FetchAsync(steamId));
