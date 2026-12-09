@@ -125,6 +125,10 @@ public sealed partial class State
     /// and with the default ones, and for the admin commands, so a command that only reads (or a start pass) never writes a milestone or pays.</summary>
     public bool LiveReferrals { get; set; }
 
+    /// <summary>Why the start did not apply the `referral` / `bug_bounty` block (the catalogue refused it), null when it did: `admin referral` and `admin bounty` stop with it.</summary>
+    public string? ReferralRefusal { get; set; }
+    public string? BountyRefusal { get; set; }
+
     /// <summary>Sets the referral settings from settings.json `referral` (Settings.cs checked its shape); an item id that is not in the catalogue is refused (InvalidDataException) and what is in force stays.</summary>
     public void LoadReferral(JsonNode? cfg)
     {

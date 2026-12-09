@@ -404,6 +404,7 @@ void Admin(string[] a)
         Directory.CreateDirectory(settings.DataDir);
         var loaded = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+        if (loaded.ReferralRefusal is { } refused) { Die(refused); return; }
         long? Resolve(string name) => AdminApi.ResolveAccount(loaded, name) is { } id && loaded.Store.AccountExists(id) ? id : null;
         switch (a[1..])
         {
@@ -441,6 +442,7 @@ void Admin(string[] a)
         Directory.CreateDirectory(settings.DataDir);
         var loaded = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
         if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+        if (loaded.BountyRefusal is { } refused) { Die(refused); return; }
         switch (a[1..])
         {
             case ["list"]:

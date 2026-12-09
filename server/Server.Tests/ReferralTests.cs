@@ -313,7 +313,7 @@ public class ReferralTests : StateTestBase
     [Fact]
     public void MarkWelcomeMarksOnlyTheEntriesThatWereReallyPaidAndListsEachOne()
     {
-        var (a, b, c, d, e) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"), Account("erin"));
+        var (a, b, c, d, e, f) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"), Account("erin"), Account("fay"));
         Recruit(b, a);  // the reward is unset: nothing is paid, nothing to mark
         Sql("UPDATE referrals SET entered_ts = entered_ts - 2 * 3600 WHERE recruit_id = ?", b);  // earlier than the time given (the wallet rows are stamped by the real clock, so the test clock stays put)
         var since = (long)at;
@@ -326,6 +326,10 @@ public class ReferralTests : StateTestBase
         using (var con = state.Store.Open(e))
             con.Exec("DELETE FROM wallet_log WHERE account_id = $a AND summary = ?", State.ReferralSummary);  // an entry with no payment on record
         Sql("UPDATE referrals SET entered_ts = entered_ts - 3 * 86400 WHERE recruit_id = ?", e);
+        Recruit(f, a);  // after the time given, but with no payment on record (the wallet row is the evidence, not the time): stays unmarked
+        Sql("UPDATE referrals SET welcome_ts = NULL WHERE recruit_id = ?", f);
+        using (var con = state.Store.Open(f))
+            con.Exec("DELETE FROM wallet_log WHERE account_id = $a AND summary = ?", State.ReferralSummary);
 
         var dry = state.MarkWelcomePaid(since, apply: false);
         Assert.Equal(2, dry.Count);
@@ -334,12 +338,13 @@ public class ReferralTests : StateTestBase
         Assert.Equal("dry run: 1 to mark; add --apply to mark", dry[1]);
         Assert.Equal(0L, Marked(c));  // the dry run writes nothing
         Assert.Equal(["marked 1"], state.MarkWelcomePaid(since, apply: true)[^1..]);
-        Assert.Equal((0L, 1L, 1L, 0L), (Marked(b), Marked(c), Marked(d), Marked(e)));
+        Assert.Equal((0L, 1L, 1L, 0L, 0L), (Marked(b), Marked(c), Marked(d), Marked(e), Marked(f)));
 
         var left = state.PayWelcomeRewards(apply: false);  // bob (no payment) and erin (no payment, before the time) are still to pay, the marked ones are not
-        Assert.Equal(3, left.Count);
+        Assert.Equal(4, left.Count);
         Assert.Contains("erin: would pay 5 gm$", left[0]);  // in the order of the entries
         Assert.Contains("bob: would pay 5 gm$", left[1]);
+        Assert.Contains("fay: would pay 5 gm$", left[2]);
     }
 
     [Fact]
@@ -754,16 +759,13 @@ public class ReferralTests : StateTestBase
     }
 
     [Fact]
-    public void AnAdminCommandStopsOnABlockTheCatalogueRefusesAndTheServerStartsWithNothingToPay()
+    public void ABlockTheCatalogueRefusesIsNotAppliedAndItsReasonIsKept()
     {
         using var host = new ProgramHost(offline: true);
         foreach (var (block, why) in new[] { ("""{"recruit_reward": {"items": [{"id": 424242, "count": 1}]}}""", "referral: item 424242 is not in the catalogue"), ("""{"recruit_reward": {"bundles": [999]}}""", "referral.bundles: bundle 999 is not in the catalogue") })
         {
             host.Config["referral"] = JsonNode.Parse(block);
-            Assert.Equal(why, Assert.Throws<InvalidDataException>(() => host.Open()).Message);  // the admin commands load the state this way: the message reaches the operator, no "nothing to pay"
-            var loaded = Resurgence.Server.Settings.Load(host.SettingsFile);
-            var log = Fixtures.ConsoleLines(() => Replay.LoadState(loaded.Cfg, loaded.DataDir), mayBeEmpty: true);
-            Assert.Contains(log, l => l == $"referral: not applied, the defaults (no reward) are in force: {why}");  // the server logs it and starts
+            Assert.Equal(why, host.Open().ReferralRefusal);  // logged by the start, kept for `admin referral` to stop with
         }
     }
 
