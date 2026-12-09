@@ -404,9 +404,12 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var (limit, step, waited) = (leftOverWithin ?? TimeSpan.FromSeconds(20), poll ?? TimeSpan.FromSeconds(1), Stopwatch.StartNew());
         try
         {
+            var known = new HashSet<int>();
             for (var first = true; ; first = false)
             {
                 var seen = processes?.Invoke(exe) ?? [];
+                var changed = !known.SetEquals(seen.Select(p => p.Id)); // a process that went (the main one closing) is a reason to decide again: stuck copies keep the exe "running"
+                known = [.. seen.Select(p => p.Id)];
                 var shown = seen.FirstOrDefault(p => p.Window != 0).Window;
                 if (first) log?.LogInformation("The client runs before the start: {Processes}", Describe(seen));
                 if (shown != 0)
@@ -421,7 +424,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                     return null;
                 }
                 var limited = waited.Elapsed >= limit;
-                if ((first || limited) && !Blocks(exe))
+                if ((first || changed || limited) && !Blocks(exe))
                 {
                     log?.LogInformation("The client without a window no longer blocks the start (after {Seconds:0.0} s): the start goes on", waited.Elapsed.TotalSeconds);
                     return null;
@@ -527,7 +530,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
                     stopTried = true;
                     log?.LogWarning("The game started without Steam has no window after {Seconds} s: ending it ({Processes})", (int)ran.Elapsed.TotalSeconds, Describe(processes?.Invoke(g.ClientExe) ?? []));
                     // Windows refused (access denied): the game still runs and is watched as before, once; it is not told to the player as ended
-                    if (await stopClient(g.ClientExe, TimeSpan.FromSeconds(3)))
+                    // stuck copies of an earlier game make the stop say denied whatever happened to this one: only this game's own process counts
+                    if (await stopClient(g.ClientExe, TimeSpan.FromSeconds(3)) && game?.ExitCode() is null)
                     {
                         log?.LogWarning("The game without a window could not be ended: Windows refused (access denied)");
                         continue;

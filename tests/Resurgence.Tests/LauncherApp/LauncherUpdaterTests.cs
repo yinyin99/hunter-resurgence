@@ -40,11 +40,11 @@ public class LauncherUpdaterTests
         return feed;
     }
 
-    static (LauncherUpdater Updater, string Packages) Updater(TempDir dir, string installed, string feedVersion, Func<bool> running, bool badChecksum = false)
+    static (LauncherUpdater Updater, string Packages) Updater(TempDir dir, string installed, string feedVersion, Func<bool> running, bool badChecksum = false, Func<bool>? status = null)
     {
         var packages = Path.Combine(dir.Path, "packages");
         var manager = new UpdateManager(Feed(dir, feedVersion, badChecksum), null, new TestVelopackLocator(Id, installed, packages));
-        return (new LauncherUpdater(manager, running), packages);
+        return (new LauncherUpdater(manager, running, status), packages);
     }
 
     [Fact]
@@ -86,6 +86,20 @@ public class LauncherUpdaterTests
         running = true;
         Assert.Equal(PatchStatus.Idle, await u.StatusAsync());
         Assert.False(u.ApplyAndRestart());
+    }
+
+    // #1552: only what the patch screens show may follow the cached answer; applying and checking ask the game fresh
+    [Fact]
+    public async Task OnlyTheStatusPollMayUseAStaleAnswerAndAnApplyNeverDoes()
+    {
+        using var dir = new TempDir("updater-");
+        var running = false;
+        var (u, _) = Updater(dir, "1.0.0", "1.1.0", () => running, status: () => false); // the cached answer says: no game
+        Assert.True(await u.CheckAsync());
+        running = true; // a game started from Steam's library since the cache was filled
+        Assert.NotEqual(PatchStatus.Idle, await u.StatusAsync()); // the screen still shows the notice: that is all the cache decides
+        Assert.False(u.ApplyAndRestart()); // pressing OK asks the game itself
+        Assert.False(await u.CheckAsync());
     }
 
     [Fact]

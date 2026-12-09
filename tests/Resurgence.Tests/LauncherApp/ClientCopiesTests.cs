@@ -136,37 +136,38 @@ public sealed class ClientCopiesTests : IDisposable
         Assert.Null(ClientCopies.ExitCodeOf(int.MaxValue)); // not a process
     }
 
-    // the stuck copy of the issue as far as it can be stood in for: a windowless browser helper that the launcher is refused the right to end (access denied), running beside a game that starts
+    // the stuck copy of the issue as far as it can be stood in for: a windowless browser helper that the launcher is refused the right to end (access denied), running beside a game that starts.
+    // Windows' answer is fed through the seam: what a PC grants depends on its rights (the CI runner's administrator can end anything), the decision must not
     [Fact]
     public void AWindowlessHelperWindowsWillNotLetTheLauncherEndBlocksNothingAndANewGameStartsAndRunsWithItThere()
     {
         var probe = Probe();
         using var stuck = probe.Start("--type=gpu-process");
-        ProbeProcess.RefuseEnding(stuck);
+        Func<int, bool> denied = id => id == stuck.Id;
         var log = new GooseCallTests.Lines();
         try
         {
-            var copy = Assert.Single(ClientCopies.Read(probe.Exe));
+            var copy = Assert.Single(ClientCopies.Read(probe.Exe, endDenied: denied));
             Assert.True(copy is { Type: "gpu-process", EndDenied: true, HasWindow: false, Stuck: true } && !copy.Exiting, copy.ToString());
             Assert.True(GameFiles.ClientRunning(probe.Exe)); // Windows lists it: this is what refused every Play
-            Assert.False(GameFiles.ClientBlocks(probe.Exe, log));
+            Assert.False(GameFiles.ClientBlocks(probe.Exe, log, denied));
             Assert.Single(log.Seen, l => l.StartsWith("Only copies of the game that cannot keep it from starting are left") && l.Contains($"pid {stuck.Id} (helper gpu-process, parent {Environment.ProcessId}, cannot be ended: access denied)"));
 
             // Play: no 20 s wait, no left-over refusal; the game it would start (a stand-in: the exe is not the game) then runs beside the stuck copy
             var started = new List<ProcessStartInfo>();
             var b = new LauncherBridge(() => new(Path.GetDirectoryName(probe.Exe)!, probe.Exe), new MockLauncherBridge(NullLogger<MockLauncherBridge>.Instance), GameFiles.ClientRunning, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, null,
-                processes: GameFiles.ClientProcesses, blocks: e => GameFiles.ClientBlocks(e, log), poll: TimeSpan.FromMilliseconds(1), leftOverWithin: TimeSpan.FromSeconds(30));
+                processes: GameFiles.ClientProcesses, blocks: e => GameFiles.ClientBlocks(e, log, denied), poll: TimeSpan.FromMilliseconds(1), leftOverWithin: TimeSpan.FromSeconds(30));
             var waited = Stopwatch.StartNew();
             Assert.True(b.StartGame("srv://x").Ok);
             Assert.True(waited.Elapsed < TimeSpan.FromSeconds(15), "a stuck copy is not waited for");
             Assert.Single(started);
             using var game = probe.Start();
-            var running = ClientCopies.Read(probe.Exe);
+            var running = ClientCopies.Read(probe.Exe, endDenied: denied);
             Assert.Equal(2, running.Count);
             Assert.Contains(running, c => c.Id != stuck.Id && c.Type is null && !c.Exiting && !c.Stuck); // the new game: the game itself, running
-            Assert.True(GameFiles.ClientBlocks(probe.Exe, log)); // and it is a reason to refuse again
+            Assert.True(GameFiles.ClientBlocks(probe.Exe, log, denied)); // and it is a reason to refuse again
         }
-        finally { stuck.Kill(true); } // through the handle the test holds: a new one is refused
+        finally { stuck.Kill(true); }
     }
 
     // the main process of the game is never ignored, even when Windows refuses to let the launcher end it (it runs with administrator rights)
@@ -175,13 +176,26 @@ public sealed class ClientCopiesTests : IDisposable
     {
         var probe = Probe();
         using var main = probe.Start();
-        ProbeProcess.RefuseEnding(main);
+        Func<int, bool> denied = _ => true;
+        var copy = Assert.Single(ClientCopies.Read(probe.Exe, endDenied: denied));
+        Assert.True(copy.Type is null && copy.EndDenied && !copy.Stuck);
+        Assert.True(GameFiles.ClientBlocks(probe.Exe, endDenied: denied));
+    }
+
+    // the real thing, where this PC can deny it: a process whose security descriptor takes PROCESS_TERMINATE away is read as denied by Windows itself
+    [Fact]
+    public void AProcessWindowsRefusesTheLauncherToEndIsReadAsDeniedByWindowsItself()
+    {
+        var probe = Probe();
+        using var stuck = probe.Start("--type=gpu-process");
         try
         {
+            ProbeProcess.RefuseEnding(stuck);
+            Assert.SkipUnless(ClientCopies.TerminateDenied(stuck.Id), "this account may end any process (an administrator with the debug privilege), so the denial cannot be had here");
             var copy = Assert.Single(ClientCopies.Read(probe.Exe));
-            Assert.True(copy.Type is null && copy.EndDenied && !copy.Stuck);
-            Assert.True(GameFiles.ClientBlocks(probe.Exe));
+            Assert.True(copy is { EndDenied: true, Stuck: true }, copy.ToString());
+            Assert.False(GameFiles.ClientBlocks(probe.Exe));
         }
-        finally { main.Kill(true); }
+        finally { stuck.Kill(true); }
     }
 }

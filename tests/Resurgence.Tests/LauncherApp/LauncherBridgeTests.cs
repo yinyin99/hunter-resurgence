@@ -125,6 +125,30 @@ public class LauncherBridgeTests
         finally { Directory.Delete(dir, true); }
     }
 
+    // #1552: stuck helpers keep the exe "running" for good: a main process that was still closing at the first look ends the wait when it is gone, not after the 20 s
+    [Fact]
+    public void AMainProcessThatClosesWhileStuckCopiesStayEndsTheWaitAtOnce()
+    {
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        var exe = Path.Combine(dir, "client.exe");
+        File.WriteAllText(exe, "");
+        try
+        {
+            IReadOnlyList<ClientProcess> processes = [new(41, 0), new(99, 0)];
+            var started = new List<ProcessStartInfo>();
+            var b = new LauncherBridge(() => new(dir, exe), Rest, _ => true, i => { started.Add(i); return LauncherFakes.Alive(); }, LauncherFakes.Signed, null,
+                processes: _ => processes, blocks: _ => processes.Any(p => p.Id == 41), poll: TimeSpan.FromMilliseconds(5), leftOverWithin: TimeSpan.FromSeconds(30));
+            _ = Task.Delay(100).ContinueWith(_ => processes = [new(99, 0)]); // the main process is gone, the helper stays
+
+            var waited = Stopwatch.StartNew();
+            Assert.True(b.StartGame("srv://x").Ok);
+
+            Assert.True(waited.Elapsed < TimeSpan.FromSeconds(10), "the wait ended when the main process closed");
+            Assert.Single(started);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     [Fact]
     public async Task AHeldGameThatCannotBeEndedIsStillALeftOver()
     {
@@ -686,7 +710,7 @@ public class LauncherBridgeTests
     }
 
     /// <summary>A bridge whose game never opens a window and runs until the launcher ends it (<paramref name="ended"/> counts the ends); the first <paramref name="quits"/> starts quit at once with 16010.</summary>
-    static LauncherBridge Windowless(Start s, RunHistory history, SteamProbes steam, Func<bool> running, Action<bool> set, List<string> ended, int quits = 0) =>
+    static LauncherBridge Windowless(Start s, RunHistory history, SteamProbes steam, Func<bool> running, Action<bool> set, List<string> ended, int quits = 0, bool stopDenied = false) =>
         new(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => running(), i =>
         {
             s.Started.Add(i);
@@ -694,7 +718,7 @@ public class LauncherBridgeTests
             set(true);
             return new GameProcess(() => false, () => running() ? null : 1);
         }, steam, "123", poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), leftOverWithin: TimeSpan.FromMilliseconds(30), noWindowWithin: TimeSpan.FromMilliseconds(50), history: history,
-        stopClient: (exe, _) => { ended.Add(exe!); set(false); return Task.FromResult(false); });
+        stopClient: (exe, _) => { ended.Add(exe!); set(false); return Task.FromResult(stopDenied); });
 
     [Fact]
     public async Task AGameStartedWithoutSteamThatNeverOpensAWindowIsEndedAndTheNextStartFindsNoLeftOverCopy()
@@ -718,6 +742,29 @@ public class LauncherBridgeTests
         Assert.False(alive);
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Equal(2, s.Started.Count);
+    }
+
+    // #1552: the stop kills every copy of the exe, so stuck helpers of an earlier game make it say "access denied" even when the new game was ended
+    [Fact]
+    public async Task AGameWithoutAWindowThatWasEndedIsTheNowindowCauseWhateverStuckCopiesMadeTheStopSay()
+    {
+        using var s = new Start();
+        using var temp = new TempDir("resurgence-test-");
+        var log = new GooseCallTests.Lines();
+        var alive = false;
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(s.Exe)!, s.Exe), Rest, _ => alive, i =>
+        {
+            s.Started.Add(i);
+            alive = true;
+            return new GameProcess(() => false, () => alive ? null : 1);
+        }, new(() => false, () => false, () => true), "123", poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), noWindowWithin: TimeSpan.FromMilliseconds(50), log: log,
+            history: new RunHistory(Path.Combine(temp.Path, "runs.json")), stopClient: (_, _) => { alive = false; return Task.FromResult(true); });
+        Assert.True(b.StartGame("srv://x").Ok);
+
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+
+        Assert.Equal("nowindow", exit.Cause);
+        Assert.DoesNotContain(log.Seen, l => l.StartsWith("The game without a window could not be ended"));
     }
 
     [Fact]

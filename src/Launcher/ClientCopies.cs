@@ -33,9 +33,8 @@ public sealed record ClientCopy(int Id, int Parent, string? CommandLine, DateTim
 /// <summary>#1552: the running copies of the game exe, for the decision "does the game's running refuse this?" (<see cref="GameFiles.ClientBlocks"/>) and for the problem report.</summary>
 public static class ClientCopies
 {
-    internal const uint StillActive = 259;
-    const uint Terminate = 1, QueryLimited = 4096; // PROCESS_TERMINATE, PROCESS_QUERY_LIMITED_INFORMATION
-    const int AccessDenied = 5;
+    internal const uint StillActive = GameProcess.StillActive;
+    const uint Terminate = 1; // PROCESS_TERMINATE
     const int CommandLineChars = 400;
     static readonly TimeSpan WmiTimeout = TimeSpan.FromSeconds(5);
 
@@ -50,20 +49,21 @@ public static class ClientCopies
     public static bool Blocking(IEnumerable<ClientCopy> copies) => copies.Any(c => !c.Stuck);
 
     /// <summary>Every process named like <paramref name="clientExe"/>, with what the problem report needs; empty without an exe. <paramref name="modules"/>: also read the known overlay modules loaded in each (slower; the report only). Never throws for a process that is gone or that Windows does not let be read.</summary>
-    public static IReadOnlyList<ClientCopy> Read(string? clientExe, bool modules = false)
+    /// <param name="endDenied">Whether Windows refuses the launcher the right to end a process by id; null: asks Windows (<see cref="TerminateDenied"/>). A test feeds the answer: what a PC grants depends on its rights (an administrator with the debug privilege can end anything).</param>
+    public static IReadOnlyList<ClientCopy> Read(string? clientExe, bool modules = false, Func<int, bool>? endDenied = null)
     {
         if (string.IsNullOrEmpty(clientExe)) return [];
         var details = Details(Path.GetFileName(clientExe));
         var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
-        try { return [.. all.Select(p => Copy(p.Id, details.GetValueOrDefault(p.Id), modules ? Overlays(p) : null))]; }
+        try { return [.. all.Select(p => Copy(p.Id, details.GetValueOrDefault(p.Id), modules ? Overlays(p) : null, endDenied ?? TerminateDenied))]; }
         finally { foreach (var p in all) p.Dispose(); }
     }
 
-    static ClientCopy Copy(int id, (int Parent, string? CommandLine, DateTime? Started, int? Session) d, IReadOnlyList<string>? overlays)
+    static ClientCopy Copy(int id, (int Parent, string? CommandLine, DateTime? Started, int? Session) d, IReadOnlyList<string>? overlays, Func<int, bool> endDenied)
     {
         var exit = ExitCodeOf(id);
         var live = exit is null || exit == StillActive;
-        return new(id, d.Parent, d.CommandLine, d.Started, d.Session, GameProcess.HasVisibleWindow((uint)id), exit, live && TerminateDenied(id), overlays);
+        return new(id, d.Parent, d.CommandLine, d.Started, d.Session, GameProcess.HasVisibleWindow((uint)id), exit, live && endDenied(id), overlays);
     }
 
     /// <summary>The parent, command line, start (UTC) and session of each process of that exe name, by id (WMI; empty when Windows does not let them be listed: the copies are then judged without them).</summary>
@@ -84,17 +84,17 @@ public static class ClientCopies
 
     internal static uint? ExitCodeOf(int id)
     {
-        var handle = OpenProcess(QueryLimited, false, (uint)id);
+        var handle = GameProcess.OpenProcess(GameProcess.QueryLimited, false, (uint)id);
         if (handle == 0) return null;
-        try { return GetExitCodeProcess(handle, out var code) ? code : null; }
-        finally { CloseHandle(handle); }
+        try { return GameProcess.GetExitCodeProcess(handle, out var code) ? code : null; }
+        finally { GameProcess.CloseHandle(handle); }
     }
 
     internal static bool TerminateDenied(int id)
     {
-        var handle = OpenProcess(Terminate, false, (uint)id);
-        if (handle != 0) { CloseHandle(handle); return false; }
-        return Marshal.GetLastWin32Error() == AccessDenied;
+        var handle = GameProcess.OpenProcess(Terminate, false, (uint)id);
+        if (handle != 0) { GameProcess.CloseHandle(handle); return false; }
+        return Marshal.GetLastWin32Error() == GameFiles.AccessDenied;
     }
 
     static IReadOnlyList<string>? Overlays(Process p)
@@ -125,7 +125,4 @@ public static class ClientCopies
         return rest.Length > CommandLineChars ? rest[..CommandLineChars] + "…" : rest;
     }
 
-    [DllImport("kernel32.dll", SetLastError = true)] static extern nint OpenProcess(uint access, bool inherit, uint pid);
-    [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(nint process, out uint code);
-    [DllImport("kernel32.dll")] static extern bool CloseHandle(nint handle);
 }

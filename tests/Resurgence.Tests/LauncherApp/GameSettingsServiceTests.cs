@@ -66,6 +66,7 @@ public class GameSettingsServiceTests
         var (svc, _, saves, o) = Make(temp.Path, Config(client.Exe));
         try
         {
+            Assert.SkipUnless(ClientCopies.TerminateDenied(helper.Id), "this account may end any process (an administrator with the debug privilege): the denial cannot be had here; ClientCopiesTests feeds it");
             Assert.True((await svc.SaveAsync(o with { Scene = 3 })).Ok);
             Assert.Equal(1, saves[0]);
 

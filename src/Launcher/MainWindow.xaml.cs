@@ -69,6 +69,7 @@ public partial class MainWindow : Window
         };
         Closing += (_, e) =>
         {
+            // ponytail: GameRunning asks the helper on the window's thread, which only queries WMI while a game runs (the cheap name check comes first); the event needs the answer before it returns
             if (Asks(closing, clean.Cleaning, ending, GameRunning))
             {
                 e.Cancel = true;

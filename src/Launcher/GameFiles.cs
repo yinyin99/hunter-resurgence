@@ -81,17 +81,17 @@ public static class GameFiles
     /// Then the copies still there decide (<see cref="ClientCopies.Blocking"/>): only copies that are already exiting or windowless browser helpers that Windows will not let the launcher end (<see cref="ClientCopy.Stuck"/>)
     /// are no reason to refuse; they are logged once as a warning. Runs the WMI queries off the calling thread; nothing is asked when no client runs.
     /// </summary>
-    public static bool ClientBlocks(string? clientExe, ILogger? log = null) => ClientRunning(clientExe) && Task.Run(() => ClientBlocksAsync(clientExe!, log)).GetAwaiter().GetResult();
+    public static bool ClientBlocks(string? clientExe, ILogger? log = null, Func<int, bool>? endDenied = null) => ClientRunning(clientExe) && Task.Run(() => ClientBlocksAsync(clientExe!, log, endDenied)).GetAwaiter().GetResult();
 
     /// <summary><see cref="ClientBlocks"/> for the configured client exe, logging to launcher.log: the launcher's own questions (close it? update now?) ask it too.</summary>
     internal static bool ClientBlocksNow() => ClientBlocks(Settings.Load().ClientExe, LauncherLog.Default.CreateLogger(typeof(GameFiles).FullName!));
 
-    static async Task<bool> ClientBlocksAsync(string clientExe, ILogger? log)
+    static async Task<bool> ClientBlocksAsync(string clientExe, ILogger? log, Func<int, bool>? endDenied)
     {
         var ids = ClientProcesses(clientExe).Select(p => p.Id).ToArray();
         if (await EndHeldByErrorReportingAsync(ids, TimeSpan.FromSeconds(3), log) is { Count: > 0 } ended)
             log?.LogWarning("The client was held by Windows' error reporting, a crashed game: ended pid {Ended}", string.Join(", ", ended));
-        var left = ClientCopies.Read(clientExe);
+        var left = ClientCopies.Read(clientExe, endDenied: endDenied);
         if (ClientCopies.Blocking(left)) return true;
         if (left.Count > 0) log?.LogWarning("Only copies of the game that cannot keep it from starting are left, so nothing is refused: {Copies}", ClientCopies.Describe(left));
         return false;
@@ -209,7 +209,7 @@ public static class GameFiles
         finally { foreach (var p in processes) p.Dispose(); }
     }
 
-    const int AccessDenied = 5;
+    internal const int AccessDenied = 5;
 
     /// <summary>True once the process has exited; false when <paramref name="stop"/> fires first, or when Windows does not let this process wait for it (access denied: the kill then says whether it can be ended).</summary>
     static async Task<bool> ExitedAsync(Process p, CancellationToken stop, ILogger? log)
