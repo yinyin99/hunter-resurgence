@@ -458,8 +458,8 @@ public sealed partial class State
             try { bytes = File.ReadAllBytes(path); }
             catch (FileNotFoundException) { return "the kept file is gone"; }  // approved or rejected at the same moment: its file went
             if (!Attach(con, account, kill, name, bytes, (string)r[1], id)) return gallery ? $"file {id} was approved or rejected meanwhile" : $"kill {wanted} has a picture already";
+            DropShotFile((string)r[1]);  // under the lock that a second approval reads the file under: on Windows a file open for reading cannot be deleted
         }
-        DropShotFile((string)r[1]);
         return null;
     }
 
@@ -482,7 +482,7 @@ public sealed partial class State
         }
         if ((imported ? row.Exec("UPDATE local_shots SET photo_id = NULL WHERE id = ? AND state = 'attached'", id) : row.Exec("UPDATE local_shots SET state = 'removed', photo_id = NULL WHERE id = ? AND state = ?", id, state)) == 0)
             return $"the record of {id} changed at the same moment (an approval came first): list it again with `review shots account <user id>`";
-        DropShotFile(sha);
+        lock (ShotLock(account)) DropShotFile(sha);  // never while an approval of the same file reads it
         return null;
     }
 
