@@ -6,8 +6,8 @@ using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
 
-/// <summary>What a referral pays: gm$, em$ and items (the catalogue's ids, each `Count` copies). All zero and no items: nothing, which the settings read as no reward.</summary>
-public sealed record Reward(long Gm, long Em, (long Id, long Count)[] Items)
+/// <summary>What a referral pays: gm$, em$ and items (the catalogue's ids, each `Count` copies). All zero and no items: nothing, which the settings read as no reward. `Instead` is set only on what <see cref="State.PayReferral"/> paid: the items the account could not own more of, paid in gm$ (their store price; the gm$ of it is already in `Gm`).</summary>
+public sealed record Reward(long Gm, long Em, (long Id, long Count)[] Items, (long Id, long Count, long Gm)[]? Instead = null)
 {
     const long MaxMoney = 1_000_000_000;
 
@@ -170,27 +170,47 @@ public sealed partial class State
         con.Exec("INSERT INTO referrals (recruit_id, recruiter_id, entered_ts, score_at_entry, seconds_at_entry, welcome_ts) VALUES (?, ?, ?, ?, ?, ?)",
                  account, owner, (long)Clock(), ScoreOf(con, account), (double)HuntSecondsHere(con), reward is null ? null : (long)Clock());  // a welcome reward is paid below: the entry is marked
         con.Exec("INSERT OR IGNORE INTO referral_steam (steam_id64, ts) SELECT steam_id64, ? FROM accounts WHERE id = ? AND steam_id64 IS NOT NULL", (long)Clock(), account);
-        if (reward is not null) PayReferral(con, reward);
+        var paid = reward is null ? null : PayReferral(con, reward);
         con.Commit();
-        return ("ok", (string)con.Scalar("SELECT handle FROM accounts WHERE id = ?", owner)!, reward);
+        return ("ok", (string)con.Scalar("SELECT handle FROM accounts WHERE id = ?", owner)!, paid);
     }
 
-    /// <summary>Pays the reward to the account `con` is scoped to: a wallet row "Referral reward" per currency (the items listed on the first, or on a row of 0 gm$ when only items are paid) and the items in the
-    /// inventory. An item the account may not own another copy of (<see cref="OverOwnLimit"/>) is left out, and said in the log. Call it inside a transaction.</summary>
-    void PayReferral(Db con, Reward reward)
+    /// <summary>What paying the reward to the account `con` is scoped to comes to now, without writing: the reward as it would be paid (`Gm` with the store price of every unit of an item the account may not own more of
+    /// (<see cref="OverOwnLimit"/>) added, `Items` the copies that can be given, `Instead` the items paid in gm$) and the units of an item with no gm$ store price, which pay nothing. The price is the catalogue's gm$ price, else 17 x its em$
+    /// price (<see cref="Listed"/>), never a sale price. A count of 2 with room for 1 gives one and pays for one.</summary>
+    (Reward Paid, (long Id, long Count)[] Unpriced) PlanReferral(Db con, Reward reward)
     {
-        List<long> ids = [];
+        List<(long Id, long Count)> given = [], unpriced = [];
+        List<(long Id, long Count, long Gm)> instead = [];
         foreach (var (id, count) in reward.Items)
-            if (OverOwnLimit(con, id, (int)count)) Console.WriteLine($"referral reward: account {con.Account}: item {id} x{count} not given, the account may not own more of it");
-            else ids.AddRange(Enumerable.Repeat(id, (int)count));
-        var rows = new List<(string Currency, long Amount)>();
-        if (reward.Em > 0) rows.Add(("em", reward.Em));
-        if (reward.Gm > 0) rows.Add(("gm", reward.Gm));
-        if (rows.Count == 0 && ids.Count > 0) rows.Add(("gm", 0));
+        {
+            var n = OverOwnLimit(con, id, (int)count) ? (OverOwnLimit(con, id, 1) ? 0 : Math.Min(count, Room(con, id))) : count;
+            if (n > 0) given.Add((id, n));
+            if (n == count) continue;
+            var price = items.GetValueOrDefault(id) is { } item ? Listed(item, "silver_price") : 0;
+            if (price > 0) instead.Add((id, count - n, (count - n) * price));
+            else unpriced.Add((id, count - n));
+        }
+        return (new Reward(reward.Gm + instead.Sum(i => i.Gm), reward.Em, [.. given], instead.Count > 0 ? [.. instead] : null), [.. unpriced]);
+    }
+
+    /// <summary>Pays the reward to the account `con` is scoped to (<see cref="PlanReferral"/>): a wallet row "Referral reward" per currency (the items given listed on the first, or on a row of 0 gm$ when only items are paid; the gm$ row
+    /// says "in gm$ instead of ..." when it includes the price of an item the account may not own more of, and its `base` is the whole amount) and the items in the inventory. Returns what was paid. An item with no price that is not
+    /// given is said in the log. Call it inside a transaction.</summary>
+    Reward PayReferral(Db con, Reward reward)
+    {
+        var (paid, unpriced) = PlanReferral(con, reward);
+        foreach (var (id, count) in unpriced) Console.WriteLine($"referral reward: account {con.Account}: item {id} x{count} not given, the account may not own more of it, and it has no gm$ price");
+        List<long> ids = [.. paid.Items.SelectMany(i => Enumerable.Repeat(i.Id, (int)i.Count))];
+        var rows = new List<(string Currency, long Amount, string Summary)>();
+        if (paid.Em > 0) rows.Add(("em", paid.Em, ReferralSummary));
+        if (paid.Gm > 0) rows.Add(("gm", paid.Gm, paid.Instead is { } instead ? $"{ReferralSummary} (in gm$ instead of {string.Join(", ", instead.Select(i => $"{i.Count} x {(ItemInfo(i.Id) is { } info ? Py.Str(info["name"]) : $"item {i.Id}")}"))})" : ReferralSummary));
+        if (rows.Count == 0 && ids.Count > 0) rows.Add(("gm", 0, ReferralSummary));
         for (var i = 0; i < rows.Count; i++)
-            if (AddCurrency(con, rows[i].Currency, rows[i].Amount, ReferralSummary, i == 0 ? ids : null) is { } balance)
+            if (AddCurrency(con, rows[i].Currency, rows[i].Amount, rows[i].Summary, i == 0 ? ids : null) is { } balance)
                 con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = rows[i].Currency, ["update"] = 15 }));
         if (ids.Count > 0) Give(con, ids);
+        return paid;
     }
 
     /// <summary>Hours played here and hunterscore gained since the recruit's entry.</summary>
@@ -268,11 +288,19 @@ public sealed partial class State
         if (delta != 0) con.Exec("UPDATE referrals SET score_at_entry = score_at_entry + ? WHERE recruit_id = ?", delta, recruit);
     }
 
-    public JsonNode? RewardJson(Reward? reward) => reward is null ? null : new JsonObject
+    public JsonNode? RewardJson(Reward? reward)
     {
-        ["gm"] = reward.Gm, ["em"] = reward.Em,
-        ["items"] = new JsonArray([.. reward.Items.Select(i => (JsonNode?)new JsonObject { ["id"] = i.Id, ["name"] = ItemInfo(i.Id) is { } info ? Py.Str(info["name"]) : $"Item {i.Id}", ["count"] = i.Count })]),
-    };
+        if (reward is null) return null;
+        string Name(long id) => ItemInfo(id) is { } info ? Py.Str(info["name"]) : $"Item {id}";
+        var json = new JsonObject
+        {
+            ["gm"] = reward.Gm, ["em"] = reward.Em,
+            ["items"] = new JsonArray([.. reward.Items.Select(i => (JsonNode?)new JsonObject { ["id"] = i.Id, ["name"] = Name(i.Id), ["count"] = i.Count })]),
+        };
+        if (reward.Instead is { Length: > 0 } instead)  // only on what a payment paid: the items the account may not own more of, paid in gm$ (their gm$ are in `gm`)
+            json["instead"] = new JsonArray([.. instead.Select(i => (JsonNode?)new JsonObject { ["id"] = i.Id, ["name"] = Name(i.Id), ["count"] = i.Count, ["gm"] = i.Gm })]);
+        return json;
+    }
 
     /// <summary>`GET /account/referral`: the account's code and link, whether and until when it can enter one, the code it entered, the qualification, its recruits (not yet qualified first, the closest to qualifying
     /// first, then the qualified by when) and the tiers and Discord milestones with what they give. The recruits are brought up to date first.</summary>
@@ -327,7 +355,15 @@ public sealed partial class State
     }
 
     static string DescribeReward(Reward r) =>
-        string.Join(", ", new[] { r.Gm > 0 ? $"{r.Gm} gm$" : null, r.Em > 0 ? $"{r.Em} em$" : null }.OfType<string>().Concat(r.Items.Select(i => $"{i.Count} x item {i.Id}")));
+        string.Join(", ", new[] { r.Gm > 0 ? $"{r.Gm} gm$" : null, r.Em > 0 ? $"{r.Em} em$" : null }.OfType<string>().Concat(r.Items.Select(i => $"{i.Count} x item {i.Id}")))
+        + (r.Instead is { } instead ? $"; the gm$ include, instead of items the account may not own more of: {string.Join(", ", instead.Select(i => $"{i.Count} x item {i.Id} = {i.Gm} gm$"))}" : "");
+
+    /// <summary>What the dry runs and the lines of `pay-qualified` and `pay-welcome` say a payment to the account `con` is scoped to is: <see cref="PlanReferral"/> as text, with the units that have no price and are not paid at all.</summary>
+    string PlannedText(Db con, Reward reward)
+    {
+        var (paid, unpriced) = PlanReferral(con, reward);
+        return DescribeReward(paid) + (unpriced.Length > 0 ? $"; not given and not paid, no gm$ price: {string.Join(", ", unpriced.Select(i => $"{i.Count} x item {i.Id}"))}" : "");
+    }
 
     /// <summary>`admin referral list`: for the recruiters (or the one account, as recruiter and as recruit) a line with the code and the counts, a line per recruit with his progress and state (`waiting`, `qualified` over the weekly cap
     /// and not yet counted, `paid` counted, `dropped`), and the milestones reached with whether their reward was paid.</summary>
@@ -387,7 +423,7 @@ public sealed partial class State
             foreach (var (kind, recruits, reward) in ReachedSteps(cfg, counted, linked, _ => 0).Where(s => s.Reward is not null))
             {
                 if (con.Scalar("SELECT 1 FROM referral_payouts WHERE recruiter_id = ? AND kind IN (?, ?) AND recruits = ? AND paid = 1", recruiter, Ladder(kind), Ladder(kind) + "_extra", recruits) is not null) continue;
-                lines.Add($"{recruiter} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruiter)}: {kind} {recruits}: {(apply ? "paid" : "would pay")} {DescribeReward(reward!)}");
+                lines.Add($"{recruiter} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruiter)}: {kind} {recruits}: {(apply ? "paid" : "would pay")} {PlannedText(con, reward!)}");
                 if (!apply) continue;
                 con.Exec("INSERT OR REPLACE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, 1)", recruiter, kind, recruits, (long)Clock());
                 PayReferral(con, reward!);
@@ -433,8 +469,7 @@ public sealed partial class State
             using var con = Con(recruit);
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             if (IsBanned(con, recruit) || con.Scalar("SELECT 1 FROM referrals WHERE recruit_id = ? AND revoked = 0 AND welcome_ts IS NULL", recruit) is null) continue;  // the second check: another command or a revoke came first
-            var skipped = reward.Items.Where(i => OverOwnLimit(con, i.Id, (int)i.Count)).Select(i => $"item {i.Id} x{i.Count}").ToList();
-            lines.Add($"{recruit} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruit)}: {(apply ? "paid" : "would pay")} {DescribeReward(reward)}" + (skipped.Count > 0 ? $"; skipped, over the own limit: {string.Join(", ", skipped)}" : ""));
+            lines.Add($"{recruit} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruit)}: {(apply ? "paid" : "would pay")} {PlannedText(con, reward)}");
             if (apply)
             {
                 con.Exec("UPDATE referrals SET welcome_ts = ? WHERE recruit_id = ?", (long)Clock(), recruit);

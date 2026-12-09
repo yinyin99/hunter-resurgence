@@ -20,7 +20,9 @@ public class ReferralTests : StateTestBase
            {"id": 0, "name": "Test Rifle", "variationname": "Blue", "subcat": {"id": 4}, "price": 100, "inventory": {}, "fit": {}},
            {"id": 2, "name": "Test Refill", "subcat": {"id": 5}, "price": 5, "units": {"count": 3, "name": "uses"}, "inventory": {}, "fit": {}},
            {"id": 3, "name": "Test Loose", "price": 5, "inventory": {}, "fit": {}},
-           {"id": 4, "name": "Test Limited", "price": 5, "ownLimit": 1, "inventory": {}, "fit": {}}],
+           {"id": 4, "name": "Test Limited", "price": 5, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 5, "name": "Test Silver", "price": 5, "silver_price": 40, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 6, "name": "Test Unpriced", "ownLimit": 1, "inventory": {}, "fit": {}}],
          "categories": [{"id": 1, "title": "Weapons", "subcategories": [{"id": 4, "title": "Rifles"}], "default": 4},
                         {"id": 2, "title": "Supplies", "subcategories": [{"id": 5, "title": "Refills"}], "default": 5}],
          "bundles": []}
@@ -247,7 +249,7 @@ public class ReferralTests : StateTestBase
     }
 
     [Fact]
-    public void PayWelcomeSkipsADroppedEntryAndABannedRecruitAndLeavesOutAnItemOverTheOwnLimit()
+    public void PayWelcomeSkipsADroppedEntryAndABannedRecruitAndPaysAnItemOverTheOwnLimitInGmInstead()
     {
         var (a, b, c, d) = (Account("alice"), Account("bob"), Account("carol"), Account("dave"));
         var (gmB, gmC, gmD) = (Gm(b), Gm(c), Gm(d));
@@ -258,9 +260,9 @@ public class ReferralTests : StateTestBase
 
         var dry = state.PayWelcomeRewards(apply: false);
         Assert.Equal(2, dry.Count);
-        Assert.Contains("dave: would pay 100 gm$, 1 x item 3, 2 x item 4; skipped, over the own limit: item 4 x2", dry[0]);
+        Assert.Contains("dave: would pay 185 gm$, 1 x item 3, 1 x item 4; the gm$ include, instead of items the account may not own more of: 1 x item 4 = 85 gm$", dry[0]);  // count 2 with room for 1: one given, one paid
         Assert.Equal("paid 1", state.PayWelcomeRewards(apply: true)[^1]);
-        Assert.Equal((gmD + 100, 1, 0), (Gm(d), Owned(d, 3), Owned(d, 4)));
+        Assert.Equal((gmD + 185, 1, 1), (Gm(d), Owned(d, 3), Owned(d, 4)));
         Assert.Equal((gmB, gmC, 0L, 0L), (Gm(b), Gm(c), Marked(b), Marked(c)));
     }
 
@@ -545,6 +547,72 @@ public class ReferralTests : StateTestBase
         Qualify(recruits[4]);  // a recruit counted after the reward was set pays at once
         Assert.Equal(gm + 28, Gm(a));
         Assert.Contains(state.ReferralReport(null), l => l.Contains("tier_extra 5 reached: reward paid"));
+    }
+
+    void Own(long account, long item)  // the account already owns a copy of the item
+    {
+        using var con = state.Store.Open(account);
+        con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata) VALUES ($a, ?, ?, 0, '{}')", 900000 + item, item);
+    }
+
+    [Fact]
+    public void AnItemTheRecruitMayNotOwnMoreOfPaysItsStoreValueInGmInTheSameWalletRowAndTheReplySaysSo()
+    {
+        var (a, b) = (Account("alice"), Account("bob"));
+        Own(b, 4);
+        Referral("""{"recruit_reward": {"gm": 500, "items": [{"id": 4, "count": 1}]}}""");
+        var gm = Gm(b);
+        var (status, _, paid) = state.EnterReferralCode(b, Code(a));
+        Assert.Equal("ok", status);
+        Assert.Equal(gm + 585, Gm(b));  // 500 and 17 x the em$ price of 5
+        Assert.Equal(1, Owned(b, 4));  // no item row is added
+        Assert.Equal((585L, 1), (paid!.Gm, paid.Instead!.Length));
+        using var con = state.Store.Open(b);
+        var row = Assert.Single(con.Rows("SELECT amount, base, bonus_event, summary FROM wallet_log WHERE account_id = $a AND summary LIKE 'Referral reward%'"));
+        Assert.Equal((585.0, 585.0), (Convert.ToDouble(row[0]), Convert.ToDouble(row[1])));  // the base includes it
+        Assert.True(row[2] is DBNull);  // no bonus event
+        Assert.Equal("Referral reward (in gm$ instead of 1 x Test Limited)", (string)row[3]);
+        var said = state.RewardJson(paid)!["instead"]![0]!;
+        Assert.Equal(("Test Limited", 1L, 85L), ((string)said["name"]!, (long)said["count"]!, (long)said["gm"]!));
+        Assert.Null(state.RewardJson(new Reward(1, 0, []))!["instead"]);  // nothing instead: the reply is as it was
+    }
+
+    [Fact]
+    public void ThePriceIsTheCatalogueGmPriceElse17TimesTheEmPriceNeverASalePriceAndAnItemWithNoPricePaysNothingAndIsListed()
+    {
+        var (a, b) = (Account("alice"), Account("bob"));
+        Recruit(b, a);
+        foreach (var item in new long[] { 4, 5, 6 }) Own(b, item);
+        state.LoadStoreSales(JsonNode.Parse("""[{"name": "Test Sale", "from": "2000-01-01T00:00:00Z", "until": "2999-01-01T00:00:00Z", "percent": 50, "currencies": ["em", "gm"], "items": [4, 5]}]"""));
+        Referral("""{"recruit_reward": {"items": [{"id": 4, "count": 1}, {"id": 5, "count": 1}, {"id": 6, "count": 1}]}}""");
+        var gm = Gm(b);
+
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Contains("bob: would pay 125 gm$; the gm$ include, instead of items the account may not own more of: 1 x item 4 = 85 gm$, 1 x item 5 = 40 gm$; not given and not paid, no gm$ price: 1 x item 6", dry[0]);
+        Assert.Equal(gm, Gm(b));
+        Assert.Equal("paid 1", state.PayWelcomeRewards(apply: true)[^1]);
+        Assert.Equal(gm + 125, Gm(b));  // the amount the dry run said, with the items on sale
+        Assert.Equal([1, 1, 1], new[] { 4L, 5, 6 }.Select(i => Owned(b, i)));
+        Assert.Equal(["paid 0"], state.PayWelcomeRewards(apply: true));
+    }
+
+    [Fact]
+    public void PayQualifiedListsTheItemsGivenAndThePaidInGmWithTheAmountAndApplyPaysExactlyThatOnce()
+    {
+        Referral("""{"tiers": [{"recruits": 1, "reward": null}]}""");
+        var (a, b) = (Account("alice"), Account("bob"));
+        Recruit(b, a);
+        Qualify(b);
+        Own(a, 4);
+        Referral("""{"tiers": [{"recruits": 1, "reward": {"gm": 100, "items": [{"id": 3, "count": 1}, {"id": 4, "count": 2}]}}]}""");  // two copies of an item the player may own one of, and he owns it
+        var gm = Gm(a);
+
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Contains("tier 1: would pay 270 gm$, 1 x item 3; the gm$ include, instead of items the account may not own more of: 2 x item 4 = 170 gm$", dry[0]);
+        Assert.Equal((gm, 0, 1), (Gm(a), Owned(a, 3), Owned(a, 4)));
+        Assert.Equal("paid 1", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal((gm + 270, 1, 1), (Gm(a), Owned(a, 3), Owned(a, 4)));
+        Assert.Equal(["paid 0"], state.PayReferralMilestones(apply: true));
     }
 
     void LinkNow(long recruit)  // a recruit links Discord on the serving server (LinkedRoles.Link)
