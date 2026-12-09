@@ -97,6 +97,18 @@ services:
 
 Caddy passes Cloudflare's `CF-Connecting-IP` to the apps as `X-Forwarded-For`. The website accepts forwarded headers from Caddy's address only (`FORWARDED_TRUSTED`): `caddy` has a fixed address on `internal` (`172.30.10.2`, in a pinned subnet `172.30.10.0/24`, both in `deploy/compose.yml`), and `FORWARDED_TRUSTED` and the server's `trusted_proxies` repeat it: change them together. The header is trustworthy only because the firewall lets nothing but Cloudflare reach ports 80 and 443.
 
+### The network number header
+
+The server keeps the autonomous system number of the network each hunt connected from ([server.md](server.md#network-logs), `expeditions.asn`). Cloudflare gives it to the origin only through a rule; without the rule `asn` stays empty and nothing else changes. It works on the free plan (Transform Rules are available to every plan, 10 active rules on Free).
+
+1. In the Cloudflare dashboard, the zone, **Rules** > **Overview** > **Create rule** > **Request Header Transform Rule**.
+2. **Rule name** `Network number`; **When incoming requests match**: *All incoming requests*. The rule must cover every request: it overwrites a header a visitor sends himself, which the server would believe from Caddy.
+3. **Modify request header**: *Set dynamic*, **Header name** `X-Client-ASN`, **Value** `to_string(ip.src.asnum)`. **Deploy**.
+
+The name is `X-Client-ASN` and not `CF-Connecting-ASN` because Cloudflare does not let a rule set or modify a header whose name starts with `cf-` or `x-cf-`. `ip.src.asnum` is the AS number of the client address, a whole number (`to_string` makes it text, as a header value must be). Caddy passes the header on; the server believes it from `trusted_proxies` only, and only as a whole number from 1 to 4294967295. Check after the rule is in: a hunt started after it has `asn` in `review diagnostics <account>` (the networks of the last 14 days).
+
+Cloudflare's pages: [Request Header Transform Rules](https://developers.cloudflare.com/rules/transform/request-header-modification/) (the `cf-` rule, the empty value removing the header), [create one in the dashboard](https://developers.cloudflare.com/rules/transform/request-header-modification/create-dashboard/) (*Set dynamic*), [its parameters](https://developers.cloudflare.com/rules/transform/request-header-modification/reference/parameters/) (`to_string()` for a non-text value), [the field `ip.src.asnum`](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/ip.src.asnum/) and [availability by plan](https://developers.cloudflare.com/rules/transform/#availability).
+
 ## Firewall
 
 - `ufw`: default deny incoming; allow SSH from your own address or range only (`ufw allow from <your-range> to any port 22 proto tcp`).
@@ -377,6 +389,8 @@ The `natpt` service of `deploy/compose.yml` is the multiplayer feature's punch-t
 ## Backups
 
 `server-backup` is a second service of the server's own image: once a day (every 24 hours from its start) it runs `server backup /backups 7`, which makes a consistent copy of each database the server uses (`state.db`, the list `DbBackup.Databases`) with SQLite's `VACUUM INTO` (not a file copy, [ADR 0001](adr/0001-sqlite-for-profiles.md)) as `<name>-<yyyymmdd>.db` in the volume `serverbackups`, and keeps the newest 7 of each. It is safe while the server runs, and when the container is stopped meanwhile (every deploy): a copy is written as `<name>-<yyyymmdd>.db.part` and renamed over the day's copy when whole, so a cut-off run leaves the previous copy of the day, at most a `.part` file (and its `-journal`) that the next run removes, of any day (never restore from one). A sidecar instead of a host cron line because it needs nothing on the host (no `sqlite3`, no cron entry, no path to the volume), is deployed and rolled back with the server, and uses the server's `SQLitePCL` build, so the copy is made by the same SQLite that wrote the file; the price is that a daily copy on the same disk is no protection against losing the VPS: copy `serverbackups` off the machine now and then (`docker compose cp server-backup:/backups ./offsite`, then `scp`).
+
+A copy holds what the database held when it was made, among it the hunts' IP addresses, which the server clears after 14 days ([server.md](server.md#network-logs)): so an address stays on disk up to about 22 days in the daily copies, an account's deletion does not reach the copies, and the pre-deploy copies below stay until the operator deletes them (the privacy page, `/your-data`, says so).
 
 Nothing else in `/data` is copied: an operator's safety copy made before a manual step (`state-before-<step>.db`) belongs in `~/` or the backup volume's own folder, not in `/data`: it takes space beside the live data, and opening it there leaves `-shm`/`-wal` files. The claims archive is large and made on the operator's PC, so keep it in a folder below: `/data/archive/archive.db`, with `"archive_db": "/data/archive/archive.db"` in the server's `settings.json` ([server.md](server.md#archive-claims)); the operator's PC keeps the copy that counts.
 
