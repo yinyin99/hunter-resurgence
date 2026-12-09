@@ -125,6 +125,7 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
         "tent" => new MapMarker(-(int)i.Id, MarkerKind.Tent, i.Name, i.X, i.Y),
         "caller" => new MapMarker(-(int)i.Id, MarkerKind.Caller, i.Name, i.X, i.Y),
         "groundblind" => new MapMarker(-(int)i.Id, MarkerKind.GroundBlind, i.Name, i.X, i.Y),
+        "waterfowlblind" => new MapMarker(-(int)i.Id, MarkerKind.WaterfowlBlind, i.Name, i.X, i.Y),
         "treestand" => new MapMarker(-(int)i.Id, MarkerKind.TreeStand, i.Name, i.X, i.Y),
         "tripod" => new MapMarker(-(int)i.Id, MarkerKind.Tripod, i.Name, i.X, i.Y),
         "deployabletower" => new MapMarker(-(int)i.Id, MarkerKind.DeployableTower, i.Name, i.X, i.Y),
