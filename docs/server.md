@@ -794,7 +794,7 @@ The keys with no English letter (`%s`, numbers, empty texts) are never listed. A
 | `todo` | rewrites every `todo/<lang>.json`: run it after adding translations |
 | `check` | for every `<lang>.mt.json`: each key exists in `en.json`, no text is empty, each protected name is kept, the placeholders and markup are the English text's. One line per problem (`fr link: placeholders or markup differ: expected …, found …`), exit 1 when there is one; it passes on empty files. The tests run it on invented files |
 
-To add translations, put `"key": "text"` entries in `<lang>.mt.json` (any order), run `check`, then `todo`, upload the folder and restart the server. A **review list** per language (key, English, ours) is made from `en.json` and `<lang>.mt.json` for a player who speaks it; a correction goes into `<lang>.mt.json`.
+To add translations, put `"key": "text"` entries in `<lang>.mt.json` (any order), run `check`, then `todo`, upload the folder and restart the server. **Before the first `build` after [#1554](https://github.com/yinyin99/hunter-resurgence/issues/1554):** `en.json` then says `Show` for `hun_web_gui_show` (the lodge page's show button), so an old `<lang>.mt.json` text for it that translates the original's double "Hide/Show Lodge in Multiplayer" (the languages whose original left it English: Czech, Danish, Dutch, Romanian, Turkish) would be served again and is not listed in `todo/`: put the language's word for "Show" there, or delete the entry. A **review list** per language (key, English, ours) is made from `en.json` and `<lang>.mt.json` for a player who speaks it; a correction goes into `<lang>.mt.json`.
 
 ## Daily missions
 
