@@ -165,7 +165,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     /// <summary>The process named like the client exe (without extension), or null; the same match as <see cref="GameFiles.ClientRunning"/>.</summary>
     public static GameProcess? Find(string clientExe)
     {
-        var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
+        var all = GameFiles.Named(clientExe);
         foreach (var other in all.Skip(1)) other.Dispose();
         if (all.FirstOrDefault() is not { } p) return null;
         var id = (uint)p.Id;
@@ -193,6 +193,19 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
         return found;
     }
 
+    /// <summary>Whether the process <paramref name="id"/> has ended (its handle is signalled). Windows' list of processes still shows an ended one for a moment, so a look-up by name asks this.
+    /// False for one still exiting (#1552: such a copy is judged by <see cref="ClientCopies"/>) and for one Windows does not let the launcher open: it counts as running, as before.</summary>
+    internal static bool Ended(int id)
+    {
+        var handle = OpenProcess(Synchronize, false, (uint)id);
+        if (handle == 0) return Marshal.GetLastWin32Error() == InvalidParameter; // no process of that id any more
+        try { return WaitForSingleObject(handle, 0) == 0; }
+        finally { CloseHandle(handle); }
+    }
+
+    const uint Synchronize = 1048576; // SYNCHRONIZE
+    const int InvalidParameter = 87;
+
     internal const uint QueryLimited = 4096, StillActive = 259; // PROCESS_QUERY_LIMITED_INFORMATION; the "has no exit code yet" value
 
     delegate bool EnumWindowsProc(nint window, nint param);
@@ -206,6 +219,7 @@ public sealed class GameProcess(Func<bool> windowVisible, Func<int?> exitCode, A
     [DllImport("kernel32.dll", SetLastError = true)] internal static extern nint OpenProcess(uint access, bool inherit, uint pid);
     [DllImport("kernel32.dll")] internal static extern bool GetExitCodeProcess(nint process, out uint code);
     [DllImport("kernel32.dll")] internal static extern bool CloseHandle(nint handle);
+    [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(nint handle, uint milliseconds);
 }
 
 /// <summary>A direct start: the game, null when it did not start; <paramref name="Refused"/> is why the host patch refused (that game was ended, never resumed); <paramref name="CrashRedirected"/> whether the crash reporter's call was retargeted, null when not tried.</summary>
