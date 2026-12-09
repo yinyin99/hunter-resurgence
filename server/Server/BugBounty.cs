@@ -103,11 +103,20 @@ public sealed partial class State
         bounty = read;
     }
 
-    /// <summary>"issue" or "thread" when the ledger holds that issue number or that forum post, else null.</summary>
+    /// <summary>The keyed hash of an issue number or a forum post id (`kind` "issue" or "thread"): HMAC-SHA256 with a key derived from the server's secret key file, like the Discord reward's, so `bug_bounty_paid` (which outlives the account) names neither.</summary>
+    string BountyKey(string kind, string value) =>
+        Convert.ToHexStringLower(HMACSHA256.HashData(HMACSHA256.HashData(Store.JwtKey, "bug-bounty"u8), Encoding.ASCII.GetBytes($"{kind}:{value}")));
+
+    /// <summary>"issue" or "thread" when that issue number or that forum post was paid (<c>bug_bounty_paid</c>: it stays when the account and its ledger rows are deleted), else null.</summary>
+    string? BountyHeld(Db con, long issue, string? thread) =>
+        con.Scalar("SELECT 1 FROM bug_bounty_paid WHERE hash = ?", BountyKey("issue", issue.ToString(CultureInfo.InvariantCulture))) is not null ? "issue"
+        : thread is not null && con.Scalar("SELECT 1 FROM bug_bounty_paid WHERE hash = ?", BountyKey("thread", thread)) is not null ? "thread" : null;
+
+    /// <summary>"issue" or "thread" when that issue number or forum post was paid before, else null.</summary>
     public string? BountyHolds(long issue, string? thread)
     {
         using var con = Store.Open();
-        return con.Scalar("SELECT 1 FROM bug_bounty WHERE issue = ?", issue) is not null ? "issue" : thread is not null && con.Scalar("SELECT 1 FROM bug_bounty WHERE thread = ?", thread) is not null ? "thread" : null;
+        return BountyHeld(con, issue, thread);
     }
 
     /// <summary>The account linked to the Discord id; null when none is.</summary>
@@ -128,11 +137,13 @@ public sealed partial class State
         con.Begin(apply);
         if (discordId is not null && con.Scalar("SELECT 1 FROM discord_links WHERE account_id = $a AND discord_id = ?", discordId) is null) return new(BountyResult.Unlinked);
         if (IsBanned(con, account)) return new(BountyResult.Banned);
-        if (con.Scalar("SELECT 1 FROM bug_bounty WHERE issue = ? OR thread = ?", issue, thread) is not null) return new(BountyResult.Already);
+        if (BountyHeld(con, issue, thread) is not null) return new(BountyResult.Already);
         if (!apply) return new(BountyResult.WouldPay, reward);
         var items = PayReferral(con, reward, BugBountySummary);
         con.Exec("INSERT INTO bug_bounty (issue, thread, account_id, level, gm, em, item_ids, ts) VALUES (?, ?, $a, ?, ?, ?, ?, ?)",
                  issue, thread, key, reward.Gm, reward.Em, Py.Dumps(new JsonArray([.. items.Select(i => (JsonNode?)i)])), (long)Clock());
+        con.Exec("INSERT INTO bug_bounty_paid (hash) VALUES (?)", BountyKey("issue", issue.ToString(CultureInfo.InvariantCulture)));
+        if (thread is not null) con.Exec("INSERT INTO bug_bounty_paid (hash) VALUES (?)", BountyKey("thread", thread));
         Uploads.Notify(con, BountyNotice(reward, items));
         con.Commit();
         return new(BountyResult.Paid, reward, items);
@@ -258,6 +269,8 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         if (!string.Equals(Text(Get(body["repository"], "full_name")), cfg.Repository, StringComparison.OrdinalIgnoreCase)) return Skip(number, "not of the repository of the settings");
         var closer = Text(Get(body["sender"], "login"));
         if (closer is null || !cfg.Closers.Contains(closer, StringComparer.OrdinalIgnoreCase)) return Skip(number, $"closed by {Printable(closer ?? "nobody")}, who is not one of the closers");
+        var author = Text(Get(issue["user"], "login"));  // the body is the author's to edit after a maintainer approved the issue: only a closer's own issue names the payee
+        if (author is null || !cfg.Closers.Contains(author, StringComparer.OrdinalIgnoreCase)) return Skip(number, $"opened by {Printable(author ?? "nobody")}, who is not one of the closers (`admin bounty pay` pays it)");
         var labels = (issue["labels"] as JsonArray)?.Select(l => Text(Get(l, "name"))).OfType<string>().ToList() ?? [];
         if (labels.Contains(BugBountyConfig.NoBountyLabel, StringComparer.OrdinalIgnoreCase)) return Skip(number, $"has the label {BugBountyConfig.NoBountyLabel}");
         var firstLine = (Text(issue["body"]) ?? "").Split('\n', 2)[0].TrimEnd('\r');
@@ -269,7 +282,7 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         if (levels.Count > 1) return Skip(number, "more than one priority label");
         var level = levels[0];
         if (cfg.Levels[level] is null) return Skip(number, $"the level {level} has no reward");
-        if (state.BountyHolds(number, thread) is { } held) return Skip(number, $"already paid: the {held} is in the ledger");
+        if (state.BountyHolds(number, thread) is { } held) return Skip(number, $"already paid: the {held} was paid before");
 
         (int Status, JsonObject? Body) read;
         try { read = await discord.BotCall(HttpMethod.Get, $"/channels/{thread}"); }
@@ -301,10 +314,10 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         switch (paid.Result)
         {
             case BountyResult.Paid:
-                Log($"bug bounty: issue #{number}: paid {level} to account {account}");
-                if (cfg.RewardedTag is { } tag) await Tag(number, thread, channel, tag);
+                Log($"bug bounty: issue #{number}: paid {level} to account {account}, thread {thread}");
+                if (cfg.RewardedTag is { } tag) _ = Tag(number, thread, channel, tag);  // after the reply: GitHub waits 10 s, Discord may take longer; a failure is only logged
                 return Answer(200, "paid");
-            case BountyResult.Already: return Skip(number, "already paid: it is in the ledger");
+            case BountyResult.Already: return Skip(number, "already paid: it was paid before");
             case BountyResult.Banned: return Skip(number, $"account {account} is banned");
             default: return Skip(number, $"account {account} is no longer linked to that Discord id");
         }
@@ -331,7 +344,7 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
                 if (status is >= 200 and < 300) return true;
                 Log($"bug bounty: issue #{issue}: Discord answered {status} {what}" + (status == 403 ? " (the role bot needs Manage Threads)" : ""));
             }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+            catch (Exception e)  // nobody awaits this: whatever it is, it is logged here
             {
                 Log($"bug bounty: issue #{issue}: {what} failed: {e.Message}");
             }

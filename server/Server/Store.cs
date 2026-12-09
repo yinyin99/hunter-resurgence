@@ -294,11 +294,13 @@ public sealed class Store
 
     // the bug bounty's ledger (#1560, BugBounty.cs, docs/server.md#bug-bounty): one row per issue paid. `issue` (the key) and `thread` (the Discord forum post; null for a payment by command without one) are each unique, so an issue and a thread are paid once whatever
     // the order or the number of the requests; `item_ids` is a JSON array of the items given. It names an account: it goes with it (the foreign key) and moves with it (Restorer.Adopt), like the referral tables. Not in PlayerTables: `admin bounty list` reads every account's rows.
+    // `bug_bounty_paid`: a keyed hash (HMAC with a key derived from the secret key file, never the number or id) of every issue and thread paid, no account: it outlives the account, like `discord_rewards`, so deleting the account and linking the same Discord to a new one never pays the same issue or thread again.
     const string BugBountyTable = """
         CREATE TABLE IF NOT EXISTS bug_bounty (
             issue INTEGER PRIMARY KEY, thread TEXT UNIQUE, account_id INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
             level TEXT NOT NULL, gm INTEGER NOT NULL, em INTEGER NOT NULL, item_ids TEXT NOT NULL, ts INTEGER NOT NULL);
         CREATE INDEX IF NOT EXISTS bug_bounty_account ON bug_bounty (account_id);
+        CREATE TABLE IF NOT EXISTS bug_bounty_paid (hash TEXT PRIMARY KEY) WITHOUT ROWID;
         """;
 
     // the game's crash and error reports (CrashReports): one row per event id and account, kept 30 days; not in PlayerTables, because the purge
