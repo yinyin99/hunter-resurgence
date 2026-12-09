@@ -21,7 +21,7 @@ public static class AccountApi
     static Reply Refuse(int status, string kind, string message) => Outcome(new(status, kind, message));
 
     /// <summary>The request is logged with an empty body, so an upload is never buffered for the log (a refused one is never read at all).</summary>
-    static void NoBody(HttpContext ctx)
+    internal static void NoBody(HttpContext ctx)
     {
         var r = ctx.Request;
         var headers = r.Headers;

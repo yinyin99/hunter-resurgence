@@ -155,7 +155,7 @@ public sealed partial class State
     }
 
     /// <summary>The code as entered, for the log: control and line-break characters dropped, at most 32 characters (it is user input).</summary>
-    static string Printable(string? raw) => new((raw ?? "").Where(c => !char.IsControl(c) && char.GetUnicodeCategory(c) is not (UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)).Take(32).ToArray());
+    internal static string Printable(string? raw) => new((raw ?? "").Where(c => !char.IsControl(c) && char.GetUnicodeCategory(c) is not (UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)).Take(32).ToArray());
 
     (string Status, string? Recruiter, Reward? Reward) Enter(long account, string? raw)
     {
@@ -204,18 +204,18 @@ public sealed partial class State
         return (new Reward(reward.Gm + instead.Sum(i => i.Gm), reward.Em, [.. given], instead.Count > 0 ? [.. instead] : null), [.. unpaid]);
     }
 
-    /// <summary>Pays the reward to the account `con` is scoped to (<see cref="PlanReferral"/>): a wallet row "Referral reward" per currency (the items given listed on the first, or on a row of 0 gm$ when only items are paid; the gm$ row
+    /// <summary>Pays the reward to the account `con` is scoped to (<see cref="PlanReferral"/>): a wallet row `summary` ("Referral reward", the bug bounty's "Bug report reward") per currency (the items given listed on the first, or on a row of 0 gm$ when only items are paid; the gm$ row
     /// says "in gm$ instead of ..." when it includes the price of an item the account may not own more of, and its `base` is the whole amount) and the items in the inventory. Returns what was paid. An item with no price that is not
     /// given is said in the log. Call it inside a transaction.</summary>
-    Reward PayReferral(Db con, Reward reward)
+    Reward PayReferral(Db con, Reward reward, string summary = ReferralSummary)
     {
         var (paid, unpaid) = PlanReferral(con, reward);
-        foreach (var (id, count) in unpaid) Console.WriteLine($"referral reward: account {con.Account}: item {id} x{count} not given and not paid: every player has it, or the account may not own more of it and it has no gm$ price");
+        foreach (var (id, count) in unpaid) Console.WriteLine($"{summary.ToLowerInvariant()}: account {con.Account}: item {id} x{count} not given and not paid: every player has it, or the account may not own more of it and it has no gm$ price");
         List<long> ids = [.. paid.Items.SelectMany(i => Enumerable.Repeat(i.Id, (int)i.Count))];
         var rows = new List<(string Currency, long Amount, string Summary)>();
-        if (paid.Em > 0) rows.Add(("em", paid.Em, ReferralSummary));
-        if (paid.Gm > 0) rows.Add(("gm", paid.Gm, paid.Instead is { } instead ? $"{ReferralSummary} (in gm$ instead of {string.Join(", ", instead.Select(i => $"{i.Count} x {(ItemInfo(i.Id) is { } info ? Py.Str(info["name"]) : $"item {i.Id}")}"))})" : ReferralSummary));
-        if (rows.Count == 0 && ids.Count > 0) rows.Add(("gm", 0, ReferralSummary));
+        if (paid.Em > 0) rows.Add(("em", paid.Em, summary));
+        if (paid.Gm > 0) rows.Add(("gm", paid.Gm, paid.Instead is { } instead ? $"{summary} (in gm$ instead of {string.Join(", ", instead.Select(i => $"{i.Count} x {(ItemInfo(i.Id) is { } info ? Py.Str(info["name"]) : $"item {i.Id}")}"))})" : summary));
+        if (rows.Count == 0 && ids.Count > 0) rows.Add(("gm", 0, summary));
         for (var i = 0; i < rows.Count; i++)
             if (AddCurrency(con, rows[i].Currency, rows[i].Amount, rows[i].Summary, i == 0 ? ids : null) is { } balance)
                 con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = rows[i].Currency, ["update"] = 15 }));
