@@ -754,6 +754,20 @@ public class ReferralTests : StateTestBase
     }
 
     [Fact]
+    public void AnAdminCommandStopsOnABlockTheCatalogueRefusesAndTheServerStartsWithNothingToPay()
+    {
+        using var host = new ProgramHost(offline: true);
+        foreach (var (block, why) in new[] { ("""{"recruit_reward": {"items": [{"id": 424242, "count": 1}]}}""", "referral: item 424242 is not in the catalogue"), ("""{"recruit_reward": {"bundles": [999]}}""", "referral.bundles: bundle 999 is not in the catalogue") })
+        {
+            host.Config["referral"] = JsonNode.Parse(block);
+            Assert.Equal(why, Assert.Throws<InvalidDataException>(() => host.Open()).Message);  // the admin commands load the state this way: the message reaches the operator, no "nothing to pay"
+            var loaded = Resurgence.Server.Settings.Load(host.SettingsFile);
+            var log = Fixtures.ConsoleLines(() => Replay.LoadState(loaded.Cfg, loaded.DataDir), mayBeEmpty: true);
+            Assert.Contains(log, l => l == $"referral: not applied, the defaults (no reward) are in force: {why}");  // the server logs it and starts
+        }
+    }
+
+    [Fact]
     public void ABundleThatListsAConsumableSeveralTimesGivesThatManyCopiesUpToTheLimitAndAPieceWithAZeroSharePaysNothing()
     {
         var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));

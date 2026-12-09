@@ -55,7 +55,7 @@ public sealed partial class State
     /// <summary>Sets the links from settings.json `daily_links` (Settings.cs checked its shape); an item id that is not in the catalogue is refused (InvalidDataException) and what is in force stays.</summary>
     public void LoadDailyLinks(JsonNode? cfg)
     {
-        var read = DailyLinkEntry.Parse(cfg);
+        var read = DailyLinkEntry.Parse(cfg).Select((l, n) => l with { Reward = ExpandBundles(l.Reward, $"daily_links[{n}].reward") }).ToArray();
         foreach (var link in read)
             foreach (var (id, _) in link.Reward.Items)
                 if (!Py.Truthy(ItemInfo(id))) throw new InvalidDataException($"daily_links: item {id} is not in the catalogue");
@@ -85,7 +85,7 @@ public sealed partial class State
         using var con = Con(account);
         con.Begin();
         if (con.Exec("INSERT OR IGNORE INTO daily_link_claims (account_id, link, day, ts) VALUES ($a, ?, ?, ?)", link.Key.ToLowerInvariant(), Today(), (long)Clock()) > 0)
-            PayReferral(con, link.Reward, DailyLinkSummary);
+            PayReferral(con, link.Reward, DailyLinkSummary, explain: false);
         con.Commit();
         return link.Url;
     }

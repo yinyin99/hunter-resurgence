@@ -264,10 +264,11 @@ public static class Replay
         state.LoadHarvestGmBonuses(cfg["harvest_gm_bonus"]);
         state.LoadMissionBonuses(cfg["mission_reward_bonus"]);
         foreach (var line in state.LoadStoreSales(cfg["store_sales"])) Console.WriteLine(line);
+        // a block the catalogue refuses (an item or a bundle it lacks): the server (upkeep) logs it and starts with nothing to pay, an admin command stops with the message (it would otherwise say "nothing to pay" and hide the mistake)
         try { state.LoadReferral(cfg["referral"]); }
-        catch (InvalidDataException bad) { Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
+        catch (InvalidDataException bad) when (upkeep) { Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }
         try { state.LoadBugBounty(cfg["bug_bounty"]); }
-        catch (InvalidDataException bad) { Console.WriteLine($"bug_bounty: not applied, nothing is paid: {bad.Message}"); }  // the same
+        catch (InvalidDataException bad) when (upkeep) { Console.WriteLine($"bug_bounty: not applied, nothing is paid: {bad.Message}"); }
         try { state.LoadDailyLinks(cfg["daily_links"]); }
         catch (InvalidDataException bad) { Console.WriteLine($"daily_links: not applied, none are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
         if (!upkeep)
