@@ -1,6 +1,7 @@
 // Named mission animals: the animal a title names is no animal the game marks, so the server places it. When a hunt starts, the reply's `spawn` gets one entry (one animal of the
 // objective's species, gender and coat, at its coordinates) for each open named-animal objective of the account's active missions in that reserve; the harvest or the spot of an animal
-// of that population meets the objective, whatever its distance (docs/server.md, "Named animals"). Only with the setting `spawn_named_animals`.
+// of that population meets the objective, whatever its distance (docs/server.md, "Named animals"). An operator's `spawn <n> <species> near (<x>, <z>) m` places a group the same way
+// for a rule of any kind and judges nothing. Only with the setting `spawn_named_animals`.
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -12,6 +13,8 @@ public sealed partial class State
     const int NamedFirst = 60, NamedSlots = 20;
     // ponytail: a fixed spread for a placed group; an operator's word for it (`within N m`) when one group needs another
     const int GroupRadius = 10;
+    // seconds a placed group is drawn to its own point (`interest_time`): without it the animals drift (the hogs of one stored hunt were up to 570 m away after 88 minutes)
+    const int InterestSeconds = 21600;
 
     /// <summary>What a named animal is: the reserve (the catalogue's number), its species, gender (0 male, 1 female), the coat to force (null: any) and where it is (x, z in metres).</summary>
     sealed record NamedAnimal(long Reserve, long Species, long Gender, long? Coat, double X, double Z, long Count = 1);
@@ -21,20 +24,22 @@ public sealed partial class State
 
     /// <summary>The named animal an objective's rule asks for, or null when the server cannot place it and the 1000 m guess stays: not a harvest or a spot, no title place, no single species,
     /// a coat that is refused or that several coats could be, no single reserve (the rule's: the title's, else the mission's, <see cref="InReserves"/>), or a place the client reads as none or outside its map.
+    /// A rule with a `spawn` test gives its group (the test's species and count, the rule's gender, no coat) whatever its kind and species, and still needs its single reserve.
     /// ponytail: a coat word shared by several coats (`dark`, `piebald`) is not forced, as the species' own id is not known; the operator's file states one (`coat 32`).</summary>
     NamedAnimal? NamedAnimalOf(Rule rule)
     {
         var tests = rule.Tests ?? [];
-        var named = tests.Where(t => t.Check == Check.Named).ToArray();
+        var named = tests.Where(t => t.Check is Check.Named or Check.Spawn).ToArray();  // a rule has one of them (<see cref="RuleIn"/>)
         var reservesNamed = tests.Where(t => t.Check == Check.Reserve).ToArray();
         var coats = tests.Where(t => t.Check == Check.Coat).ToArray();
         var reserve = reservesNamed.Length == 1 && reservesNamed[0].Ids!.Count == 1 ? reservesNamed[0].Ids!.Single() : -1;
-        if (rule.Unknown || rule.Kind is not (Kind.Harvest or Kind.Spot) || named.Length != 1 || double.IsInfinity(named[0].X) || reserve < 1 || coats.Length > 1 || tests.Any(t => t.Check == Check.NotCoat)
-            || rule.Species is not { } speciesId || speciesId >= facts.Animals.Length || coats.Length == 1 && coats[0].Ids!.Count != 1)
+        var group = named.Length == 1 && named[0].Check == Check.Spawn;
+        if (rule.Unknown || named.Length != 1 || double.IsInfinity(named[0].X) || reserve < 1 || (group ? named[0].Ids!.Single() : rule.Species) is not { } speciesId || speciesId >= facts.Animals.Length
+            || !group && (rule.Kind is not (Kind.Harvest or Kind.Spot) || coats.Length > 1 || tests.Any(t => t.Check == Check.NotCoat) || coats.Length == 1 && coats[0].Ids!.Count != 1))
             return null;
         var (x, z) = (Math.Round(named[0].X), Math.Round(named[0].Z));
         return Math.Abs(x) > Spawner.Limit || Math.Abs(z) > Spawner.Limit || x == 0 && z == 0 ? null  // (0, 0) means no position to the client
-            : new(reserve, speciesId, rule.Gender ?? 0, coats.Length == 1 ? coats[0].Ids!.Single() : null, x, z, named[0].Herd);
+            : new(reserve, speciesId, rule.Gender ?? 0, !group && coats.Length == 1 ? coats[0].Ids!.Single() : null, x, z, named[0].Herd);
     }
 
     /// <summary>Give every objective that names an animal the server can place its population: the rule's named condition then holds for an animal of that population only. Called at the start,
@@ -74,11 +79,11 @@ public sealed partial class State
     }
 
     /// <summary>The client's group record of an animal: `x` and `z` 0 mean no position, a `texture_id` of -1 and features of -1 a random one (a missing key reads as 0). A group of several
-    /// animals spreads up to <see cref="GroupRadius"/> m from the point (the client puts the first on it, each other at a random distance up to `radius`; with 0 they would share the point).</summary>
+    /// animals spreads up to <see cref="GroupRadius"/> m from the point (the client puts the first on it, each other at a random distance up to `radius`; with 0 they would share the point). A real group is drawn to its own point for <see cref="InterestSeconds"/>.</summary>
     static JsonObject NamedGroup(long males, long females, double x, double z, long coat) => new()
     {
         ["radius"] = males + females > 1 ? GroupRadius : 0, ["male_count"] = males, ["female_count"] = females, ["min_weight"] = 0, ["max_weight"] = 0, ["min_feature"] = -1, ["max_feature"] = -1,
-        ["x"] = (long)x, ["z"] = (long)z, ["interest_x"] = 0, ["interest_z"] = 0, ["interest_time"] = 0, ["wounded_state"] = 0, ["texture_id"] = coat, ["active"] = 1,
+        ["x"] = (long)x, ["z"] = (long)z, ["interest_x"] = (long)x, ["interest_z"] = (long)z, ["interest_time"] = males + females > 0 ? InterestSeconds : 0, ["wounded_state"] = 0, ["texture_id"] = coat, ["active"] = 1,
     };
 
     /// <summary>Add to the reply of a hunt in `reserve` (the catalogue's number) a `spawn` entry for each named animal of an open objective of the account's active missions there. An objective
@@ -97,8 +102,8 @@ public sealed partial class State
             if (state == 2 && missions.TryGetValue(id, out var m))
                 for (var i = 0; i < m.Objectives.Length; i++)
                     if (m.Objectives[i] is var o && !done.Contains(o.Id) && !(o.Rule.Ordered && Before(m, i).Any(p => !done.Contains(p.Id)))
-                        && o.Rule.Tests?.FirstOrDefault(t => t.Check == Check.Named)?.Ids is { } population)
-                        wanted.UnionWith(population);
+                        && NamedAnimalOf(o.Rule) is { } animal && namedPopulations.TryGetValue(animal, out var population))
+                        wanted.Add(population);
         List<JsonObject> entries = [];
         foreach (var (animal, population) in namedPopulations.Where(p => wanted.Contains(p.Value) && p.Key.Reserve == reserve).OrderBy(p => p.Value))
         {

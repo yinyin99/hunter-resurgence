@@ -112,6 +112,7 @@ public sealed partial class State
         Check.Stand => "stand: " + Names(t.Ids!.Select(i => i is >= 0 and < 7 ? StandNames[i] : "stand " + i)),
         Check.Reserve => "reserve: " + Names(t.Ids!.Select(i => reserves.GetValueOrDefault(i) ?? "reserve " + i)),
         Check.Named => double.IsInfinity(t.X) ? "named animal, no place" : $"named animal near ({Num(t.X)}, {Num(t.Z)}) m" + (t.Herd > 1 ? $", {t.Herd} animals" : "") + (t.Place is not null ? ", otherwise place " + t.Place : ""),
+        Check.Spawn => $"spawn {t.Herd} {SpeciesNames(t.Ids!)} near ({Num(t.X)}, {Num(t.Z)}) m",
         Check.EachSpecies => $"footprints of each of {SpeciesNames(t.Ids!)} within {t.Radius} m of ({Num(t.X)}, {Num(t.Z)})",
         Check.Species => "species: " + SpeciesNames(t.Ids!),
         Check.Clue => "clues: " + (t.Ids!.Count == 0 ? "any" : Names(t.Ids.Select(i => ((ClueKind)i).ToString().ToLowerInvariant()))) + " x" + Num(Math.Max(t.Min, 1)),
@@ -235,7 +236,8 @@ public sealed partial class State
     /// <summary>Why no event can meet the condition, or null: no id is accepted, the lower bound is above the upper one, a named animal has no place (it needs a `special` other than 0, which
     /// the game never sends).</summary>
     string? Never(Test t) =>
-        t.Check == Check.Named ? double.IsInfinity(t.Min) ? "a named animal without a place" : null
+        t.Check == Check.Spawn ? null  // its point is no bound
+        : t.Check == Check.Named ? double.IsInfinity(t.Min) ? "a named animal without a place" : null
         : t.Check is not (Check.Clue or Check.NotAmmo or Check.NotState or Check.NotCoat) && t.Ids is { Count: 0 } ? Describe(t) + " accepts nothing"
         : t.Min > t.Max ? Describe(t) + ": the lower bound is above the upper one" : null;
 }
