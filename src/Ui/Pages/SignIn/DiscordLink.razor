@@ -3,6 +3,7 @@
 @using System.Net
 @inject ISessionService Sessions
 @inject Branding Brand
+@inject IReferralService Referrals
 
 @* where the server's /discord/callback sends the browser (docs/server.md#discord-linked-roles): the result is one fixed key of the redirect; any other reads as an error.
    A linked result adds the hunter's current score and role, from the session, the one-time claim of the Linked Role that puts the HunterScore on the Discord profile, and the way back to Discord *@
@@ -22,6 +23,8 @@
 }
 @* the menu item in the Discord client's own words for the language, with the English in brackets (docs/website.md#discord-linked-roles); "Linked" is the role's name *@
 @if (Good) { <p class="claim">@Frame("DiscordLink.Claim", $"<b>{WebUtility.HtmlEncode(L["DiscordLink.LinkedRoles"].Value)}</b>", $"<b>{LinkedRole}</b>")</p> }
+@* a friend's code while the server still takes one (docs/website.md#referral): the referral page's form under the result; a closed window, a code entered before or a read that failed leave the page as it is *@
+@if (referral is { CanEnter: true }) { <section class="code"><ReferralEnter Data="referral" /></section> }
 @if (Good && Brand.Link("discord") is not null) { <p class="back"><ExternalLink Key="discord" Class="btn btn-primary btn-large">@L["DiscordLink.Back"]</ExternalLink></p> }
 
 @code {
@@ -30,6 +33,9 @@
 
     /// <summary>The hunter's score, and the HunterScore of the "Veteran" role as the server says it (`discord_veteran_at`; null: the role line without the way to Veteran).</summary>
     int? score, veteranAt;
+
+    /// <summary>The hunter's referral page (the form's data); only used while a code can still be entered.</summary>
+    Referral? referral;
 
     /// <summary>The names of the Discord server's roles: the same in every language, like the roles themselves (docs/deploy.md#discord-linked-roles). "Linked" is the Linked Role the player claims once so the profile box shows.</summary>
     const string VerifiedRole = "Verified hunter", VeteranRole = "Veteran", LinkedRole = "Linked";
@@ -52,6 +58,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (Good && await Sessions.CurrentAsync() is { Handle.Length: > 0 } session) (score, veteranAt) = (session.HunterScore, session.DiscordVeteranAt);
+        if (Good && await Sessions.CurrentAsync() is { Handle.Length: > 0 } session)
+        {
+            (score, veteranAt) = (session.HunterScore, session.DiscordVeteranAt);
+            referral = await Referrals.GetAsync();
+        }
     }
 }

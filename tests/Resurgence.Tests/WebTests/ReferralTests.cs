@@ -8,6 +8,7 @@ using Resurgence.Services.Mocks;
 using Resurgence.Ui;
 using Resurgence.Ui.Components;
 using Resurgence.Ui.Pages;
+using Resurgence.Ui.Pages.SignIn;
 using Resurgence.Ui.Shell;
 
 namespace Resurgence.Tests.WebTests;
@@ -16,11 +17,11 @@ namespace Resurgence.Tests.WebTests;
 public sealed class ReferralTests : UiContext
 {
     /// <summary>The mock's page, with <paramref name="enter"/> as the answer to every code.</summary>
-    sealed class Fixed(Referral page, Result<ReferralEntered>? enter = null) : IReferralService
+    sealed class Fixed(Referral? page, Result<ReferralEntered>? enter = null) : IReferralService
     {
         public List<string> Entered { get; } = [];
 
-        public Task<Referral?> GetAsync() => Task.FromResult<Referral?>(page);
+        public Task<Referral?> GetAsync() => Task.FromResult(page);
 
         public Task<Result<ReferralEntered>> EnterAsync(string code)
         {
@@ -360,6 +361,85 @@ public sealed class ReferralTests : UiContext
     {
         Assert.Contains(Render<SettingsMenu>().FindAll("a"), a => a.GetAttribute("href") == "/referral");
         Assert.Equal(["/referral", "/join/{Code}"], typeof(ReferralProgress).GetCustomAttributes(typeof(RouteAttribute), false).Cast<RouteAttribute>().Select(r => r.Template).OrderDescending());
+    }
+
+    // ---- the page after linking Discord (#1559)
+
+    IRenderedComponent<DiscordLink> LinkPage(string result = "linked")
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/signin/discord?result=" + result);
+        return Render<DiscordLink>();
+    }
+
+    [Fact]
+    public void AfterLinkingAPlayerWhoCanStillEnterACodeGetsTheFormOpen()
+    {
+        Use();
+        var cut = LinkPage();
+
+        Assert.True(cut.Find(".code details.enter").HasAttribute("open"));
+        Assert.Equal(T("Referral.EnterTitle"), cut.Find(".code summary").TextContent);
+        Assert.NotEmpty(cut.FindAll(".code form #referral-enter"));
+    }
+
+    [Theory]
+    [InlineData("referral:entered")]  // a code was entered before
+    [InlineData("referral:closed")]   // the window is over
+    public void WhenNoCodeCanBeEnteredThePageIsAsBefore(string mock)
+    {
+        Use(mock);
+        var cut = LinkPage();
+
+        Assert.Empty(cut.FindAll(".code"));
+        Assert.Empty(cut.FindAll("form"));
+        Assert.DoesNotContain(T("Referral.Closed"), cut.Markup);
+    }
+
+    [Fact]
+    public void WhenTheReferralPageCannotBeReadThePageIsAsBefore()
+    {
+        Services.AddSingleton<IReferralService>(new Fixed(null));
+        var cut = LinkPage();
+
+        Assert.Empty(cut.FindAll(".code"));
+        Assert.Equal(T("DiscordLink.Linked"), cut.Find("h1").TextContent);
+    }
+
+    [Fact]
+    public void OnlyALinkedResultOffersTheForm()
+    {
+        Use();
+
+        Assert.Empty(LinkPage("taken").FindAll(".code"));
+    }
+
+    [Fact]
+    public void ACodeEnteredAfterLinkingShowsTheRecruiterAndTheReward()
+    {
+        var page = new MockReferralService().GetAsync().Result!;
+        var service = new Fixed(page, Result<ReferralEntered>.Success(new("Moss_Walker", new(0, 250, null))));
+        Services.AddSingleton<IReferralService>(service);
+        var cut = LinkPage();
+
+        cut.Find("#referral-enter").Input(" abcd 2345 ");
+        cut.Find("form").Submit();
+
+        Assert.Equal(["abcd 2345"], service.Entered);
+        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", "250 em$"), cut.Find(".code p.ok").TextContent);
+        Assert.Empty(cut.FindAll("form"));
+    }
+
+    [Fact]
+    public void ARefusedCodeAfterLinkingShowsTheRefusalAndKeepsTheForm()
+    {
+        var page = new MockReferralService().GetAsync().Result!;
+        Services.AddSingleton<IReferralService>(new Fixed(page, Result<ReferralEntered>.Fail("Referral.Error.unknown")));
+        var cut = LinkPage();
+
+        cut.Find("#referral-enter").Input("ZZZZZZZZ");
+        cut.Find("form").Submit();
+
+        Assert.Equal(T("Referral.Error.unknown"), cut.Find(".code form .error").TextContent);
     }
 
     // ---- the invitation link
