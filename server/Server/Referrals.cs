@@ -203,8 +203,8 @@ public sealed partial class State
         return created < release ? Math.Max(until, release + cfg.ExistingDays * 86400) : until;
     }
 
-    /// <summary>The player enters a code (POST /account/referral/code): `ok` with the recruiter's handle and the reward paid at once (null: none is set), or why not: `already`, `expired`, `unknown`, `own`,
-    /// `banned` (the code's owner) or `loop` (the code's owner is a recruit of his); a refusal is written to the log. His hunterscore and server playtime now are the start of what the qualification counts.</summary>
+    /// <summary>The player enters a code (POST /account/referral/code): `ok` with the recruiter's handle and the reward paid at once (null: none is set), or why not: `already`, `expired`, `unknown`, `own`
+    /// or `banned` (the code's owner); a refusal is written to the log. His hunterscore and server playtime now are the start of what the qualification counts.</summary>
     public (string Status, string? Recruiter, Reward? Reward) EnterReferralCode(long account, string? raw)
     {
         var result = Enter(account, raw);
@@ -224,7 +224,6 @@ public sealed partial class State
         if (con.Scalar("SELECT account_id FROM referral_codes WHERE code = ?", NormalizeCode(raw)) is not long owner) return ("unknown", null, null);
         if (owner == account) return ("own", null, null);
         if (IsBanned(con, owner)) return ("banned", null, null);
-        if (con.Scalar("SELECT 1 FROM referrals WHERE recruit_id = ? AND recruiter_id = ?", owner, account) is not null) return ("loop", null, null);
         var reward = referral.RecruitReward;
         con.Exec("INSERT INTO referrals (recruit_id, recruiter_id, entered_ts, score_at_entry, seconds_at_entry, welcome_ts) VALUES (?, ?, ?, ?, ?, ?)",
                  account, owner, (long)Clock(), ScoreOf(con, account), (double)HuntSecondsHere(con), reward is null ? null : (long)Clock());  // a welcome reward is paid below: the entry is marked

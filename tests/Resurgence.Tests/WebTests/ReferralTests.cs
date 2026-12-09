@@ -144,7 +144,6 @@ public sealed class ReferralTests : UiContext
     [Theory]
     [InlineData("unknown")]
     [InlineData("own")]
-    [InlineData("loop")]
     [InlineData("already")]
     [InlineData("expired")]
     [InlineData("banned")]

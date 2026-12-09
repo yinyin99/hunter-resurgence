@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Discord'u bağlı davetliler</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Böyle bir kod yok. Kodu kontrol edip tekrar deneyin.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Bu sizin kendi kodunuz.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Bu kod, sizin davet ettiğiniz bir oyuncuya ait.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Zaten bir kod girdiniz.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Kod girme süresi doldu.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Bu kod kullanılamaz.</value></data>

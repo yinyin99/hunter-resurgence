@@ -82,7 +82,6 @@ public class ServerReferralServiceTests
     [Theory]
     [InlineData("unknown")]
     [InlineData("own")]
-    [InlineData("loop")]
     [InlineData("already")]
     [InlineData("expired")]
     [InlineData("banned")]

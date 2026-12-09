@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Recrues avec Discord lié</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Ce code n'existe pas. Vérifiez-le et réessayez.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>C'est votre propre code.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Ce code appartient à un joueur que vous avez recruté.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Vous avez déjà saisi un code.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Le délai pour saisir un code est dépassé.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Ce code ne peut pas être utilisé.</value></data>

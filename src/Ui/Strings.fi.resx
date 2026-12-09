@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Kaverit, joilla Discord on yhdistetty</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Tätä koodia ei ole olemassa. Tarkista se ja yritä uudelleen.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Tämä on oma koodisi.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Tämä koodi kuuluu pelaajalle, jonka kutsuit.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Olet jo syöttänyt koodin.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Koodin syöttämisen aika on päättynyt.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Tätä koodia ei voi käyttää.</value></data>

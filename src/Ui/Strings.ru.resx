@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Приглашённых с привязанным Discord</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Такого кода не существует. Проверьте его и попробуйте снова.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Это ваш собственный код.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Этот код принадлежит игроку, которого вы пригласили.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Вы уже вводили код.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>Время для ввода кода истекло.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Этот код нельзя использовать.</value></data>

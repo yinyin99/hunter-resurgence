@@ -1911,7 +1911,6 @@
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Convidados com Discord vinculado</value></data>
   <data name="Referral.Error.unknown" xml:space="preserve"><value>Este código não existe. Confira e tente de novo.</value></data>
   <data name="Referral.Error.own" xml:space="preserve"><value>Este é o seu próprio código.</value></data>
-  <data name="Referral.Error.loop" xml:space="preserve"><value>Este código pertence a um jogador que você convidou.</value></data>
   <data name="Referral.Error.already" xml:space="preserve"><value>Você já digitou um código.</value></data>
   <data name="Referral.Error.expired" xml:space="preserve"><value>O prazo para digitar um código acabou.</value></data>
   <data name="Referral.Error.banned" xml:space="preserve"><value>Este código não pode ser usado.</value></data>
