@@ -54,6 +54,17 @@ public sealed class Claims(State state, Archive archive, string dataDir)
         return true;
     }
 
+    // ponytail: in memory, so a restart forgets the day's count; a table needs a schema step (claim_lookups is keyed on the account, and a sign-in has none yet)
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Day, int N)> steamLookups = new();
+
+    /// <summary>Count one lookup of a Steam id that has no account yet (the sign-in's name page) against the same <see cref="LookupsPerDay"/> of the UTC day; false when they are used.</summary>
+    public bool SpendFor(string steamId)
+    {
+        var day = Store.Now() / 86400;
+        foreach (var gone in steamLookups.Where(e => e.Value.Day < day).Select(e => e.Key)) steamLookups.TryRemove(gone, out _);  // past days are forgotten
+        return steamLookups.AddOrUpdate(steamId, (day, 1), (_, old) => old.Day == day ? (day, old.N + 1) : (day, 1)).N <= LookupsPerDay;
+    }
+
     /// <summary>The archived player named exactly `name` (any case), counted as one of the account's lookups of the day.</summary>
     public LookupResult Lookup(long account, string name)
     {

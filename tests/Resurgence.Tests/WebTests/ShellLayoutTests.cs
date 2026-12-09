@@ -124,8 +124,6 @@ public sealed class ShellLayoutTests : UiContext
         public Task<Session?> CurrentAsync() => Task.FromResult(answers[Math.Min(Reads++, answers.Length - 1)]);
         public event Action? Changed { add { } remove { } }
         public string? DiscordLinkUrl => "/discord/link";
-        public Task<Result> RequestCodeAsync(string email) => throw new NotSupportedException();
-        public Task<Result> SignInAsync(string email, string code, bool register = false) => throw new NotSupportedException();
         public Task<Result> SetHandleAsync(string handle) => throw new NotSupportedException();
         public Task<StartOutcome> StartAsync() => throw new NotSupportedException();
         public Task SignOutAsync() => throw new NotSupportedException();

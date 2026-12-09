@@ -29,7 +29,7 @@ public sealed class HostMode
     public async Task ApplyMockSessionAsync(ISessionService sessions)
     {
         if (Mock is "session:out" or "signin:browser" or "signin:browser-failed") await sessions.SignOutAsync();
-        else if (Mock == "session:signup") await sessions.SignInAsync("dev@example.com", "000000", register: true);
+        else if (Mock == "session:signup" && sessions is Resurgence.Services.Mocks.MockSessionService signup) signup.SignUp();
         else if (Mock == "eula" && sessions is Resurgence.Services.Mocks.MockSessionService mock) mock.RequireLicense();
     }
 }

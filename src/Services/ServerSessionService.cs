@@ -84,7 +84,7 @@ public sealed class ServerCookie
 }
 
 /// <summary>The session of the community server behind the same domain: the player is whoever the browser's cookie names at <see cref="ServerSessionApi.Me"/>.
-/// Sign-in is a page load of <see cref="SignInUrl"/>, so the e-mail, handle and license methods have nothing to do here: they fail with a key every language has.</summary>
+/// Sign-in is a page load of <see cref="SignInUrl"/>, so the handle and license methods have nothing to do here: they fail with a key every language has.</summary>
 /// <param name="http">Base address is the server, <c>UseCookies</c> off (the cookie is the player's, sent by hand); every failure of the network counts as signed out.</param>
 public sealed class ServerSessionService(HttpClient http, ServerCookie cookie, ILogger log) : ISessionService
 {
@@ -134,8 +134,6 @@ public sealed class ServerSessionService(HttpClient http, ServerCookie cookie, I
         Changed?.Invoke();
     }
 
-    public Task<Result> RequestCodeAsync(string email) => Task.FromResult(Result.Fail("Validation.Email.Invalid"));
-    public Task<Result> SignInAsync(string email, string code, bool register = false) => Task.FromResult(Result.Fail("Validation.Code.Invalid"));
     public Task<Result> SetHandleAsync(string handle) => Task.FromResult(Result.Fail("Signup.P1.Taken"));
     public async Task<StartOutcome> StartAsync() => await CurrentAsync() is null ? StartOutcome.LoggedOut : StartOutcome.LoggedIn;
     /// <summary>The agreements are not asked on the website for now.</summary>

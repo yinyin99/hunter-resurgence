@@ -206,21 +206,15 @@ public class MockSocialServicesTests
     }
 
     [Fact]
-    public async Task TheSessionSignsInWithASixDigitCodeAndOutAgainAndEachChangeTellsTheShell()
+    public async Task TheSessionSignsInWithSteamAtOnceAndOutAgainAndEachChangeTellsTheShell()
     {
         var session = new MockSessionService();
         var changed = 0;
         session.Changed += () => changed++;
 
-        Assert.Equal(Result.Fail("Validation.Email.Invalid"), await session.RequestCodeAsync("no-at-sign"));
-        Assert.True((await session.RequestCodeAsync("a@example.com")).Ok);
-        Assert.Equal(Result.Fail("Validation.Code.Invalid"), await session.SignInAsync("a@example.com", "12345"));
-        Assert.Equal(Result.Fail("Validation.Code.Invalid"), await session.SignInAsync("a@example.com", "12345a"));
-        Assert.Equal(0, changed);
-
         await session.SignOutAsync();
         Assert.Null(await session.CurrentAsync());
-        Assert.True((await session.SignInAsync("a@example.com", "123456")).Ok);
+        Assert.True((await session.SignInWithBrowserAsync()).Ok);
         Assert.Equal("Hunter01", (await session.CurrentAsync())!.Handle);
         Assert.Equal(2, changed);
     }
@@ -229,7 +223,7 @@ public class MockSocialServicesTests
     public async Task ARegisteredAccountHasNoHandleUntilItPicksOneAndATakenNameFails()
     {
         var session = new MockSessionService();
-        await session.SignInAsync("a@example.com", "123456", register: true);
+        session.SignUp();
         Assert.Equal("", (await session.CurrentAsync())!.Handle);
 
         Assert.Equal(Result.Fail("Signup.P1.Taken"), await session.SetHandleAsync("race_name"));

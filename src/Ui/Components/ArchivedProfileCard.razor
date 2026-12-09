@@ -1,0 +1,11 @@
+@* what a claim of an old profile would restore: the restore page's claim and the sign-in's name page show it the same way *@
+<div class="prof">
+    <b>@Profile.Handle</b>
+    <span>@L["Claim.Score", Profile.Hunterscore]</span>
+    <span>@L["Claim.Counts", Profile.Items, Profile.Trophies, Profile.Lodges]</span>
+    <span>@L["Claim.Flags", L[Profile.Skills ? "Claim.Yes" : "Claim.No"], L[Profile.Statistics ? "Claim.Yes" : "Claim.No"], L[Profile.Achievements ? "Claim.Yes" : "Claim.No"]]</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ArchivedProfile Profile { get; set; } = null!;
+}

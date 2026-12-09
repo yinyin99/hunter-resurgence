@@ -198,7 +198,7 @@ public sealed class SmallPagesTests : UiPageContext
         Assert.Equal(typeof(Resurgence.Ui.Modals.LoginDialog), Modal.Type);
         Assert.DoesNotContain(spy.Calls, c => c.StartsWith("AutoLoginAsync"));
 
-        await sessions.SignInAsync("hunter@example.test", "123456");
+        await sessions.SignInWithBrowserAsync();
 
         cut.WaitForAssertion(() => Assert.Equal(T("Browser.LoginDone"), cut.Find("h2").TextContent), Wait);
         Assert.Contains("AutoLoginAsync(login-9)", spy.Calls);

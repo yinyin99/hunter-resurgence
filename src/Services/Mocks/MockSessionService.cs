@@ -1,7 +1,7 @@
 namespace Resurgence.Services.Mocks;
 
 /// <param name="mock">The development state, read when asked (the page reads it after this service is made): "membership" gives the signed-in player a membership, "discord:linked" a linked Discord account with 7080 hunterscore, "discord:veteran" one with 25000, "licence:owned", "licence:not_owned" and "licence:unknown" the server's Steam licence check result (<see cref="Session.SteamLicence"/>; the mock launcher has no game then).
-/// "signin:browser" and "signin:browser-failed" sign out and make the sign-in the launcher's browser one: it waits until cancelled, with a sample address to copy (and, for browser-failed, a browser that could not be opened).
+/// Signing in is instant (the player the mock starts with); "signin:browser" and "signin:browser-failed" sign out and make it the launcher's browser sign-in: it waits until cancelled, with a sample address to copy (and, for browser-failed, a browser that could not be opened).
 /// The mock server has Linked Roles on, with the default Veteran threshold of 20000.</param>
 public sealed class MockSessionService(Func<string?>? mock = null) : ISessionService
 {
@@ -13,15 +13,18 @@ public sealed class MockSessionService(Func<string?>? mock = null) : ISessionSer
 
     CancellationTokenSource? waiting;
 
-    public bool BrowserSignIn => mock?.Invoke() is "signin:browser" or "signin:browser-failed";
-
     public string? BrowserSignInUrl => waiting is null ? null : "https://server.example/auth/app/start?challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&port=51234&state=Yb2fYqM9jPq3aWqH1ZxT4g";
 
     public bool BrowserOpenFailed => waiting is not null && mock?.Invoke() == "signin:browser-failed";
 
     public async Task<Result> SignInWithBrowserAsync()
     {
-        if (!BrowserSignIn) return Result.Fail("Signin.LinkFailed");
+        if (mock?.Invoke() is not ("signin:browser" or "signin:browser-failed"))
+        {
+            session = new("Hunter01", 74);
+            Changed?.Invoke();
+            return Result.Success;
+        }
         waiting?.Cancel();
         var mine = waiting = new CancellationTokenSource();
         try { await Task.Delay(Timeout.Infinite, mine.Token); }
@@ -47,15 +50,11 @@ public sealed class MockSessionService(Func<string?>? mock = null) : ISessionSer
         return Task.CompletedTask;
     }
 
-    public Task<Result> RequestCodeAsync(string email) =>
-        Task.FromResult(email.Contains('@') ? Result.Success : Result.Fail("Validation.Email.Invalid"));
-
-    public Task<Result> SignInAsync(string email, string code, bool register = false)
+    /// <summary>An account that has not picked its username yet (mock session:signup): the start sends it to the username step.</summary>
+    public void SignUp()
     {
-        if (code.Length != 6 || !code.All(char.IsAsciiDigit)) return Task.FromResult(Result.Fail("Validation.Code.Invalid"));
-        session = register ? new("", 0) : new("Hunter01", 74);
+        session = new("", 0);
         Changed?.Invoke();
-        return Task.FromResult(Result.Success);
     }
 
     public Task SignOutAsync()

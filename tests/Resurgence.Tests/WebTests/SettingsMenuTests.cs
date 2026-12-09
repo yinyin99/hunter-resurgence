@@ -13,7 +13,6 @@ public sealed class SettingsMenuTests : UiContext
     sealed class Refusing(string error) : ILauncherBridge
     {
         public List<string> Asked { get; } = [];
-        public bool IsSteam => false;
         public bool WaitingForSteam => false;
         public void StartWithoutSteam() { }
         public event Action? StartStateChanged { add { } remove { } }

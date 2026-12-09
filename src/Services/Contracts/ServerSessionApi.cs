@@ -8,6 +8,8 @@ public static class ServerSessionApi
     public const string LoginCookie = "hr_login";
     /// <summary>GET with the login cookie and <c>X-Requested-With: XMLHttpRequest</c>: 200 <see cref="SignInStep"/>, or 404 when no sign-in is in progress. The steps' forms post to <c>/auth/handle</c> and <c>/auth/confirm</c> themselves, with the step's token.</summary>
     public const string Pending = "/auth/pending";
+    /// <summary>POST with the login cookie, <c>X-Requested-With</c> and the form <c>csrf</c> (the steps token) and <c>old</c>: 200 <see cref="ArchiveFindJson"/> (the profile the name pages Find looks for), or 404 when no sign-in waits for its name or the server has no archive.</summary>
+    public const string FindOld = "/auth/handle/find";
     /// <summary>GET with the cookie: 200 <see cref="ServerAccount"/>, or 401 when signed out.</summary>
     public const string Me = "/auth/me";
     /// <summary>POST with the cookie and <c>X-Requested-With: XMLHttpRequest</c>: 204, the session is deleted.</summary>

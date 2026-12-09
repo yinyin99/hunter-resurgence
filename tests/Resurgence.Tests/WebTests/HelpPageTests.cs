@@ -132,7 +132,7 @@ public sealed class HelpPageTests : UiPageContext
         var cut = Render<Help>();
         Assert.Single(Tabs(cut));
 
-        await sessions.SignInAsync("hunter@example.test", "123456");
+        await sessions.SignInWithBrowserAsync();
 
         cut.WaitForAssertion(() => Assert.Equal(5, Tabs(cut).Count), Wait);
     }
