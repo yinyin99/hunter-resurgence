@@ -4,8 +4,8 @@ using Resurgence.Services.Mocks;
 
 namespace Resurgence.Services;
 
-/// <summary>The account of the signed-in player: the avatar is the community server's (<see cref="ServerAccountApi.AvatarChoices"/>: the game's avatars to choose from, the one imported from the player's backup while
-/// they have it, and the choice, <see cref="ServerAccountApi.SetAvatar"/>); the recruit page is still the mock's. Without a session, or when the server
+/// <summary>The account of the signed-in player: the account settings are the community server's: the avatar (<see cref="ServerAccountApi.AvatarChoices"/>: the game's avatars to choose from, the one imported from the player's backup while
+/// they have it, and the choice, <see cref="ServerAccountApi.SetAvatar"/>), the name, the header picture, the multiplayer bans, the units, the time zone and the date and time formats; only the recruit page is the mock's. Without a session, or when the server
 /// does not answer, the avatar is the default one, there is nothing to choose and a choice fails.</summary>
 /// <param name="http">Base address is the server, <c>UseCookies</c> off.</param>
 public sealed class ServerAccountService(HttpClient http, ServerCookie cookie, MockAccountService mock, ILogger<ServerAccountService> log) : IAccountService
