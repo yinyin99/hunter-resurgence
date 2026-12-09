@@ -27,6 +27,8 @@ sealed class FakeDiscord : HttpMessageHandler
     public int ChannelStatus = 200;  // the answer to a channel read; another than 200 is an error body
     public TimeSpan PatchDelay;  // how long a channel edit takes
     public int PatchStatus = 200;  // the answer to a channel's edit (the forum post's tags); another than 200 changes nothing
+    public TimeSpan MessageDelay;  // how long a message post takes
+    public int MessageStatus = 200;  // the answer to a message posted in a forum post (a locked post or a missing permission is a 403); another than 200 posts nothing
     public readonly List<Call> Asked = [];
     int issued;
 
@@ -58,6 +60,17 @@ sealed class FakeDiscord : HttpMessageHandler
         if (path == "/api/v10/users/@me") return Json(200, $$"""{"id": "{{UserId}}", "username": "someone"}""");
         if (path.EndsWith("/role-connection", StringComparison.Ordinal) && request.Method == HttpMethod.Put) return Json(PutStatus, "{}");
         if (path.EndsWith("/role-connection", StringComparison.Ordinal) && request.Method == HttpMethod.Delete) return new(HttpStatusCode.NoContent);
+        if (request.Method == HttpMethod.Post && path.StartsWith("/api/v10/channels/", StringComparison.Ordinal) && path.EndsWith("/messages", StringComparison.Ordinal))  // /api/v10/channels/<id>/messages
+        {
+            if (MessageDelay > TimeSpan.Zero) await Task.Delay(MessageDelay, cancellationToken);
+            if (MessageStatus != 200) return Json(MessageStatus, """{"message": "Missing Permissions", "code": 50013}""");
+            lock (Channels)
+            {
+                if (!Channels.TryGetValue(path["/api/v10/channels/".Length..^"/messages".Length], out var channel)) return Json(404, """{"message": "Unknown Channel", "code": 10003}""");
+                if (channel["thread_metadata"] is JsonObject meta) meta["archived"] = false;  // Discord unarchives a thread a message is posted in
+            }
+            return Json(200, """{"id": "910000000000000099", "type": 0}""");
+        }
         if (path.StartsWith("/api/v10/channels/", StringComparison.Ordinal))  // /api/v10/channels/<id>
         {
             if (request.Method == HttpMethod.Get) OnChannelRead?.Invoke();

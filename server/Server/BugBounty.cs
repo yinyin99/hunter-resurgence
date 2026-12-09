@@ -167,9 +167,20 @@ public sealed partial class State
         return $"Thank you for your bug report: {string.Join(" and ", parts)}.";
     }
 
+    /// <summary>The message the role bot posts in the paid forum post: it mentions the thread's owner and names the level and what was paid (the amounts of <see cref="BountyNotice"/>). Built from the level's name, numbers and catalogue names only, never from the issue's text;
+    /// an `@` is dropped from the names, and the post's `allowed_mentions` lets only the owner be pinged anyway.</summary>
+    internal string BountyThreadText(string owner, string level, Reward paid, IReadOnlyList<long> items)
+    {
+        static string Clean(string s) => s.Replace("@", "");
+        string Name(long id) => ItemInfo(id) is { } info ? Py.Str(info["name"]) : $"item {id}";
+        var parts = new[] { paid.Gm > 0 ? $"{paid.Gm.ToString("N0", CultureInfo.InvariantCulture)} gm$" : null, paid.Em > 0 ? $"{paid.Em.ToString("N0", CultureInfo.InvariantCulture)} em$" : null }.OfType<string>()
+            .Concat(items.GroupBy(i => i).Select(g => $"{g.Count()} x {Clean(Name(g.Key))}"));
+        return $"<@{owner}> This report was rewarded: {string.Join(", ", parts)} ({Clean(level)}). Thank you!";
+    }
+
     /// <summary>`admin bounty pay`: pays the level's reward for the issue to the account `who` names (a Discord id: the account linked to it; else a user id or handle), once; the forum post `thread` is recorded with it (and, like the issue,
-    /// paid once). Without `apply` only says what it would pay. Done is false when nothing was or would be paid; the message says why.</summary>
-    public (bool Done, string Message) PayBountyByHand(long issue, string who, string level, string? thread, bool apply)
+    /// paid once). Without `apply` only says what it would pay. Done is false when nothing was or would be paid; the message says why. `onOutcome` gets the level's key, what was paid (or would be, in a dry run) and the account.</summary>
+    public (bool Done, string Message) PayBountyByHand(long issue, string who, string level, string? thread, bool apply, Action<string, BountyOutcome, long>? onOutcome = null)
     {
         if (bounty is not { } cfg) return (false, "bug_bounty is not set in settings.json");
         if (cfg.KeyOf(level) is not { } key || cfg.Levels[key] is null)
@@ -180,6 +191,7 @@ public sealed partial class State
         var handle = Store.HandleOf(found);
         if (thread is not null && (thread = BugBountyHook.ThreadId(thread)) is null) return (false, "the thread is not a forum post id");
         var outcome = PayBounty(issue, thread, found, discordId, key, apply);
+        if (outcome.Result is BountyResult.Paid or BountyResult.WouldPay) onOutcome?.Invoke(key, outcome, found);
         return outcome.Result switch
         {
             BountyResult.Paid => (true, $"issue #{issue}: paid {key} ({DescribeReward(outcome.Reward!)}) to account {found} {handle}"),
@@ -242,17 +254,19 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         return CryptographicOperations.FixedTimeEquals(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), body), given);
     }
 
-    /// <summary>The words after `admin bounty pay`: the issue number, who, the level and exactly one of `--thread <forum post id>` and `--no-thread` (a private report has no thread; a forum report's thread is recorded, so one thread is one reward), and `--apply`. Null: a usage error.</summary>
-    public static (long Issue, string Who, string Level, string? Thread, bool Apply)? ParsePayArgs(string[] words)
+    /// <summary>The words after `admin bounty pay`: the issue number, who, the level and exactly one of `--thread <forum post id>` and `--no-thread` (a private report has no thread; a forum report's thread is recorded, so one thread is one reward), `--apply` and `--quiet`
+    /// (no message and no tag in the thread). Null: a usage error.</summary>
+    public static (long Issue, string Who, string Level, string? Thread, bool Apply, bool Quiet)? ParsePayArgs(string[] words)
     {
         if (words is not [var issueText, var who, var level, .. var options] || !long.TryParse(issueText, NumberStyles.None, CultureInfo.InvariantCulture, out var issue) || issue < 1) return null;
-        var (apply, noThread, thread) = (false, false, (string?)null);
+        var (apply, quiet, noThread, thread) = (false, false, false, (string?)null);
         for (var i = 0; i < options.Length; i++)
             if (options[i] == "--apply") apply = true;
+            else if (options[i] == "--quiet") quiet = true;
             else if (options[i] == "--no-thread") noThread = true;
             else if (options[i] == "--thread" && i + 1 < options.Length && thread is null && BugBountyHook.ThreadId(options[++i]) is { } id && LinkedRoles.IsDiscordId(id)) thread = id;
             else return null;
-        return noThread == (thread is null) ? (issue, who, level, thread, apply) : null;
+        return noThread == (thread is null) ? (issue, who, level, thread, apply, quiet) : null;
     }
 
     /// <summary>A thread id as the ledger and its hashes hold it: digits only, no leading zero (the hook and `admin bounty pay --thread` both go through this); null for anything else.</summary>
@@ -327,10 +341,10 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         {
             return Failed(number, $"Discord answered {read.Status} reading the thread" + (read.Status == 403 ? " (the role bot cannot see the forum)" : ""), "discord");
         }
-        if (Text(channel["parent_id"]) != cfg.Forum) return Skip(number, "its thread is not in the forum of the settings");
+        var (owner, notOwner) = PostOwner(channel, cfg.Forum);
+        if (owner is null) return Skip(number, notOwner!);
         if (!DateTimeOffset.TryParse(Text(issue["created_at"]), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var opened)) return Skip(number, "no time of creation");
         if (CreatedMs(threadId) >= opened.ToUnixTimeMilliseconds()) return Skip(number, "its thread is not older than the issue");
-        if (Text(channel["owner_id"]) is not { } owner || !LinkedRoles.IsDiscordId(owner)) return Skip(number, "its thread has no owner");
         if (cfg.SkipReporters.Contains(owner)) return Skip(number, "its thread is a skipped reporter's");
         if (state.DiscordAccount(owner) is not { } account) return Skip(number, "the owner of its thread has no account with Discord linked");
 
@@ -344,7 +358,7 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         {
             case BountyResult.Paid:
                 Log($"bug bounty: issue #{number}: paid {level} to account {account}, thread {thread}");
-                if (cfg.RewardedTag is { } tag) _ = Tag(number, thread, channel, tag);  // after the reply: GitHub waits 10 s, Discord may take longer; a failure is only logged
+                _ = Announce(number, thread, level, paid, cfg.RewardedTag, cfg.Forum, account, channel);  // after the reply: GitHub waits 10 s, Discord may take longer; a failure is only logged
                 return Answer(200, "paid");
             case BountyResult.Already: return Skip(number, "already paid: it was paid before");
             case BountyResult.Banned: return Skip(number, $"account {account} is banned");
@@ -353,37 +367,110 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         }
     }
 
-    /// <summary>Adds the "Rewarded" tag to the forum post, keeping the tags it has. An archived post (the release's replies archive it, and an idle one archives itself) is edited only while the same request unarchives it, so it is archived again after.
-    /// A failure is logged and never undoes the payment.</summary>
-    async Task Tag(long issue, string thread, JsonObject channel, string tag)
+    /// <summary>The owner of the forum post `channel` when it is in `forum` (and, with `account`, when that account is the one linked to the owner's Discord id); else null and why. The one check of the hook (before it pays) and of <see cref="Announce"/>: a message is
+    /// posted only in a post of the bounty forum that belongs to the player paid.</summary>
+    (string? Owner, string? Why) PostOwner(JsonObject channel, string forum, long? account = null)
     {
-        var tags = (channel["applied_tags"] as JsonArray)?.Select(Text).OfType<string>().ToList() ?? [];
-        if (tags.Contains(tag)) return;
-        if (tags.Count >= MaxTags)
+        if (Text(channel["parent_id"]) != forum) return (null, "its thread is not in the forum of the settings");
+        if (Text(channel["owner_id"]) is not { } owner || !LinkedRoles.IsDiscordId(owner)) return (null, "its thread has no owner");
+        return account is { } paid && state.DiscordAccount(owner) != paid ? (null, "its thread's owner is not the account that was paid") : (owner, null);
+    }
+
+    /// <summary>The forum post as the role bot reads it; null and why when it cannot (nothing is written).</summary>
+    async Task<(JsonObject? Channel, string? Why)> ReadThread(string thread)
+    {
+        try
         {
-            Log($"bug bounty: issue #{issue}: the thread has {MaxTags} tags already, the Rewarded tag was not added");
-            return;
+            var (status, body) = await discord.BotCall(HttpMethod.Get, $"/channels/{thread}");
+            return status == 200 && body is not null ? (body, null) : (null, $"Discord answered {status} reading the thread");
         }
-        tags.Add(tag);
-        var archived = Get(channel["thread_metadata"], "archived") is JsonValue a && a.TryGetValue<bool>(out var isArchived) && isArchived;
-        async Task<bool> Edit(string what, JsonObject edit)
+        catch (Exception e)
+        {
+            return (null, $"reading the thread failed: {e.Message}");
+        }
+    }
+
+    /// <summary>The dry run of `admin bounty pay --thread`: one line saying where <see cref="Announce"/> would post for the account, or why it would not (a read of the post only; nothing is written).</summary>
+    internal async Task<string> Preview(string thread, string forum, long account, string? tag)
+    {
+        try
+        {
+            var (channel, why) = await ReadThread(thread);
+            if (channel is null) return $"cannot check thread {thread} ({why}): it is not known whether the message would be posted";
+            var (owner, refused) = PostOwner(channel, forum, account);
+            return owner is null ? $"would post nothing in thread {thread}: {refused}" : $"would post the reward message in thread {thread} (a post of the forum, owned by the account paid)" + (tag is null ? "" : " and set the Rewarded tag");
+        }
+        catch (Exception e)
+        {
+            return $"cannot check thread {thread}: {e.Message}";
+        }
+    }
+
+    /// <summary>After a payment for a forum post: the role bot posts one message in it (<see cref="State.BountyThreadText"/>), then adds the "Rewarded" tag when `tag` is set, keeping the tags the post has. Only a post of `forum` owned by the player
+    /// of `account` gets either (<see cref="PostOwner"/>); otherwise nothing is posted and Why says so. An archived post (the release's replies archive it, and an idle one archives itself) is archived again after what was written; the tag is edited while
+    /// the same request unarchives it. `channel` is the post as the hook read it; null: it is read here. Every failure is logged with the issue number and never undoes the payment.
+    /// Returns whether the message was posted, whether the post has the tag now and why nothing was done, if so.</summary>
+    internal async Task<(bool Posted, bool Tagged, string? Why)> Announce(long issue, string thread, string level, BountyOutcome paid, string? tag, string forum, long account, JsonObject? channel = null)
+    {
+        async Task<bool> Call(HttpMethod method, string path, JsonObject json, string what, string needs)
         {
             try
             {
-                var (status, _) = await discord.BotCall(HttpMethod.Patch, $"/channels/{thread}", edit);
+                var (status, _) = await discord.BotCall(method, path, json);
                 if (status is >= 200 and < 300) return true;
-                Log($"bug bounty: issue #{issue}: Discord answered {status} {what}" + (status == 403 ? " (the role bot needs Manage Threads)" : ""));
+                Log($"bug bounty: issue #{issue}: Discord answered {status} {what}" + (status == 403 ? $" ({needs})" : ""));
             }
-            catch (Exception e)  // nobody awaits this: whatever it is, it is logged here
+            catch (Exception e)  // the hook does not await this: whatever it is, it is logged here
             {
                 Log($"bug bounty: issue #{issue}: {what} failed: {e.Message}");
             }
             return false;
         }
-        var tagged = new JsonObject { ["applied_tags"] = new JsonArray([.. tags.Select(t => (JsonNode?)t)]) };
-        if (archived) tagged["archived"] = false;
-        if (await Edit("adding the Rewarded tag", tagged) && archived)
-            await Edit("archiving the thread again", new JsonObject { ["archived"] = true });
+        (bool, bool, string?) Refused(string why)
+        {
+            Log($"bug bounty: issue #{issue}: {why}, nothing was posted");
+            return (false, false, why);
+        }
+        bool posted = false, tagged = false;
+        try
+        {
+            if (channel is null)
+            {
+                var (read, why) = await ReadThread(thread);
+                if (read is null) return Refused(why!);
+                channel = read;
+            }
+            var (owner, refusal) = PostOwner(channel, forum, account);
+            if (owner is null) return Refused(refusal!);
+            var archived = Get(channel["thread_metadata"], "archived") is JsonValue a && a.TryGetValue<bool>(out var isArchived) && isArchived;
+            var message = new JsonObject
+            {
+                ["content"] = state.BountyThreadText(owner, level, paid.Reward!, paid.Items!),
+                ["allowed_mentions"] = new JsonObject { ["parse"] = new JsonArray(), ["users"] = new JsonArray { owner } },  // only the owner can be pinged, whatever the text holds
+            };
+            posted = await Call(HttpMethod.Post, $"/channels/{thread}/messages", message, "posting the message", "the role bot needs Send Messages in Threads, and Manage Threads for a locked post");
+            var wrote = posted;
+            if (tag is not null)
+            {
+                var tags = (channel["applied_tags"] as JsonArray)?.Select(Text).OfType<string>().ToList() ?? [];
+                if (tags.Contains(tag)) tagged = true;
+                else if (tags.Count >= MaxTags) Log($"bug bounty: issue #{issue}: the thread has {MaxTags} tags already, the Rewarded tag was not added");
+                else
+                {
+                    tags.Add(tag);
+                    var edit = new JsonObject { ["applied_tags"] = new JsonArray([.. tags.Select(t => (JsonNode?)t)]) };
+                    if (archived) edit["archived"] = false;
+                    if (await Call(HttpMethod.Patch, $"/channels/{thread}", edit, "adding the Rewarded tag", "the role bot needs Manage Threads")) tagged = wrote = true;
+                }
+            }
+            if (archived && wrote) await Call(HttpMethod.Patch, $"/channels/{thread}", new JsonObject { ["archived"] = true }, "archiving the thread again", "the role bot needs Manage Threads");
+            return (posted, tagged, null);
+        }
+        catch (Exception e)  // not a Discord call: the database, the text; the hook does not await this
+        {
+            Log($"bug bounty: issue #{issue}: announcing in the thread failed: {e.Message}");
+            return (posted, tagged, $"failed: {e.Message}");
+        }
     }
 
     static string Printable(string s) => State.Printable(s);
