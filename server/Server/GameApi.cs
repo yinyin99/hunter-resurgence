@@ -67,7 +67,7 @@ public static class GameApi
             gs.MapExactPost(game, CONNECT, r => Own(game, r, a =>
                 {
                     log.Seen(r, a);
-                    return new(200, Json(), s.ConnectReply(a, r.Header("X-Hun-Session"), r.Ip, r.DirectHost is null ? "kit" : "direct"), "state");
+                    return new(200, Json(), s.ConnectReply(a, r.Header("X-Hun-Session"), r.Ip, r.DirectHost is null ? "kit" : "direct", r.Country), "state");
                 }))
               .WithName("Connect").WithSummary("Start a hunt session")
               .WithDescription("The connect template (the install's sample) with the saved inventory, wallet, skills and the open expedition "
@@ -131,7 +131,7 @@ public static class GameApi
                .Body<RefillBarrelRequest>("application/json").Produces<RefillBarrelReply>();
             api.MapExactPost(game, LAUNCH_START, r => Own(game, r, a =>
                 {
-                    s.NoteLaunch(a, r.Body);
+                    s.NoteLaunch(a, r.Body, r);
                     return s.Online ? new(200, JsonAnyOrigin(), Py.DumpBytes(game.Tokens!.Launch(a)), "state") : null;  // offline: the miss reply
                 }))
                .WithName("LaunchStart").WithSummary("Launch a hunt in a reserve")
@@ -142,7 +142,7 @@ public static class GameApi
             api.MapExactPost(game, LAUNCH_START_MP, r => !s.Online ? null : Own(game, r, a =>
                 {
                     var session = s.Store.CreateToken(a, Lifetimes.Session);
-                    s.HostGame(a, session, r.Body);
+                    s.HostGame(a, session, r.Body, r);
                     return new(200, JsonAnyOrigin(), Py.DumpBytes(game.Tokens!.Launch(a, session)), "state");
                 }))
                .WithName("LaunchStartMp").WithSummary("Host a multiplayer hunt")
@@ -151,7 +151,7 @@ public static class GameApi
                .Body<StartMpForm>(Form).Produces(200, contentType: "application/json");
             api.MapExactPost(game, LAUNCH_JOIN, r => !s.Online ? null : Own(game, r, a =>
                 {
-                    var (error, session) = s.JoinGame(a, r.Body);
+                    var (error, session) = s.JoinGame(a, r.Body, r);
                     return new(200, JsonAnyOrigin(), Py.DumpBytes(error is null ? game.Tokens!.Launch(a, session) : new JsonObject { ["errorCode"] = 23, ["message"] = "USER_CANT_JOIN" }), "state");
                 }))
                .WithName("LaunchJoin").WithSummary("Join a multiplayer hunt")
@@ -170,7 +170,7 @@ public static class GameApi
                .Body<MapLocationsForm>(Form).Produces(200, contentType: "application/json");
             api.MapExactPost(game, START_SINGLE_PLAYER, r => Own(game, r, a =>
                 {
-                    s.NoteLaunch(a, r.Body);
+                    s.NoteLaunch(a, r.Body, r);
                     return LaunchSession(s, a, null);
                 }))
                .WithName("StartSinglePlayer").WithSummary("Start a single-player session in a reserve")

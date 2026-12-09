@@ -1,0 +1,69 @@
+// `admin traffic` (docs/server.md#network-logs): how the hunts of each country went, so that a provider that cuts the connection to the server shows up as numbers (#1613).
+using System.Globalization;
+
+namespace Resurgence.Server;
+
+public static class Traffic
+{
+    /// <summary>A hunt this young (seconds) with no end may still be on its way to its connect or first heartbeat: it is no failure yet.</summary>
+    public const int GraceSeconds = 600;
+
+    public const int DefaultDays = 7;
+
+    public const string Usage = """
+        Usage: admin traffic [--country <XX>] [--since <ISO time>]
+        Per country of the hunts since --since (an ISO time, no zone means UTC; default: 7 days ago; `-` is a hunt with no country recorded): hunts; never connected (the launch came, the game's connect did not);
+        no heartbeat (the connect was answered, no heartbeat came); under 60 s (a connected hunt that ended within a minute); no disconnect (a hunt that ended by silence after its last heartbeat);
+        failed % (never connected and no heartbeat, of the hunts). A hunt younger than 10 minutes with no end is not counted as failed. --country shows one country (two letters, `XX` unknown, `T1` Tor).
+        """;
+
+    /// <summary>One country's counts (<see cref="Count"/>).</summary>
+    public sealed record Row(string Country, long Hunts, long NeverConnected, long NoHeartbeat, long Short, long NoDisconnect)
+    {
+        public double FailedPercent => Hunts == 0 ? 0 : (NeverConnected + NoHeartbeat) * 100.0 / Hunts;
+    }
+
+    /// <summary>The counts of the hunts that started at or after <paramref name="since"/>, one row per country (`-` for none), in country order. <paramref name="country"/>: only that one.
+    /// ponytail: expeditions is a per-player table, so each account is read on its own connection (as <see cref="Store.GameBoard"/>); a SQL aggregate when the accounts grow into the tens of thousands.</summary>
+    public static List<Row> Count(Store store, long since, long now, string? country = null)
+    {
+        var by = new SortedDictionary<string, long[]>(StringComparer.Ordinal);
+        foreach (var id in store.AccountIds())
+        {
+            using var con = store.Open(id);
+            foreach (var r in con.Rows("SELECT country, start_ts, end_ts, last_seen, connection FROM expeditions WHERE account_id = $a AND start_ts >= ?1 AND (?2 IS NULL OR country = ?2)", since, country))
+            {
+                var (start, end, seen) = (Convert.ToDouble(r[1]), r[2] is DBNull ? (double?)null : Convert.ToDouble(r[2]), r[3] is DBNull ? (double?)null : Convert.ToDouble(r[3]));
+                var connected = r[4] is not DBNull;
+                var settled = end is not null || start < now - GraceSeconds;
+                var n = by.TryGetValue(r[0] as string ?? "-", out var counts) ? counts : by[r[0] as string ?? "-"] = new long[5];
+                n[0]++;
+                if (settled && !connected) n[1]++;
+                if (settled && connected && seen is null) n[2]++;
+                if (connected && end is { } e && e - start < Diagnostics.ShortSeconds) n[3]++;
+                if (seen is not null && end == seen) n[4]++;
+            }
+        }
+        return [.. by.Select(c => new Row(c.Key, c.Value[0], c.Value[1], c.Value[2], c.Value[3], c.Value[4]))];
+    }
+
+    /// <summary>Runs the command (the words after `admin traffic`) at <paramref name="now"/>; 0 when it did what was asked.</summary>
+    public static int Run(string[] a, Store store, long now, TextWriter output, TextWriter error)
+    {
+        string? country = null;
+        var since = now - DefaultDays * 86400L;
+        for (var i = 0; i < a.Length; i++)
+            switch (a[i])
+            {
+                case "--country" when i + 1 < a.Length && a[i + 1].Length == 2 && a[i + 1].All(char.IsAsciiLetterOrDigit): country = a[++i].ToUpperInvariant(); break;
+                case "--since" when i + 1 < a.Length && DateTimeOffset.TryParse(a[i + 1], CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed): since = parsed.ToUnixTimeSeconds(); i++; break;
+                default: error.WriteLine(Usage); return 1;
+            }
+        output.WriteLine($"hunts since {DateTimeOffset.FromUnixTimeSeconds(since).ToString("u", CultureInfo.InvariantCulture)}" + (country is null ? "" : $", country {country}"));
+        output.WriteLine("country\thunts\tnever connected\tno heartbeat\tunder 60 s\tno disconnect\tfailed %");
+        var rows = Count(store, since, now, country);
+        foreach (var r in rows.Append(new("all", rows.Sum(r => r.Hunts), rows.Sum(r => r.NeverConnected), rows.Sum(r => r.NoHeartbeat), rows.Sum(r => r.Short), rows.Sum(r => r.NoDisconnect))))
+            output.WriteLine(string.Join('\t', r.Country, r.Hunts, r.NeverConnected, r.NoHeartbeat, r.Short, r.NoDisconnect, r.FailedPercent.ToString("0.0", CultureInfo.InvariantCulture)));
+        return 0;
+    }
+}

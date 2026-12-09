@@ -15,6 +15,7 @@ const string AdminUsage = """
                        dotnet run --project server/Server -- admin spawn <reserve> <animal> <males> [females] [x z radius]
     --account names another account (user id or handle); without it the local account gets it.
     admin maintenance --at <UTC time> [--minutes <expected length>] [--note "<text>"] | admin maintenance --cancel announces a planned downtime (docs/server.md#planned-downtime): hunting players get an in-game notice 30, 10, 5 and 1 minute before it and the website and the launcher show a banner. Without options it says what is announced.
+    admin traffic [--country <XX>] [--since <ISO time>] prints, per country of the hunts since then (default 7 days; `-`: no country recorded), the hunts, the ones that never connected, the ones whose connect got no heartbeat, the ones under 60 s, the ones that ended by silence and the failed % (docs/server.md#network-logs); --country shows one.
     admin faces [--apply] makes every account's face a 3D face of its body's gender (dry run without --apply: prints the counts).
     admin body-fix [--apply] gives the archive-restored accounts that have the restore's old female body (gender 0 or none, the female default head, no listed avatar chosen since) the male body (dry run without --apply: prints the count). Run it once, with the server stopped, after `backup`; a second run changes nothing.
     admin event list | admin event add <name> <start> <end> [--kind seasonal] writes the events log (the periods that changed what a hunt paid or how it was played): a gm$ or mission bonus is written by the server when its setting starts, add a period without a money bonus (a seasonal event) with add;
@@ -126,7 +127,7 @@ const string ReviewUsage = """
     review reports lists the problem reports the launcher sent (kept 30 days): reference (p<account>-<8 hex>), account, handle, time, trigger, size.
     review reports <reference> <file> copies that report's zip to <file> (it must not exist yet).
     review diagnostics <account: user id or handle> prints the account's last 30 days: crash reports (time, kind, module, top frames, message), hunts that ended
-    without a disconnect (each with the launcher version that started it, when known), hunts under 60 s, and how many times the game said the connection to the host failed (event 30).
+    without a disconnect (each with the launcher version that started it, when known), hunts under 60 s, how many times the game said the connection to the host failed (event 30), and the country, ASN and address of the hunts of the last 14 days (docs/server.md#network-logs).
 
     review shots lists the trophy shots players sent, every one kept for you and shown only once approved: id, account, handle, time, state, size, file name, the kept file's path and, when exactly one of the player's kills fits the name, the proposed kill
     (its id, animal, reserve, time and score; "has a picture" when it shows one now). review shots account <user id or handle> lists every file of that account, whatever became of it (review: kept; attached: approved, "attached imported" when it is in the gallery with no kill; removed: rejected).
@@ -220,6 +221,14 @@ void Admin(string[] a)
         var path = Path.Combine(settings.DataDir, "state.db");
         if (!File.Exists(path)) Die($"no database at {path}: the server has not run here yet");
         var code = Maintenance.Run(a[1..], new Store(path, null, upkeep: false), DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Console.Out, Console.Error);
+        if (code != 0) CliHooks.Exit(code);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "traffic")
+    {
+        var path = Path.Combine(settings.DataDir, "state.db");
+        if (!File.Exists(path)) Die($"no database at {path}: the server has not run here yet");
+        var code = Traffic.Run(a[1..], new Store(path, null, upkeep: false), DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Console.Out, Console.Error);
         if (code != 0) CliHooks.Exit(code);
         return;
     }

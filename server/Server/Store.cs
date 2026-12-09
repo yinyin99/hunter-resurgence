@@ -850,6 +850,12 @@ public sealed class Store
         foreach (var column in new[] { "connection", "connection_why" })
             if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = ?", column)! == 0)
                 con.Script($"ALTER TABLE expeditions ADD COLUMN {column} TEXT");
+        // additive columns (#1613), guarded by the column and not by the version (every start); an older server ignores them, so `Version` stays: where the hunt's game connected from, set by the launch and the connect:
+        // `country` (Cloudflare's `CF-IPCountry`, two letters, `XX` unknown, `T1` Tor), `ip` (cleared after <see cref="IpDays"/> days, <see cref="ClearOldIps"/>) and `asn` (the network's number: nothing fills it yet, there is no ASN database).
+        // NULL: a hunt from before the columns, one with no trusted proxy in front, and every hunt the retention cleared (`ip`)
+        foreach (var column in new[] { "country", "ip", "asn" })
+            if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = ?", column)! == 0)
+                con.Script($"ALTER TABLE expeditions ADD COLUMN {column} TEXT");
         con.Script(StoreSalePicks);  // schema 45 (#1047), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: the hunterscore of every heartbeat with hunt events reads the open hunt's harvests through it (State.HuntStatsOf), not all the account's under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS harvests_expedition ON harvests (account_id, json_extract(body, '$.expedition_id'))");
@@ -1614,6 +1620,17 @@ public sealed class Store
         con.Exec("DELETE FROM tokens WHERE expires_ts <= ?", now);
         con.Exec("DELETE FROM web_sessions WHERE expires_ts <= ?", now);
         PurgeDeletions(now);
+    }
+
+    /// <summary>Days a hunt's address is kept (`expeditions.ip`); its country and network stay with the hunt.</summary>
+    public const int IpDays = 14;
+
+    /// <summary>Clears the address of every hunt that started more than <see cref="IpDays"/> days before <paramref name="now"/> (at startup and in the daily purge); the number of hunts cleared.</summary>
+    public int ClearOldIps(long now)
+    {
+        using var con = Open();
+        // ponytail: one statement over every account (Db refuses that for a per-player table, `Unchecked` does not look): it only blanks a column, and it is cheaper than a call per account
+        return con.Unchecked($"UPDATE expeditions SET ip = NULL WHERE ip IS NOT NULL AND start_ts < {now - IpDays * 86400L}");  // the cutoff is a number, formatted in
     }
 
     /// <summary>Delete the deletion times older than the claim cooldown: at startup and in the daily purge.</summary>

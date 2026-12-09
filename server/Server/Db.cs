@@ -77,6 +77,14 @@ public sealed class Db : IDisposable
         c.ExecuteNonQuery();
     }
 
+    /// <summary>One statement as written, no account check, no parameters; the rows it changed.</summary>
+    internal int Unchecked(string sql)
+    {
+        using var c = con.CreateCommand();
+        c.CommandText = sql;
+        return c.ExecuteNonQuery();
+    }
+
     /// <summary>A transaction that only reads (BEGIN, deferred): one snapshot, and it never takes the write lock, so it does not wait for a writer (WAL). A write in it may fail with SQLITE_BUSY: end it with Commit before writing.</summary>
     public void BeginRead()
     {

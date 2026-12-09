@@ -1652,8 +1652,9 @@ public sealed partial class State
     /// <summary>Connect: the sample's reply with the current inventory and the open expedition (opened here if no
     /// Launch/start came first, e.g. a direct launch), starting at its location. `session` is the token the game connects with and `ip` the address it came from:
     /// the token of a multiplayer session (<see cref="Games"/>) gets that session's `network`, any other a single-player one. `connection` is how the game reached the server, `direct` or `kit` (null: not recorded): it is logged and
-    /// kept on the open hunt (`expeditions.connection`, #1489).</summary>
-    public byte[] ConnectReply(long account, string? session = null, string? ip = null, string? connection = null)
+    /// kept on the open hunt (`expeditions.connection`, #1489). `country` is the request's (<see cref="Req.Country"/>); it and `ip` are kept on the open hunt too (`expeditions.country`, `ip`, #1613): the game's own connection, over what the launch
+    /// recorded, a null one leaves the launch's.</summary>
+    public byte[] ConnectReply(long account, string? session = null, string? ip = null, string? connection = null, string? country = null)
     {
         if (connection is not null) Console.WriteLine($"connect account {account} via {connection}");
         var tutorial = session is not null && latestTutorial.TryGetValue(account, out var latest) && latest.Session == session ? Tutorial(latest.Id) : null;
@@ -1713,7 +1714,7 @@ public sealed partial class State
                 (locationId, reserve) = (C(lodge), null);
             }
             if (tutorial is null && connection is not null)
-                con.Exec("UPDATE expeditions SET connection = ? WHERE account_id = $a AND id = ?", connection, Py.L(expeditionId));
+                con.Exec("UPDATE expeditions SET connection = ?, country = COALESCE(?, country), ip = COALESCE(?, ip) WHERE account_id = $a AND id = ?", connection, country, ip, Py.L(expeditionId));
             // a tent picked up since the launch is no start any more: the hunt then starts at its location
             if (tutorial is null && row?[4] is long tentGuid)
                 tent = con.Rows($"SELECT metadata FROM items WHERE account_id = $a AND guid = ? AND slot = {PLACED_SLOT}", tentGuid).FirstOrDefault() is { } placed ? Parse(placed[0]) : null;
@@ -2663,14 +2664,14 @@ public sealed partial class State
     /// <summary>Launch/start: close any open expedition and open a new one at form `start` (location) in `reserve`. With a tent's define (<see cref="TentDefine"/>) as `loctype` `start` is the guid of
     /// one of the account's placed tents in that reserve: the hunt records the tent, and its location is the reserve's first location number (the game's `lodge`, of which it
     /// reads the reserve as `lodge / 100`); a `start` that is no such tent opens the hunt with no location.</summary>
-    public void NoteLaunch(long account, byte[] formBody)
+    public void NoteLaunch(long account, byte[] formBody, Req? from = null)
     {
         games.Leave(Clock(), account);  // a hunt of one's own ends the session one was in
-        NoteLaunch(account, Py.ParseQs(Encoding.UTF8.GetString(formBody)));
+        NoteLaunch(account, Py.ParseQs(Encoding.UTF8.GetString(formBody)), from: from);
     }
 
     /// <summary>`hostTent`: the start is a tent of the game's host (checked by <see cref="Games.Join"/>), not of this account: the hunt is recorded at the reserve's first location with no tent but `host_tent` 1 (the hunt history reads it as a tent start), and the connect finds the tent's place in the host's items.</summary>
-    void NoteLaunch(long account, OrderedDictionary<string, List<string>> form, bool hostTent = false)
+    void NoteLaunch(long account, OrderedDictionary<string, List<string>> form, bool hostTent = false, Req? from = null)
     {
         latestTutorial.TryRemove(account, out _);
         var time = Form1(form, "time");
@@ -2688,9 +2689,9 @@ public sealed partial class State
             location = (long.Parse(reserve) - 1) * 100;
         else if (!tentStart && Py.IsDigit(start) && long.TryParse(start, out var lodge))
             location = lodge;
-        con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent, launcher, connection_why) VALUES ($a, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent, launcher, connection_why, country, ip) VALUES ($a, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                  Py.IsDigit(reserve) ? long.Parse(reserve) : null, location, now, LastEvent(con),
-                 Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null, launcher, why);  // out of one day: the recorded time stays
+                 Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null, launcher, why, from?.Country, from?.Ip);  // out of one day: the recorded time stays; the request's country and address (#1613: the launcher's or the game's, the connect's replaces them)
         MissionLaunch(con, tent is null && !hostTent ? location : null);  // a tent is no lodge: no `Start at` objective
         // the previous launch's hidden marks go first: the loadout takes any row, and RefillAmmo decides again which lodge stacks the game is shown
         con.Exec($"UPDATE items SET metadata = json_remove(metadata, '$.{HIDDEN}') WHERE account_id = $a AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL");

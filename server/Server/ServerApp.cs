@@ -40,6 +40,7 @@ public static class ServerApp
     /// <summary>How often the server closes the hunts nobody has sent a heartbeat for, and forgets the places of the addresses it looked up that are too old (<see cref="Places.Expire"/>).</summary>
     static readonly TimeSpan StaleSweep = TimeSpan.FromSeconds(Places.SweepSeconds);
     static readonly string[] ForwardingHeaders = ["X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded", "Via", "X-Real-IP"];
+    static readonly Regex CountryCode = new(@"\A[A-Z0-9]{2}\z", RegexOptions.ECMAScript);
     static readonly Regex HostName = new(@"\A[A-Za-z0-9][A-Za-z0-9.\-]*(:\d{1,5})?\z", RegexOptions.ECMAScript);
 
     static bool InAny(IPAddress? peer, IReadOnlyList<IPNetwork>? nets)
@@ -91,7 +92,7 @@ public static class ServerApp
         var telemetryFile = o.WorkDir is null ? null : Path.Combine(o.WorkDir, "telemetry.jsonl");
         if (telemetryFile is not null && crashHost is not null)
             CrashReports.TrimTelemetry(telemetryFile, crashHost, o.Game.State!.Store, Store.Now());
-        builder.Services.AddSingleton(new RequestLog(o.Console, o.WorkDir is null ? null : Path.Combine(o.WorkDir, "misses.jsonl"), telemetryFile, crashHost));
+        builder.Services.AddSingleton(new RequestLog(o.Console, o.WorkDir is null ? null : Path.Combine(o.WorkDir, "misses.jsonl"), telemetryFile, crashHost, o.Game.State?.Store));
         builder.Services.AddSingleton(new SteamOpenId(o.SteamHttp ?? new HttpClient { Timeout = TimeSpan.FromSeconds(10) }));
         if (o.Game.State is { Online: true } && SteamLicence.FromCfg(o.Game.Cfg, o.LicenceHttp ?? new HttpClient { Timeout = TimeSpan.FromSeconds(5), MaxResponseContentBufferSize = 1 << 20 }) is { } licence)
             builder.Services.AddSingleton(licence);  // docs/server.md#steam-licence
@@ -177,6 +178,8 @@ public static class ServerApp
             var direct = IsDirectLocal(ctx.Connection.RemoteIpAddress, ctx.Connection.LocalIpAddress, ctx.Connection.LocalPort, ctx.Request.Headers,
                 o.HostHeader, o.AdminListeners);
             ctx.Items[Req.IpKey] = ClientIp(ctx, o.TrustedProxies);
+            // Cloudflare's country is believed from the proxies of this server only, as the game host above (#1613)
+            ctx.Items[Req.CountryKey] = InAny(ctx.Connection.RemoteIpAddress, o.TrustedProxies) && ctx.Request.Headers["CF-IPCountry"] is { Count: 1 } country && CountryCode.IsMatch(country[0]!) ? country[0] : null;
             // behind a proxy the game host arrives in a header; only the proxies of this server are believed
             if (InAny(ctx.Connection.RemoteIpAddress, o.TrustedProxies) && ctx.Request.Headers[o.HostHeader] is { Count: 1 } game
                 && HostName.IsMatch(game[0]!))
@@ -281,7 +284,7 @@ public static class ServerApp
                 }
                 catch (OperationCanceledException) { }
             }));
-        // crash reports and problem reports are kept 30 days, a Steam id's deletion record 24 h: purged before the server serves and once a day
+        // crash reports and problem reports are kept 30 days, a hunt's address 14 days, a Steam id's deletion record 24 h: purged before the server serves and once a day
         if (o.Game.State is { } kept)
         {
             void Purge()
@@ -291,6 +294,7 @@ public static class ServerApp
                     CrashReports.Purge(kept.Store, Store.Now());
                     app.Services.GetService<ProblemReports>()?.Purge(Store.Now());
                     kept.Store.PurgeDeletions(Store.Now());
+                    kept.Store.ClearOldIps(Store.Now());
                 }
                 catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException) { Console.Error.WriteLine("purge of reports and deletion records: " + e.Message); }  // retried the next day
             }
