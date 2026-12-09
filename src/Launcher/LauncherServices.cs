@@ -21,7 +21,7 @@ static class LauncherServices
         services.AddLogging(b => b.AddProvider(LauncherLog.Default)); // what the launcher's own classes log goes to launcher.log
         services.AddWpfBlazorWebView();
         var brand = Branding.Load(Settings.FilePath);
-        services.AddUiLocalization(brand);
+        services.AddUiLocalization(brand).AddZoneCascade();
         // the operator's pictures from the website at server_url (docs/images.md): the list is fetched while the window starts; the first slot waits for it.
         // When that one fetch fails, the singleton is the empty list and RecoverImages fills it in later (#1118); the shell then draws the pictures again
         var images = Task.Run(async () =>

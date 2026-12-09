@@ -20,7 +20,7 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 var config = builder.Configuration;
 var brand = Branding.Load(Path.Combine(builder.Environment.ContentRootPath, "settings.json"))
     .With("link_source", config["LINK_SOURCE"]).With("link_discord", config["LINK_DISCORD"]);
-builder.Services.AddUiLocalization(brand);
+builder.Services.AddUiLocalization(brand).AddZoneCascade();
 builder.Services.AddMockServices();
 // with SERVER_URL the pages of mock data and the bank are hidden, and the store buys from the server (HostMode.Live, docs/website.md#sign-in)
 var live = builder.Configuration["SERVER_URL"] is { Length: > 0 };
