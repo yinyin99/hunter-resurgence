@@ -319,20 +319,20 @@ public sealed class MessagesPageTests : UiPageContext
         cut.WaitForState(() => cut.RenderCount > renders, Wait);
     }
 
-    // #1602: during a switch the shell's cascading zone sets the page's parameters again with the old conversation first; its answer coming last must not fill the new one
+    // #1602: the parameters set again for the open conversation (a parent's render; the shell's zone cascade did it at every render, during a switch first) read nothing: one read per switch
     [Fact]
-    public void ASwitchShowsTheNewThreadWhenTheOldConversationIsSetAgainAndAnswersLast()
+    public void ASwitchReadsOnlyTheNewThreadWhenTheOpenConversationIsSetAgain()
     {
         Messages();
         var cut = Render<Messages>(p => p.Add(m => m.Handle, "Moss_Walker"));
         var gates = SlowThreads();
+        var reads = spy!.Calls.Count(c => c.StartsWith("ThreadAsync(", StringComparison.Ordinal));
 
         cut.Render(p => p.Add(m => m.Handle, "Moss_Walker"));
         cut.Render(p => p.Add(m => m.Handle, "Ranger_Test"));
         Answer(cut, gates["Ranger_Test"]);
-        Assert.Equal("thread of Ranger_Test", cut.Find(".thread .msg p").TextContent);
-        if (gates.TryGetValue("Moss_Walker", out var old)) Answer(cut, old);
 
+        Assert.Equal(["ThreadAsync(Ranger_Test)"], spy.Calls.Where(c => c.StartsWith("ThreadAsync(", StringComparison.Ordinal)).Skip(reads));
         Assert.Equal(["thread of Ranger_Test"], cut.FindAll(".thread .msg p").Select(p => p.TextContent));
         Assert.Equal("Ranger_Test", cut.Find("section h4").TextContent);
     }
@@ -352,6 +352,23 @@ public sealed class MessagesPageTests : UiPageContext
         Answer(cut, ranger);
 
         Assert.Equal(["thread of Moss_Walker"], cut.FindAll(".thread .msg p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public void ARefreshAnswerForThePreviousConversationThatComesLateIsDropped()
+    {
+        Messages();
+        Services.GetRequiredService<HostMode>().Mock = "poll:fast";
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Moss_Walker"));
+        var gates = SlowThreads();
+        Assert.True(SpinWait.SpinUntil(() => gates.ContainsKey("Moss_Walker"), Wait));  // the refresh asks for the open thread (no render to wait for)
+        var refresh = gates["Moss_Walker"];
+
+        cut.Render(p => p.Add(m => m.Handle, "Ranger_Test"));
+        Answer(cut, gates["Ranger_Test"]);
+        Answer(cut, refresh);
+
+        Assert.Equal(["thread of Ranger_Test"], cut.FindAll(".thread .msg p").Select(p => p.TextContent));
     }
 
     [Fact]
