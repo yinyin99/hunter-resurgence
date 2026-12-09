@@ -268,6 +268,8 @@ public static class Replay
         catch (InvalidDataException bad) { Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
         try { state.LoadBugBounty(cfg["bug_bounty"]); }
         catch (InvalidDataException bad) { Console.WriteLine($"bug_bounty: not applied, nothing is paid: {bad.Message}"); }  // the same
+        try { state.LoadDailyLinks(cfg["daily_links"]); }
+        catch (InvalidDataException bad) { Console.WriteLine($"daily_links: not applied, none are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
         if (!upkeep)
             return state;
         state.MigratePhotoNames();  // every server: a photo stored under its old, guessable name gets its token name

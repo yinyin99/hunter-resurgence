@@ -1621,6 +1621,7 @@
   <data name="Data.Keep.Logs" xml:space="preserve"><value>Server- og proxy-logs kan indeholde IP-adresser, handles og browserens user agent. De gemmes højst 30 dage.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Når en konto slettes, gemmes dens Steam-id og tidspunktet for sletningen i 24 timer og fjernes derefter ved næste daglige oprydning. En udelukkelse fra operatøren gemmes som en post med Steam-id, tidspunkt, begrundelse og, når den er ophævet, tidspunktet for ophævelsen; posten bliver efter en ophævelse, så en senere overtagelse af en profil kan vise, at Steam-id'et var udelukket før, og den bliver, når kontoen slettes.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Slet mine data fjerner dit Discord-id og dine tokens. Kun den nøglede hash af dit Discord-id bliver tilbage, uden konto, navn eller dato, så belønningen for at forbinde aldrig udbetales to gange. Serverens hemmelige nøgle skal bruges for at koble den til et Discord-id.</value></data>
+  <data name="Data.Keep.Bounty" xml:space="preserve"><value>Hvis en af dine fejlrapporter blev belønnet, gemmer vi et kodet mærke af den rapport, så den ikke kan belønnes to gange. Mærket indeholder ingen konto, intet navn og intet beløb og kan ikke laves om til rapporten igen uden serverens hemmelige nøgle.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Din browser er åben. Log ind med Steam der.</value></data>
   <data name="Signin.LinkCopy" xml:space="preserve"><value>Åbnede browseren ikke? Kopiér denne adresse ind i din browser.</value></data>
   <data name="Signin.LinkNotOpened" xml:space="preserve"><value>Din browser kunne ikke åbnes: kopiér denne adresse ind i din browser.</value></data>
@@ -2232,4 +2233,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>BELØNNINGER</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Belønninger</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Næste belønning</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Daglige belønninger</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Disse links er operatørens egne. De fører væk fra dette websted.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Besøg</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Hentet</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Næste belønning: {0}</value></data>
 </root>

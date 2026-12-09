@@ -1621,6 +1621,7 @@
   <data name="Data.Keep.Logs" xml:space="preserve"><value>A szerver- és proxynaplók IP-címeket, felhasználóneveket és a böngésző user agentjét tartalmazhatják. Legfeljebb 30 napig őrizzük őket.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Fiók törlésekor a Steam-azonosítója és a törlés ideje 24 órára megmarad, majd a következő napi takarításkor törlődik. Az üzemeltető kitiltása a Steam-azonosítóval, az idővel, az indokkal és – feloldás után – a feloldás idejével együtt marad meg; a bejegyzés a feloldás után is megmarad, hogy egy későbbi igénylésnél látszódjon, hogy a Steam-azonosító korábban ki volt tiltva, és a fiók törlése után is megmarad.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Az Adataim törlése eltávolítja a Discord-azonosítódat és a tokeneket. Csak a Discord-azonosítód kulcsos hashe marad meg, fiók, név és dátum nélkül, hogy az összekapcsolásért járó jutalmat soha ne fizessék ki kétszer. Egy Discord-azonosítóhoz rendeléséhez a szerver titkos kulcsa kell.</value></data>
+  <data name="Data.Keep.Bounty" xml:space="preserve"><value>Ha egy hibajelentésedet jutalmazták, megőrzünk róla egy olvashatatlan jelet, hogy ne lehessen kétszer jutalmazni. A jel nem tartalmaz fiókot, nevet vagy összeget, és a szerver titkos kulcsa nélkül nem alakítható vissza a jelentéssé.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>A böngésződ megnyílt. Jelentkezz be ott a Steammel.</value></data>
   <data name="Signin.LinkCopy" xml:space="preserve"><value>Nem nyílt meg a böngésző? Másold be ezt a címet a böngésződbe.</value></data>
   <data name="Signin.LinkNotOpened" xml:space="preserve"><value>A böngésződet nem sikerült megnyitni: másold be ezt a címet a böngésződbe.</value></data>
@@ -2232,4 +2233,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>JUTALMAK</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Jutalmak</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Következő jutalom</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Napi jutalmak</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Ezek a linkek az üzemeltető saját linkjei. Elvezetnek erről az oldalról.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Megnyitás</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Átvéve</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Következő jutalom: {0}</value></data>
 </root>

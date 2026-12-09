@@ -1,0 +1,70 @@
+@inject IDailyLinksService Service
+@inject ISessionService Sessions
+@inject ILauncherBridge Bridge
+@inject HostMode Mode
+@inject ModalService Modal
+
+@* the "Daily rewards" section of the Rewards page: one card per link the operator set (its name, the reward with the items' pictures, one button); a claimed link shows a check mark and when it can be claimed again, its button still opens it.
+   The button opens the link (a new tab on the website, the player's browser in the launcher) and claims the reward; the link opens whether the claim works or not. Nothing shows signed out, without an answer or with no link set. *@
+@if (data is { Links.Length: > 0 })
+{
+    <section aria-labelledby="daily-title">
+        <h3 id="daily-title">@L["DailyLinks.Title"]</h3>
+        <p class="note">@L["DailyLinks.Note"]</p>
+        <p class="visually-hidden" role="status" aria-live="polite">@announce</p>
+        <ul class="links">
+            @foreach (var link in data.Links)
+            {
+                <li class="panel card @(link.Claimed ? "done" : null)">
+                    <p class="name" id="daily-name-@link.Key">@link.Label</p>
+                    @if (Fmt.Cash(link.Reward) is { Length: > 0 } cash) { <p class="reward">@cash</p> }
+                    @if (link.Reward.Items is { Length: > 0 }) { <ReferralItems Items="link.Reward.Items" /> }
+                    @if (link.Claimed)
+                    {
+                        <p class="back"><span class="ok" role="img" aria-label="@L["DailyLinks.Claimed"]">✓</span> @L["DailyLinks.Next", Fmt.Clock(DateTimeOffset.FromUnixTimeSeconds(data.ResetAt).UtcDateTime, Zone, DateFormat, TimeFormat)]</p>
+                    }
+                    @if (Mode.Launcher)
+                    {
+                        <a class="btn @(link.Claimed ? "btn-inverse" : "btn-primary")" href="@link.Url" aria-describedby="daily-name-@link.Key" @onclick="() => Visit(link)" @onclick:preventDefault>@L["DailyLinks.Visit"]</a>
+                    }
+                    else
+                    {
+                        <a class="btn @(link.Claimed ? "btn-inverse" : "btn-primary")" href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="daily-name-@link.Key" @onclick="() => Claim(link)">@L["DailyLinks.Visit"]</a>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
+    [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
+    [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
+    [CascadingParameter(Name = "TimeFormat")] string? TimeFormat { get; set; }
+
+    DailyLinks? data;
+    /// <summary>What the polite live region says after a claim, so a screen reader hears the card change.</summary>
+    string? announce;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Sessions.CurrentAsync() is not null) data = await Service.GetAsync();
+    }
+
+    /// <summary>The launcher's pages are local, so the link opens in the player's browser by the bridge; the claim follows, whatever it answers.</summary>
+    async Task Visit(DailyLink link)
+    {
+        Bridge.OpenExternal(link.Url);
+        await Claim(link);
+    }
+
+    async Task Claim(DailyLink link)
+    {
+        await Service.ClaimAsync(link.Key);
+        data = await Service.GetAsync() ?? data;
+        // said only when the server confirmed it: the card was open and now reads claimed
+        announce = !link.Claimed && data?.Links.FirstOrDefault(l => l.Key == link.Key)?.Claimed == true ? $"{link.Label}: {L["DailyLinks.Claimed"]}" : null;
+        if (announce is not null) Modal.BalancesChanged();  // the reward is paid: the status bar reads the balances now, as after a purchase
+    }
+}

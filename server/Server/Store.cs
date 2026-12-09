@@ -292,6 +292,15 @@ public sealed class Store
         CREATE TABLE IF NOT EXISTS referral_steam (steam_id64 TEXT PRIMARY KEY, ts INTEGER NOT NULL) WITHOUT ROWID;
         """;
 
+    // the daily links (#1563, DailyLinks.cs, docs/server.md#daily-links): a claim of an account for a link (`link`, the setting's key in lower case) on a UTC date (`day`, yyyy-MM-dd) at `ts`. The unique key decides a claim made twice, also at once. Rows older
+    // than 30 days are deleted at every start. Not in PlayerTables, and NO foreign key, like `handle_history`: a server of an older version, after a rollback, does not know the table, and its `Adopt` would fail at commit on a child row it never moved.
+    // DeleteAccount drops the rows, Restorer.Adopt moves them.
+    const string DailyLinkTables = """
+        CREATE TABLE IF NOT EXISTS daily_link_claims (
+            account_id INTEGER NOT NULL, link TEXT NOT NULL, day TEXT NOT NULL, ts INTEGER NOT NULL,
+            PRIMARY KEY (account_id, link, day)) WITHOUT ROWID;
+        """;
+
     // the bug bounty's ledger (#1560, BugBounty.cs, docs/server.md#bug-bounty): one row per issue paid. `issue` (the key) and `thread` (the Discord forum post; null for a payment by command without one) are each unique, so an issue and a thread are paid once whatever
     // the order or the number of the requests; `item_ids` is a JSON array of the items given. It names an account: it goes with it (`DeleteAccount`) and moves with it (`Restorer.Adopt`). It has NO foreign key, like `local_shots` and `handle_history`: a server of an older version, after a rollback, does not know the table, and its `Adopt` (a restore that gives the account another user id) would fail at commit on a row it never moved. Not in PlayerTables: `admin bounty list` reads every account's rows.
     // `bug_bounty_paid`: a keyed hash (HMAC with a key derived from the secret key file, never the number or id) of every issue and thread paid, no account: it outlives the account, like `discord_rewards`, so deleting the account and linking the same Discord to a new one never pays the same issue or thread again.
@@ -839,6 +848,8 @@ public sealed class Store
         // additive column (#1558), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: when the recruit's welcome reward was paid (NULL: not paid, `admin referral pay-welcome` pays it)
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('referrals') WHERE name = 'welcome_ts'")! == 0)
             con.Script("ALTER TABLE referrals ADD COLUMN welcome_ts INTEGER");
+        con.Script(DailyLinkTables);  // #1563, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
+        con.Exec("DELETE FROM daily_link_claims WHERE day < ?", DateTime.UnixEpoch.AddSeconds(Now() - 30 * 86400).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         con.Script(MissionRewards);  // #1356, the same
         con.Script(RestoreKeeps);  // #1473, the same
@@ -1144,6 +1155,7 @@ public sealed class Store
         con.Exec("DELETE FROM handle_history WHERE account_id = ?", id);
         con.Exec("DELETE FROM bug_bounty WHERE account_id = ?", id);  // no foreign key (the table's comment); bug_bounty_paid stays
         con.Exec("DELETE FROM local_shots WHERE account_id = ?", id);
+        con.Exec("DELETE FROM daily_link_claims WHERE account_id = ?", id);
         con.Exec("DELETE FROM accounts WHERE id = ?", id);
         Aggregates.Rebuild(con, id);  // no account: its aggregate rows go
         con.Commit();

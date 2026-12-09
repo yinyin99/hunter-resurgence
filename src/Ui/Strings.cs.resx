@@ -1621,6 +1621,7 @@
   <data name="Data.Keep.Logs" xml:space="preserve"><value>Logy serveru a proxy mohou obsahovat IP adresy, přezdívky a identifikaci prohlížeče (user agent). Uchovávají se nejvýše 30 dní.</value></data>
   <data name="Data.Keep.Steam" xml:space="preserve"><value>Po smazání účtu se jeho Steam ID a čas smazání uchovají 24 hodin a pak se odstraní při příštím denním úklidu. Zablokování provozovatelem se uchovává jako záznam se Steam ID, časem, důvodem a po zrušení i časem zrušení; záznam zůstane i po zrušení zablokování, aby pozdější žádost o převzetí profilu ukázala, že Steam ID bylo dříve zablokováno, a zůstane i po smazání účtu.</value></data>
   <data name="Data.Keep.Discord" xml:space="preserve"><value>Smazat mé údaje odstraní vaše ID na Discordu a tokeny. Zůstane jen klíčovaný otisk vašeho ID na Discordu, bez účtu, jména a data, aby se odměna za propojení nikdy nevyplatila dvakrát. K jeho přiřazení k ID na Discordu je potřeba tajný klíč serveru.</value></data>
+  <data name="Data.Keep.Bounty" xml:space="preserve"><value>Pokud bylo některé vaše hlášení chyby odměněno, uchováme si jeho zakódovanou značku, aby se nemohlo odměnit dvakrát. Značka neobsahuje účet, jméno ani částku a bez tajného klíče serveru se nedá převést zpět na hlášení.</value></data>
   <data name="Signin.Link" xml:space="preserve"><value>Prohlížeč se otevřel. Přihlaste se tam přes Steam.</value></data>
   <data name="Signin.LinkCopy" xml:space="preserve"><value>Prohlížeč se neotevřel? Zkopírujte tuto adresu do svého prohlížeče.</value></data>
   <data name="Signin.LinkNotOpened" xml:space="preserve"><value>Prohlížeč se nepodařilo otevřít: zkopírujte tuto adresu do svého prohlížeče.</value></data>
@@ -2232,4 +2233,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>ODMĚNY</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Odměny</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Další odměna</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Denní odměny</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Tyto odkazy patří provozovateli. Vedou mimo tento web.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Navštívit</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Vyzvednuto</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Další odměna: {0}</value></data>
 </root>

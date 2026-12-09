@@ -33,5 +33,6 @@
   "discord_role_veteran": "",
   "discord_veteran_at": 20000,
   "bug_bounty": null,
-  "donate_min_hours": 12
+  "donate_min_hours": 12,
+  "daily_links": []
 }
