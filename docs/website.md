@@ -133,7 +133,7 @@ The operator's own links, each opened once a day for a small reward (#1563; the 
 - **Visit** opens the link and claims the reward. On the website it is a plain link (`target="_blank"`, `rel="noopener noreferrer"`) with a click handler that claims, so the browser follows the link whatever the claim does; in the launcher the pages are local, so the handler opens the address in the player's browser (`ILauncherBridge.OpenExternal`, an `https` address) and then claims. A claim that fails or was already made is not an error: the link opens all the same, and the card shows what the server says after a new read.
 - **A claimed card** has a green edge, a check mark and "Come back tomorrow (<time>)" with the next 00:00 UTC in the viewer's time zone (`Fmt.Clock`); its button is the inverse one and still opens the link.
 
-The mock (`MockDailyLinksService`) has three invented links (`https://example.com/...`, the first already claimed, the second with an item beside its gm$), kept per circuit or per launcher run, and the states `?mock=dailylinks:none` (no link set: no section) and `dailylinks:claimed` (all three claimed). Tests: `DailyRewardsTests` and `ServerDailyLinksServiceTests`.
+The mock (`MockDailyLinksService`) has three invented links (`https://example.com/...`, the first already claimed, the second with an item beside its gm$), kept per circuit or per launcher run (a claim adds its gm$ and a "Daily reward" row to the mock wallet), and the states `?mock=dailylinks:none` (no link set: no section) and `dailylinks:claimed` (all three claimed). Tests: `DailyRewardsTests` and `ServerDailyLinksServiceTests`.
 
 ## Referral
 
