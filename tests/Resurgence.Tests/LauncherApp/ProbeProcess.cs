@@ -21,15 +21,14 @@ sealed class ProbeProcess : IDisposable
         File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), Exe);
     }
 
-    public ProcessStartInfo Info(string extra = "") => new(Exe, "/c set /p x= & rem " + extra) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true };
+    public ProcessStartInfo Info(string extra = "") => With("/c set /p x= & rem " + extra);
+
+    ProcessStartInfo With(string arguments, bool output = false) => new(Exe, arguments) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = output };
 
     /// <summary>Starts it and returns once it runs its commands: it prints a line first, so Windows has finished loading it (a process just created cannot have its modules read yet, and the launcher reads an old program's path from them).</summary>
     public Process Start(string extra = "")
     {
-        var info = Info(extra);
-        info.Arguments = "/c echo.& " + info.Arguments[3..];
-        info.RedirectStandardOutput = true;
-        var p = Process.Start(info)!;
+        var p = Process.Start(With("/c echo.& set /p x= & rem " + extra, output: true))!;
         p.StandardOutput.ReadLine();
         return p;
     }

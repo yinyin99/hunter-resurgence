@@ -252,6 +252,8 @@ public sealed class ClientCopiesTests : IDisposable
         {
             ProbeProcess.RefuseEnding(hidden, everything: true);
             Assert.SkipUnless(ClientCopies.ExitCodeOf(hidden.Id) is null, "this account may open any process (an administrator with the debug privilege), so the denial cannot be had here");
+            Assert.True(GameFiles.ClientRunning(probe.Exe)); // a process the launcher cannot open is never taken as ended
+            Assert.Single(GameFiles.ClientProcesses(probe.Exe));
             var log = new GooseCallTests.Lines();
 
             var copy = Assert.Single(ClientCopies.Read(probe.Exe));
