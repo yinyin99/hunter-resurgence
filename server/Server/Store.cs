@@ -292,6 +292,14 @@ public sealed class Store
         CREATE TABLE IF NOT EXISTS referral_steam (steam_id64 TEXT PRIMARY KEY, ts INTEGER NOT NULL) WITHOUT ROWID;
         """;
 
+    // the daily links (#1563, DailyLinks.cs, docs/server.md#daily-links): a claim of an account for a link (`link`, the setting's key) on a UTC date (`day`, yyyy-MM-dd) at `ts`. The unique key decides a claim made twice, also at once. Rows older
+    // than 30 days are deleted at every start. Not in PlayerTables: Restorer.Adopt moves the ids.
+    const string DailyLinkTables = """
+        CREATE TABLE IF NOT EXISTS daily_link_claims (
+            account_id INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE, link TEXT NOT NULL, day TEXT NOT NULL, ts INTEGER NOT NULL,
+            PRIMARY KEY (account_id, link, day)) WITHOUT ROWID;
+        """;
+
     // the game's crash and error reports (CrashReports): one row per event id and account, kept 30 days; not in PlayerTables, because the purge
     // runs over every account at once. `frames` is a JSON array of "module+offset" texts, the crashing frame first.
     const string CrashReports = $"""
@@ -825,6 +833,8 @@ public sealed class Store
         // schema 52 (#929), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above; the release time is written once, by the first start that has the tables
         con.Script(ReferralTables);
         con.Exec("INSERT INTO referral_release (ts) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM referral_release)", Now());
+        con.Script(DailyLinkTables);  // #1563, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
+        con.Exec("DELETE FROM daily_link_claims WHERE day < ?", DateTime.UnixEpoch.AddSeconds(Now() - 30 * 86400).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         con.Script(MissionRewards);  // #1356, the same
         con.Script(RestoreKeeps);  // #1473, the same

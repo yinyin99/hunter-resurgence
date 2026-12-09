@@ -266,6 +266,8 @@ public static class Replay
         foreach (var line in state.LoadStoreSales(cfg["store_sales"])) Console.WriteLine(line);
         try { state.LoadReferral(cfg["referral"]); }
         catch (InvalidDataException bad) { Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
+        try { state.LoadDailyLinks(cfg["daily_links"]); }
+        catch (InvalidDataException bad) { Console.WriteLine($"daily_links: not applied, none are in force: {bad.Message}"); }  // an item the catalogue lacks; the file's shape was checked with the settings
         if (!upkeep)
             return state;
         state.MigratePhotoNames();  // every server: a photo stored under its old, guessable name gets its token name

@@ -174,22 +174,23 @@ public sealed partial class State
         return ("ok", (string)con.Scalar("SELECT handle FROM accounts WHERE id = ?", owner)!, reward);
     }
 
-    /// <summary>Pays the reward to the account `con` is scoped to: a wallet row "Referral reward" per currency (the items listed on the first, or on a row of 0 gm$ when only items are paid) and the items in the
-    /// inventory. An item the account may not own another copy of (<see cref="OverOwnLimit"/>) is left out, and said in the log. Call it inside a transaction.</summary>
-    void PayReferral(Db con, Reward reward)
+    /// <summary>Pays the reward to the account `con` is scoped to: a wallet row `summary` ("Referral reward", the bug bounty's "Bug report reward") per currency (the items listed on the first, or on a row of 0 gm$ when only items are paid) and the items in the
+    /// inventory. An item the account may not own another copy of (<see cref="OverOwnLimit"/>) is left out, and said in the log. Returns the item ids given. Call it inside a transaction.</summary>
+    List<long> PayReferral(Db con, Reward reward, string summary = ReferralSummary)
     {
         List<long> ids = [];
         foreach (var (id, count) in reward.Items)
-            if (OverOwnLimit(con, id, (int)count)) Console.WriteLine($"referral reward: account {con.Account}: item {id} x{count} not given, the account may not own more of it");
+            if (OverOwnLimit(con, id, (int)count)) Console.WriteLine($"{summary.ToLowerInvariant()}: account {con.Account}: item {id} x{count} not given, the account may not own more of it");
             else ids.AddRange(Enumerable.Repeat(id, (int)count));
         var rows = new List<(string Currency, long Amount)>();
         if (reward.Em > 0) rows.Add(("em", reward.Em));
         if (reward.Gm > 0) rows.Add(("gm", reward.Gm));
         if (rows.Count == 0 && ids.Count > 0) rows.Add(("gm", 0));
         for (var i = 0; i < rows.Count; i++)
-            if (AddCurrency(con, rows[i].Currency, rows[i].Amount, ReferralSummary, i == 0 ? ids : null) is { } balance)
+            if (AddCurrency(con, rows[i].Currency, rows[i].Amount, summary, i == 0 ? ids : null) is { } balance)
                 con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = balance.DeepClone(), ["type"] = rows[i].Currency, ["update"] = 15 }));
         if (ids.Count > 0) Give(con, ids);
+        return ids;
     }
 
     /// <summary>Hours played here and hunterscore gained since the recruit's entry.</summary>

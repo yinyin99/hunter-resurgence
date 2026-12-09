@@ -32,5 +32,9 @@
   "discord_role_verified": "",
   "discord_role_veteran": "",
   "discord_veteran_at": 20000,
-  "donate_min_hours": 12
+  "donate_min_hours": 12,
+  "daily_links": [
+    { "key": "profile", "url": "https://example.com/profile", "label": "Example profile", "reward": { "gm": 50 } },
+    { "key": "website", "url": "https://example.com/", "label": "Example website", "reward": { "gm": 50 } }
+  ]
 }

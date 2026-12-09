@@ -1,4 +1,4 @@
-// Applies `harvest_gm_bonus`, `mission_reward_bonus`, `store_sales`, `referral`, `game_direct`, `game_direct_min_launcher`, `game_compression`, `rename_cooldown_days` and the `donate_` settings (as one set) of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, turns direct mode on or off,
+// Applies `harvest_gm_bonus`, `mission_reward_bonus`, `store_sales`, `referral`, `daily_links`, `game_direct`, `game_direct_min_launcher`, `game_compression`, `rename_cooldown_days` and the `donate_` settings (as one set) of settings.json again when the file changes, so the operator schedules a bonus or a sale, sets a referral reward, turns direct mode on or off,
 // turns the launcher's decompression patch off, or changes a donation address or the Donate page's threshold, without a restart
 // (docs/server.md#harvest-gm-bonus, docs/server.md#store-sales, docs/server.md#referrals, docs/server.md#the-game-without-the-player-kit, docs/server.md#donate).
 // It polls the file's time and size instead of a FileSystemWatcher: the server's container has the folder bind-mounted, and an editor that replaces the file (a new inode)
@@ -18,6 +18,7 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
     string? applied = loaded?.ToJsonString(), appliedMissions = loadedMissions?.ToJsonString(), appliedSales = loadedSales?.ToJsonString(), appliedReferral = loadedReferral?.ToJsonString(), appliedDirect = state.GameDirect ? "true" : "false",
         appliedMinLauncher = state.GameDirectMinLauncher is { } min ? JsonValue.Create(min.ToString(3)).ToJsonString() : null, appliedCompression = state.GameCompression ? "true" : "false", appliedDonation = state.Donation.ToJsonString(),
         appliedRename = state.RenameCooldownDays.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    string? appliedLinks = state.DailyLinksJson;
     string? lastError;
 
     static (DateTime, long)? Stamp(string file) => new FileInfo(file) is { Exists: true } f ? (f.LastWriteTimeUtc, f.Length) : null;
@@ -35,6 +36,7 @@ public sealed class GmBonusWatch(State state, string file, JsonNode? loaded, Jso
             Apply("mission_reward_bonus", "mission bonuses", () => Settings.ParseMissionRewardBonus(root["mission_reward_bonus"], (long)state.Clock()), state.LoadMissionBonuses, ref appliedMissions);
             Apply("store_sales", "sales", () => Settings.ParseStoreSales(root["store_sales"]), n => { foreach (var line in state.LoadStoreSales(n)) Log(line); }, ref appliedSales);
             Apply("referral", "referral settings", () => Settings.ParseReferral(root["referral"]), state.LoadReferral, ref appliedReferral);
+            Apply("daily_links", "daily links", () => Settings.ParseDailyLinks(root["daily_links"]), state.LoadDailyLinks, ref appliedLinks);
             // the minimum first, so a switch turned on in the same edit never runs without it; and while the file's minimum is refused, direct mode is off (fail closed), `false` always applies
             Apply("game_direct_min_launcher", "direct mode settings", () => Settings.ParseGameDirectMinLauncher(root)?.ToString(3) is { } min ? JsonValue.Create(min) : null,
                 n => state.GameDirectMinLauncher = n is null ? null : Version.Parse((string)n!), ref appliedMinLauncher,
