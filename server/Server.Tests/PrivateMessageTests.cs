@@ -262,6 +262,27 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
         Assert.Equal(0, state.Unread(Me));
     }
 
+    // launchers released before the key ask for the notices as `handle=Server`
+    [Fact]
+    public async Task TestTheHandleServerStillOpensTheNoticesUnlessAListedPlayerHasThatName()
+    {
+        using (var con = state.Store.Open(Me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'a notice', 1)", State.SYSTEM_SENDER);
+        const string Notices = """{"messages": [{"mine": false, "content": "a notice", "ts": 1}]}""";
+        foreach (var spelling in new[] { "Server", "server", "SERVER" })
+            Eq(Notices, Body(await Get(Me, $"/account/messages/thread?handle={spelling}")));
+        Assert.Equal(1, state.Unread(Me));
+        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=Server")).Status);
+        Assert.Equal(0, state.Unread(Me));
+        Assert.Equal(404, (await Get(Me, "/account/messages/thread?handle=Servers")).Status);
+
+        // a player named Server, listed (a friend who wrote): the handle is his
+        state.CreateAccount(202, "SERVER");
+        Friends(Me, 202);
+        await Send(202, "Me_Hunter", "from a player");
+        Eq("""{"messages": [{"mine": false, "content": "from a player", "ts": 1800000000, "id": 1}]}""", Body(await Get(Me, "/account/messages/thread?handle=Server")));
+        Eq(Notices, Body(await Get(Me, "/account/messages/thread?handle=@notice")));
+    }
+
     [Theory]
     [InlineData("Server")]
     [InlineData("server")]

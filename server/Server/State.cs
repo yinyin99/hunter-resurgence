@@ -1526,8 +1526,11 @@ public sealed partial class State
         return RestoredReads.FillMissing(me, baseReply);
     }
 
-    /// <summary>What the website's message calls take for the notice conversation (`handle` of `GET /account/messages/thread`, `POST /account/messages/read`): no handle can be it (a handle starts with a letter or a digit).</summary>
+    /// <summary>What the website's message calls take for the notice conversation (`handle` of `GET /account/messages/thread`, `POST /account/messages/read`): no handle can be it (a handle starts with a letter or a digit). The handle `Server` still opens the notices while no listed player has that name.</summary>
     public const string NoticeKey = "@notice";
+
+    /// <summary>The notice sender's name: the handle of its conversation, and what launchers before <see cref="NoticeKey"/> still ask for.</summary>
+    const string NoticeHandle = "Server";
 
     JsonObject Sender() => new() { ["handle"] = "Server", ["user_id"] = SYSTEM_SENDER, ["avatar"] = MediaUrl($"256/{SenderAvatar}.png") };
 
@@ -1580,8 +1583,9 @@ public sealed partial class State
     /// that is none of the <see cref="Inbox"/> (a hidden restored conversation too). A message is the player's own when its author's user id is not the partner's.</summary>
     public JsonObject? WebThread(long account, string handle, bool markRead = false)
     {
-        var notice = handle == NoticeKey;
-        if (Inbox(account, notice ? -1 : PublicAccount(handle) ?? -1).FirstOrDefault(c => notice ? c.Partner == SYSTEM_SENDER : c.Partner != SYSTEM_SENDER && string.Equals(Plain(c.Game["handle"]), handle, StringComparison.OrdinalIgnoreCase)) is not { } c) return null;
+        Conv? Find(bool notice) => Inbox(account, notice ? -1 : PublicAccount(handle) ?? -1).FirstOrDefault(c => notice ? c.Partner == SYSTEM_SENDER : c.Partner != SYSTEM_SENDER && string.Equals(Plain(c.Game["handle"]), handle, StringComparison.OrdinalIgnoreCase));
+        // released launchers ask for the notices by the handle `Server`: it is the notice thread unless a listed player has that name
+        if ((handle == NoticeKey ? Find(true) : Find(false) ?? (string.Equals(handle, NoticeHandle, StringComparison.OrdinalIgnoreCase) ? Find(true) : null)) is not { } c) return null;
         var partner = c.Partner.ToString();
         var messages = ThreadOf(account, partner, markRead, c)["messages"] as JsonArray ?? [];
         return new()
