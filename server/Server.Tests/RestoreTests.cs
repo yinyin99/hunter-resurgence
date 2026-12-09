@@ -219,7 +219,7 @@ public class RestoreTests : StateTestBase
         Assert.Equal("sample", state.Store.AccountJson(1001)["handle"]!.ToString());
         Eq("""{"em": 12.5, "gm": 20000.25}""", state.Wallet(1001));
         var skills = JsonNode.Parse(state.SkillListReply(1001, "user_id=1001"u8.ToArray()))!;
-        Eq("""{"200": 10.2, "300": 4.75}""", skills["weapon"]);
+        Eq("[10.2, 4.75]", T(skills["weapon"]!["200"], skills["weapon"]!["300"]));  // the zip's rows, among the catalogue weapons at the fresh value
         Eq("[1.5, 2]", T(skills["tracking"]![0], skills["spotting"]![0]));
         using var con = state.Store.Open(1001);
         var items = new JsonObject();
@@ -330,7 +330,7 @@ public class RestoreTests : StateTestBase
         var reply = Connect(1001);
         Eq("""{"em": 12.5, "gm": 20000.25}""", reply["wallet"]);
         var skills = reply["skills"]!;
-        Eq("""{"200": 10, "300": 4}""", skills["weapon"]);
+        Eq("[10, 4]", T(skills["weapon"]!["200"], skills["weapon"]!["300"]));
         Eq("[59, 59, 1, 2]", T(skills["tracking"]!.AsArray().Count, skills["spotting"]!.AsArray().Count, skills["tracking"]![0], skills["spotting"]![0]));
         // the restored rows first, then the starting items the zip lacks (a restore leaves at least a new account's kit)
         Eq("""["9001", "9101"]""", new JsonArray(reply["inventory"]!["items"]!.AsArray().Take(2).Select(i => At(i, "guid")).ToArray()));
@@ -377,7 +377,7 @@ public class RestoreTests : StateTestBase
         var reply = Connect(1001);
         Eq("""{"em": 0.0, "gm": 15000.0}""", reply["wallet"]);
         Assert.Equal(59, reply["skills"]!["tracking"]!.AsArray().Count);
-        Assert.Empty(reply["skills"]!["weapon"]!.AsObject());
+        Assert.All(reply["skills"]!["weapon"]!.AsObject(), w => Assert.Equal(1, (long)w.Value!));  // no rows of the zip: every catalogue weapon at level 1
         Assert.Equal("user-1001", reply["account"]!["handle"]!.ToString());
     }
 
