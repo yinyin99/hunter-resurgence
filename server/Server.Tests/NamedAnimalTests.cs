@@ -303,4 +303,107 @@ public class NamedAnimalTests : MissionTestBase
         Assert.Equal(1, later.ConfirmMissions());
         Assert.Equal("1", Completed(of: later));
     }
+
+    const string Pond = "Look for the tracks near the pond";
+    const string Tracks = "track; clues: footprints x1; footprints of each of Test Deer, Test Wolf within 300 m of (1000, 2000); spawn 6 Test Deer near (1050, 2050) m";
+
+    /// <summary>A footprint of the animal `individual` of `species` found at (x, z).</summary>
+    static JsonNode[] Print(int individual, int species, int x, int z) =>
+    [
+        O($$"""{"event": 7, "individual": {{individual}}, "species": {{species}}, "gender": 0, "weight_grams": 90000, "texture": 0, "special": 0}"""),
+        O($$"""{"event": 12, "individual": {{individual}}, "track_type": 2, "x": {{x}}, "z": {{z}}}"""),
+    ];
+
+    [Fact]
+    public void TestASpawnRuleLoadsAndPrintsBackAsItWasWrittenAndReadsBackAsTheSameRule()
+    {
+        var missions = Catalogue([Pond]);  // no reserve listed: none is added to the entry, which then prints as written
+        var s = Make("spawn-print.db", missions, rules: Rules(("1/0", Tracks)));
+        var line = s.RuleLines().Single();
+        Assert.EndsWith($"=> {Tracks}", line);
+        Assert.Equal(s.RuleShapes(), Make("spawn-print-back.db", missions, rules: Rules(("1/0", line.Split(" => ")[1]))).RuleShapes());
+        Assert.DoesNotContain(s.RuleWarnings(), w => w.Contains("never met", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("track; clues: footprints x1; spawn 6 Test Unicorn near (1050, 2050) m", "no species")]
+    [InlineData("track; clues: footprints x1; spawn 0 Test Deer near (1050, 2050) m", "a herd size")]
+    [InlineData("track; clues: footprints x1; spawn 21 Test Deer near (1050, 2050) m", "a herd size")]
+    [InlineData("track; clues: footprints x1; spawn 6 Test Deer near (16385, 2050) m", "no point of the map")]
+    [InlineData("track; clues: footprints x1; spawn 6 Test Deer near (1050, -16385) m", "no point of the map")]
+    [InlineData("track; clues: footprints x1; spawn 6 Test Deer near (0, 0) m", "no point of the map")]
+    [InlineData("track; clues: footprints x1; spawn 6 any species except Test Deer near (1050, 2050) m", "not one species")]
+    [InlineData("track; clues: footprints x1; spawn 6 Test Deer near (1050, 2050) m; spawn 2 Test Wolf near (1, 1) m", "one \"spawn\"")]
+    [InlineData("harvest; species: Test Deer; named animal near (10, 20) m; spawn 2 Test Wolf near (1, 1) m", "one \"spawn\"")]
+    public void TestABadSpawnStopsTheStartWithTheEntrysKey(string rule, string fragment)
+    {
+        var e = Assert.Throws<InvalidDataException>(() => Make("spawn-bad.db", Catalogue([Pond], OnTest), rules: Rules(("1/0", rule))));
+        Assert.Contains("\"1/0\"", e.Message);
+        Assert.Contains(fragment, e.Message);
+    }
+
+    [Fact]
+    public void TestTheConnectOfAHuntInTheReserveHasOneSpawnEntryForTheOpenObjectiveOfAnActiveMissionOnly()
+    {
+        var missions = Catalogue([Pond], OnTest);
+        state = Make("spawn-entry.db", missions, rules: Rules(("1/0", Tracks)));
+        Hunt(state);
+        Assert.Empty(Spawn(state.ConnectReply(ME)));  // not active
+        state.MissionCall(ME, "activate", "mission_id=1"u8.ToArray());
+        Hunt(state, 201, 3);
+        Assert.Empty(Spawn(state.ConnectReply(ME)));  // another reserve
+        Hunt(state);
+        var entry = Assert.Single(Spawn(state.ConnectReply(ME)))!;
+        Assert.Equal(160, (long)entry["population_id"]!);
+        Assert.Equal(1, (long)entry["species"]!);
+        var group = entry["group"]![1]!;
+        Eq("[6, 0, 1050, 2050, -1, 10, 1, 1050, 2050, 21600]", new JsonArray(group["male_count"]!.DeepClone(), group["female_count"]!.DeepClone(), group["x"]!.DeepClone(), group["z"]!.DeepClone(),
+            group["texture_id"]!.DeepClone(), group["radius"]!.DeepClone(), group["active"]!.DeepClone(), group["interest_x"]!.DeepClone(), group["interest_z"]!.DeepClone(), group["interest_time"]!.DeepClone()));
+        var off = Make("spawn-entry-off.db", missions, on: false, rules: Rules(("1/0", Tracks)));
+        off.MissionCall(ME, "activate", "mission_id=1"u8.ToArray());
+        Hunt(off);
+        Assert.Empty(Spawn(off.ConnectReply(ME)));  // off: the objective is open in the reserve and nothing is placed
+        Hb(Print(1, 1, 1000, 2000));
+        Hb(Print(2, 56, 1000, 2000));
+        Assert.Equal("1", Completed());
+        Hunt(state);
+        Assert.Empty(Spawn(state.ConnectReply(ME)));  // finished
+    }
+
+    [Fact]
+    public void TestASpawnThatPlacesNothingWarnsAndOneThatPlacesDoesNot()
+    {
+        const string Warning = "warning spawn: mission 1 objective 0: the spawn places nothing";
+        var several = Make("spawn-warn.db", Catalogue([Pond], ", \"species\": [1], \"reserves\": [2, 3]"), rules: Rules(("1/0", Tracks)));  // two reserves, none stated
+        Assert.Contains(several.RuleWarnings(), w => w.StartsWith(Warning, StringComparison.Ordinal));
+        Assert.Contains(several.MissionCoverage(), w => w.StartsWith(Warning, StringComparison.Ordinal));
+        var stated = Make("spawn-warn-ok.db", Catalogue([Pond], ", \"species\": [1], \"reserves\": [2, 3]"), rules: Rules(("1/0", Tracks + "; reserve: Test Reserve")));
+        Assert.DoesNotContain(stated.RuleWarnings(), w => w.StartsWith("warning spawn", StringComparison.Ordinal));
+        Assert.DoesNotContain(Make("spawn-warn-off.db", Catalogue([Pond], ", \"reserves\": [2, 3]"), on: false, rules: Rules(("1/0", Tracks))).RuleWarnings(), w => w.StartsWith("warning spawn", StringComparison.Ordinal));  // off: placing is not asked for
+        // the 20 places of reserve 2 are taken by 20 other points: the 21st group keeps no place
+        Directory.CreateDirectory(Path.Combine(tmp, "full"));  // its own named_animals.json: the other tests of the class share the folder
+        var full = Make("full/spawn-warn-full.db", Catalogue(Enumerable.Repeat(Pond, 21), OnTest), rules: Rules([.. Enumerable.Range(1, 21).Select(i => ($"{i}/0", $"track; clues: footprints x1; spawn 1 Test Deer near ({i}, 5) m"))]));
+        Assert.Single(full.RuleWarnings(), w => w.Contains("places nothing", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TestASpawnRuleJudgesAsWithoutItOnTheFootprintsOfEachSpeciesWithinItsRadiusInEitherOrder()
+    {
+        var missions = Catalogue([Pond], OnTest);
+        var without = "track; clues: footprints x1; footprints of each of Test Deer, Test Wolf within 300 m of (1000, 2000)";
+        foreach (var (name, rule) in new[] { ("with", Tracks), ("without", without) })
+            foreach (var order in new[] { false, true })
+            {
+                state = Make($"spawn-judge-{name}-{order}.db", missions, rules: Rules(("1/0", rule)));
+                state.MissionCall(ME, "activate", "mission_id=1"u8.ToArray());
+                Hunt(state);
+                var (deer, wolf) = (Print(1, 1, 1100, 2000), Print(2, 56, 1000, 2299));
+                Hb(order ? wolf : deer);
+                Assert.Equal("", Completed());  // one species alone
+                Hb(Print(3, order ? 1 : 56, 1000, 2301));  // the other species 301 m away
+                Assert.Equal("", Completed());
+                Hb(order ? deer : wolf);
+                Assert.Equal("1", Completed());  // within 300 m, whichever animal it is
+            }
+    }
 }
