@@ -41,7 +41,7 @@ public sealed class LinkedRoles(State state, HttpClient http, string clientId, s
     /// <summary>A Discord id (a snowflake): digits only; it goes into a URL and a SQL value, so nothing else is let in.</summary>
     public static bool IsDiscordId(string s) => s.Length is >= 15 and <= 25 && s.All(char.IsAsciiDigit);
 
-    /// <summary>The role bot: a second Discord application's bot with Manage Roles only, whose token (sent as `Authorization: Bot`) the server's settings alone hold. It gives every linked player
+    /// <summary>The role bot: a second Discord application's bot (Manage Roles for the roles, the forum permissions for the bug bounty), whose token (sent as `Authorization: Bot`) the server's settings alone hold. It gives every linked player
     /// the Discord server's <paramref name="Verified"/> role, and <paramref name="Veteran"/> while their HunterScore is at least <paramref name="VeteranAt"/>; both are normal roles of <paramref name="Guild"/>.</summary>
     public sealed record RoleBot(string Token, string Guild, string Verified, string Veteran, long VeteranAt)
     {
@@ -63,7 +63,7 @@ public sealed class LinkedRoles(State state, HttpClient http, string clientId, s
     /// <summary>Where the lines of the links, the pushes and the roles go: the server's error output.</summary>
     public Action<string> Log { get; set; } = line => Console.Error.WriteLine(line);
 
-    /// <summary>A call to Discord's API as the role bot (`Authorization: Bot`, the 429 retry of <see cref="Send"/>), for the bug bounty (BugBounty.cs): it reads a forum post and sets its tags. InvalidOperationException without the role bot;
+    /// <summary>A call to Discord's API as the role bot (`Authorization: Bot`, the 429 retry of <see cref="Send"/>), for the bug bounty (BugBounty.cs): it reads a forum post, posts the reward message, sets its tags and archives the post again. InvalidOperationException without the role bot;
     /// HttpRequestException and TaskCanceledException for the network's sake.</summary>
     public Task<(int Status, JsonObject? Body)> BotCall(HttpMethod method, string path, JsonObject? json = null) =>
         bot is null ? throw new InvalidOperationException("the role bot is not set")
