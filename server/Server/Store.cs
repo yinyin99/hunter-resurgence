@@ -825,6 +825,9 @@ public sealed class Store
         // schema 52 (#929), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above; the release time is written once, by the first start that has the tables
         con.Script(ReferralTables);
         con.Exec("INSERT INTO referral_release (ts) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM referral_release)", Now());
+        // additive column (#1558), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: when the recruit's welcome reward was paid (NULL: not paid, `admin referral pay-welcome` pays it)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('referrals') WHERE name = 'welcome_ts'")! == 0)
+            con.Script("ALTER TABLE referrals ADD COLUMN welcome_ts INTEGER");
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         con.Script(MissionRewards);  // #1356, the same
         con.Script(RestoreKeeps);  // #1473, the same

@@ -165,10 +165,10 @@ public sealed partial class State
         if (owner == account) return ("own", null, null);
         if (IsBanned(con, owner)) return ("banned", null, null);
         if (con.Scalar("SELECT 1 FROM referrals WHERE recruit_id = ? AND recruiter_id = ?", owner, account) is not null) return ("loop", null, null);
-        con.Exec("INSERT INTO referrals (recruit_id, recruiter_id, entered_ts, score_at_entry, seconds_at_entry) VALUES (?, ?, ?, ?, ?)",
-                 account, owner, (long)Clock(), ScoreOf(con, account), (double)HuntSecondsHere(con));
-        con.Exec("INSERT OR IGNORE INTO referral_steam (steam_id64, ts) SELECT steam_id64, ? FROM accounts WHERE id = ? AND steam_id64 IS NOT NULL", (long)Clock(), account);
         var reward = referral.RecruitReward;
+        con.Exec("INSERT INTO referrals (recruit_id, recruiter_id, entered_ts, score_at_entry, seconds_at_entry, welcome_ts) VALUES (?, ?, ?, ?, ?, ?)",
+                 account, owner, (long)Clock(), ScoreOf(con, account), (double)HuntSecondsHere(con), reward is null ? null : (long)Clock());  // a welcome reward is paid below: the entry is marked
+        con.Exec("INSERT OR IGNORE INTO referral_steam (steam_id64, ts) SELECT steam_id64, ? FROM accounts WHERE id = ? AND steam_id64 IS NOT NULL", (long)Clock(), account);
         if (reward is not null) PayReferral(con, reward);
         con.Commit();
         return ("ok", (string)con.Scalar("SELECT handle FROM accounts WHERE id = ?", owner)!, reward);
@@ -325,17 +325,17 @@ public sealed partial class State
         var lines = new List<string>();
         using var con = Store.Open();
         string Name(long id) => $"{id} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", id)}";
-        if (only is { } one && con.Rows("SELECT recruiter_id, entered_ts FROM referrals WHERE recruit_id = ?", one).FirstOrDefault() is { } mine)
-            lines.Add($"{Name(one)} entered the code of {Name((long)mine[0])} at {RewardEvents.Iso((long)mine[1])}");
+        if (only is { } one && con.Rows("SELECT recruiter_id, entered_ts, welcome_ts FROM referrals WHERE recruit_id = ?", one).FirstOrDefault() is { } mine)
+            lines.Add($"{Name(one)} entered the code of {Name((long)mine[0])} at {RewardEvents.Iso((long)mine[1])}; welcome reward {Welcome(mine[2])}");
         foreach (var recruiter in con.Rows("SELECT DISTINCT recruiter_id FROM referrals WHERE ?1 IS NULL OR recruiter_id = ?1 ORDER BY recruiter_id", only).Select(r => (long)r[0]))
         {
             var (counted, linked) = ReferralCounts(con, recruiter);
             lines.Add($"{Name(recruiter)}: code {con.Scalar("SELECT code FROM referral_codes WHERE account_id = ?", recruiter)}, {counted} counted, {linked} with Discord linked");
-            foreach (var r in con.Rows("SELECT recruit_id, score_at_entry, seconds_at_entry, qualified_ts, paid_ts, revoked FROM referrals WHERE recruiter_id = ? ORDER BY entered_ts, recruit_id", recruiter))
+            foreach (var r in con.Rows("SELECT recruit_id, score_at_entry, seconds_at_entry, qualified_ts, paid_ts, revoked, welcome_ts FROM referrals WHERE recruiter_id = ? ORDER BY entered_ts, recruit_id", recruiter))
             {
                 var (hours, score) = ReferralProgress(con, (long)r[0], Convert.ToDouble(r[1]), Convert.ToDouble(r[2]));
                 var state = (long)r[5] == 1 ? "dropped" : r[4] is not DBNull ? "paid" : r[3] is not DBNull ? "qualified (over the weekly cap)" : "waiting";
-                lines.Add($"  {Name((long)r[0])}: {hours.ToString("0.##", CultureInfo.InvariantCulture)} of {cfg.QualifyHours.ToString(CultureInfo.InvariantCulture)} h, score +{score.ToString("0.##", CultureInfo.InvariantCulture)} of {cfg.QualifyScore}: {state}");
+                lines.Add($"  {Name((long)r[0])}: {hours.ToString("0.##", CultureInfo.InvariantCulture)} of {cfg.QualifyHours.ToString(CultureInfo.InvariantCulture)} h, score +{score.ToString("0.##", CultureInfo.InvariantCulture)} of {cfg.QualifyScore}: {state}; welcome reward {Welcome(r[6])}");
             }
             foreach (var p in con.Rows("SELECT kind, recruits, paid FROM referral_payouts WHERE recruiter_id = ? ORDER BY kind DESC, recruits", recruiter))
                 lines.Add($"  {p[0]} {p[1]} reached: {((long)p[2] == 1 ? "reward paid" : "no reward paid")}");
@@ -381,6 +381,36 @@ public sealed partial class State
                     con.Exec("INSERT OR REPLACE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, 1)", recruiter, kind, tier.Recruits, (long)Clock());
                     PayReferral(con, tier.Reward!);
                 }
+            con.Commit();
+        }
+        lines.Add(apply ? $"paid {lines.Count}" : $"dry run: {lines.Count} to pay; add --apply to pay");
+        return lines;
+    }
+
+    static string Welcome(object? paidTs) => paidTs is DBNull or null ? "not paid" : "paid";
+
+    /// <summary>`admin referral pay-welcome`: pays the welcome reward that is set now (`recruit_reward`) to every recruit whose entry paid none (<c>welcome_ts</c> empty: he entered a code while it was unset), once, and marks him;
+    /// an entry the operator dropped and a banned account are skipped. A line per recruit with what is paid and the items left out for the own limit. Without `apply` only says what it would pay and writes nothing.</summary>
+    public List<string> PayWelcomeRewards(bool apply)
+    {
+        var reward = referral.RecruitReward;
+        if (reward is null) return ["recruit_reward is not set: nothing to pay"];
+        var lines = new List<string>();
+        List<long> recruits;
+        using (var all = Store.Open())
+            recruits = [.. all.Rows("SELECT recruit_id FROM referrals WHERE revoked = 0 AND welcome_ts IS NULL ORDER BY entered_ts, recruit_id").Select(r => (long)r[0])];
+        foreach (var recruit in recruits)
+        {
+            using var con = Con(recruit);
+            con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
+            if (IsBanned(con, recruit) || con.Scalar("SELECT 1 FROM referrals WHERE recruit_id = ? AND revoked = 0 AND welcome_ts IS NULL", recruit) is null) continue;  // the second check: another command or a revoke came first
+            var skipped = reward.Items.Where(i => OverOwnLimit(con, i.Id, (int)i.Count)).Select(i => $"item {i.Id} x{i.Count}").ToList();
+            lines.Add($"{recruit} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruit)}: {(apply ? "paid" : "would pay")} {DescribeReward(reward)}" + (skipped.Count > 0 ? $"; skipped, over the own limit: {string.Join(", ", skipped)}" : ""));
+            if (apply)
+            {
+                con.Exec("UPDATE referrals SET welcome_ts = ? WHERE recruit_id = ?", (long)Clock(), recruit);
+                PayReferral(con, reward);
+            }
             con.Commit();
         }
         lines.Add(apply ? $"paid {lines.Count}" : $"dry run: {lines.Count} to pay; add --apply to pay");

@@ -25,6 +25,7 @@ const string AdminUsage = """
     admin referral list [--account <id or handle>] lists the recruiters with their code, their recruits (hours and hunterscore since the entry of 'referral' in settings.json, and the state: waiting, qualified over the weekly cap, paid, dropped) and the tiers and Discord milestones reached (docs/server.md#referrals); with --account, that account as recruiter and as recruit. Nothing is written.
     admin referral revoke <recruit: id or handle> drops his entry while the recruiter has not been paid for him (the entry stays on record: he cannot enter another code; paid rewards stay).
     admin referral pay-qualified [--apply] pays the tier and Discord milestone rewards that are set now to the recruiters who already reached them while the reward was unset, once each. Without --apply it only lists them.
+    admin referral pay-welcome [--apply] pays the welcome reward that is set now (`recruit_reward`) to the recruits whose entry paid nothing (they entered a code while it was unset), once each; dropped entries and banned accounts are skipped. Without --apply it only lists them.
     admin backfill-rewards --events <file> [--apply] gives every payment made before the events log existed its base: the file is a JSON array of {"name", "start", "end", "multiplier", "applies_to": "harvest_gm"} bonuses (and name/start/end periods, no multiplier, for events with no bonus);
     a harvest payment inside a bonus's period gets base = paid / multiplier and that event, every other payment base = amount, and the events are written. Without --apply nothing is written (a line per event and the counts); a second run changes nothing. Run it with the server stopped, after `backup`.
     admin backfill-lodges [--apply] [--account <id or handle>] gives a lodge that is listed but has no contents the contents its account's restored lodge_contents save holds:
@@ -418,6 +419,9 @@ void Admin(string[] a)
                 break;
             case ["pay-qualified"] or ["pay-qualified", "--apply"]:
                 foreach (var line in loaded.PayReferralMilestones(a.Contains("--apply"))) Console.WriteLine(line);
+                break;
+            case ["pay-welcome"] or ["pay-welcome", "--apply"]:
+                foreach (var line in loaded.PayWelcomeRewards(a.Contains("--apply"))) Console.WriteLine(line);
                 break;
             default:
                 Die(AdminUsage);
