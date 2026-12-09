@@ -28,6 +28,7 @@ Disallow: /servers
 Disallow: /tutorials
 Disallow: /invite-friends
 Disallow: /referral
+Disallow: /rewards
 Disallow: /join/
 Disallow: /missions
 Disallow: /competitions

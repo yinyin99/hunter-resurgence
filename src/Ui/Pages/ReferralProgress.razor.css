@@ -1,6 +1,7 @@
 /* spacing: 8px inside a group, 16px between the cards and the form, 32px between sections */
-h3 { margin: 32px 0 8px; color: #fff; font-size: var(--fs-h3); line-height: 32px; font-weight: 400; }
-h4 { margin: 24px 0 8px; color: var(--text-1); font-size: var(--fs-h4); line-height: 24px; font-weight: 400; }
+h3 { margin: 0 0 16px; color: #fff; font-size: var(--fs-h3); line-height: 32px; font-weight: 400; }
+h4 { margin: 32px 0 8px; color: #fff; font-size: var(--fs-h4); line-height: 24px; font-weight: 400; }
+h5 { margin: 24px 0 8px; color: var(--text-1); font-size: var(--fs-h5); line-height: 20px; font-weight: 400; }
 p { margin: 0 0 8px; line-height: 20px; }
 .note { color: var(--text-2); }
 .error { color: var(--su-error); }
@@ -16,6 +17,7 @@ p { margin: 0 0 8px; line-height: 20px; }
 .label { color: var(--text-3); font-size: 12px; line-height: 16px; }
 .big { color: #fff; font-size: var(--fs-h2); line-height: 40px; }
 .stat .note { color: var(--text-3); font-size: 13px; }
+.join { margin-top: 32px; }
 .enter-box { max-width: 520px; margin: 0 0 8px; }
 
 /* the recruits: one row each, who on the left, one bar and the two numbers on the right; the qualified are a group of their own */
@@ -32,16 +34,3 @@ p { margin: 0 0 8px; line-height: 20px; }
 .progress { display: grid; flex: 2 1 280px; gap: 4px; min-width: 0; }
 .nums { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin: 0; color: var(--text-3); font-size: 12px; line-height: 16px; }
 .nums b { color: var(--text-1); font-weight: 400; white-space: nowrap; }
-
-/* a ladder: one step per level, a segment on top (green reached, orange the next), the reward under it; the steps wrap, nothing scrolls */
-.ladder-box .note { margin: 0 0 8px; color: var(--text-3); font-size: 13px; }
-.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.ladder li { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 10px 12px 12px; border-top: 4px solid var(--surface-6); border-radius: var(--r-2); background: var(--surface-2); }
-.ladder li.reached { border-top-color: var(--success); }
-.ladder li.next { border-top-color: var(--accent); background: var(--surface-3); }
-.step { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
-.step b { color: var(--text-1); font-size: var(--fs-h4); font-weight: 500; line-height: 24px; }
-.ladder li.reached .step b { color: #fff; }
-.step .ok { color: var(--success); }
-.reward { color: var(--text-2); line-height: 20px; overflow-wrap: anywhere; }
-.reward.tba { color: var(--text-3); font-size: 13px; font-style: italic; }

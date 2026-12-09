@@ -2226,4 +2226,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>Serwer społeczności nie jest jeszcze gotowy na ten launcher, więc gra nie może się uruchomić. Spróbuj ponownie później.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Ta kopia gry nie jest obsługiwana: jej plik wykonywalny nie jest tym, który zna launcher. Zweryfikuj pliki gry w Steam i uruchom ją ponownie.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Gra nie mogła połączyć się z serwerem społeczności, choć serwer odpowiada launcherowi.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>NAGRODY</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Nagrody</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Następna nagroda</value></data>
 </root>

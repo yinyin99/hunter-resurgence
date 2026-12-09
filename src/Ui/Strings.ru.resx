@@ -2226,4 +2226,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>Сервер сообщества ещё не готов к этому лаунчеру, поэтому игра не может запуститься. Попробуйте позже.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Эта копия игры не поддерживается: её исполняемый файл не тот, который знает лаунчер. Проверьте файлы игры в Steam и запустите её снова.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Игре не удалось подключиться к серверу сообщества, хотя сервер отвечает лаунчеру.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>НАГРАДЫ</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Награды</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Следующая награда</value></data>
 </root>
