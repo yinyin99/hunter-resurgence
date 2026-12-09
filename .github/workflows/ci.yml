@@ -86,6 +86,7 @@ jobs:
           Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\ci.cer" | Out-Null
           Import-Certificate -FilePath "$env:RUNNER_TEMP\ci.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
           "SIGN_PARAMS=/sha1 $($cert.Thumbprint) /fd sha256" >> $env:GITHUB_ENV
+          "SIGN_THUMBPRINT=$($cert.Thumbprint)" >> $env:GITHUB_ENV
       - name: Publish and pack the launcher
         shell: cmd
         run: src\Launcher\publish.cmd src\Launcher\settings.example.json 0.0.1-ci
@@ -106,7 +107,7 @@ jobs:
           if (-not (Test-Path "$root\current\resurgence-launcher.exe")) { throw "the launcher is not installed" }
           $cmd = (Get-ItemProperty "HKCU:\Software\Classes\hunter-resurgence\shell\open\command").'(default)'
           if ($cmd -ne "`"$root\current\resurgence-launcher.exe`" `"%1`"") { throw "link scheme command: $cmd" }
-          .github\scripts\verify-signatures.ps1 -Releases (Split-Path $setup) -Version 0.0.1-ci -Installed $root
+          .github\scripts\verify-signatures.ps1 -Releases (Split-Path $setup) -Version 0.0.1-ci -Thumbprint $env:SIGN_THUMBPRINT -Installed $root
           $p = Start-Process "$root\Update.exe" -ArgumentList "--uninstall", "--silent" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "uninstall exited with $($p.ExitCode)" }
           if (Test-Path "HKCU:\Software\Classes\hunter-resurgence") { throw "the link scheme is still registered" }

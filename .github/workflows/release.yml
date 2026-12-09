@@ -115,11 +115,13 @@ jobs:
       - name: Verify the signatures
         if: env.SIGN_PARAMS != ''
         shell: pwsh
+        env:
+          SHA1: ${{ vars.CERTUM_CERTIFICATE_SHA1 }}
         run: |
           $releases = "src\Launcher\bin\Release\net10.0-windows10.0.17763.0\win-x64\releases"
           $p = Start-Process "$releases\HunterResurgence-win-Setup.exe" -ArgumentList "--silent", "--nolaunch" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "setup exited with $($p.ExitCode)" }
-          .github\scripts\verify-signatures.ps1 -Releases $releases -Version $env:VERSION -Installed "$env:LOCALAPPDATA\HunterResurgence" -Timestamp
+          .github\scripts\verify-signatures.ps1 -Releases $releases -Version $env:VERSION -Thumbprint $env:SHA1 -Installed "$env:LOCALAPPDATA\HunterResurgence" -Timestamp
       # Build provenance (attestations need a public repository on this plan: skipped while private).
       - name: Attest the launcher
         if: ${{ !github.event.repository.private }}
