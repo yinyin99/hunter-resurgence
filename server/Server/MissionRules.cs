@@ -175,7 +175,7 @@ public sealed partial class State
 
     /// <summary>Warnings, one line each, where a rule disagrees with the data its mission carries beside the titles; a lead to look at, not an error. In order: `weapons` (the mission's `weapons`
     /// list has a weapon of the family of one the objectives accept, which none accepts), `description` (the `desc` names a weapon or an ammunition no objective accepts while the
-    /// objectives name others), `species` (a rule accepts no species of the mission's `species` list) and `never met` (a condition no event can meet); each by mission, then objective.</summary>
+    /// objectives name others), `species` (a rule accepts no species of the mission's `species` list), `never met` (a condition no event can meet) and, with `spawn_named_animals`, `spawn` (a `spawn` clause that places nothing); each by mission, then objective.</summary>
     public IEnumerable<string> RuleWarnings()
     {
         var found = new List<(long Mission, long Objective, int Kind, string Text)>();
@@ -215,6 +215,8 @@ public sealed partial class State
                 if (r.Kind is Kind.Harvest or Kind.Spot or Kind.Track && !r.Unknown && listed.Count > 0
                     && (r.Tests?.FirstOrDefault(t => t.Check == Check.Species)?.Ids ?? (r.Species is { } s ? new HashSet<long> { s } : null)) is { } accepts && !accepts.Overlaps(listed) && !IsExcept(accepts))  // `any animal except <species>` leaves the mission's own out on purpose
                     found.Add((m.Id, o.Id, 2, $"warning species: mission {m.Id} objective {o.Id}: the rule accepts {SpeciesNames(accepts)}, none of the mission's species ({SpeciesNames(listed)})"));
+                if (placesNamedAnimals && !r.Unknown && r.Tests?.Any(t => t.Check == Check.Spawn) == true && !(NamedAnimalOf(r) is { } group && namedPopulations.ContainsKey(group)))
+                    found.Add((m.Id, o.Id, 4, $"warning spawn: mission {m.Id} objective {o.Id}: the spawn places nothing (it needs one reserve: a \"reserve\" condition or a mission with one reserve, and a free place among its {NamedSlots})"));
                 if (!r.Unknown)
                     foreach (var t in r.Tests ?? [])
                         if (Never(t) is { } why)

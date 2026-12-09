@@ -359,12 +359,31 @@ public class NamedAnimalTests : MissionTestBase
         var group = entry["group"]![1]!;
         Eq("[6, 0, 1050, 2050, -1, 10, 1, 1050, 2050, 21600]", new JsonArray(group["male_count"]!.DeepClone(), group["female_count"]!.DeepClone(), group["x"]!.DeepClone(), group["z"]!.DeepClone(),
             group["texture_id"]!.DeepClone(), group["radius"]!.DeepClone(), group["active"]!.DeepClone(), group["interest_x"]!.DeepClone(), group["interest_z"]!.DeepClone(), group["interest_time"]!.DeepClone()));
-        Assert.Empty(Spawn(Make("spawn-entry-off.db", missions, on: false, rules: Rules(("1/0", Tracks))).ConnectReply(ME)));  // off: nothing is placed
+        var off = Make("spawn-entry-off.db", missions, on: false, rules: Rules(("1/0", Tracks)));
+        off.MissionCall(ME, "activate", "mission_id=1"u8.ToArray());
+        Hunt(off);
+        Assert.Empty(Spawn(off.ConnectReply(ME)));  // off: the objective is open in the reserve and nothing is placed
         Hb(Print(1, 1, 1000, 2000));
         Hb(Print(2, 56, 1000, 2000));
         Assert.Equal("1", Completed());
         Hunt(state);
         Assert.Empty(Spawn(state.ConnectReply(ME)));  // finished
+    }
+
+    [Fact]
+    public void TestASpawnThatPlacesNothingWarnsAndOneThatPlacesDoesNot()
+    {
+        const string Warning = "warning spawn: mission 1 objective 0: the spawn places nothing";
+        var several = Make("spawn-warn.db", Catalogue([Pond], ", \"species\": [1], \"reserves\": [2, 3]"), rules: Rules(("1/0", Tracks)));  // two reserves, none stated
+        Assert.Contains(several.RuleWarnings(), w => w.StartsWith(Warning, StringComparison.Ordinal));
+        Assert.Contains(several.MissionCoverage(), w => w.StartsWith(Warning, StringComparison.Ordinal));
+        var stated = Make("spawn-warn-ok.db", Catalogue([Pond], ", \"species\": [1], \"reserves\": [2, 3]"), rules: Rules(("1/0", Tracks + "; reserve: Test Reserve")));
+        Assert.DoesNotContain(stated.RuleWarnings(), w => w.StartsWith("warning spawn", StringComparison.Ordinal));
+        Assert.DoesNotContain(Make("spawn-warn-off.db", Catalogue([Pond], ", \"reserves\": [2, 3]"), on: false, rules: Rules(("1/0", Tracks))).RuleWarnings(), w => w.StartsWith("warning spawn", StringComparison.Ordinal));  // off: placing is not asked for
+        // the 20 places of reserve 2 are taken by 20 other points: the 21st group keeps no place
+        Directory.CreateDirectory(Path.Combine(tmp, "full"));  // its own named_animals.json: the other tests of the class share the folder
+        var full = Make("full/spawn-warn-full.db", Catalogue(Enumerable.Repeat(Pond, 21), OnTest), rules: Rules([.. Enumerable.Range(1, 21).Select(i => ($"{i}/0", $"track; clues: footprints x1; spawn 1 Test Deer near ({i}, 5) m"))]));
+        Assert.Single(full.RuleWarnings(), w => w.Contains("places nothing", StringComparison.Ordinal));
     }
 
     [Fact]
