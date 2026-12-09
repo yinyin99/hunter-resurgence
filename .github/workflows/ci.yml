@@ -78,6 +78,14 @@ jobs:
       # the launcher: the exe, its settings and the page it shows (the exe loads wwwroot at start), packed with Velopack
       - name: Install vpk
         run: dotnet tool install -g vpk --version 1.2.161
+      # the release signs with the maintainer's certificate (docs/deploy.md, "Code signing"); here a throwaway one, made and trusted on this runner only, proves that every shipped exe gets a signature that verifies
+      - name: Make a throwaway signing certificate
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=ci throwaway" -CertStoreLocation Cert:\CurrentUser\My
+          Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\ci.cer" | Out-Null
+          Import-Certificate -FilePath "$env:RUNNER_TEMP\ci.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          "SIGN_PARAMS=/sha1 $($cert.Thumbprint) /fd sha256" >> $env:GITHUB_ENV
       - name: Publish and pack the launcher
         shell: cmd
         run: src\Launcher\publish.cmd src\Launcher\settings.example.json 0.0.1-ci
@@ -87,7 +95,7 @@ jobs:
           $out = "src\Launcher\bin\Release\net10.0-windows10.0.17763.0\win-x64"
           foreach ($n in "resurgence-launcher.exe", "settings.json", "wwwroot\index.html", "wwwroot\_framework\blazor.webview.js") { if (-not (Test-Path "$out\publish\$n")) { throw "publish lacks $n" } }
           foreach ($n in "HunterResurgence-win-Setup.exe", "HunterResurgence-0.0.1-ci-full.nupkg", "releases.win.json") { if (-not (Test-Path "$out\releases\$n")) { throw "releases lack $n" } }
-      # the Setup itself: installs for the CI user with no prompt, the install hook writes the link scheme, the uninstall hook removes it
+      # the Setup itself: installs for the CI user with no prompt, the install hook writes the link scheme, the uninstall hook removes it; the Setup, the package's and the installed exes are signed
       - name: Install and uninstall the launcher
         shell: pwsh
         run: |
@@ -98,6 +106,7 @@ jobs:
           if (-not (Test-Path "$root\current\resurgence-launcher.exe")) { throw "the launcher is not installed" }
           $cmd = (Get-ItemProperty "HKCU:\Software\Classes\hunter-resurgence\shell\open\command").'(default)'
           if ($cmd -ne "`"$root\current\resurgence-launcher.exe`" `"%1`"") { throw "link scheme command: $cmd" }
+          .github\scripts\verify-signatures.ps1 -Releases (Split-Path $setup) -Version 0.0.1-ci -Installed $root
           $p = Start-Process "$root\Update.exe" -ArgumentList "--uninstall", "--silent" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "uninstall exited with $($p.ExitCode)" }
           if (Test-Path "HKCU:\Software\Classes\hunter-resurgence") { throw "the link scheme is still registered" }

@@ -522,6 +522,26 @@ A prerelease (`vX.Y.Z-rc.N`) resolves nothing, and the next stable release's ran
 
 Without them (a fork) the run ends with a notice. To run it again for a release or a deploy (or to catch up after the secrets were added), start the workflow by hand (Actions, discord-release-threads, Run workflow) with the `vX.Y.Z` or `server-X.Y.Z` tag, and optionally `from`, the tag of the same kind where the range starts.
 
+## Code signing
+
+The `release` workflow signs the Setup and every exe it ships (the launcher exe, Velopack's Update and the update stub) with one code signing certificate, issued to the maintainer as a person by Certum ("Open Source Code Signing in the Cloud"; Windows shows "Open Source Developer, <the maintainer's name>" as the publisher). Signed releases share the publisher's reputation with Windows SmartScreen and the antivirus engines, where every unsigned file starts from zero; a new certificate still has to earn that reputation, so the first signed releases can show the SmartScreen warning.
+
+**How it works.** The private key never leaves the certificate authority's cloud and is in no file, secret or log. The job installs the authority's desktop client (SimplySign Desktop, pinned by version and SHA-256) and logs in with the account name and a one-time code computed from the enrolment secret (the action `learn-more/certum-signing`, stage `setup`, pinned to a commit); the client then shows the certificate in the runner's store, and each signature is made in the cloud. `src\Launcher\publish.cmd` passes `SIGN_PARAMS` to `vpk pack --signParams`, and `vpk` signs the exes with SHA-256, the timestamp of `http://time.certum.pl` (a timestamped signature stays valid after the certificate expires) and the authority's intermediate certificate. Before the release is created, `.github/scripts/verify-signatures.ps1` runs `signtool verify /pa` on the Setup, on every exe and dll of the full package and, after a silent install on the runner, on the installed ones, and requires a timestamp on each: one failure and nothing is published. The attested launcher exe is the signed one from the package.
+
+| Where | Name | Value |
+|---|---|---|
+| Repository variable | `CERTUM_CERTIFICATE_SHA1` | the certificate's SHA-1 thumbprint (40 hex digits; public, printed in the log) |
+| Secret of the `signing` environment | `CERTUM_USERNAME` | the SimplySign account name |
+| Secret of the `signing` environment | `CERTUM_OTP_URI` | the whole `otpauth://totp/...` text of the QR code shown when the SimplySign account is activated (read it with a QR reader before or while adding it to the phone app) |
+
+Whoever holds the two secrets can sign as the maintainer, so they are environment secrets, not repository secrets: the `signing` environment has the maintainer as required reviewer and accepts only `v*` tags, so each release run waits for an approval (Actions, the run, Review deployments) and no pull request, branch or other workflow can read them. Without the variable the release is built unsigned, as before, and its notes say so; with it, a missing secret or a failed login fails the release.
+
+**Limits.** The authority documents only a login by hand; the unattended login relies on its client's `/autologin` switch and may need a new action version when the client changes. One login covers a release. The login can only be tried with the real account, so `ci` proves the rest: it packs with a throwaway certificate made and trusted on its runner and runs the same verification, without the timestamp.
+
+**Renewal.** Renew the certificate in the authority's shop under the same name before it expires, so the publisher stays the same for SmartScreen, then set `CERTUM_CERTIFICATE_SHA1` to the new thumbprint; the secrets stay. Releases signed before stay valid (timestamps).
+
+**Replacing the secrets.** If the enrolment secret may have leaked, have the authority reset the SimplySign account's second factor (a new QR code) and store the new text as `CERTUM_OTP_URI`; ask for the certificate's revocation if something was signed with it that no release explains.
+
 ## VirusTotal scan
 
 `.github/workflows/virustotal.yml` runs after the `release` workflow succeeds (the release is published by then; like [Discord threads at release](#discord-threads-at-release) it follows the release run, because a release published with the workflow's own `GITHUB_TOKEN` does not fire `release: published`). It is a workflow of its own, so the publish never waits for or fails on VirusTotal. It downloads `HunterResurgence-win-Setup.exe` from the release and, from the release's full update package (`*-full.nupkg`), takes out of `lib/app/` the update stub `<app title>_ExecutionStub.exe` (named after the app's title, so `Hunter Resurgence_ExecutionStub.exe`, with a space) and the launcher exe, the `<mainExe>` of the package's `.nuspec` (`resurgence-launcher.exe`); no name or version is fixed in the workflow. That makes three files, the first as the player downloads it, the last two as an installed launcher runs them and as its updates replace them. It then runs `.github/scripts/virustotal-notes.mjs` (Node 20+, no packages), which:
