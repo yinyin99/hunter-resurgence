@@ -1,4 +1,6 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Resurgence.Services;
 
@@ -96,6 +98,12 @@ public static class Fmt
     /// <summary>The zone the pages show times in: the one the account chose, else the browser's, else UTC (also for a name this machine does not know).</summary>
     public static TimeZoneInfo Zone(string? chosen, string? browser) =>
         new[] { chosen, browser }.Select(name => !string.IsNullOrEmpty(name) && TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone) ? zone : null).FirstOrDefault(zone => zone is not null) ?? TimeZoneInfo.Utc;
+
+    /// <summary>The cascading value "Zone" of every page (UTC until the shell sets it, <c>ShellLayout.SetZone</c>): a root cascade told only when the zone changes, since a TimeZoneInfo
+    /// in a CascadingValue counts as changed at every render of its parent and sets the parameters of every page again (#1602). One per circuit (the website) or page load (the launcher).</summary>
+    public static IServiceCollection AddZoneCascade(this IServiceCollection services) => services
+        .AddScoped(_ => new CascadingValueSource<TimeZoneInfo>("Zone", TimeZoneInfo.Utc, isFixed: false))
+        .AddCascadingValue(sp => sp.GetRequiredService<CascadingValueSource<TimeZoneInfo>>());
 
     /// <summary>2026-10-02 15:42: a UTC time on the clock of <paramref name="zone"/> (null: UTC); no zone named, for the times of a table or a sheet.</summary>
     public static string Zoned(DateTime utc, TimeZoneInfo? zone, string? format, string? timeFormat) => Date(Local(utc, zone), format) + " " + Time(Local(utc, zone), timeFormat);

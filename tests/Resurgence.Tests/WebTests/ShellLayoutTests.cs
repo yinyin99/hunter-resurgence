@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Resurgence.Ui;
 using Resurgence.Services;
+using Resurgence.Services.Mocks;
 using Resurgence.Ui.Layouts;
 
 namespace Resurgence.Tests.WebTests;
@@ -14,7 +15,31 @@ public sealed class ShellLayoutTests : UiContext
     sealed class ZoneProbe : ComponentBase
     {
         [CascadingParameter(Name = "Zone")] public TimeZoneInfo? Zone { get; set; }
+        /// <summary>How many times its parameters were set.</summary>
+        public int Sets;
+        protected override void OnParametersSet() => Sets++;
         protected override void BuildRenderTree(RenderTreeBuilder b) => b.AddContent(0, Zone?.Id);
+    }
+
+    // #1602: a TimeZoneInfo in a CascadingValue counted as changed at every render of the shell, which set every page's parameters again (during a switch, with the old address)
+    [Fact]
+    public void ARedrawOfTheShellLeavesThePagesParametersAndTheSettingsZoneReachesThem()
+    {
+        string? chosen = null;
+        Services.AddSingleton(ServiceSpy<ISessionService>.Wrap(new MockSessionService(), out var sessions));
+        sessions.Replace[nameof(ISessionService.CurrentAsync)] = _ => Task.FromResult<Session?>(new("Hunter01", 74, TimeZone: chosen));
+        Services.GetRequiredService<HostMode>().Zone = "Europe/Paris";
+        var cut = Render<ShellLayout>(p => p.Add(l => l.Body, (RenderFragment)(b => { b.OpenComponent<ZoneProbe>(0); b.CloseComponent(); })));
+        var probe = cut.FindComponent<ZoneProbe>().Instance;
+        cut.WaitForAssertion(() => Assert.Equal("Europe/Paris", probe.Zone?.Id));
+        var sets = probe.Sets;
+
+        cut.Render();
+        Assert.Equal(sets, probe.Sets);
+
+        chosen = "Asia/Tokyo";
+        cut.InvokeAsync(() => Services.GetRequiredService<IAccountService>().SetTimeZoneAsync(chosen));  // the settings page's choice
+        cut.WaitForAssertion(() => Assert.Equal("Asia/Tokyo", probe.Zone?.Id));
     }
 
     // no flash of UTC: the zone the host knows (the launcher's system zone, the website's tz cookie) is on the first render, before the browser is asked
