@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Prochain</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Prochain palier de récompense : {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Récompense à annoncer</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Chaque recrue suivante : {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Chaque recrue suivante avec Discord lié : {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Étapes Discord</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Toutes les étapes Discord sont atteintes.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Recrues avec Discord lié</value></data>

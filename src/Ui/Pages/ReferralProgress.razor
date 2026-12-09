@@ -72,13 +72,13 @@
         @if (data.Tiers.Length > 0)
         {
             <h3>@L["Referral.Rewards"]</h3>
-            @Ladder(data.Tiers, L["Referral.TierHead"])
+            @Ladder(data.Tiers, L["Referral.TierHead"], data.ExtraRecruit?.Reward, "Referral.ExtraTier")
         }
 
         @if (data.Discord.Milestones.Length > 0)
         {
             <h3>@L["Referral.Discord"]</h3>
-            @Ladder(data.Discord.Milestones, L["Referral.DiscordHead"])
+            @Ladder(data.Discord.Milestones, L["Referral.DiscordHead"], data.Discord.Extra?.Reward, "Referral.ExtraDiscord")
         }
     }
 </div>
@@ -144,8 +144,8 @@
         }
     </ol>;
 
-    /// <summary>Reward levels as a ladder: one step per level (reached ticked, the next one marked), the reward under it; (reward to be announced) while none is set.</summary>
-    RenderFragment Ladder(ReferralTier[] tiers, string head) => @<div class="ladder-box">
+    /// <summary>Reward levels as a ladder: one step per level (reached ticked, the next one marked), the reward under it; (reward to be announced) while none is set. Under the last step, the reward of each further recruit when one is set.</summary>
+    RenderFragment Ladder(ReferralTier[] tiers, string head, ReferralReward? extra, string extraKey) => @<div class="ladder-box">
             <p class="note">@head</p>
             <ol class="ladder">
                 @foreach (var t in tiers)
@@ -160,5 +160,6 @@
                     </li>
                 }
             </ol>
+            @if (extra is { Any: true }) { <p class="note extra">@L[extraKey, L.Reward(extra)]</p> }
         </div>;
 }

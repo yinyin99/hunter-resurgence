@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Следующий</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Следующий уровень награды: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Награда будет объявлена позже</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>За каждого следующего приглашённого: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>За каждого следующего приглашённого с привязанным Discord: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Рубежи Discord</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Все рубежи Discord достигнуты.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Приглашённых с привязанным Discord</value></data>

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Seuraava</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Seuraava palkintotaso: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Palkinto julkistetaan myöhemmin</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Jokainen lisäkaveri: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Jokainen lisäkaveri, jolla Discord on yhdistetty: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord-välitavoitteet</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Kaikki Discord-välitavoitteet on saavutettu.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Kaverit, joilla Discord on yhdistetty</value></data>

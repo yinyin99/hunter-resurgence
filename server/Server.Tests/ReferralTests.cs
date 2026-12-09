@@ -429,6 +429,122 @@ public class ReferralTests : StateTestBase
         Assert.Equal(1L, Paid(a));
     }
 
+    const string ExtraBlock = """
+        {"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}, {"recruits": 2, "reward": {"gm": 200}}], "discord_milestones": [{"recruits": 1, "reward": {"em": 50}}],
+         "extra_recruit_reward": {"gm": 7}, "extra_discord_reward": {"em": 3}}
+        """;
+
+    /// <summary>`n` new accounts that enter the recruiter's code.</summary>
+    long[] Bring(long recruiter, int n)
+    {
+        var recruits = Enumerable.Range(0, n).Select(i => Account($"r{recruiter}x{i}")).ToArray();
+        foreach (var r in recruits) Recruit(r, recruiter);
+        return recruits;
+    }
+
+    void Link(long account) => Sql("INSERT INTO discord_links (account_id, discord_id, linked_ts) VALUES (?, ?, 1)", account, $"d-{account}");
+
+    [Fact]
+    public void EveryCountedRecruitPastTheLastTierPaysTheExtraRewardOnceAndTheLastTierOnlyItsOwn()
+    {
+        Referral(ExtraBlock);
+        var a = Account("alice");
+        var recruits = Bring(a, 4);
+        var gm = Gm(a);
+        Qualify(recruits[0]);
+        Assert.Equal(gm + 100, Gm(a));
+        Qualify(recruits[1]);
+        Assert.Equal(gm + 300, Gm(a));  // the last tier: its own reward and no extra
+        Qualify(recruits[2]);
+        Assert.Equal(gm + 307, Gm(a));
+        Qualify(recruits[3]);
+        Assert.Equal(gm + 314, Gm(a));
+        Score(recruits[0], 11);  // the check again: nothing is paid twice
+        Assert.Equal((gm + 314, 4L), (Gm(a), Paid(a)));
+        var extra = Status(a)["extraRecruit"]!;
+        Assert.Equal((7L, 2L), ((long)extra["reward"]!["gm"]!, (long)extra["reached"]!));
+    }
+
+    [Fact]
+    public void EveryCountedAndLinkedRecruitPastTheLastDiscordMilestoneAloneCountsForTheExtraDiscordReward()
+    {
+        Referral(ExtraBlock);
+        var a = Account("alice");
+        var recruits = Bring(a, 4);
+        foreach (var r in recruits[..3]) Link(r);
+        var em = Em(a);
+        Qualify(recruits[3]);  // counted, not linked: no Discord step
+        Assert.Equal(em, Em(a));
+        Qualify(recruits[0]);  // the first linked one: the milestone
+        Assert.Equal(em + 50, Em(a));
+        Qualify(recruits[1]);
+        Assert.Equal(em + 53, Em(a));
+        Qualify(recruits[2]);
+        Assert.Equal(em + 56, Em(a));
+        var discord = Status(a)["discord"]!;
+        Assert.Equal((3L, 2L, 3L), ((long)discord["linkedCount"]!, (long)discord["extra"]!["reached"]!, (long)discord["extra"]!["reward"]!["em"]!));
+    }
+
+    [Fact]
+    public void TheWeeklyCapStillHoldsForTheExtraRewardAHeldBackRecruitPaysWhenHeIsCounted()
+    {
+        Referral("""{"weekly_cap": 2, "tiers": [{"recruits": 1, "reward": {"gm": 100}}], "extra_recruit_reward": {"gm": 7}}""");
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 4)) Qualify(r);
+        Assert.Equal((gm + 107, 2), (Gm(a), (int)Status(a)["countedCount"]!));
+        at += 8 * Day;
+        Assert.Equal(4, (int)Status(a)["countedCount"]!);
+        Assert.Equal(gm + 121, Gm(a));
+    }
+
+    [Fact]
+    public void WithoutTheExtraKeysNothingIsPaidPastTheLastStepAndAnUnknownItemRefusesTheBlockAndKeepsTheOneInForce()
+    {
+        Referral("""{"weekly_cap": 100, "tiers": [{"recruits": 1, "reward": {"gm": 100}}]}""");
+        var a = Account("alice");
+        var gm = Gm(a);
+        foreach (var r in Bring(a, 3)) Qualify(r);
+        Assert.Equal((gm + 100, 1L), (Gm(a), Paid(a)));
+        var extra = Status(a)["extraRecruit"]!;
+        Assert.Null(extra["reward"]);  // reached, nothing to pay
+        Assert.Equal(2L, (long)extra["reached"]!);
+
+        Referral(ExtraBlock);
+        var bad = Assert.Throws<InvalidDataException>(() => Referral("""{"extra_discord_reward": {"items": [{"id": 99999, "count": 1}]}}"""));
+        Assert.Contains("item 99999 is not in the catalogue", bad.Message);
+        var b = Account("bob");
+        gm = Gm(b);
+        foreach (var r in Bring(b, 3)) Qualify(r);
+        Assert.Equal(gm + 307, Gm(b));  // the block in force still has the extra
+    }
+
+    [Fact]
+    public void AnExtraRewardSetAfterTheRecruitsWereCountedIsPaidByPayQualifiedOnceAndTheDryRunWritesNothing()
+    {
+        const string Tiers = "\"weekly_cap\": 100, \"tiers\": [{\"recruits\": 1, \"reward\": null}]";
+        Referral("{" + Tiers + "}");
+        var a = Account("alice");
+        var recruits = Bring(a, 5);
+        foreach (var r in recruits[..4]) Qualify(r);  // the 2nd to the 4th are past the last tier, and no extra reward is set
+        var gm = Gm(a);
+
+        Referral("{" + Tiers + ", \"extra_recruit_reward\": {\"gm\": 7}}");
+        Assert.Equal(gm, Gm(a));  // no back-payment
+        var dry = state.PayReferralMilestones(apply: false);
+        Assert.Equal(4, dry.Count);
+        Assert.Contains("alice: tier_extra 2: would pay 7 gm$", dry[0]);
+        Assert.Equal("dry run: 3 to pay; add --apply to pay", dry[3]);
+        Assert.Equal((gm, 0L), (Gm(a), Paid(a)));
+
+        Assert.Equal("paid 3", state.PayReferralMilestones(apply: true)[^1]);
+        Assert.Equal(gm + 21, Gm(a));
+        Assert.Equal(["paid 0"], state.PayReferralMilestones(apply: true));
+        Qualify(recruits[4]);  // a recruit counted after the reward was set pays at once
+        Assert.Equal(gm + 28, Gm(a));
+        Assert.Contains(state.ReferralReport(null), l => l.Contains("tier_extra 5 reached: reward paid"));
+    }
+
     [Fact]
     public void TheRecruitsAreSortedWithTheClosestToQualifyingFirstThenTheQualifiedLatestFirst()
     {
@@ -528,6 +644,8 @@ public class ReferralTests : StateTestBase
     [InlineData("""{"recruit_reward": {"coins": 1}}""", "referral.recruit_reward")]
     [InlineData("""{"recruit_reward": {"items": [{"id": 1}]}}""", "referral.recruit_reward.items")]
     [InlineData("""{"tiers": [{"recruits": 2, "reward": {"items": [{"id": 1, "count": 0}]}}]}""", "referral.tiers[2].reward.items")]
+    [InlineData("""{"extra_recruit_reward": {"gm": -1}}""", "referral.extra_recruit_reward.gm")]
+    [InlineData("""{"extra_discord_reward": {"coins": 1}}""", "referral.extra_discord_reward")]
     [InlineData("""[]""", "referral: an object")]
     public void AWrongReferralBlockIsRefusedWithWhatIsWrong(string block, string why)
     {
@@ -547,6 +665,9 @@ public class ReferralTests : StateTestBase
         Assert.All(status["tiers"]!.AsArray(), t => Assert.Null(t!["reward"]));
         Assert.Equal([1L], status["discord"]!["milestones"]!.AsArray().Select(t => (long)t!["recruits"]!));
         Assert.Null(status["recruitReward"]);
+        Assert.Null(status["extraRecruit"]!["reward"]);
+        Assert.Null(status["discord"]!["extra"]!["reward"]);
+        Assert.Equal((0L, 0L), ((long)status["extraRecruit"]!["reached"]!, (long)status["discord"]!["extra"]!["reached"]!));
     }
 
     [Fact]

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Prossimo</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Prossimo livello di ricompensa: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Ricompensa da annunciare</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Ogni recluta in più: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Ogni recluta in più con Discord collegato: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Traguardi Discord</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Tutti i traguardi Discord sono raggiunti.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Reclute con Discord collegato</value></data>

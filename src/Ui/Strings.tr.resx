@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Sonraki</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Sonraki ödül seviyesi: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Ödül daha sonra duyurulacak</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Her ek davetli için: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Discord'u bağlı her ek davetli için: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord kilometre taşları</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Tüm Discord kilometre taşlarına ulaşıldı.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Discord'u bağlı davetliler</value></data>

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Następny</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Następny poziom nagrody: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Nagroda zostanie ogłoszona</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Każdy kolejny zaproszony: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Każdy kolejny zaproszony z połączonym Discordem: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Progi Discorda</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Osiągnięto wszystkie progi Discorda.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Zaproszeni z połączonym Discordem</value></data>

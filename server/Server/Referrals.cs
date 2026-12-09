@@ -41,13 +41,13 @@ public sealed record Reward(long Gm, long Em, (long Id, long Count)[] Items)
 public sealed record ReferralTier(long Recruits, Reward? Reward);
 
 /// <summary>settings.json `referral` (docs/server.md#referrals), read again when the file changes. Absent: the defaults, no reward anywhere.</summary>
-public sealed record ReferralConfig(double QualifyHours, long QualifyScore, long WeeklyCap, double EnterHours, long ExistingDays, Reward? RecruitReward, ReferralTier[] Tiers, ReferralTier[] DiscordMilestones)
+public sealed record ReferralConfig(double QualifyHours, long QualifyScore, long WeeklyCap, double EnterHours, long ExistingDays, Reward? RecruitReward, ReferralTier[] Tiers, ReferralTier[] DiscordMilestones, Reward? ExtraRecruitReward = null, Reward? ExtraDiscordReward = null)
 {
-    static readonly string[] Keys = ["qualify_hours", "qualify_score", "weekly_cap", "enter_hours", "existing_days", "recruit_reward", "tiers", "discord_milestones"];
+    static readonly string[] Keys = ["qualify_hours", "qualify_score", "weekly_cap", "enter_hours", "existing_days", "recruit_reward", "tiers", "discord_milestones", "extra_recruit_reward", "extra_discord_reward"];
 
     public static readonly ReferralConfig Default = new(2, 10, 5, 72, 31, null, [.. new long[] { 1, 3, 5, 10, 20 }.Select(n => new ReferralTier(n, null))], [new(1, null)]);
 
-    public IEnumerable<Reward> Rewards() => new[] { RecruitReward }.Concat(Tiers.Select(t => t.Reward)).Concat(DiscordMilestones.Select(t => t.Reward)).OfType<Reward>();
+    public IEnumerable<Reward> Rewards() => new[] { RecruitReward, ExtraRecruitReward, ExtraDiscordReward }.Concat(Tiers.Select(t => t.Reward)).Concat(DiscordMilestones.Select(t => t.Reward)).OfType<Reward>();
 
     /// <summary>The block as it is in the file; InvalidDataException says what is wrong. Item ids are checked against the catalogue by <see cref="State.LoadReferral"/>.</summary>
     public static ReferralConfig Parse(JsonNode? node)
@@ -85,7 +85,8 @@ public sealed record ReferralConfig(double QualifyHours, long QualifyScore, long
             return [.. tiers];
         }
         return new(Hours("qualify_hours", Default.QualifyHours), Whole("qualify_score", Default.QualifyScore, 0), Whole("weekly_cap", Default.WeeklyCap, 1), Hours("enter_hours", Default.EnterHours),
-                   Whole("existing_days", Default.ExistingDays, 0), Reward.Parse(o["recruit_reward"], "referral.recruit_reward"), Tiers("tiers", Default.Tiers), Tiers("discord_milestones", Default.DiscordMilestones));
+                   Whole("existing_days", Default.ExistingDays, 0), Reward.Parse(o["recruit_reward"], "referral.recruit_reward"), Tiers("tiers", Default.Tiers), Tiers("discord_milestones", Default.DiscordMilestones),
+                   Reward.Parse(o["extra_recruit_reward"], "referral.extra_recruit_reward"), Reward.Parse(o["extra_discord_reward"], "referral.extra_discord_reward"));
     }
 }
 
@@ -232,15 +233,14 @@ public sealed partial class State
         }
         if (IsBanned(con, recruiter)) return;  // a banned recruiter is paid nothing (his recruits are still brought up to date above)
         var (counted, linked) = ReferralCounts(con, recruiter);
-        foreach (var (kind, tiers, n) in new[] { ("tier", cfg.Tiers, counted), ("discord", cfg.DiscordMilestones, linked) })
+        var tops = new Dictionary<string, long>();
+        foreach (var (kind, recruits, reward) in ReachedSteps(cfg, counted, linked))
         {
-            var top = (long)con.Scalar("SELECT COALESCE(MAX(recruits), 0) FROM referral_payouts WHERE recruiter_id = ? AND kind = ?", recruiter, kind)!;  // the milestones up to it were reached before: only a higher one is reached by this check
-            foreach (var tier in tiers.Where(t => t.Recruits <= n))
-            {
-                var pay = tier.Reward is not null && tier.Recruits > top;
-                if (con.Exec("INSERT OR IGNORE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, ?)", recruiter, kind, tier.Recruits, now, pay ? 1 : 0) > 0 && pay)
-                    PayReferral(con.Sharing(recruiter), tier.Reward!);
-            }
+            if (!tops.TryGetValue(kind, out var top))
+                tops[kind] = top = (long)con.Scalar("SELECT COALESCE(MAX(recruits), 0) FROM referral_payouts WHERE recruiter_id = ? AND kind = ?", recruiter, kind)!;  // the steps up to it were reached before: only a higher one is reached by this check
+            var pay = reward is not null && recruits > top;
+            if (con.Exec("INSERT OR IGNORE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, ?)", recruiter, kind, recruits, now, pay ? 1 : 0) > 0 && pay)
+                PayReferral(con.Sharing(recruiter), reward!);
         }
     }
 
@@ -292,6 +292,7 @@ public sealed partial class State
             .ToList();
         var (counted, linked) = ReferralCounts(con, account);
         JsonArray Tiers(ReferralTier[] tiers, long n) => new([.. tiers.Select(t => (JsonNode?)new JsonObject { ["recruits"] = t.Recruits, ["reward"] = RewardJson(t.Reward), ["reached"] = n >= t.Recruits })]);
+        JsonObject Extra(Reward? reward, ReferralTier[] tiers, long n) => new() { ["reward"] = RewardJson(reward), ["reached"] = ExtraReached(tiers, n) };
         return new JsonObject
         {
             ["code"] = code,
@@ -309,7 +310,8 @@ public sealed partial class State
             ["qualifiedCount"] = recruits.Count(r => r.Qualified is not null),
             ["countedCount"] = (int)counted,
             ["tiers"] = Tiers(cfg.Tiers, counted),
-            ["discord"] = new JsonObject { ["linkedCount"] = linked, ["milestones"] = Tiers(cfg.DiscordMilestones, linked) },
+            ["discord"] = new JsonObject { ["linkedCount"] = linked, ["milestones"] = Tiers(cfg.DiscordMilestones, linked), ["extra"] = Extra(cfg.ExtraDiscordReward, cfg.DiscordMilestones, linked) },
+            ["extraRecruit"] = Extra(cfg.ExtraRecruitReward, cfg.Tiers, counted),
             ["recruitReward"] = RewardJson(cfg.RecruitReward),
         };
     }
@@ -372,20 +374,33 @@ public sealed partial class State
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             if (IsBanned(con, recruiter)) continue;  // a banned recruiter is paid nothing
             var (counted, linked) = ReferralCounts(con, recruiter);
-            foreach (var (kind, tiers, n) in new[] { ("tier", cfg.Tiers, counted), ("discord", cfg.DiscordMilestones, linked) })
-                foreach (var tier in tiers.Where(t => t.Recruits <= n && t.Reward is not null))
-                {
-                    if (con.Scalar("SELECT paid FROM referral_payouts WHERE recruiter_id = ? AND kind = ? AND recruits = ?", recruiter, kind, tier.Recruits) is 1L) continue;
-                    lines.Add($"{recruiter} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruiter)}: {kind} {tier.Recruits}: {(apply ? "paid" : "would pay")} {DescribeReward(tier.Reward!)}");
-                    if (!apply) continue;
-                    con.Exec("INSERT OR REPLACE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, 1)", recruiter, kind, tier.Recruits, (long)Clock());
-                    PayReferral(con, tier.Reward!);
-                }
+            foreach (var (kind, recruits, reward) in ReachedSteps(cfg, counted, linked).Where(s => s.Reward is not null))
+            {
+                if (con.Scalar("SELECT paid FROM referral_payouts WHERE recruiter_id = ? AND kind = ? AND recruits = ?", recruiter, kind, recruits) is 1L) continue;
+                lines.Add($"{recruiter} {con.Scalar("SELECT handle FROM accounts WHERE id = ?", recruiter)}: {kind} {recruits}: {(apply ? "paid" : "would pay")} {DescribeReward(reward!)}");
+                if (!apply) continue;
+                con.Exec("INSERT OR REPLACE INTO referral_payouts (recruiter_id, kind, recruits, paid_ts, paid) VALUES (?, ?, ?, ?, 1)", recruiter, kind, recruits, (long)Clock());
+                PayReferral(con, reward!);
+            }
             con.Commit();
         }
         lines.Add(apply ? $"paid {lines.Count}" : $"dry run: {lines.Count} to pay; add --apply to pay");
         return lines;
     }
+
+    /// <summary>What a recruiter's counts reach, as the rows of `referral_payouts`: each listed tier (`tier`) and Discord milestone (`discord`) the count has reached and, past the last one, each further recruit (`tier_extra`, `discord_extra`,
+    /// `recruits` the number it is) with the extra reward (null: none is set). An empty list has no extra: a list with no steps pays nothing past them.</summary>
+    static IEnumerable<(string Kind, long Recruits, Reward? Reward)> ReachedSteps(ReferralConfig cfg, long counted, long linked)
+    {
+        foreach (var (kind, steps, extra, n) in new[] { ("tier", cfg.Tiers, cfg.ExtraRecruitReward, counted), ("discord", cfg.DiscordMilestones, cfg.ExtraDiscordReward, linked) })
+        {
+            foreach (var step in steps.Where(t => t.Recruits <= n)) yield return (kind, step.Recruits, step.Reward);
+            for (var k = steps.Length > 0 ? steps[^1].Recruits + 1 : n + 1; k <= n; k++) yield return (kind + "_extra", k, extra);
+        }
+    }
+
+    /// <summary>How many further recruits the count has past the last step of the list (0 for an empty list).</summary>
+    static long ExtraReached(ReferralTier[] steps, long n) => steps.Length > 0 ? Math.Max(0, n - steps[^1].Recruits) : 0;
 
     static string Welcome(object? paidTs) => paidTs is DBNull or null ? "not paid" : "paid";
 

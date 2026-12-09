@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Naslednja</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Naslednja stopnja nagrade: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Nagrada bo objavljena</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Vsak naslednji povabljenec: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Vsak naslednji povabljenec s povezanim Discordom: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Mejniki Discorda</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Vsi mejniki Discorda so doseženi.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Povabljenci s povezanim Discordom</value></data>

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Próximo</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Próximo nível de recompensa: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Recompensa a ser anunciada</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Cada convidado adicional: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Cada convidado adicional com Discord vinculado: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Marcos do Discord</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Todos os marcos do Discord foram alcançados.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Convidados com Discord vinculado</value></data>

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Další</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Další úroveň odměny: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Odměna bude oznámena</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Každý další rekrut: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Každý další rekrut s propojeným Discordem: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Milníky Discordu</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Všechny milníky Discordu jsou dosaženy.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Rekruti s propojeným Discordem</value></data>

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Nästa</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Nästa belöningsnivå: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Belöning meddelas senare</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Varje ytterligare rekryt: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Varje ytterligare rekryt med länkad Discord: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord-milstolpar</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Alla Discord-milstolpar är nådda.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Rekryter med länkad Discord</value></data>

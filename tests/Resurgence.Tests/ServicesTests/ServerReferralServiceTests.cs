@@ -28,8 +28,9 @@ public class ServerReferralServiceTests
                      {"handle":"Bear","hours":3,"score":12,"qualified":true,"qualifiedAt":1795000000,"discordLinked":false,"paid":true}],
          "qualifiedCount":1,"countedCount":1,
          "tiers":[{"recruits":1,"reward":null,"reached":true},{"recruits":3,"reward":{"gm":0,"em":100,"items":[{"id":384,"name":"Shotgun","count":1}]},"reached":false}],
-         "discord":{"linkedCount":1,"milestones":[{"recruits":1,"reward":null,"reached":true}]},
-         "recruitReward":{"gm":0,"em":250,"items":[]}}
+         "discord":{"linkedCount":1,"milestones":[{"recruits":1,"reward":null,"reached":true}],"extra":{"reward":{"gm":0,"em":150,"items":[]},"reached":2}},
+         "recruitReward":{"gm":0,"em":250,"items":[]},
+         "extraRecruit":{"reward":{"gm":1500,"em":0,"items":[]},"reached":3}}
         """;
 
     [Fact]
@@ -50,6 +51,8 @@ public class ServerReferralServiceTests
         Assert.Equal((1, 1), (page.QualifiedCount, page.CountedCount));
         Assert.Equal(1, page.Discord.LinkedCount);
         Assert.True(page.RecruitReward!.Any);
+        Assert.Equal((1500, 3), (page.ExtraRecruit!.Reward!.Gm, page.ExtraRecruit.Reached));
+        Assert.Equal((150, 2), (page.Discord.Extra!.Reward!.Em, page.Discord.Extra.Reached));
     }
 
     [Fact]

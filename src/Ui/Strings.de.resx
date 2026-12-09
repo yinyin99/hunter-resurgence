@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Nächste</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Nächste Belohnungsstufe: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Belohnung wird noch bekannt gegeben</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Jede weitere Empfehlung: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Jede weitere Empfehlung mit verknüpftem Discord: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord-Meilensteine</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Alle Discord-Meilensteine sind erreicht.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Geworbene mit verknüpftem Discord</value></data>

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Următorul</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Următorul nivel de recompensă: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Recompensă care va fi anunțată</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Fiecare recrut în plus: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Fiecare recrut în plus cu Discord asociat: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Etape Discord</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Toate etapele Discord au fost atinse.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Recruți cu Discord asociat</value></data>

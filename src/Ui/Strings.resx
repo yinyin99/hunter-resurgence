@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Next</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Next reward level: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Reward to be announced</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Each further recruit: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Each further recruit with Discord linked: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord milestones</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Every Discord milestone is reached.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Recruits with Discord linked</value></data>

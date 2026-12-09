@@ -45,3 +45,4 @@ p { margin: 0 0 8px; line-height: 20px; }
 .step .ok { color: var(--success); }
 .reward { color: var(--text-2); line-height: 20px; overflow-wrap: anywhere; }
 .reward.tba { color: var(--text-3); font-size: 13px; font-style: italic; }
+.ladder-box .note.extra { margin: 10px 0 0; color: var(--text-2); }

@@ -317,6 +317,25 @@ public sealed class ReferralTests : UiContext
     }
 
     [Fact]
+    public void TheExtraRewardIsOneLineUnderTheLastTierAndOneUnderTheLastDiscordMilestoneOnlyWhenSet()
+    {
+        Use("referral:rewards");
+        Shell();
+        var cut = Render<ReferralProgress>();
+
+        Assert.Equal([T("Referral.ExtraTier", "1,500 gm$"), T("Referral.ExtraDiscord", "150 em$")], cut.FindAll(".ladder-box .note.extra").Select(p => p.TextContent));
+        Assert.All(cut.FindAll(".ladder-box"), box => Assert.Equal("OL", box.QuerySelector(".note.extra")!.PreviousElementSibling!.TagName));  // under the ladder
+    }
+
+    [Fact]
+    public void WithoutAnExtraRewardSetThereIsNoLineUnderTheLadders()
+    {
+        Use();
+        Shell();
+        Assert.Empty(Render<ReferralProgress>().FindAll(".note.extra"));
+    }
+
+    [Fact]
     public void TheDiscordMilestonesAreALadderOfTheirOwn()
     {
         Use();

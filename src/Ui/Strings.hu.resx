@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Következő</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Következő jutalomszint: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>A jutalmat később közöljük</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Minden további meghívott: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Minden további meghívott összekapcsolt Discorddal: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord-mérföldkövek</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Minden Discord-mérföldkő elérve.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Meghívottak összekapcsolt Discorddal</value></data>

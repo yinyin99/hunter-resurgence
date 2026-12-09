@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Volgende</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Volgende beloningsniveau: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Beloning wordt nog bekendgemaakt</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Elke volgende uitgenodigde: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Elke volgende uitgenodigde met gekoppelde Discord: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord-mijlpalen</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Alle Discord-mijlpalen zijn bereikt.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Uitgenodigden met gekoppelde Discord</value></data>

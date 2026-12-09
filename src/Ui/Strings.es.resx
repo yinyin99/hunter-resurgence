@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Siguiente</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Siguiente nivel de recompensa: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Recompensa por anunciar</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Cada recluta adicional: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Cada recluta adicional con Discord vinculado: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Hitos de Discord</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Todos los hitos de Discord están alcanzados.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Reclutas con Discord vinculado</value></data>

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Neste</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Neste belønningsnivå: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Belønning kunngjøres senere</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Hver ekstra rekrutt: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Hver ekstra rekrutt med Discord koblet: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord-milepæler</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Alle Discord-milepæler er nådd.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Rekrutter med Discord koblet</value></data>

@@ -1902,6 +1902,8 @@
   <data name="Referral.Next" xml:space="preserve"><value>Næste</value></data>
   <data name="Referral.NextAt" xml:space="preserve"><value>Næste belønningsniveau: {0}</value></data>
   <data name="Referral.Tba" xml:space="preserve"><value>Belønning bliver offentliggjort senere</value></data>
+  <data name="Referral.ExtraTier" xml:space="preserve"><value>Hver ekstra rekrut: {0}</value></data>
+  <data name="Referral.ExtraDiscord" xml:space="preserve"><value>Hver ekstra rekrut med forbundet Discord: {0}</value></data>
   <data name="Referral.Discord" xml:space="preserve"><value>Discord-milepæle</value></data>
   <data name="Referral.DiscordAll" xml:space="preserve"><value>Alle Discord-milepæle er nået.</value></data>
   <data name="Referral.DiscordHead" xml:space="preserve"><value>Rekrutter med forbundet Discord</value></data>
