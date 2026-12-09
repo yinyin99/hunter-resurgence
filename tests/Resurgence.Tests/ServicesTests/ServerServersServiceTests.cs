@@ -332,7 +332,7 @@ public class ServerServersServiceTests
                       {"user_id": 8, "handle": "Guest", "guid": "2", "color": 2, "avatar": null, "x": 4, "y": 5, "z": 6, "mapX": null, "mapY": null, "hunterscore": 300}],
           "reserve": {"id": 2, "name": "Test Reserve"}},
          {"id": 4000000002, "name": "Locked game", "handle": "HostTwo", "description": null, "password": true, "hs_min": null, "hs_max": null, "max_players": 8, "start_ts": 4102444800, "language": null,
-          "clients": [{"user_id": 9, "handle": "HostTwo", "guid": "3", "hunterscore": 900}], "reserve": {"id": 4}},
+          "clients": [{"user_id": 9, "handle": "HostTwo", "guid": "3", "avatar": "https://site.test/photos/9/avatar.jpg", "hunterscore": 900}], "reserve": {"id": 4}},
          {"id": 4000000003, "name": "Wide game", "handle": "HostThree", "password": false, "hs_min": -5, "hs_max": 99999999999, "max_players": 8, "start_ts": 1700000000, "joinable": false, "why": "hunterscore",
           "clients": [{"user_id": 10, "handle": "HostThree", "guid": "4", "hunterscore": 99999999999}], "reserve": {"id": 4}}]
         """;
@@ -350,6 +350,7 @@ public class ServerServersServiceTests
         Assert.Equal([("HostOne", 1500, "avatar-12"), ("Guest", 300, Avatars.Default)], games[0].Roster.Select(p => (p.Handle, p.HunterScore, p.Avatar)));
         Assert.Equal([(25.5, 75.0), ((double?)null, (double?)null)], games[0].Roster.Select(p => (p.X, p.Y)));  // the server's percent of the map, none for a player without a position
         Assert.Equal([(double?)null], games[1].Roster.Select(p => p.X));  // a game that sends none places nobody
+        Assert.Equal(["https://site.test/photos/9/avatar.jpg"], games[1].Roster.Select(p => p.Avatar));  // an imported picture is drawn from its link (#1556)
         Assert.Equal(int.MaxValue, games[2].Roster.Single().HunterScore);
         Assert.Equal([true, false, false], games.Select(g => g.Limited));
         Assert.Equal([null, null, "hunterscore"], games.Select(g => g.Why));  // the server's reason, none from a server that does not send one
