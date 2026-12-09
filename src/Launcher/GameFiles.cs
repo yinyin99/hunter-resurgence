@@ -83,6 +83,9 @@ public static class GameFiles
     /// </summary>
     public static bool ClientBlocks(string? clientExe, ILogger? log = null) => ClientRunning(clientExe) && Task.Run(() => ClientBlocksAsync(clientExe!, log)).GetAwaiter().GetResult();
 
+    /// <summary><see cref="ClientBlocks"/> for the configured client exe, logging to launcher.log: the launcher's own questions (close it? update now?) ask it too.</summary>
+    internal static bool ClientBlocksNow() => ClientBlocks(Settings.Load().ClientExe, LauncherLog.Default.CreateLogger(typeof(GameFiles).FullName!));
+
     static async Task<bool> ClientBlocksAsync(string clientExe, ILogger? log)
     {
         var ids = ClientProcesses(clientExe).Select(p => p.Id).ToArray();

@@ -12,6 +12,21 @@ public class LauncherUpdaterTests
 {
     const string Id = "test-app";
 
+    // #1552: the patch screens ask every half second; the game probe (a WMI query while a game runs) is asked at most once per span
+    [Fact]
+    public void TheGameProbeIsAskedOncePerSpanAndItsLastAnswerHolds()
+    {
+        var asked = 0;
+        var slow = LauncherUpdater.Every(TimeSpan.FromHours(1), () => ++asked == 1);
+        Assert.True(slow() && slow() && slow());
+        Assert.Equal(1, asked);
+        asked = 0;
+        var always = LauncherUpdater.Every(TimeSpan.Zero, () => ++asked == 1);
+        Assert.True(always());
+        Assert.False(always());
+        Assert.Equal(2, asked);
+    }
+
     // a feed folder with one full package of the given version; the package is a few bytes (the checksum is all that is verified)
     static string Feed(TempDir dir, string version, bool badChecksum = false)
     {

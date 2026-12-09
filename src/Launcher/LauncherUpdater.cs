@@ -19,7 +19,21 @@ public sealed class LauncherUpdater(UpdateManager manager, Func<bool> gameRunnin
     /// <summary>The updater of an installed launcher, with the releases of this repository as its feed; null when the launcher was not installed by Velopack (a dev run, the tests).</summary>
     public static LauncherUpdater? Create() =>
         VelopackLocator.IsCurrentSet && new UpdateManager(new GithubSource(Repo, null, false)) is { IsInstalled: true } m
-            ? new(m, () => GameFiles.ClientRunning(Settings.Load().ClientExe)) : null;
+            ? new(m, Every(TimeSpan.FromSeconds(10), GameFiles.ClientBlocksNow)) : null;
+
+    /// <summary>The probe's last answer for <paramref name="span"/>: the patch screens ask every half second, and the probe (<see cref="GameFiles.ClientBlocks"/>) queries WMI while a game runs.</summary>
+    internal static Func<bool> Every(TimeSpan span, Func<bool> probe)
+    {
+        var (at, last) = (DateTime.MinValue, false);
+        return () =>
+        {
+            lock (probe)
+            {
+                if (DateTime.UtcNow - at >= span) (at, last) = (DateTime.UtcNow, probe());
+                return last;
+            }
+        };
+    }
 
     /// <summary>The new window comes to the front only after the restart of an update, and never over a running game.</summary>
     public static bool ShouldActivate(bool restartedAfterUpdate, bool gameRunning) => restartedAfterUpdate && !gameRunning;

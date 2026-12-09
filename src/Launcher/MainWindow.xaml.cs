@@ -270,7 +270,7 @@ public partial class MainWindow : Window
         env.Save();
     }
 
-    static bool GameRunning() => GameFiles.ClientRunning(Settings.Load().ClientExe);
+    static bool GameRunning() => GameFiles.ClientBlocksNow(); // #1552: stuck copies the game left are not a running game
 
     public enum CloseChoice { Exit, CloseGame, Minimize }
 

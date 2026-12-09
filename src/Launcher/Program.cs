@@ -23,7 +23,7 @@ static class Program
         if (!hostsOff) LauncherLog.Default.WatchProcess();
         // first: Velopack runs the install and uninstall hooks here and exits. A downloaded update is applied at start only by the first launcher (a second start, the link or the
         // elevated --hosts off copy, must not close the open one) and never while the game runs
-        var applyUpdate = !Mutex.TryOpenExisting(Instance, out var other) && !hostsOff && !GameFiles.ClientRunning(Settings.Load().ClientExe);
+        var applyUpdate = !Mutex.TryOpenExisting(Instance, out var other) && !hostsOff && !GameFiles.ClientBlocksNow();
         other?.Dispose();
         VelopackApp.Build()
             .SetAutoApplyOnStartup(applyUpdate)

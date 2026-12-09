@@ -1,18 +1,14 @@
 using System.Diagnostics;
-using System.Management;
 using System.Security.AccessControl;
 using System.Security.Principal;
 
 namespace Resurgence.Tests.LauncherApp;
 
-/// <summary>A copy of cmd.exe under a name of its own that waits a while without a window: a process the launcher's process code can look up by name, read, close and kill.
-/// Only the processes of this copy, and the one <c>ping.exe</c> each of them waits for (told by a number only this stand-in uses), are ever ended.</summary>
+/// <summary>A copy of cmd.exe under a name of its own that waits without a window until it is ended or the <see cref="Process"/> the test holds is disposed: a process the launcher's process code can look up by name, read, close and kill.
+/// It waits on its standard input (<c>set /p</c>), whose pipe only the test's own <see cref="Process"/> keeps open, so nothing but the test ends it (a timer or a child such as <c>ping</c> can end early or be left behind).</summary>
 sealed class ProbeProcess : IDisposable
 {
-    static int counter = 20000;
-
     readonly TempDir dir = new("probe-");
-    readonly int marker = Interlocked.Increment(ref counter);
     public string Exe { get; }
     public string Name { get; }
 
@@ -25,7 +21,7 @@ sealed class ProbeProcess : IDisposable
         File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), Exe);
     }
 
-    public ProcessStartInfo Info(string extra = "") => new(Exe, $"/c ping -n 40 -l {marker} 127.0.0.1 >nul & rem " + extra) { UseShellExecute = false, CreateNoWindow = true };
+    public ProcessStartInfo Info(string extra = "") => new(Exe, "/c set /p x= & rem " + extra) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true };
 
     public Process Start(string extra = "") => Process.Start(Info(extra))!;
 
@@ -50,24 +46,9 @@ sealed class ProbeProcess : IDisposable
         foreach (var p in Process.GetProcessesByName(Name))
         {
             try { if (string.Equals(p.MainModule?.FileName, Exe, StringComparison.OrdinalIgnoreCase)) { p.Kill(true); p.WaitForExit(5000); } }
-            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException) { } // AggregateException: a copy that is still ending and that the test made unendable
             p.Dispose();
         }
-        EndPings();
         dir.Dispose();
-    }
-
-    // a ping whose stand-in was ended first (by the test) is left behind by Windows: found by its own number
-    void EndPings()
-    {
-        try
-        {
-            using var s = new ManagementObjectSearcher($"SELECT ProcessId FROM Win32_Process WHERE Name = 'PING.EXE' AND CommandLine LIKE '%-l {marker} 127.0.0.1%'");
-            foreach (var o in s.Get())
-                using (o)
-                    try { using var p = Process.GetProcessById(Convert.ToInt32(o["ProcessId"])); p.Kill(); }
-                    catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
-        }
-        catch (ManagementException) { }
     }
 }
