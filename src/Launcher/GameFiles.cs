@@ -78,8 +78,8 @@ public static class GameFiles
     /// <summary>
     /// #1551, #1552: the one answer to "does the game's running refuse this?" for Play, Game settings → Save, the file check and the cache clearing (the other readers of <see cref="ClientRunning"/> only ask whether it runs).
     /// A client that Windows' error-reporting window holds is a crashed game, never a running one: it and its window are ended first (<see cref="EndHeldByErrorReportingAsync"/>, logged once in <paramref name="log"/>).
-    /// Then the copies still there decide (<see cref="ClientCopies.Blocking"/>): only copies that are already exiting or windowless browser helpers that Windows will not let the launcher end (<see cref="ClientCopy.Stuck"/>)
-    /// are no reason to refuse; they are logged once as a warning. Runs the WMI queries off the calling thread; nothing is asked when no client runs.
+    /// Then the copies still there decide (<see cref="ClientCopies.Blocking"/>): only windowless copies that Windows lets the launcher neither read nor end, or browser helpers that are already exiting or that Windows will not let the launcher end (<see cref="ClientCopy.Stuck"/>)
+    /// are no reason to refuse; they are logged once as a warning, and so is a copy whose WMI row (its command line) was not used, with the reason. Runs the WMI queries off the calling thread; nothing is asked when no client runs.
     /// </summary>
     /// <param name="reporterAge">How long an error-reporting window must have run before it is ended (default 10 s: it is still collecting what the problem report reads, and the callers that are no player's action, the update poll and the start, must not cut it short); a younger one holds its game, which then blocks for now.</param>
     public static bool ClientBlocks(string? clientExe, ILogger? log = null, Func<int, bool>? endDenied = null, TimeSpan? reporterAge = null)
@@ -93,7 +93,7 @@ public static class GameFiles
     }
 
     static readonly TimeSpan ReporterAge = TimeSpan.FromSeconds(10), ClientBlocksWithin = TimeSpan.FromSeconds(10);
-    static string? lastStuck;
+    static string? lastStuck, lastNoRow;
 
     /// <summary><see cref="ClientRunning"/> for the configured client exe.</summary>
     internal static bool ClientRunningNow() => ClientRunning(Settings.Load().ClientExe);
@@ -111,6 +111,10 @@ public static class GameFiles
         // once per set of copies: the update poll asks every 10 s
         var key = blocking || left.Count == 0 ? null : string.Join(',', left.Select(c => c.Id).Order());
         if (Interlocked.Exchange(ref lastStuck, key) != key && key is not null) log?.LogWarning("Only copies of the game that cannot keep it from starting are left, so nothing is refused: {Copies}", ClientCopies.Describe(left));
+        // a blocking set has no line above: say why a copy was read without its command line (#1552), once per set
+        var noRow = left.Where(c => c.NoRow is not null).ToArray();
+        var noRowKey = noRow.Length == 0 ? null : string.Join(',', noRow.Select(c => c.Id).Order());
+        if (Interlocked.Exchange(ref lastNoRow, noRowKey) != noRowKey && noRowKey is not null && key is null) log?.LogWarning("Copies of the game were read without their WMI row, so their kind is unknown: {Copies}", ClientCopies.Describe(noRow));
         return blocking;
     }
 

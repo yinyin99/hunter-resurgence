@@ -19,16 +19,16 @@ public sealed class ClientCopiesTests : IDisposable
     const string Helper = "\"C:\\g\\client.exe\" --type=gpu-process --field-trial-handle=1";
     const string Main = "\"C:\\g\\client.exe\" -nosentry /connect:srv://x /param:7";
 
-    static ClientCopy Copy(string? commandLine, bool window = false, uint? exit = null, bool denied = false, int id = 41) =>
+    static ClientCopy Copy(string? commandLine, bool window = false, uint? exit = ClientCopies.StillActive, bool denied = false, int id = 41) =>
         new(id, 40, commandLine, new DateTime(2026, 12, 9, 10, 11, 12, DateTimeKind.Utc), 1, window, exit, denied);
 
     // the decision of point 2: helper vs main process, access denied vs ended
     [Theory]
-    [InlineData(Helper, false, null, true, true)] // a windowless helper Windows will not let the launcher end: stuck
-    [InlineData(Helper, false, null, false, false)] // the launcher can end it: it is waited for or ended, not ignored
-    [InlineData(Helper, true, null, true, false)] // a helper with a window is not a leftover
-    [InlineData(Main, false, null, true, false)] // the game's main process is never ignored, whatever Windows says
-    [InlineData(null, false, null, true, false)] // no command line, no way to tell a helper: judged as the main process
+    [InlineData(Helper, false, 259u, true, true)] // a windowless helper Windows will not let the launcher end: stuck
+    [InlineData(Helper, false, 259u, false, false)] // the launcher can end it: it is waited for or ended, not ignored
+    [InlineData(Helper, true, 259u, true, false)] // a helper with a window is not a leftover
+    [InlineData(Main, false, 259u, true, false)] // the game's main process is never ignored, whatever Windows says
+    [InlineData(null, false, 259u, true, false)] // no command line, no way to tell a helper: judged as the main process
     [InlineData(Main, false, 0u, false, false)] // an exiting main process can still hold the game's files and lock: it blocks
     [InlineData(Helper, false, 0u, false, true)] // an exiting helper: nothing to wait for
     [InlineData(Helper, false, 3221225477u, false, true)]
@@ -44,6 +44,31 @@ public sealed class ClientCopiesTests : IDisposable
         Assert.False(ClientCopies.Blocking([Copy(Helper, denied: true, id: 1), Copy(Helper, exit: 0, id: 2)]));
         Assert.True(ClientCopies.Blocking([Copy(Helper, exit: 0, id: 1), Copy(Main, exit: 0, id: 2)]));
         Assert.True(ClientCopies.Blocking([Copy(Helper, denied: true, id: 1), Copy(Main, id: 2)]));
+    }
+
+    // #1552: a copy Windows refuses even the limited-query right on has no exit code: it can neither be read nor ended, and its command line is often lost with it, so its kind is no reason to keep it
+    [Theory]
+    [InlineData(null, false, true)] // no command line (the WMI row was lost)
+    [InlineData(Helper, false, true)]
+    [InlineData(Main, false, true)] // even a command line that says main: it is not the process this launcher started
+    [InlineData(null, true, false)] // with a window it is a running game
+    [InlineData(Main, true, false)]
+    public void ACopyWindowsRefusesEveryQueryOnIsStuckUnlessItHasAWindow(string? commandLine, bool window, bool stuck) =>
+        Assert.Equal(stuck, Copy(commandLine, window, exit: null).Stuck);
+
+    [Fact]
+    public void UnreadableCopiesWithoutAWindowDoNotRefuseAStartButAReadableMainProcessStillDoes()
+    {
+        Assert.False(ClientCopies.Blocking([Copy(null, exit: null, id: 1), Copy(null, exit: null, id: 2)]));
+        Assert.True(ClientCopies.Blocking([Copy(null, exit: null, id: 1), Copy(Main, id: 2)]));
+        Assert.True(ClientCopies.Blocking([Copy(null, exit: null, id: 1), Copy(null, window: true, exit: null, id: 2)]));
+    }
+
+    [Fact]
+    public void TheLogLineSaysWhyACopyIsStuckAndWhyItsRowWasDropped()
+    {
+        var line = ClientCopies.Describe([Copy(null, exit: null, id: 41) with { NoRow = "WMI lists no row for it" }]);
+        Assert.Equal("pid 41 (kind unknown, parent 40, cannot be read or ended: access denied; WMI lists no row for it)", line);
     }
 
     [Theory]
@@ -182,7 +207,8 @@ public sealed class ClientCopiesTests : IDisposable
         Assert.True(ClientCopies.SameProcess(at, at.AddMilliseconds(300)));
         Assert.False(ClientCopies.SameProcess(at, at.AddSeconds(30))); // a new process with the id of the helper that went
         Assert.False(ClientCopies.SameProcess(null, at));
-        Assert.False(ClientCopies.SameProcess(at, null));
+        Assert.True(ClientCopies.SameProcess(at, null)); // the process refuses its start (#1552): the row read milliseconds before is kept by id
+        Assert.False(ClientCopies.SameProcess(null, null));
         using var p = Probe().Start("--type=gpu-process");
         Assert.True(ClientCopies.SameProcess(Process.GetProcessById(p.Id).StartTime.ToUniversalTime(), GameFiles.StartTime(p))); // the real read
     }
@@ -213,5 +239,27 @@ public sealed class ClientCopiesTests : IDisposable
             Assert.False(GameFiles.ClientBlocks(probe.Exe));
         }
         finally { stuck.Kill(true); }
+    }
+
+    // #1552 as Windows itself gives it: a process that grants the launcher no right at all (not even PROCESS_QUERY_LIMITED_INFORMATION). Neither exit code nor start can be read, WMI still lists it (without its command line, which it
+    // cannot read either): the row is kept by id, so the start and parent are known
+    [Fact]
+    public void AWindowlessProcessWindowsGrantsNoRightOnIsStuckKeepsItsWmiRowAndBlocksNothing()
+    {
+        var probe = Probe();
+        using var hidden = probe.Start();
+        try
+        {
+            ProbeProcess.RefuseEnding(hidden, everything: true);
+            Assert.SkipUnless(ClientCopies.ExitCodeOf(hidden.Id) is null, "this account may open any process (an administrator with the debug privilege), so the denial cannot be had here");
+            var log = new GooseCallTests.Lines();
+
+            var copy = Assert.Single(ClientCopies.Read(probe.Exe));
+
+            Assert.True(copy is { Unreadable: true, HasWindow: false, Stuck: true, NoRow: null } && copy.Started is not null && copy.Parent == Environment.ProcessId, copy.ToString());
+            Assert.False(GameFiles.ClientBlocks(probe.Exe, log));
+            Assert.Single(log.Seen, l => l.StartsWith("Only copies of the game that cannot keep it from starting are left") && l.Contains($"pid {hidden.Id}") && l.Contains("cannot be read or ended"));
+        }
+        finally { hidden.Kill(true); }
     }
 }

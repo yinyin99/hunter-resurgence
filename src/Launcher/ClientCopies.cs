@@ -13,21 +13,27 @@ namespace Resurgence.Launcher;
 /// <paramref name="EndDenied"/>: a live copy Windows does not let the launcher end (<c>OpenProcess</c> with the right to terminate fails with access denied: the game runs elevated or under another user, or something guards it).
 /// <paramref name="Overlays"/>: the known overlay modules loaded in it ("DiscordHook.dll (Discord overlay)"); null when its modules cannot be read, or were not asked for.
 /// </summary>
-public sealed record ClientCopy(int Id, int Parent, string? CommandLine, DateTime? Started, int? Session, bool HasWindow, uint? ExitCode, bool EndDenied, IReadOnlyList<string>? Overlays = null)
+public sealed record ClientCopy(int Id, int Parent, string? CommandLine, DateTime? Started, int? Session, bool HasWindow, uint? ExitCode, bool EndDenied, IReadOnlyList<string>? Overlays = null, string? NoRow = null)
 {
     static readonly Regex TypeSwitch = new(@"(?<=\s)--type=([\w-]+)", RegexOptions.CultureInvariant);
 
     /// <summary>The <c>--type=</c> of a browser helper (<c>gpu-process</c>, <c>renderer</c>, ...); null for the game's main process, and when Windows does not tell the command line.</summary>
     public string? Type => CommandLine is { } c && TypeSwitch.Match(c) is { Success: true } m ? m.Groups[1].Value : null;
 
+    /// <summary>
+    /// Windows refuses the launcher even the limited-query right on the copy (<c>OpenProcess</c> failed: no exit code, so no start time either): it can neither be read nor ended. A running game, even an elevated one, opens with that right from a normal launcher, and so
+    /// does the process the launcher itself started and holds a handle to: this is a copy of something else (or one that went in the meantime).
+    /// </summary>
+    public bool Unreadable => ExitCode is null;
+
     /// <summary>The copy has an exit code: it is over, whatever still lists it (its handles may still be open: only a helper's are no reason to refuse, see <see cref="Stuck"/>).</summary>
     public bool Exiting => ExitCode is { } code && code != ClientCopies.StillActive;
 
     /// <summary>
-    /// A copy that cannot keep a new game from starting or the game's files from being written: a windowless browser helper (<c>--type=</c>) that is already exiting or that Windows will not let the launcher end. Never the game's main
-    /// process (no <c>--type=</c>: even an exiting one can still hold the game's files and its lock open) and never a copy with a window.
+    /// A copy that cannot keep a new game from starting or the game's files from being written, and has no window: a copy <see cref="Unreadable"/> (#1552: the command line, so the kind, is often lost with it), or a browser helper (<c>--type=</c>) that is already exiting
+    /// or that Windows will not let the launcher end. Never the game's main process that can be read (no <c>--type=</c>: even an exiting one can still hold the game's files and its lock open) and never a copy with a window.
     /// </summary>
-    public bool Stuck => Type is not null && !HasWindow && (Exiting || EndDenied);
+    public bool Stuck => !HasWindow && (Unreadable || Type is not null && (Exiting || EndDenied));
 }
 
 /// <summary>#1552: the running copies of the game exe, for the decision "does the game's running refuse this?" (<see cref="GameFiles.ClientBlocks"/>) and for the problem report.</summary>
@@ -55,12 +61,26 @@ public static class ClientCopies
         if (string.IsNullOrEmpty(clientExe)) return [];
         var details = Details(Path.GetFileName(clientExe));
         var all = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(clientExe));
-        try { return [.. all.Select(p => Copy(p.Id, details.TryGetValue(p.Id, out var row) && SameProcess(row.Started, GameFiles.StartTime(p)) ? row : default, modules ? Overlays(p) : null, endDenied ?? TerminateDenied))]; }
+        try
+        {
+            return [.. all.Select(p =>
+            {
+                var start = GameFiles.StartTime(p);
+                var why = WhyNoRow(details, p.Id, start);
+                return Copy(p.Id, why is null ? details[p.Id] : default, modules ? Overlays(p) : null, endDenied ?? TerminateDenied) with { NoRow = why };
+            })];
+        }
         finally { foreach (var p in all) p.Dispose(); }
     }
 
-    /// <summary>The WMI row belongs to the process: both started at the same time (Windows reuses ids: a helper that went between the two lists could hand its row, with its <c>--type=</c>, to a new game). A start that cannot be read on either side is no proof: the row is dropped and the copy judged the main process.</summary>
-    internal static bool SameProcess(DateTime? wmiStart, DateTime? processStart) => wmiStart is { } a && processStart is { } b && (a - b).Duration() < TimeSpan.FromSeconds(2);
+    /// <summary>The WMI row belongs to the process: both started at the same time (Windows reuses ids: a helper that went between the two lists could hand its row, with its <c>--type=</c>, to a new game). A process start that cannot be read (#1552: Windows refuses the process) is no proof against the row, which was read milliseconds before: it is kept by id. A start the row lacks: the row is dropped.</summary>
+    internal static bool SameProcess(DateTime? wmiStart, DateTime? processStart) => wmiStart is { } a && (processStart is not { } b || (a - b).Duration() < TimeSpan.FromSeconds(2));
+
+    /// <summary>Why the WMI row of <paramref name="id"/> is not used for it (null: it is).</summary>
+    static string? WhyNoRow(IReadOnlyDictionary<int, (int Parent, string? CommandLine, DateTime? Started, int? Session)> details, int id, DateTime? processStart) =>
+        !details.TryGetValue(id, out var row) ? "WMI lists no row for it"
+        : SameProcess(row.Started, processStart) ? null
+        : row.Started is null ? "its WMI row has no start time" : $"its WMI row started at {row.Started:HH:mm:ss}Z, the process at {processStart:HH:mm:ss}Z (a reused id)";
 
     static ClientCopy Copy(int id, (int Parent, string? CommandLine, DateTime? Started, int? Session) d, IReadOnlyList<string>? overlays, Func<int, bool> endDenied)
     {
@@ -108,7 +128,7 @@ public static class ClientCopies
 
     /// <summary>"pid 41 (helper gpu-process, parent 40, cannot be ended: access denied)": for launcher.log.</summary>
     public static string Describe(IEnumerable<ClientCopy> copies) => string.Join(", ", copies.Select(c =>
-        $"pid {c.Id} ({(c.Type is { } t ? "helper " + t : "main")}, parent {c.Parent}, {(c.Exiting ? $"already exiting, exit code {c.ExitCode}" : c.EndDenied ? "cannot be ended: access denied" : "running")})"));
+        $"pid {c.Id} ({(c.Type is { } t ? "helper " + t : c.CommandLine is null ? "kind unknown" : "main")}, parent {c.Parent}, {(c.Exiting ? $"already exiting, exit code {c.ExitCode}" : c.Unreadable ? "cannot be read or ended: access denied" : c.EndDenied ? "cannot be ended: access denied" : "running")}{(c.NoRow is { } no ? "; " + no : "")})"));
 
     /// <summary>The problem report's lines for one copy (system.txt): its kind, parent, start, session, whether it has a window and is already exiting, the overlay modules it holds, and its command line without the exe's path. No paths of the user's own: the report scrubs them.</summary>
     public static IEnumerable<string> Lines(ClientCopy c)
