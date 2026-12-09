@@ -454,20 +454,25 @@ void Admin(string[] a)
                 break;
             case ["pay", .. var payWords]:
                 if (BugBountyHook.ParsePayArgs(payWords) is not var (issue, reporter, level, thread, apply, quiet)) { Die(AdminUsage); return; }
-                (string Key, BountyOutcome Outcome)? paidNow = null;
-                var (done, message) = loaded.PayBountyByHand(issue, reporter, level, thread, apply, (key, outcome) => paidNow = (key, outcome));
+                (string Key, BountyOutcome Outcome, long Account)? result = null;
+                var (done, message) = loaded.PayBountyByHand(issue, reporter, level, thread, apply, (key, outcome, account) => result = (key, outcome, account));
                 if (!done) { Die(message); return; }
                 Console.WriteLine(message);
-                if (thread is null || quiet) break;
+                if (thread is null || quiet || result is not var (paidKey, paidOutcome, paidAccount)) break;
                 var tag = loaded.BugBounty?.RewardedTag;
-                if (LinkedRoles.RoleBot.From(settings.Cfg) is not { } roleBot) Console.WriteLine("no message and no tag in the thread: the role bot is not set");
-                else if (!apply) Console.WriteLine($"would post the reward message in thread {thread}" + (tag is null ? "" : " and set the Rewarded tag"));
-                else if (paidNow is var (paidKey, paidOutcome))
+                if (LinkedRoles.RoleBot.From(settings.Cfg) is not { } roleBot) { Console.WriteLine("the role bot is not set: the thread cannot be checked, no message and no tag " + (apply ? "were posted" : "would be posted")); break; }
+                using (var discordHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 1 << 20 })
                 {
-                    using var discordHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 1 << 20 };
                     var roles = new LinkedRoles(loaded, discordHttp, (string?)settings.Cfg["discord_client_id"] ?? "", (string?)settings.Cfg["discord_client_secret"] ?? "", (string)settings.Cfg["web_host"]!, roleBot);
-                    var (posted, tagged) = new BugBountyHook(loaded, roles).Announce(issue, thread, paidKey, paidOutcome, tag).GetAwaiter().GetResult();
-                    Console.WriteLine($"thread {thread}: message {(posted ? "posted" : "not posted (see the log lines above)")}; Rewarded tag {(tag is null ? "not set in settings.json" : tagged ? "set" : "not set (see the log lines above)")}");
+                    var hook = new BugBountyHook(loaded, roles);
+                    var forum = loaded.BugBounty!.Forum;
+                    if (!apply) Console.WriteLine(hook.Preview(thread, forum, paidAccount, tag).GetAwaiter().GetResult());
+                    else
+                    {
+                        var (posted, tagged, why) = hook.Announce(issue, thread, paidKey, paidOutcome, tag, forum, paidAccount).GetAwaiter().GetResult();
+                        Console.WriteLine(why is not null && !posted && !tagged ? $"thread {thread}: nothing posted and no tag: {why}"
+                            : $"thread {thread}: message {(posted ? "posted" : "not posted (see the log lines above)")}; Rewarded tag {(tag is null ? "not set in settings.json" : tagged ? "set" : "not set (see the log lines above)")}");
+                    }
                 }
                 break;
             default:

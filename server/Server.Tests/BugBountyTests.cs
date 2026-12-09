@@ -594,10 +594,11 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task WithoutARewardedTagNoThreadIsWritten()
+    public async Task WithoutARewardedTagTheMessageIsPostedAndNoTagIsWritten()
     {
-        var (delivery, _) = Reported(405);
+        var (delivery, thread) = Reported(405);
         Assert.Equal("paid", Status(await Send(delivery)));
+        await Until(() => Posts(thread).Count == 1);
         await Task.Delay(300);
         Assert.DoesNotContain(discord.Asked, c => c.Method == "PATCH");
     }
@@ -609,7 +610,10 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         lock (discord.Asked) return [.. discord.Asked.Where(c => c.Method == "POST" && c.Path == $"/api/v10/channels/{thread}/messages")];
     }
 
-    int Patches => discord.Asked.Count(c => c.Method == "PATCH");
+    int Patches
+    {
+        get { lock (discord.Asked) return discord.Asked.Count(c => c.Method == "PATCH"); }
+    }
 
     [Fact]
     public async Task APaidDeliveryPostsOneMessageWithTheOwnerAndTheAmountsThenTagsAndARedeliveryPostsNothing()
@@ -678,7 +682,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         Assert.Equal("paid", Status(await Send(Delivery(413, thread))));
         Assert.Equal((1L, gm + 3750), (Count("bug_bounty"), Gm(alice)));
         await Until(() => Patches == 1);
-        Assert.Contains(Lines(), l => l == "bug bounty: issue #413: Discord answered 403 posting the message (the role bot needs Send Messages in Threads, and the post must not be locked)");
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #413: Discord answered 403 posting the message (the role bot needs Send Messages in Threads, and Manage Threads for a locked post)");
         Assert.Single(discord.Channels[thread]["applied_tags"]!.AsArray());
     }
 
@@ -712,19 +716,52 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var thread = ThreadOf(740);
         Open(thread, Reporter, archived: true, tags: [OldTag]);
         (string Key, BountyOutcome Outcome)? now = null;
-        Assert.True(state.PayBountyByHand(740, Reporter, "p2", thread, apply: false, (k, o) => now = (k, o)).Done);
-        Assert.Null(now);  // a dry run pays, posts and tags nothing
+        Assert.True(state.PayBountyByHand(740, Reporter, "p2", thread, apply: false, (k, o, _) => now = (k, o)).Done);
+        Assert.Equal(BountyResult.WouldPay, now!.Value.Outcome.Result);  // a dry run pays, posts and tags nothing
         Assert.Empty(Posts(thread));
-        Assert.True(state.PayBountyByHand(740, Reporter, "p2", thread, apply: true, (k, o) => now = (k, o)).Done);
+        Assert.True(state.PayBountyByHand(740, Reporter, "p2", thread, apply: true, (k, o, _) => now = (k, o)).Done);
         Assert.Equal("P2", now!.Value.Key);
 
-        Assert.Equal((true, true), await hook.Announce(740, thread, now.Value.Key, now.Value.Outcome, RewardedTag));  // the thread is read here: the command has not read it
+        Assert.Equal((true, true, (string?)null), await hook.Announce(740, thread, now.Value.Key, now.Value.Outcome, RewardedTag, Forum, alice));  // the thread is read here: the command has not read it
         Assert.Equal($"<@{Reporter}> This report was rewarded: 3,750 gm$, 1 x Test Loose (P2). Thank you!", (string)Assert.Single(Posts(thread)).Json!["content"]!);
         Assert.Equal([OldTag, RewardedTag], discord.Channels[thread]["applied_tags"]!.AsArray().Select(t => (string)t!));
         Assert.True((bool)discord.Channels[thread]["thread_metadata"]!["archived"]!);
 
-        Assert.Equal((false, false), await hook.Announce(741, "910000000000000777", now.Value.Key, now.Value.Outcome, RewardedTag));  // no such thread
+        Assert.Equal((false, false, (string?)"Discord answered 404 reading the thread"), await hook.Announce(741, "910000000000000777", now.Value.Key, now.Value.Outcome, RewardedTag, Forum, alice));  // no such thread
         Assert.Contains(Lines(), l => l == "bug bounty: issue #741: Discord answered 404 reading the thread, nothing was posted");
+    }
+
+    [Fact]
+    public async Task TheCommandPostsAndTagsOnlyInAPostOfTheForumOwnedByThePaidPlayerAndItsDryRunSaysWhere()
+    {
+        state.LoadBugBounty(JsonNode.Parse(Config($$""", "rewarded_tag": "{{RewardedTag}}" """)));
+        Link(Account("bob"), Stranger);
+        var mine = ThreadOf(750);
+        var elsewhere = ThreadOf(751);
+        var others = ThreadOf(752);
+        Open(mine, Reporter);
+        Open(elsewhere, Reporter, parent: OtherForum);
+        Open(others, Stranger);
+        (string Key, BountyOutcome Outcome)? now = null;
+        Assert.True(state.PayBountyByHand(750, Reporter, "P2", mine, apply: true, (k, o, _) => now = (k, o)).Done);
+        var (key, outcome) = now!.Value;
+
+        Assert.Equal($"would post the reward message in thread {mine} (a post of the forum, owned by the account paid) and set the Rewarded tag", await hook.Preview(mine, Forum, alice, RewardedTag));
+        Assert.Equal($"would post nothing in thread {elsewhere}: its thread is not in the forum of the settings", await hook.Preview(elsewhere, Forum, alice, RewardedTag));
+        Assert.Equal($"would post nothing in thread {others}: its thread's owner is not the account that was paid", await hook.Preview(others, Forum, alice, RewardedTag));
+        Assert.StartsWith("cannot check thread 910000000000000777 (Discord answered 404 reading the thread)", await hook.Preview("910000000000000777", Forum, alice, RewardedTag));
+        Assert.DoesNotContain(discord.Asked, c => c.Method is "POST" or "PATCH");  // a dry run only reads
+
+        Assert.Equal((false, false, (string?)"its thread is not in the forum of the settings"), await hook.Announce(751, elsewhere, key, outcome, RewardedTag, Forum, alice));
+        Assert.Equal((false, false, (string?)"its thread's owner is not the account that was paid"), await hook.Announce(752, others, key, outcome, RewardedTag, Forum, alice));
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #751: its thread is not in the forum of the settings, nothing was posted");
+        Assert.Contains(Lines(), l => l == "bug bounty: issue #752: its thread's owner is not the account that was paid, nothing was posted");
+        Assert.Empty(discord.Asked.Where(c => c.Method is "POST" or "PATCH"));
+        Assert.Empty(discord.Channels[elsewhere]["applied_tags"]!.AsArray());
+        Assert.Empty(discord.Channels[others]["applied_tags"]!.AsArray());
+
+        Assert.Equal((true, true, (string?)null), await hook.Announce(750, mine, key, outcome, RewardedTag, Forum, alice));
+        Assert.Single(Posts(mine));
     }
 
     // ---- the commands
