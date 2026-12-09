@@ -244,13 +244,13 @@ public sealed class DonateTests : UiContext
     [InlineData(12 * 3600, true, true)]
     [InlineData(11 * 3600 + 59 * 60, true, false)]  // below: greyed out, no link
     [InlineData(12 * 3600, false, false)]           // signed out: no entry whatever the service says
-    public void TheMenuEntryIsRightOfHelpAtTheThresholdForASignedInPlayer(long seconds, bool signedIn, bool link)
+    public void TheMenuEntryIsRightOfRewardsAtTheThresholdForASignedInPlayer(long seconds, bool signedIn, bool link)
     {
         var items = Items(new(12, seconds, [new("btc", Btc)]), signedIn);
 
         Assert.Equal(link, items.Contains("/donate"));
-        if (link) Assert.Equal(["/help", "/donate"], items.Skip(items.IndexOf("/help")));
-        else Assert.Equal("/help", items[^1]);
+        if (link) Assert.Equal(["/rewards", "/donate"], items.Skip(items.IndexOf("/rewards")));
+        else Assert.Equal(signedIn ? "/rewards" : "/help", items[^1]);
     }
 
     [Theory]
@@ -285,7 +285,7 @@ public sealed class DonateTests : UiContext
         var tip = entry.QuerySelector("[role=tooltip]")!;
         Assert.Equal(text, tip.TextContent);
         Assert.Equal(tip.Id, label.GetAttribute("aria-describedby"));
-        Assert.Equal("/help", entry.PreviousElementSibling!.QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal("/rewards", entry.PreviousElementSibling!.QuerySelector("a")!.GetAttribute("href"));
     }
 
     // the plural form of the hours left in the languages that need more than "one" and "other" (CLDR, whole numbers)

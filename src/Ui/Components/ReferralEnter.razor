@@ -1,9 +1,10 @@
 @inject IReferralService Service
 
-@* enters a friend's referral code (once, within the window the server gives): the result of the last entry, the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over *@
+@* enters a friend's referral code (once, within the window the server gives): the result of the last entry, the form behind a "Got a friend's code?" toggle while a code can be entered (open on the referral page and for an invitation link), else (not Compact) what was entered or that the time is over; the page (not Compact) shows the reward's items with their pictures *@
 @if (done is not null)
 {
     <p class="ok" role="status">@L["Referral.Entered", done.Recruiter] @(done.Reward is { Any: true } ? L["Referral.EnteredReward", L.Reward(done.Reward)] : Tba)</p>
+    @if (!Compact && done.Reward?.Items is { Length: > 0 } got) { <ReferralItems Items="got" /> }
 }
 else if (Data.CanEnter)
 {
@@ -18,6 +19,7 @@ else if (Data.CanEnter)
             </div>
             @if (error is not null) { <p class="error" role="alert">@L[error]</p> }
             <p class="note">@(Data.RecruitReward is { Any: true } ? L["Referral.EnterReward", L.Reward(Data.RecruitReward)] : Tba)</p>
+            @if (!Compact && Data.RecruitReward?.Items is { Length: > 0 } items) { <ReferralItems Items="items" /> }
         </form>
     </details>
 }

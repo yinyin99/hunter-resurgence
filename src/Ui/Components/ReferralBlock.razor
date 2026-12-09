@@ -1,7 +1,8 @@
 @inject IReferralService Service
 @inject ISessionService Sessions
+@inject HostMode Mode
 
-@* the news page's right column (website and launcher): the player's code in a chip, one button for the invitation link, a bar to the next reward level, the way to the referral page and the form for a friend's code folded away; nothing signed out *@
+@* the news page's right column (website and launcher): the player's code in a chip, one button for the invitation link, a bar to the next reward level, what that level gives (gm$, em$ and up to four item pictures, one link to the Rewards page), the way to that page and the form for a friend's code folded away; nothing signed out *@
 @if (data is not null)
 {
     <section class="card panel" aria-labelledby="referral-block-title">
@@ -16,13 +17,32 @@
             {
                 <ReferralBar Percent="ReferralBar.Of(data.CountedCount, next.Recruits)" Label="@Summary(data)" />
             }
-            <p><a href="/referral">@L["Referral.Progress"]</a></p>
+            @if (data.Tiers.FirstOrDefault(t => !t.Reached)?.Reward is { Any: true } reward)
+            {
+                <a class="next" href="/rewards">
+                    <span class="head">
+                        <span class="label">@L["Referral.NextReward"]</span>
+                        @if (Fmt.Cash(reward) is { Length: > 0 } cash) { <span class="cash">@cash</span> }
+                    </span>
+                    @if (reward.Items is { Length: > 0 } items)
+                    {
+                        <span class="pics">
+                            @foreach (var i in items.Take(Pictures)) { <span title="@i.Name"><AssetSlot Name="@Mode.ItemSlot(i.Id)" Alt="@i.Name" Width="52" Height="38" Class="pic" /></span> }
+                            @if (items.Length > Pictures) { <span class="more" title="@string.Join(", ", items.Skip(Pictures).Select(i => i.Name))">+@(items.Length - Pictures)</span> }
+                        </span>
+                    }
+                </a>
+            }
+            <p><a href="/rewards">@L["Referral.Progress"]</a></p>
         </div>
         <ReferralEnter Data="data" Compact Entered="Reload" />
     </section>
 }
 
 @code {
+    /// <summary>Items of the next reward shown as pictures; the rest is "+N".</summary>
+    const int Pictures = 4;
+
     Referral? data;
 
     string Summary(Referral r) => r.Tiers.FirstOrDefault(t => !t.Reached) switch

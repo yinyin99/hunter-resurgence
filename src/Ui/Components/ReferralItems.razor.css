@@ -1,0 +1,8 @@
+/* small: a picture and the name beside it, as many items a row as fit; large: a grid of pictures with the name under each; nothing is clipped, the names wrap */
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 6px 12px; margin: 0; padding: 0; list-style: none; }
+.items a { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-2); line-height: 18px; overflow-wrap: anywhere; }
+.items a:hover { color: #fff; }
+.items ::deep .pic { flex: none; border-radius: var(--r-2); }
+.items.large { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px 8px; margin: 0; }
+.items.large a { flex-direction: column; align-items: flex-start; gap: 4px; color: #fff; }
+.items.large .name { font-size: 13px; }

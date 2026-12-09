@@ -12,7 +12,7 @@ using Resurgence.Ui.Shell;
 
 namespace Resurgence.Tests.WebTests;
 
-/// <summary>The referral block of the news page, the form that enters a code, the progress page and the invitation link /join/&lt;code&gt; (#929).</summary>
+/// <summary>The referral block of the news page, the form that enters a code, the referral section of the Rewards page and the invitation link /join/&lt;code&gt; (#929, #1562).</summary>
 public sealed class ReferralTests : UiContext
 {
     /// <summary>The mock's page, with <paramref name="enter"/> as the answer to every code.</summary>
@@ -28,6 +28,8 @@ public sealed class ReferralTests : UiContext
             return Task.FromResult(enter ?? Result<ReferralEntered>.Fail("Referral.Error.failed"));
         }
     }
+
+    const string WelcomeText = "250 em$, 1× Heated Tent A, 1× Rifle A, 2× Rifle Ammo A, 1× Rifle Scope A, 1× Handgun Scope A, 1× Dog A, 1× Lure A, 1× Jacket A, 1× Upgrade A";
 
     string T(string key, params object[] args) => Services.GetRequiredService<IStringLocalizer<Strings>>()[key, args].Value;
 
@@ -60,7 +62,7 @@ public sealed class ReferralTests : UiContext
         cut.FindAll(".copy button")[0].Click();
         Assert.Equal(["https://example.com/join/K7M2QX9P", "K7M2QX9P"], shell.Invocations["copy"].Select(i => (string?)i.Arguments.Single()));
         Assert.Equal(T("Referral.Copied"), cut.FindAll(".copy button")[0].GetAttribute("aria-label"));
-        Assert.Equal("/referral", cut.Find("section a").GetAttribute("href"));
+        Assert.Equal("/rewards", cut.Find("section a").GetAttribute("href"));
     }
 
     [Fact]
@@ -187,7 +189,7 @@ public sealed class ReferralTests : UiContext
         cut.Find("#referral-enter").Input("ABCD2345");
         cut.Find("form").Submit();
 
-        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", "250 em$, 1× 20 GA Semi-Automatic Shotgun"), cut.Find("p.ok").TextContent);
+        Assert.Equal(T("Referral.Entered", "Moss_Walker") + " " + T("Referral.EnteredReward", WelcomeText), cut.Find("p.ok").TextContent);
     }
 
     [Fact]
@@ -232,7 +234,7 @@ public sealed class ReferralTests : UiContext
         Assert.Equal(["width:100%"], cut.FindAll(".recruits li").Last().QuerySelectorAll(".bar i").Select(i => i.GetAttribute("style")));
         // the qualified are marked, the others are not
         Assert.Equal([T("Referral.Qualified"), T("Referral.Qualified")], cut.FindAll(".recruits .tag.done").Select(t => t.TextContent));
-        Assert.Equal(T("Referral.Qualification", "2", 10), cut.Find("h3 + p.note").TextContent);
+        Assert.Equal(T("Referral.Qualification", "2", 10), cut.Find("h4 + p.note").TextContent);
     }
 
     [Fact]
@@ -246,7 +248,7 @@ public sealed class ReferralTests : UiContext
         Assert.Equal(2, lists.Count);
         Assert.All(lists[0].QuerySelectorAll("li"), li => Assert.DoesNotContain("qualified", li.ClassList));
         Assert.All(lists[1].QuerySelectorAll("li"), li => Assert.Contains("qualified", li.ClassList));
-        Assert.Equal(T("Referral.Qualified") + " 2", cut.Find("h4").TextContent.Trim());
+        Assert.Equal(T("Referral.Qualified") + " 2", cut.Find("h5").TextContent.Trim());
     }
 
     [Fact]
@@ -304,16 +306,87 @@ public sealed class ReferralTests : UiContext
     }
 
     [Fact]
-    public void WithRewardsSetEveryStepSaysWhatItGives()
+    public void WithRewardsSetEveryStepSaysWhatItGivesAndShowsEachItemWithItsPicture()
     {
         Use("referral:rewards");
         Shell();
         var cut = Render<ReferralProgress>();
 
-        var ladder = cut.Find(".ladder");
-        Assert.Equal(["2,500 gm$", "100 em$", "1× 20 GA Semi-Automatic Shotgun", "10,000 gm$, 250 em$, 1× 3-9x40mm Rifle Scope", "25,000 gm$, 500 em$, 1× .300 Bolt-Action Rifle, 4× .300 Nosler AccuBond Ammunition"], ladder.QuerySelectorAll(".reward").Select(r => r.TextContent.Trim()));
-        Assert.Empty(ladder.QuerySelectorAll(".tba"));
-        Assert.Equal(T("Referral.EnterReward", "250 em$, 1× 20 GA Semi-Automatic Shotgun"), cut.Find("form p.note:last-child").TextContent);
+        var steps = cut.Find(".ladder").Children;
+        // the gm$ and em$ as text, then the items: one, six, three, two and two
+        Assert.Equal(["2,500 gm$", "100 em$", "", "10,000 gm$, 250 em$", "25,000 gm$, 500 em$"], steps.Select(li => li.QuerySelector(".reward")?.TextContent.Trim() ?? ""));
+        Assert.Equal([1, 6, 3, 2, 2], steps.Select(li => li.QuerySelectorAll("ul.items li").Length));
+        Assert.Empty(cut.Find(".ladder").QuerySelectorAll(".tba"));
+        Assert.Equal("1× Lure A", steps[0].QuerySelector("ul.items a .name")!.TextContent);
+        Assert.Equal(T("Referral.EnterReward", WelcomeText), cut.Find("form p.note:last-of-type").TextContent);
+    }
+
+    [Fact]
+    public void EachItemOfARewardIsLinkedToItsStorePageAndHasItsNameAsTheTextAlternative()
+    {
+        // with the operator's picture, an image whose alt is the item's name; without, the labelled box with the name as its label (never a broken image)
+        Services.AddSingleton(new AssetImages(new Dictionary<string, string> { ["item-1226.png"] = "1" }));
+        Use("referral:rewards");
+        Shell();
+        var next = Render<ReferralProgress>().Find(".ladder li.next");
+
+        var rifle = next.QuerySelector("a[href='/store/item/1226']")!;
+        Assert.Equal("Rifle A", rifle.QuerySelector("img")!.GetAttribute("alt"));
+        var ammo = next.QuerySelector("a[href='/store/item/1225']")!;
+        Assert.Empty(ammo.QuerySelectorAll("img"));
+        Assert.Equal("Rifle Ammo A", ammo.QuerySelector("[role=img]")!.GetAttribute("aria-label"));
+        Assert.Equal("4× Rifle Ammo A", ammo.QuerySelector(".name")!.TextContent);
+    }
+
+    [Fact]
+    public void OnlyTheNextLevelHasLargePicturesAndAReachedOneKeepsItsPictures()
+    {
+        Use("referral:rewards");
+        Shell();
+        var ladder = Render<ReferralProgress>().Find(".ladder");
+
+        Assert.Equal([false, true, false, false, false], ladder.Children.Select(li => li.QuerySelector("ul.items")!.ClassList.Contains("large")));
+        Assert.Contains("width:112px", ladder.QuerySelector("li.next .pic")!.GetAttribute("style"));
+        Assert.Contains("width:56px", ladder.QuerySelector("li:not(.next) .pic")!.GetAttribute("style"));
+        var reached = ladder.QuerySelector("li.reached")!;
+        Assert.Single(reached.QuerySelectorAll("ul.items li"));
+        Assert.NotNull(reached.QuerySelector("[role=img][aria-label]"));
+    }
+
+    [Fact]
+    public void TheNineItemsOfTheWelcomeRewardAreAllShownOnThePageButNotInTheBlock()
+    {
+        Use("referral:rewards");
+        Shell();
+
+        var page = Render<ReferralProgress>();
+        Assert.Equal(9, page.FindAll("form ul.items li").Count);
+        Assert.Empty(Render<ReferralBlock>().FindAll("form ul.items"));
+    }
+
+    [Fact]
+    public void AnAcceptedCodeOnThePageShowsTheRewardsPictures()
+    {
+        Use("referral:rewards");
+        Shell();
+        var cut = Render<ReferralProgress>();
+
+        cut.Find("#referral-enter").Input("ABCD2345");
+        cut.Find("form").Submit();
+
+        Assert.Equal(9, cut.Find("p.ok + ul.items").QuerySelectorAll("li a[href^='/store/item/']").Length);
+    }
+
+    [Fact]
+    public void EveryItemOfTheMocksRewardsIsAnItemOfTheMockStore()
+    {
+        var store = Services.GetRequiredService<IStoreService>();
+        var page = new MockReferralService("referral:rewards").GetAsync().Result!;
+        var rewards = page.Tiers.Concat(page.Discord.Milestones).Select(t => t.Reward).Append(page.RecruitReward);
+        var items = rewards.SelectMany(r => r!.Items ?? []).DistinctBy(i => i.Id).ToList();
+
+        Assert.NotEmpty(items);
+        Assert.All(items, i => Assert.Equal(i.Name, store.ItemAsync(i.Id).Result!.Name));
     }
 
     [Fact]
@@ -358,8 +431,108 @@ public sealed class ReferralTests : UiContext
     [Fact]
     public void TheSettingsMenuLeadsToThePage()
     {
-        Assert.Contains(Render<SettingsMenu>().FindAll("a"), a => a.GetAttribute("href") == "/referral");
-        Assert.Equal(["/referral", "/join/{Code}"], typeof(ReferralProgress).GetCustomAttributes(typeof(RouteAttribute), false).Cast<RouteAttribute>().Select(r => r.Template).OrderDescending());
+        Assert.Contains(Render<SettingsMenu>().FindAll("a"), a => a.GetAttribute("href") == "/rewards");
+        Assert.DoesNotContain(Render<SettingsMenu>().FindAll("a"), a => a.GetAttribute("href") == "/referral");
+    }
+
+    // ---- the Rewards page
+
+    [Fact]
+    public void TheRewardsPageIsTheOldReferralPageAndTheInvitationLinkToo()
+    {
+        Assert.Equal(["/rewards", "/referral", "/join/{Code}"], typeof(Rewards).GetCustomAttributes(typeof(RouteAttribute), false).Cast<RouteAttribute>().Select(r => r.Template));
+        Assert.Empty(typeof(ReferralProgress).GetCustomAttributes(typeof(RouteAttribute), false));
+    }
+
+    [Fact]
+    public void TheRewardsPageHasItsTitleAndTheReferralSectionUnderIt()
+    {
+        Use();
+        Shell();
+        var cut = Render<Rewards>();
+
+        Assert.Equal(T("Rewards.Title"), cut.Find("h2.page-title").TextContent);
+        Assert.Equal(T("Referral.Title"), cut.Find("section[aria-labelledby=referral-title] > h3").TextContent);
+        Assert.Equal(["K7M2QX9P"], cut.FindAll(".share input").Select(i => i.GetAttribute("value")));
+    }
+
+    [Fact]
+    public void TheInvitationLinkFillsTheCodeInOnTheRewardsPage()
+    {
+        Use();
+        Shell();
+
+        Assert.Equal("ABCD2345", Render<Rewards>(p => p.Add(x => x.Code, "ABCD2345")).Find("#referral-enter").GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task SignedOutTheRewardsPageAsksToSignIn()
+    {
+        Use();
+        await Services.GetRequiredService<ISessionService>().SignOutAsync();
+        var cut = Render<Rewards>();
+
+        Assert.NotNull(cut.Find("a.btn-primary"));
+        Assert.Empty(cut.FindAll("#referral-code"));
+    }
+
+    // ---- the next reward in the news block
+
+    [Fact]
+    public void TheBlockShowsWhatTheNextLevelGivesAsALinkToTheRewardsPage()
+    {
+        Use("referral:rewards:first");
+        Shell();
+        var next = Render<ReferralBlock>().Find("a.next");
+
+        Assert.Equal("/rewards", next.GetAttribute("href"));
+        Assert.Equal([T("Referral.NextReward"), "2,500 gm$"], next.QuerySelectorAll(".head > span").Select(x => x.TextContent));
+        var pic = Assert.Single(next.QuerySelectorAll(".pic"));
+        Assert.Equal("Lure A", pic.GetAttribute("aria-label"));
+        Assert.Equal("Lure A", pic.ParentElement!.GetAttribute("title"));
+        Assert.Empty(next.QuerySelectorAll(".more"));
+    }
+
+    [Fact]
+    public void AtMostFourPicturesShowAndTheRestIsAPlusN()
+    {
+        Use("referral:rewards");
+        Shell();
+        var next = Render<ReferralBlock>().Find("a.next");
+
+        // the level of 3 recruits: 100 em$ and six items
+        Assert.Equal("100 em$", next.QuerySelector(".cash")!.TextContent);
+        Assert.Equal(["Rifle A", "Rifle Ammo A", "Rifle Scope A", "Jacket A"], next.QuerySelectorAll(".pic").Select(p => p.GetAttribute("aria-label")));
+        var more = Assert.Single(next.QuerySelectorAll(".more"));
+        Assert.Equal(("+2", "Binoculars A, Blind A"), (more.TextContent, more.GetAttribute("title")));
+    }
+
+    [Fact]
+    public void WithAPictureTheStripShowsAnImageWhoseAlternativeIsTheItemsName()
+    {
+        Services.AddSingleton(new AssetImages(new Dictionary<string, string> { ["item-1221.png"] = "1" }));
+        Use("referral:rewards:first");
+        Shell();
+
+        Assert.Equal("Lure A", Render<ReferralBlock>().Find("a.next img").GetAttribute("alt"));
+    }
+
+    [Fact]
+    public void NoStripWithoutARewardSet()
+    {
+        Use("referral:none");
+        Shell();
+        Assert.Empty(Render<ReferralBlock>().FindAll("a.next"));
+    }
+
+    [Fact]
+    public void NoStripWhenEveryLevelIsReached()
+    {
+        var done = new MockReferralService("referral:rewards").GetAsync().Result!;
+        done = done with { Tiers = [.. done.Tiers.Select(t => t with { Reached = true })] };
+        Services.AddSingleton<IReferralService>(new Fixed(done));
+        Shell();
+        Assert.Empty(Render<ReferralBlock>().FindAll("a.next"));
     }
 
     // ---- the invitation link

@@ -101,7 +101,7 @@ public sealed class LiveSiteTests : UiContext
         Live(live);
         var cut = Render<SettingsMenu>();
         Assert.Equal(5, cut.FindAll("li").Count);
-        Assert.Equal(["/settings", "/referral", "/settings/game-management", "/restore"], cut.FindAll("a[href^='/']").Select(a => a.GetAttribute("href")));
+        Assert.Equal(["/settings", "/rewards", "/settings/game-management", "/restore"], cut.FindAll("a[href^='/']").Select(a => a.GetAttribute("href")));
         Assert.Empty(cut.FindAll("#seasonal-events"));  // the website cannot start a hunt: the setting is in the launcher
         Assert.Empty(cut.FindAll("li[aria-disabled=true]"));  // every entry works
 

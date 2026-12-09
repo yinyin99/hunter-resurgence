@@ -2226,4 +2226,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>Serverul comunității nu este încă pregătit pentru acest launcher, așa că jocul nu poate porni. Încearcă din nou mai târziu.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Această copie a jocului nu este acceptată: fișierul ei executabil nu este cel pe care îl cunoaște launcherul. Verifică fișierele jocului în Steam, apoi pornește din nou.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Jocul nu s-a putut conecta la serverul comunității, deși serverul răspunde launcherului.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>RECOMPENSE</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Recompense</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Următoarea recompensă</value></data>
 </root>

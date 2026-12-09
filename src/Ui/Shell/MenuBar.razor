@@ -46,6 +46,7 @@ else
                 <li><a href="/download" class="@Active("download")">@L["Menu.Downloads"]</a></li>
             }
             <li><a href="/help" class="@Active("help")">@L["Menu.Help"]</a></li>
+            @if (SignedIn) { <li><a href="/rewards" class="@Active("rewards")">@L["Menu.Rewards"]</a></li> }
             @if (donation is { Offered: true } offer)
             {
                 if (offer.Open) { <li><a href="/donate" class="@Active("donate")">@L["Menu.Donate"]</a></li> }
@@ -67,12 +68,12 @@ else
     [Parameter] public QuickNav? Quick { get; set; }
     /// <summary>Rendered inside the status bar after scrolling.</summary>
     [Parameter] public bool InBar { get; set; }
-    /// <summary>A signed-out visitor sees the news, the downloads and the help, and HUNT NOW as a link only: the store, competitions, missions and leaderboards are for signed-in players (<see cref="LauncherGuard.NeedsSession"/>).</summary>
+    /// <summary>A signed-out visitor sees the news, the downloads and the help, and HUNT NOW as a link only: the store, competitions, missions, leaderboards and rewards are for signed-in players (<see cref="LauncherGuard.NeedsSession"/>).</summary>
     [Parameter] public bool SignedIn { get; set; }
 
     Donation? donation;
 
-    // right of Help, for a signed-in player while the page is on: a link once the player has played the server's threshold, else greyed out; asked again on each page (the service keeps the answer a minute)
+    // right of Help: Rewards for a signed-in player; then Donate, for a signed-in player while the page is on: a link once the player has played the server's threshold, else greyed out; asked again on each page (the service keeps the answer a minute)
     protected override async Task OnParametersSetAsync() => await ReadDonate();
 
     protected override void OnInitialized()

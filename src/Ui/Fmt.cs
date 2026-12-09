@@ -215,12 +215,11 @@ public static class Fmt
     public static string Reward(this IStringLocalizer l, ReferralReward? r)
     {
         if (r is not { Any: true }) return l["Referral.Tba"];
-        List<string> parts = [];
-        if (r.Gm > 0) parts.Add(Num(r.Gm, "#,##0") + " gm$");
-        if (r.Em > 0) parts.Add(Num(r.Em, "#,##0") + " em$");
-        parts.AddRange((r.Items ?? []).Select(i => $"{i.Count}× {i.Name}"));
-        return string.Join(", ", parts);
+        return string.Join(", ", new[] { Cash(r) }.Where(c => c.Length > 0).Concat((r.Items ?? []).Select(i => $"{i.Count}× {i.Name}")));
     }
+
+    /// <summary>The gm$ and em$ of a referral reward ("2,500 gm$, 250 em$"); empty when it gives neither.</summary>
+    public static string Cash(ReferralReward r) => string.Join(", ", new[] { r.Gm > 0 ? Num(r.Gm, "#,##0") + " gm$" : null, r.Em > 0 ? Num(r.Em, "#,##0") + " em$" : null }.OfType<string>());
 
     /// <summary>The CLDR plural category of a whole number in a language (the interface languages only): One, Two, Few, Many or Other, the suffix of a plural string of the catalogue.</summary>
     public static string Plural(string language, long n) => language switch

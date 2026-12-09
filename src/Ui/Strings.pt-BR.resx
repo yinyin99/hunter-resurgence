@@ -2226,4 +2226,7 @@
   <data name="Launch.NoDirect" xml:space="preserve"><value>O servidor da comunidade ainda não está pronto para este launcher, então o jogo não pode iniciar. Tente novamente mais tarde.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Esta cópia do jogo não é compatível: o arquivo executável dela não é o que o launcher conhece. Verifique os arquivos do jogo no Steam e inicie de novo.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>O jogo não conseguiu se conectar ao servidor da comunidade, embora o servidor responda ao launcher.</value></data>
+  <data name="Menu.Rewards" xml:space="preserve"><value>RECOMPENSAS</value></data>
+  <data name="Rewards.Title" xml:space="preserve"><value>Recompensas</value></data>
+  <data name="Referral.NextReward" xml:space="preserve"><value>Próxima recompensa</value></data>
 </root>

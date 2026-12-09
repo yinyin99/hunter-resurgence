@@ -1,0 +1,29 @@
+@* reward levels as a ladder: one step per level (reached ticked, the next one marked), the reward under it (the gm$ and em$ as text, each item with its picture, the next level's pictures larger); (reward to be announced) while none is set *@
+<div class="ladder-box">
+    <p class="note">@Head</p>
+    <ol class="ladder">
+        @{ var next = Array.FindIndex(Tiers, t => !t.Reached); }
+        @for (var n = 0; n < Tiers.Length; n++)
+        {
+            var t = Tiers[n];
+            <li class="@(t.Reached ? "reached" : n == next ? "next" : null)">
+                <span class="step"><b>@t.Recruits</b>
+                    @if (t.Reached) { <span class="ok" role="img" aria-label="@L["Referral.Reached"]">✓</span> }
+                    else if (n == next) { <span class="tag">@L["Referral.Next"]</span> }
+                </span>
+                @if (t.Reward is { Any: true } r)
+                {
+                    @if (Fmt.Cash(r) is { Length: > 0 } cash) { <span class="reward">@cash</span> }
+                    @if (r.Items is { Length: > 0 }) { <ReferralItems Items="r.Items" Large="n == next" /> }
+                }
+                else { <span class="reward tba">(@L["Referral.Tba"])</span> }
+            </li>
+        }
+    </ol>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReferralTier[] Tiers { get; set; } = [];
+    /// <summary>What the levels count, above the ladder.</summary>
+    [Parameter, EditorRequired] public string Head { get; set; } = "";
+}
