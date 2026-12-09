@@ -93,24 +93,27 @@ static class Cleanup
     }
 
     /// <summary>Deletes what <see cref="Folders"/> (<paramref name="recursive"/>) or <see cref="Logs"/> found, a path that is already gone counts as done. A folder of the logs is only ever deleted when empty. The messages of what could not be deleted.
-    /// A refusal (access denied) is tried again every 50 ms for up to <see cref="RefusedFor"/>: the exe of a program <see cref="Stop"/> has just ended stays mapped (its image section) for some tens of ms after its process is signalled, and Windows gives no event for that release.</summary>
-    public static string[] Delete(IEnumerable<string> paths, bool recursive)
+    /// For <paramref name="refusedFor"/> from the call's start, a refusal (access denied) is tried again every 50 ms, one deadline for all the paths: the exe of a program <see cref="Stop"/> has just ended stays mapped (its image section)
+    /// for some tens of ms after its process is signalled, and Windows gives no event for that release. After the deadline each path gets one try; a sharing violation is never tried again.</summary>
+    public static string[] Delete(IEnumerable<string> paths, bool recursive, TimeSpan refusedFor = default)
     {
         var failed = new List<string>();
+        var waited = Stopwatch.StartNew();
         foreach (var path in paths)
-            for (var waited = Stopwatch.StartNew(); ; Thread.Sleep(50))
+            for (; ; Thread.Sleep(50))
                 try
                 {
                     if (Directory.Exists(path)) Directory.Delete(path, recursive);
                     else File.Delete(path);
                     break;
                 }
-                catch (UnauthorizedAccessException) when (waited.Elapsed < RefusedFor) { }
+                catch (UnauthorizedAccessException) when (waited.Elapsed < refusedFor) { }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { failed.Add(e.Message); break; }
         return [.. failed];
     }
 
-    static readonly TimeSpan RefusedFor = TimeSpan.FromSeconds(2);
+    /// <summary>How long the clean tries again the old folders a refused delete left (<see cref="Delete"/>): an exe there may still be mapped by its program that <see cref="Stop"/> has just ended. The logs are never a program's exe.</summary>
+    internal static readonly TimeSpan RefusedFor = TimeSpan.FromSeconds(2);
 
     /// <summary>Velopack's uninstall step: what the old connection setup left (<see cref="LegacyCleanup.Remove"/>: the hosts block, the authority, the certificate's key and its folder), the link scheme and,
     /// when <paramref name="deleteData"/> says yes, <paramref name="dataDir"/> (<c>%APPDATA%\hunter-resurgence</c>; the question has a default of No and the hook is stopped after 30 seconds, so no answer keeps the data).
@@ -151,7 +154,7 @@ sealed class LauncherCleanup(Func<GameInstall?> game, string? self, bool firstRu
         try
         {
             Cleanup.Stop([.. found.Programs]);
-            var failed = Cleanup.Delete(found.Folders, true).Concat(Cleanup.Delete(found.Logs, false)).ToArray();
+            var failed = Cleanup.Delete(found.Folders, true, Cleanup.RefusedFor).Concat(Cleanup.Delete(found.Logs, false)).ToArray();
             return failed.Length == 0 ? Result.Success : Result.Fail(string.Join("\n", failed));
         }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException)

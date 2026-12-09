@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using Microsoft.Win32;
 using Resurgence.Launcher;
@@ -75,6 +76,28 @@ public sealed class CleanupTests : IDisposable
         Assert.Equal(["game", "keep.txt"], Directory.GetFileSystemEntries(root).Select(Path.GetFileName).Order());
         Assert.True(File.Exists(Path.Combine(root, "game", "own.netlog")));
         Assert.True(File.Exists(Path.Combine(root, "game", "cef.log")));
+    }
+
+    // a refusal (access denied; here a read-only file) is tried again until one deadline for all the paths, then fails; a sharing violation fails at once
+    [Fact]
+    public void ARefusedDeleteIsTriedAgainUntilOneDeadlineForAllPathsAndASharingViolationFailsAtOnce()
+    {
+        var held = Path.Combine(tmp.Path, "held.netlog").Also(Files.Touch);
+        string[] refused = [.. new[] { "a.netlog", "b.netlog" }.Select(n => Path.Combine(tmp.Path, n).Also(Files.Touch))];
+        foreach (var f in refused) File.SetAttributes(f, FileAttributes.ReadOnly);
+        try
+        {
+            using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                var fast = Stopwatch.StartNew();
+                Assert.Single(Cleanup.Delete([held], false, TimeSpan.FromSeconds(2)));
+                Assert.True(fast.Elapsed < TimeSpan.FromSeconds(1), $"a sharing violation is not tried again ({fast.Elapsed})");
+            }
+            var waited = Stopwatch.StartNew();
+            Assert.Equal(2, Cleanup.Delete(refused, false, TimeSpan.FromSeconds(1)).Length);
+            Assert.InRange(waited.Elapsed, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1.9)); // one deadline: 2 s or more if each path had its own
+        }
+        finally { foreach (var f in refused) File.SetAttributes(f, FileAttributes.Normal); }
     }
 
     [Fact]
