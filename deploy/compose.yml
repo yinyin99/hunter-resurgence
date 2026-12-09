@@ -38,7 +38,7 @@ services:
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"] # the image has no curl
       interval: 30s
-      start_period: 300s # it loads the data files and re-checks the missions first: 80 to 100 s on the live data, more after a schema change; rollout.sh waits as long
+      start_period: 300s # it loads the data files and re-checks the missions first: about 10 s on the live data, more after a schema change; rollout.sh waits as long
       start_interval: 5s # the checks during start_period: a fast start is healthy within 5 s
   server-backup: # a consistent copy of every database once a day, seven kept (docs/deploy.md, "Backups")
     logging: *logging

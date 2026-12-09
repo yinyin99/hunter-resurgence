@@ -2,7 +2,7 @@
 # The server's address is server:8080, on the internal network only; it believes X-Game-Host only from this Caddy's fixed address (docs/deploy.md).
 
 # every proxied request: the client of Cloudflare (trustworthy because the firewall lets only Cloudflare reach 80 and 443), and a wait while a deploy
-# recreates the container (about 12 s, up to 50 s): Caddy dials again until the new one answers, instead of a 502. 50 s stays under the game's 60 s receive timeout; longer would end the request in the game. Also a GET that failed after connecting (the old server stopping under it) is retried within it. Only a failed dial is retried for a
+# recreates the container (the server takes about 10 s, the website a few seconds, up to 50 s): Caddy dials again until the new one answers, instead of a 502. 50 s stays under the game's 60 s receive timeout; longer would end the request in the game. Also a GET that failed after connecting (the old server stopping under it) is retried within it. Only a failed dial is retried for a
 # POST, so a heartbeat or a purchase that reached the old container is never sent twice
 (upstream) {
 	header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
