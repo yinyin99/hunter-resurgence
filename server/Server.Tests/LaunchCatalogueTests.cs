@@ -31,7 +31,7 @@ public class LaunchCatalogueTests : StateTestBase
              "image": "x", "variationname": null, "units": null, "fit": {}, "inventory": {"slots": [0, 1, 8], "capacity": 0, "weight": 1},
              "price": 10, "silver_price": 100, "notbuyable": 0, "ownMultiple": true, "subcat": {"id": 0}, "hidden": 0}
             """));
-        foreach (var gear in new[] { Gear(901, "TENT02", "Test Tent"), Gear(902, "TREE_STAND01", "Test Stand"), Gear(903, "ELECTRONIC_CALLER", ""), Gear(904, "GROUND_BLIND01", "Test Blind"),
+        foreach (var gear in new[] { Gear(901, "TENT02", "Test Tent"), Gear(902, "TREE_STAND01", "Test Stand"), Gear(903, "ELECTRONIC_CALLER", ""), Gear(904, "GROUND_BLIND01", "Test Blind"), Gear(912, "WATERFOWL_BLIND01", "Test Waterfowl Blind"),
                                      Gear(905, "CLIMBING_GEAR_01", "Test Climbing Gear"), Gear(908, "TRIPOD_STAND01", "Test Tripod"), Gear(909, "DEPLOYABLE_HUNTING_TOWER_01", "Test Tower"),
                                      Gear(910, "BEAR_BAIT_BARREL", "Test Barrel", "BEAR_BAIT"), Gear(911, "BROADCAST_FEEDER_01", "Test Feeder", "HOG_BAIT_01") })
             app["items"]!.AsArray().Add(gear);
@@ -552,6 +552,7 @@ public class LaunchCatalogueTests : StateTestBase
         Place(502, 902, 1, -500_000, 1_500_000);     // a stand at its left edge, at the bottom
         Place(503, 903, 1, 1_500_000, -500_000);     // a caller the catalogue has no name for, at the right edge, at the top
         Place(504, 904, 2, -6_420_000, 3_310_000);   // a blind where the second reserve's lodge is
+        Place(512, 912, 1, 500_000, 1_000_000);      // a waterfowl blind: its own kind, not the ground blind's
         Place(505, 905, 1, 0, 0);                    // a climbing rope in the corner of the first reserve's map
         Place(508, 908, 1, 500_000, -500_000);       // a tripod and a deployable tower: kinds of their own, not the stand's
         Place(509, 909, 1, 1_000_000, 1_000_000);
@@ -578,7 +579,8 @@ public class LaunchCatalogueTests : StateTestBase
                        {"id": 508, "reserve": 1, "kind": "tripod", "name": "Test Tripod", "x": 50, "y": 0},
                        {"id": 509, "reserve": 1, "kind": "deployabletower", "name": "Test Tower", "x": 75, "y": 75},
                        {"id": 510, "reserve": 1, "kind": "bait", "name": "Test Barrel", "x": 37.5, "y": 62.5},
-                       {"id": 511, "reserve": 2, "kind": "feeder", "name": "Test Feeder", "x": {{lodge["x"]}}, "y": {{lodge["y"]}}}]}
+                       {"id": 511, "reserve": 2, "kind": "feeder", "name": "Test Feeder", "x": {{lodge["x"]}}, "y": {{lodge["y"]}}},
+                       {"id": 512, "reserve": 1, "kind": "waterfowlblind", "name": "Test Waterfowl Blind", "x": 50, "y": 75}]}
             """, JsonNode.Parse(reply.Body));  // the second reserve's map is the square round its starts, so the blind has the lodge's own percent
     }
 

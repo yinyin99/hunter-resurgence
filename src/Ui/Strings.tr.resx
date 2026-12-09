@@ -1461,7 +1461,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Oyuncu rehberi: her adım ve sık görülen sorunların çözümleri</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Başlatıcıyı indir</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Adım {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>İlk açılışta başlatıcı Steam'in Oyna düğmesi penceresini gösterir: “Steam'i kapat ve ayarla” seçeneğini seç. Steam kendiliğinden yeniden başlar. Oyunun dosyaları asla değiştirilmez.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>Ayarlanacak bir şey yok: başlatıcı oyunu topluluk sunucusuna kendisi bağlar. Steam'in Oyna düğmesini devralmayı önerir, en fazla günde bir kez, sen kabul edene ya da “Bir daha sorma” kutusunu işaretleyene kadar: “Steam'i kapat ve ayarla” seçeneğini seç (Steam kendiliğinden yeniden başlar). Oyunun dosyaları asla değiştirilmez.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>Başlatıcıda “Steam ile oturum aç” düğmesine bas ve açılan tarayıcıda oynadığın Steam hesabıyla giriş yap. Bir av alanı ve başlangıç noktası seç, sonra Oyunu Başlat'a bas. İlk seferde Windows Güvenlik Duvarı oyunu sorar: İzin ver'i seç. Oynarken başlatıcıyı açık tut.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Sorun Giderme</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Yedeği geri yükle</value></data>
