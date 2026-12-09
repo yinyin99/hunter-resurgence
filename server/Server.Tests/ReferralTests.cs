@@ -26,10 +26,18 @@ public class ReferralTests : StateTestBase
            {"id": 7, "name": "Test Licence", "type": 13, "price": 5, "inventory": {}, "fit": {}},
            {"id": 8, "name": "Test Ammo", "cat": 3, "price": 5, "inventory": {}, "fit": {}},
            {"id": 9, "name": "Test Hidden", "price": 4, "notbuyable": true, "ownLimit": 1, "inventory": {}, "fit": {}},
-           {"id": 10, "name": "Test Service", "type": 45, "price": 10, "ownLimit": 1, "inventory": {}, "fit": {}}],
+           {"id": 10, "name": "Test Service", "type": 45, "price": 10, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 11, "name": "Piece A", "price": 273, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 12, "name": "Piece B", "price": 200, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 13, "name": "Piece C", "price": 200, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 14, "name": "Piece D", "price": 150, "ownLimit": 1, "inventory": {}, "fit": {}},
+           {"id": 15, "name": "Piece E", "price": 127, "ownLimit": 1, "inventory": {}, "fit": {}}],
          "categories": [{"id": 1, "title": "Weapons", "subcategories": [{"id": 4, "title": "Rifles"}], "default": 4},
                         {"id": 2, "title": "Supplies", "subcategories": [{"id": 5, "title": "Refills"}], "default": 5}],
-         "bundles": []}
+         "bundles": [{"id": 900, "name": "Test Set", "price": 570, "items": [11, 12, 13, 14, 15]},
+                     {"id": 901, "name": "Set with a licence", "price": 10, "items": [7, 3]}, {"id": 902, "name": "Set with ammunition", "price": 10, "items": [8, 3]},
+                     {"id": 903, "name": "Set with a service", "price": 10, "items": [10, 3]}, {"id": 904, "name": "Set with a missing item", "price": 10, "items": [3, 777]},
+                     {"id": 905, "name": "Second set", "price": 10, "items": [15, 3]}]}
         """;
 
     const long Hour = 3600, Day = 86400;
@@ -702,6 +710,47 @@ public class ReferralTests : StateTestBase
         Assert.Contains("bob: would pay 68 gm$; the gm$ include, instead of items the account may not own more of: 1 x item 9 = 68 gm$; not given and not paid (every player has it, or no gm$ price): 1 x item 10, 1 x item 6", dry[0]);  // 17 x the em$ price of 4
         Assert.Equal("paid 1", state.PayWelcomeRewards(apply: true)[^1]);
         Assert.Equal(gm + 68, Gm(b));
+    }
+
+    [Fact]
+    public void AnItemOfABundleThatIsSkippedPaysItsShareOfTheBundlesGmListPriceRoundedUp()
+    {
+        var (a, b, c) = (Account("alice"), Account("bob"), Account("carol"));
+        Recruit(b, a);
+        Recruit(c, a);
+        foreach (var piece in new long[] { 11, 12, 13, 14, 15 }) Own(b, piece);
+        Own(c, 11);
+        Referral("""{"recruit_reward": {"bundles": [900]}}""");
+        // 570 em$ x 17 = 9690 gm$ for pieces worth 273, 200, 200, 150 and 127 of 950: 2784.6, 2040, 2040, 1530 and 1295.4 rounded up per piece
+        Assert.Equal(new long[] { 2785, 2040, 2040, 1530, 1296 }, new[] { 11L, 12, 13, 14, 15 }.Select(i => state.ExpandBundles(new Reward(0, 0, [], null, [900]), "t").Shares!.Single(x => x.Id == i).Gm));
+        var (gmB, gmC) = (Gm(b), Gm(c));
+
+        var dry = state.PayWelcomeRewards(apply: false);
+        Assert.Contains("bob: would pay 9691 gm$; the gm$ include, instead of items the account may not own more of: 1 x item 11 = 2785 gm$, 1 x item 12 = 2040 gm$, 1 x item 13 = 2040 gm$, 1 x item 14 = 1530 gm$, 1 x item 15 = 1296 gm$", dry[0]);
+        Assert.Contains("carol: would pay 2785 gm$, 1 x item 12, 1 x item 13, 1 x item 14, 1 x item 15; the gm$ include, instead of items the account may not own more of: 1 x item 11 = 2785 gm$", dry[1]);  // the one piece he owns pays its share, he is given the other four
+        Assert.Equal("paid 2", state.PayWelcomeRewards(apply: true)[^1]);
+        Assert.Equal((gmB + 9691, gmC + 2785), (Gm(b), Gm(c)));
+        Assert.Equal([1, 1, 1, 1, 1], new[] { 11L, 12, 13, 14, 15 }.Select(i => Owned(c, i)));
+        Assert.Equal(["Thank you for entering a referral code: you received 1 x Piece B, 1 x Piece C, 1 x Piece D, 1 x Piece E and 2785 gm$ for the Piece A, because you already own it."], Notices(c));
+        Assert.Equal(5, state.ReferralStatus(a, Site)["recruitReward"]!["items"]!.AsArray().Count);  // the page sees plain items
+    }
+
+    [Theory]
+    [InlineData("""{"recruit_reward": {"bundles": [999]}}""", "referral.bundles: bundle 999 is not in the catalogue")]
+    [InlineData("""{"recruit_reward": {"bundles": [901]}}""", "a license, ammunition, fuel or service")]
+    [InlineData("""{"recruit_reward": {"bundles": [902]}}""", "a license, ammunition, fuel or service")]
+    [InlineData("""{"recruit_reward": {"bundles": [903]}}""", "a license, ammunition, fuel or service")]
+    [InlineData("""{"recruit_reward": {"bundles": [904]}}""", "item 777, which is not in the catalogue")]
+    [InlineData("""{"recruit_reward": {"items": [{"id": 11, "count": 1}], "bundles": [900]}}""", "item 11 of bundle 900 is listed twice")]
+    [InlineData("""{"recruit_reward": {"bundles": [900, 905]}}""", "item 15 of bundle 905 is listed twice")]
+    [InlineData("""{"recruit_reward": {"bundles": [900, 900]}}""", "item 11 of bundle 900 is listed twice")]
+    [InlineData("""{"recruit_reward": {"bundles": "900"}}""", "referral.recruit_reward.bundles: a list of store bundle ids")]
+    public void ABundleThatCannotBePaidIsRefusedWithTheBlockAndTheOneInForceStays(string block, string why)
+    {
+        Referral("""{"recruit_reward": {"gm": 7}}""");
+        var e = Assert.Throws<InvalidDataException>(() => Referral(block));
+        Assert.Contains(why, e.Message);
+        Assert.Equal(7L, state.ReferralStatus(Account("alice"), Site)["recruitReward"]!["gm"]!.GetValue<long>());
     }
 
     [Fact]

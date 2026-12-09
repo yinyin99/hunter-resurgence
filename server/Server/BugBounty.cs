@@ -33,6 +33,13 @@ public sealed class BugBountyConfig
     public required string Secret { get; init; }
     public string? RewardedTag { get; init; }
 
+    /// <summary>The same settings with `f` applied to every level's reward (the bundles expanded).</summary>
+    public BugBountyConfig Map(Func<Reward, Reward> f) => new()
+    {
+        Levels = Levels.ToDictionary(l => l.Key, l => l.Value is null ? null : f(l.Value), StringComparer.OrdinalIgnoreCase), Repository = Repository, Forum = Forum, Closers = Closers,
+        SkipReporters = SkipReporters, Secret = Secret, RewardedTag = RewardedTag,
+    };
+
     public override string ToString() => $"bug_bounty of {Repository}";  // never the secret
 
     /// <summary>The level of that name as the settings write it (the names are matched without case); null when there is none.</summary>
@@ -96,7 +103,7 @@ public sealed partial class State
     /// <summary>Sets the bug bounty settings from settings.json `bug_bounty` (Settings.cs checked its shape); an item id that is not in the catalogue is refused (InvalidDataException) and what is in force stays.</summary>
     public void LoadBugBounty(JsonNode? cfg)
     {
-        var read = BugBountyConfig.Parse(cfg);
+        var read = BugBountyConfig.Parse(cfg)?.Map(r => ExpandBundles(r, "bug_bounty"));
         foreach (var reward in read?.Levels.Values.OfType<Reward>() ?? [])
             foreach (var (id, _) in reward.Items)
                 if (!Py.Truthy(ItemInfo(id))) throw new InvalidDataException($"bug_bounty: item {id} is not in the catalogue");

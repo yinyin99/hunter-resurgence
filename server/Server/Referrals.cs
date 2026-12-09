@@ -6,8 +6,8 @@ using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
 
-/// <summary>What a referral pays: gm$, em$ and items (the catalogue's ids, each `Count` copies). All zero and no items: nothing, which the settings read as no reward. `Instead` is set only on what <see cref="State.PayReferral"/> paid: the items the account could not own more of, paid in gm$ (their store price; the gm$ of it is already in `Gm`).</summary>
-public sealed record Reward(long Gm, long Em, (long Id, long Count)[] Items, (long Id, long Count, long Gm)[]? Instead = null)
+/// <summary>What a referral pays: gm$, em$ and items (the catalogue's ids, each `Count` copies). All zero and no items: nothing, which the settings read as no reward. `Bundles` (store bundle ids, as the settings list them) is expanded into `Items` when the settings are read (<see cref="State.ExpandBundles"/>) and is null after; `Shares` is the gm$ a unit of such an item pays when it is not given. `Instead` is set only on what <see cref="State.PayReferral"/> paid: the items the account could not own more of, paid in gm$ (their store price; the gm$ of it is already in `Gm`).</summary>
+public sealed record Reward(long Gm, long Em, (long Id, long Count)[] Items, (long Id, long Count, long Gm)[]? Instead = null, long[]? Bundles = null, (long Id, long Gm)[]? Shares = null)
 {
     const long MaxMoney = 1_000_000_000;
 
@@ -17,7 +17,7 @@ public sealed record Reward(long Gm, long Em, (long Id, long Count)[] Items, (lo
     public static Reward? Parse(JsonNode? node, string where)
     {
         if (node is null) return null;
-        if (node is not JsonObject o || o.Any(kv => kv.Key is not ("gm" or "em" or "items"))) throw new InvalidDataException(Shape(where));
+        if (node is not JsonObject o || o.Any(kv => kv.Key is not ("gm" or "em" or "items" or "bundles"))) throw new InvalidDataException(Shape(where));
         long Money(string key) => o[key] switch
         {
             null => 0,
@@ -33,8 +33,14 @@ public sealed record Reward(long Gm, long Em, (long Id, long Count)[] Items, (lo
             if (items.Any(i => i.Item1 == item)) throw new InvalidDataException($"{where}.items: item {item} is listed twice (give one line with the whole count)");
             items.Add((item, count));
         }
-        var reward = new Reward(Money("gm"), Money("em"), [.. items]);
-        return reward.Gm == 0 && reward.Em == 0 && reward.Items.Length == 0 ? null : reward;
+        long[] bundles = o["bundles"] switch
+        {
+            null => [],
+            JsonArray rows when rows.All(b => b is JsonValue v && v.TryGetValue<long>(out var n) && n >= 0) => [.. rows.Select(b => b!.GetValue<long>())],
+            _ => throw new InvalidDataException($"{where}.bundles: a list of store bundle ids"),
+        };
+        var reward = new Reward(Money("gm"), Money("em"), [.. items], null, bundles.Length > 0 ? bundles : null);
+        return reward.Gm == 0 && reward.Em == 0 && reward.Items.Length == 0 && bundles.Length == 0 ? null : reward;
     }
 }
 
@@ -47,6 +53,20 @@ public sealed record ReferralConfig(double QualifyHours, long QualifyScore, long
     static readonly string[] Keys = ["qualify_hours", "qualify_score", "weekly_cap", "enter_hours", "existing_days", "recruit_reward", "tiers", "discord_milestones", "extra_recruit_reward", "extra_discord_reward"];
 
     public static readonly ReferralConfig Default = new(2, 10, 5, 72, 31, null, [.. new long[] { 1, 3, 5, 10, 20 }.Select(n => new ReferralTier(n, null))], [new(1, null)]);
+
+    /// <summary>The same settings with `f` applied to every reward (the bundles expanded).</summary>
+    public ReferralConfig Map(Func<Reward, Reward> f)
+    {
+        Reward? One(Reward? r) => r is null ? null : f(r);
+        return this with
+        {
+            RecruitReward = One(RecruitReward),
+            ExtraRecruitReward = One(ExtraRecruitReward),
+            ExtraDiscordReward = One(ExtraDiscordReward),
+            Tiers = [.. Tiers.Select(t => t with { Reward = One(t.Reward) })],
+            DiscordMilestones = [.. DiscordMilestones.Select(t => t with { Reward = One(t.Reward) })]
+        };
+    }
 
     public IEnumerable<Reward> Rewards() => new[] { RecruitReward, ExtraRecruitReward, ExtraDiscordReward }.Concat(Tiers.Select(t => t.Reward)).Concat(DiscordMilestones.Select(t => t.Reward)).OfType<Reward>();
 
@@ -108,11 +128,42 @@ public sealed partial class State
     /// <summary>Sets the referral settings from settings.json `referral` (Settings.cs checked its shape); an item id that is not in the catalogue is refused (InvalidDataException) and what is in force stays.</summary>
     public void LoadReferral(JsonNode? cfg)
     {
-        var read = ReferralConfig.Parse(cfg);
+        var read = ReferralConfig.Parse(cfg).Map(r => ExpandBundles(r, "referral"));
         foreach (var reward in read.Rewards())
             foreach (var (id, _) in reward.Items)
                 if (!Py.Truthy(ItemInfo(id))) throw new InvalidDataException($"referral: item {id} is not in the catalogue");
         referral = read;
+    }
+
+    /// <summary>The reward with its `bundles` expanded into plain items, one of each item the bundle lists (as buying the bundle gives), so everything that pays a reward sees items only. An item that came from a bundle and is not given pays its share of the bundle's gm$ list price
+    /// instead (<see cref="Reward.Shares"/>): the bundle's gm$ price is <see cref="GmPerEm"/> x its em$ list price, never a sale price (as the store works it out), and the item's share is its own em$ list price over the sum of those of all the bundle's items (Bundles in
+    /// docs/server.md), rounded up to a whole gm$. InvalidDataException: an unknown bundle, an item the catalogue lacks, a license, ammunition, fuel or service in a bundle, or an item listed twice (in `items` and a bundle, or in two bundles).</summary>
+    internal Reward ExpandBundles(Reward reward, string where)
+    {
+        if (reward.Bundles is not { Length: > 0 } bundles) return reward;
+        List<(long Id, long Count)> list = [.. reward.Items];
+        List<(long Id, long Gm)> shares = [];
+        HashSet<long> listed = [.. reward.Items.Select(i => i.Id)];
+        foreach (var id in bundles)
+        {
+            var bundle = Arr(G(application, "bundles", null)).FirstOrDefault(x => Py.Eq(x!["id"], id)) ?? throw new InvalidDataException($"{where}.bundles: bundle {id} is not in the catalogue");
+            var defs = new List<(long Id, JsonObject Def)>();
+            foreach (var item in Arr(bundle["items"]).Select(x => Py.L(x)))
+            {
+                var def = items.GetValueOrDefault(item) ?? throw new InvalidDataException($"{where}.bundles: bundle {id} lists item {item}, which is not in the catalogue");
+                if (IsLicense(def) || Is(G(def, "cat", null), AmmoCategory) || Is(G(def, "type", null), SERVICE) || FuelItems.Contains(item))
+                    throw new InvalidDataException($"{where}.bundles: bundle {id} lists item {item}, a license, ammunition, fuel or service, which a reward cannot give");
+                if (!listed.Add(item)) throw new InvalidDataException($"{where}.bundles: item {item} of bundle {id} is listed twice (in items, or in two bundles)");
+                defs.Add((item, def));
+            }
+            long total = defs.Sum(d => Whole(d.Def["price"])), gmList = GmPerEm * Whole(bundle["price"]);
+            foreach (var (item, def) in defs)
+            {
+                list.Add((item, 1));
+                shares.Add((item, total > 0 ? (gmList * Whole(def["price"]) + total - 1) / total : 0));
+            }
+        }
+        return reward with { Items = [.. list], Bundles = null, Shares = [.. shares] };
     }
 
     /// <summary>A code as typed: letters and digits only, upper case (spaces and dashes are ignored).</summary>
@@ -199,7 +250,7 @@ public sealed partial class State
             var n = Math.Min(count, Math.Max(0, room));
             if (n > 0) { given.Add((id, n)); if (planned is not null) planned[id] = planned.GetValueOrDefault(id) + n; }
             if (n == count) continue;
-            if (ReferralPrice(id) is > 0 and var price) instead.Add((id, count - n, (count - n) * price));
+            if ((reward.Shares?.FirstOrDefault(x => x.Id == id) is { Gm: > 0 } share ? share.Gm : ReferralPrice(id)) is > 0 and var price) instead.Add((id, count - n, (count - n) * price));
             else unpaid.Add((id, count - n));
         }
         return (new Reward(reward.Gm + instead.Sum(i => i.Gm), reward.Em, [.. given], instead.Count > 0 ? [.. instead] : null), [.. unpaid]);
