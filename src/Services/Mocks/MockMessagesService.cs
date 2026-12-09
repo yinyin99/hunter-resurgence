@@ -2,13 +2,17 @@ namespace Resurgence.Services.Mocks;
 
 /// <summary>
 /// Conversations kept per circuit (the website) or per run (the launcher). Mock "messages:unread" starts with one unread conversation, "messages:incoming" lets a message
-/// arrive five seconds after the start. A hunter named like "nobody" does not exist, "Hunter01" is oneself and a name starting with "error" makes the send fail.
-/// "messages:readonly" is the live site's inbox: the server's notice conversation first, then the restored ones, nothing is sent ("messages:readonly-empty": none); "messages:many" has 31 conversations
-/// and a thread with the longest texts a restored one holds; "messages:empty" none.
+/// arrive five seconds after the start. The server's rules: only a friend (the mock's three) or a hunter already in a conversation gets a message; a hunter named like "nobody" does not exist,
+/// "Hunter01" is oneself, a name starting with "stranger" is no friend, one starting with "slow" has the player over the rate limit, a text of over 1,024 characters is too long and a name starting with
+/// "error" makes the send fail. "messages:notice" is the live site's inbox: the server's notice conversation first, which cannot be answered, then the others ("messages:notice-empty": none);
+/// "messages:many" has 31 conversations and a thread with the longest texts a restored one holds; "messages:empty" none; "messages:blocked" has Ranger_Test blocked.
 /// </summary>
 public sealed class MockMessagesService(string? mock = null) : IMessagesService
 {
-    static readonly Message[] Seed = [new(false, "Most recent message.", TimeSpan.FromMinutes(1)), new(true, "A reply in the same thread.", TimeSpan.FromHours(1)), new(false, "Placeholder text used only to show the thread layout.", TimeSpan.FromDays(1))];
+    static readonly Message[] Seed = [new(false, "Most recent message.", TimeSpan.FromMinutes(1), 1), new(true, "A reply in the same thread.", TimeSpan.FromHours(1)), new(false, "Placeholder text used only to show the thread layout.", TimeSpan.FromDays(1), 2)];
+
+    /// <summary>The players the player may write to without a conversation: the mock's friends (<see cref="MockFriendsService"/>).</summary>
+    static readonly string[] Friends = ["Ranger_Test", "Moss_Walker", "Hunter02"];
 
     /// <summary>The notice sender's picture: this site's own stock copy (the live site's reply names it on its host).</summary>
     static readonly string SenderPicture = Avatars.Slot("/images/avatars/256/10000000.png");
@@ -21,12 +25,12 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
 
     static List<Conversation> Conversations(string? mock)
     {
-        if (mock is "messages:empty" or "messages:readonly-empty") return [];
-        var readOnly = mock?.StartsWith("messages:readonly", StringComparison.Ordinal) == true;
-        var many = mock is "messages:many" or "messages:readonly-many";
+        if (mock is "messages:empty" or "messages:notice-empty") return [];
+        var notice = mock?.StartsWith("messages:notice", StringComparison.Ordinal) == true;
+        var many = mock is "messages:many" or "messages:notice-many";
         List<Conversation> list =
-            [new("Moss_Walker", "Hey there. I heard you had a bit of trouble finding an animal you winged out there...", new(2026, 1, 3), mock == "messages:unread", "avatar-1000003"), new("Ranger_Test", "See you there", new(2026, 1, 1), false, "avatar-1000008")];
-        if (readOnly) list.Insert(0, new("Server", "Your backup was restored. Your account now holds the profile of the backup.", DateTime.UtcNow.AddHours(-5), true, SenderPicture, Profile: false));
+            [new("Moss_Walker", "Hey there. I heard you had a bit of trouble finding an animal you winged out there...", new(2026, 1, 3), mock == "messages:unread", "avatar-1000003"), new("Ranger_Test", "See you there", new(2026, 1, 1), false, "avatar-1000008", Blocked: mock == "messages:blocked")];
+        if (notice) list.Insert(0, new("Server", "Your backup was restored. Your account now holds the profile of the backup.", DateTime.UtcNow.AddHours(-5), true, SenderPicture, Profile: false));
         if (many)
         {
             list.Insert(0, new("Long_Name_Hunter_2026_X", "A very long unbroken preview text that keeps going and going without any ending at all", DateTime.UtcNow.AddDays(-1), false, "avatar-1000011"));
@@ -38,16 +42,16 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
     static Dictionary<string, List<Message>> Threads(string? mock)
     {
         Dictionary<string, List<Message>> threads = [];
-        if (mock is "messages:readonly" or "messages:readonly-many")
+        if (mock is "messages:notice" or "messages:notice-many")
             threads["Server"] = [new(false, "Your backup was restored. Your account now holds the profile of the backup. Questions? Ask on the Discord server.", TimeSpan.FromHours(5)),
                 new(false, "The server restarts tonight at 20:00 UTC for about ten minutes. Finish your hunt before then.", TimeSpan.FromDays(3)), new(false, "Your backup could not be restored: it holds only pictures.", TimeSpan.FromDays(40))];
-        if (mock is "messages:many" or "messages:readonly-many")
+        if (mock is "messages:many" or "messages:notice-many")
             threads["Moss_Walker"] = [new(false, Longest, TimeSpan.FromHours(2)), new(true, "Ok", TimeSpan.FromHours(3)),
                 new(false, new string('W', 70) + "ordsWithoutAnySpaceInThemAtAll", TimeSpan.FromDays(2)), new(true, "Yes", TimeSpan.FromDays(400))];
         return threads;
     }
 
-    bool onlyFriends, arrived;
+    bool arrived;
 
     /// <summary>How long after the start the "messages:incoming" message arrives; a test shortens it.</summary>
     public TimeSpan Arrival { get; set; } = TimeSpan.FromSeconds(5);
@@ -95,6 +99,9 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
         if (handle.StartsWith("nobody", StringComparison.OrdinalIgnoreCase)) return Task.FromResult(Result.Fail("Msg.NoUser"));
         if (handle == "Hunter01") return Task.FromResult(Result.Fail("Msg.Self"));
         if (handle.StartsWith("error", StringComparison.OrdinalIgnoreCase)) return Task.FromResult(Result.Fail("Msg.Failed"));
+        if (text.Length > 1024) return Task.FromResult(Result.Fail("Msg.TooLong"));
+        if (handle.StartsWith("slow", StringComparison.OrdinalIgnoreCase)) return Task.FromResult(Result.Fail("Msg.Rate"));
+        if (!conversations.Any(c => c.Handle == handle) && !Friends.Contains(handle, StringComparer.OrdinalIgnoreCase)) return Task.FromResult(Result.Fail("Msg.NotFriend"));
         // the sample thread of a new hunter is not part of a conversation that starts here
         if (!conversations.Any(c => c.Handle == handle)) { threads[handle] = []; conversations.Add(new(handle, text, DateTime.UtcNow, false)); }
         else Replace(handle, c => c with { Last = text, When = DateTime.UtcNow });
@@ -102,7 +109,11 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
         return Task.FromResult(Result.Success);
     }
 
-    public Task<bool> OnlyFriendsAsync() => Task.FromResult(onlyFriends);
+    public Task<Result> BlockAsync(string handle, bool on)
+    {
+        Replace(handle, c => c with { Blocked = on });
+        return Task.FromResult(Result.Success);
+    }
 
-    public Task SetOnlyFriendsAsync(bool on) { onlyFriends = on; return Task.CompletedTask; }
+    public Task<Result> ReportAsync(long id) => Task.FromResult(Result.Success);
 }

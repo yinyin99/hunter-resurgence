@@ -158,13 +158,13 @@ public class ServerServicesWithoutAnswerTests
     }
 
     [Fact]
-    public async Task TheWebsiteDoesNotSendMessagesAndKeepsNoOnlyFriendsSetting()
+    public async Task AMessageASenderBlockOrAReportNobodyAnswersFails()
     {
         var messages = new ServerMessagesService(Off, Cookie(), NullLogger<ServerMessagesService>.Instance);
 
         Assert.Equal(Result.Fail("Msg.Failed"), await messages.SendAsync("Ranger_Test", "hello"));
-        await messages.SetOnlyFriendsAsync(true);
-        Assert.False(await messages.OnlyFriendsAsync());
+        Assert.Equal(Result.Fail("Msg.Failed"), await messages.BlockAsync("Ranger_Test", true));
+        Assert.Equal(Result.Fail("Msg.Failed"), await messages.ReportAsync(5));
     }
 
     [Fact]

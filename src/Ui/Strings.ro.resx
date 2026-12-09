@@ -886,20 +886,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Ceva nu a mers bine, iar achiziția prin Steam a fost anulată. Încercați din nou.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Vânați acum</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Mesaje</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Acceptați mesaje doar de la prieteni</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Mesaj nou</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Conversații</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Textul mesajului</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Trimiteți mesajul</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Către:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Trimis {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Aici puteți citi mesajele, dar nu puteți răspunde: acest server nu are mesaje private între jucători.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Niciun mesaj încă. Notificările serverului, de exemplu rezultatul restaurării unei copii de rezervă, apar aici.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Necitit</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Nu ați trimis și nu ați primit încă niciun mesaj. Când începeți o conversație cu un alt vânător, aceasta va apărea aici.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Utilizator inexistent.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Nu puteți trimite mesaje către propriul cont.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>A apărut o eroare la trimiterea mesajului.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Puteți trimite mesaje doar prietenilor dumneavoastră.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Un mesaj poate avea cel mult 1.024 de caractere.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Trimiteți mesaje prea repede. Încercați din nou peste câteva minute.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Blochează</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Deblochează</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Ați blocat acest jucător: mesajele pe care vi le trimite nu vă sunt livrate.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Raportează</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Raportat. Operatorul acestui server va citi mesajul.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Notificările serverului nu pot primi răspuns aici.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Setări cont</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mailul contului</value></data>
@@ -1590,6 +1596,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Cookie-uri de conectare și token-uri de joc, sub formă de hash-uri care nu pot fi citite înapoi.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Doar dacă conectați Discord: ID-ul dvs. Discord și tokenurile pe care Discord le-a dat serverului pentru a vă actualiza rolurile, păstrate criptat. Nimic altceva din profilul dvs. Discord nu este păstrat. Serverul trimite pseudonimul dvs. și HunterScore-ul dvs. către Discord pentru rolurile dvs.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Doar dacă conectați Discord: o înregistrare că recompensa de 5000 gm$ și 250 em$ a fost plătită pentru ID-ul dvs. Discord, păstrată ca amprentă cu cheie (hash) care nu poate fi transformată înapoi în ID.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Mesajele private dintre prieteni: textul și ora fiecărui mesaj trimis sau primit, jucătorii pe care i-ați blocat și mesajele pe care le-ați raportat, pe care operatorul le păstrează până le citește. Se șterg odată cu contul dumneavoastră.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Pentru a afișa cât de departe se află gazda unui joc multiplayer, serverul determină locația aproximativă (cam cât un oraș) a adresei conexiunii dvs. Ceilalți jucători văd doar o distanță scurtă, medie sau lungă. Locația este păstrată în memoria serverului cel mult o oră și nu este scrisă niciodată pe disc și nici partajată.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Ce nu conțin conturile</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Adresa dvs. de e-mail, numele real, adresa poștală sau numărul de telefon: nu sunt solicitate și nu sunt păstrate în contul dvs. Dacă un backup conține un astfel de câmp, acesta nu este restaurat.</value></data>

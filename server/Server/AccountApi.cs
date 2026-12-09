@@ -676,8 +676,9 @@ public static class AccountApi
         group.MapGet("/messages", (HttpContext ctx) => Account(ctx) is { } account
                 ? Json(200, state.WebConversations(account, site))
                 : Refuse(401, "signed_out", "Sign in first."))
-            .WithName("AccountMessages").WithSummary("The player's own conversations: the server's notices and the restored ones")
-            .WithDescription("`{conversations: [{handle, preview, ts, unread, avatar}]}`, read only; `ts` is unix seconds; `avatar` is the partner's as in `GET /hunters/<handle>`, null for the server's notices.")
+            .WithName("AccountMessages").WithSummary("The player's own conversations: the server's notices, the messages between friends and the restored ones of players who are here")
+            .WithDescription("`{conversations: [{handle, preview, ts, unread, avatar, profile[, blocked]}]}`; `ts` is unix seconds; `avatar` is the partner's as in `GET /hunters/<handle>`, null for the server's notices; `blocked` is true for a player the player blocked. "
+                             + "A restored conversation whose partner is not a player of this server (no account, no claimed profile) or is a `DeletedUser_` name is left out until it is (docs/server.md#messages).")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/avatars", (HttpContext ctx) => Account(ctx) is { } account
@@ -730,7 +731,7 @@ public static class AccountApi
                     ? Json(200, thread)
                     : Refuse(404, "invalid", "This is none of your conversations."))
             .WithName("AccountMessagesThread").WithSummary("One of the player's conversations, newest message first (query `handle`)")
-            .WithDescription("`{messages: [{mine, content, ts}]}`, read only (nothing is marked read: `POST /account/messages/read` does); 404 `invalid` for a handle that is none of the conversations.")
+            .WithDescription("`{messages: [{mine, content, ts[, id]}]}`, read only (nothing is marked read: `POST /account/messages/read` does); `id` is there for a message the player received from a player (the one `POST /account/messages/report` takes); 404 `invalid` for a handle that is none of the conversations listed.")
             .QueryParams(("handle", "The conversation's handle, any case"))
             .Produces(200, contentType: "application/json");
 
@@ -744,7 +745,54 @@ public static class AccountApi
                     : Refuse(404, "invalid", "This is none of your conversations.");
             })
             .WithName("AccountMessagesRead").WithSummary("Mark one of the player's conversations read (form `handle`)")
-            .WithDescription("The player opened it on the website or in the launcher: the server's notice thread is marked read, as the game's read does, so `unread_messages` follows; a restored conversation stays as saved. `{status: ok}`; 404 `invalid` for a handle that is none of the conversations.")
+            .WithDescription("The player opened it on the website or in the launcher: the server's notices and the messages a player sent are marked read, as the game's read does, so `unread_messages` follows; a restored conversation stays as saved. `{status: ok}`; 404 `invalid` for a handle that is none of the conversations.")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/messages/send", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync(), keepBlank: true);
+                return state.SendMessage(account, form.TryGetValue("handle", out var h) ? h[0] : "", form.TryGetValue("text", out var t) ? t[0] : "") switch
+                {
+                    State.SendResult.Ok => Json(200, new JsonObject { ["status"] = "ok" }),
+                    State.SendResult.Empty => Refuse(400, "empty", "The message is empty."),
+                    State.SendResult.TooLong => Refuse(400, "too_long", $"A message is at most {State.MessageMax} characters."),
+                    State.SendResult.Self => Refuse(400, "self", "You cannot write to yourself."),
+                    State.SendResult.NotFriend => Refuse(403, "not_friend", "You can only write to your friends."),
+                    State.SendResult.Rate => Refuse(429, "rate_limited", $"At most {State.MessagesPerWindow} messages in {State.MessageWindowSeconds / 60} minutes: try again later."),
+                    _ => Refuse(404, "no_user", "This is not another player of this server."),
+                };
+            })
+            .WithName("AccountMessagesSend").WithSummary("Send a message to a friend (form `handle`, `text`)")
+            .WithDescription($"Friends only; the text is trimmed and at most {State.MessageMax} characters. `{{status: ok}}`, also when the friend blocked the sender (nothing is delivered, the sender is not told). Refused with `status`: `empty` (400), `too_long` (400), `self` (400), "
+                             + $"`no_user` (404, no such player), `not_friend` (403), `rate_limited` (429, more than {State.MessagesPerWindow} messages in {State.MessageWindowSeconds / 60} minutes; a try at a non-friend counts too). The message shows in the game's inbox (`Chat/conversations`).")
+            .Produces(200, contentType: "application/json").Produces(429, contentType: "application/json");
+
+        group.MapPost("/messages/block", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
+                return form.TryGetValue("handle", out var h) && state.BlockSender(account, h[0], !form.TryGetValue("on", out var on) || on[0] != "0")
+                    ? Json(200, new JsonObject { ["status"] = "ok" })
+                    : Refuse(404, "invalid", "This is not another player of this server.");
+            })
+            .WithName("AccountMessagesBlock").WithSummary("Block a player's messages, or lift the block (form `handle`, `on` = 0 to lift)")
+            .WithDescription("What a blocked player sends is dropped: he is told nothing. The conversation stays and shows `blocked: true` in `GET /account/messages`. `{status: ok}`; 404 `invalid` for a handle that is not another player.")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/messages/report", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
+                return form.TryGetValue("id", out var id) && long.TryParse(id[0], NumberStyles.None, CultureInfo.InvariantCulture, out var message) && state.ReportMessage(account, message)
+                    ? Json(200, new JsonObject { ["status"] = "ok" })
+                    : Refuse(404, "invalid", "This is none of the messages you received.");
+            })
+            .WithName("AccountMessagesReport").WithSummary("Report a message the player received (form `id`: the `id` of the message in `GET /account/messages/thread`)")
+            .WithDescription("The text is kept for the operator (`review messages`), once per message. `{status: ok}`; 404 `invalid` for an id that is not a message the player received.")
             .Produces(200, contentType: "application/json");
 
         foreach (var (path, name, add) in new[] { ("/friends/add", "AccountFriendAdd", true), ("/friends/remove", "AccountFriendRemove", false) })

@@ -1,4 +1,4 @@
-// The inbox: the notice conversation and the restored conversations of players who are on the server (#1555), docs/server.md#messages.
+// Private messages between friends (#1545) and the inbox they share with the restored conversations (#1555): docs/server.md#messages.
 using System.Text;
 using System.Text.Json.Nodes;
 
@@ -6,6 +6,78 @@ namespace Resurgence.Server;
 
 public sealed partial class State
 {
+    /// <summary>The longest message (characters), and the most one player sends in <see cref="MessageWindowSeconds"/>.</summary>
+    public const int MessageMax = 1024, MessagesPerWindow = 30, MessageWindowSeconds = 600;
+
+    /// <summary>What became of a send: `Ok` also for a message a blocked sender wrote, which is dropped without telling him.</summary>
+    public enum SendResult { Ok, Empty, TooLong, NoUser, Self, NotFriend, Rate }
+
+    // ponytail: in memory, so a restart forgets the counts (like ReadLimit.cs); one queue of send times per account
+    readonly Dictionary<long, Queue<double>> sendTimes = [];
+
+    bool SendAllowed(long account)
+    {
+        lock (sendTimes)
+        {
+            var now = Clock();
+            if (!sendTimes.TryGetValue(account, out var times)) sendTimes[account] = times = new();
+            while (times.Count > 0 && now - times.Peek() >= MessageWindowSeconds) times.Dequeue();
+            if (times.Count >= MessagesPerWindow) return false;
+            times.Enqueue(now);
+            return true;
+        }
+    }
+
+    /// <summary>`POST /account/messages/send`: <paramref name="text"/> (trimmed, at most <see cref="MessageMax"/> characters) to the friend with this handle. Every try that gets past the text counts for the sender's rate limit
+    /// (<see cref="MessagesPerWindow"/> in <see cref="MessageWindowSeconds"/> seconds), so a probe of handles is limited too. A recipient who blocked the sender gets nothing and the sender is told <see cref="SendResult.Ok"/>.
+    /// Only a community server has messages: a local one has no other player.</summary>
+    public SendResult SendMessage(long from, string handle, string text)
+    {
+        text = text.Trim();
+        if (text.Length == 0) return SendResult.Empty;
+        if (text.Length > MessageMax) return SendResult.TooLong;
+        if (!Online) return SendResult.NoUser;
+        if (!SendAllowed(from)) return SendResult.Rate;
+        if (PublicAccount(handle.Trim()) is not { } to) return SendResult.NoUser;
+        if (to == from) return SendResult.Self;
+        if (!Store.FriendsOf(from, LocalAccount).Friends.Contains(to)) return SendResult.NotFriend;
+        using var con = Store.Open();
+        if (con.Scalar("SELECT 1 FROM message_blocks WHERE blocker = ? AND blocked = ?", to, from) is null)
+            con.Exec("INSERT INTO private_messages (sender, recipient, content, ts) VALUES (?, ?, ?, ?)", from, to, text, (long)Clock());
+        return SendResult.Ok;
+    }
+
+    /// <summary>The account blocks (or unblocks) a player: what he sends it is dropped. False for a handle that is no other player of this server.</summary>
+    public bool BlockSender(long account, string handle, bool on)
+    {
+        if (!Online || PublicAccount(handle.Trim()) is not { } other || other == account) return false;
+        using var con = Store.Open();
+        if (on) con.Exec("INSERT OR IGNORE INTO message_blocks (blocker, blocked, ts) VALUES (?, ?, ?)", account, other, (long)Clock());
+        else con.Exec("DELETE FROM message_blocks WHERE blocker = ? AND blocked = ?", account, other);
+        return true;
+    }
+
+    /// <summary>The account reports a message it received (its id in `GET /account/messages/thread`): the text is kept for `review messages`, once per message. False for an id that is none of its received messages.</summary>
+    public bool ReportMessage(long account, long id)
+    {
+        using var con = Store.Open();
+        if (con.Scalar("SELECT 1 FROM private_messages WHERE id = ? AND recipient = ?", id, account) is null) return false;
+        con.Exec("INSERT OR IGNORE INTO message_reports (ts, reporter, sender, message_id, content, sent_ts) SELECT ?, recipient, sender, id, content, ts FROM private_messages WHERE id = ?", (long)Clock(), id);
+        return true;
+    }
+
+    HashSet<long> BlockedBy(long account)
+    {
+        using var con = Store.Open();
+        return [.. con.Rows("SELECT blocked FROM message_blocks WHERE blocker = ?", account).Select(r => (long)r[0])];
+    }
+
+    long PrivateUnread(long account)
+    {
+        using var con = Store.Open();
+        return (long)con.Scalar("SELECT COUNT(*) FROM private_messages WHERE recipient = ? AND read = 0", account)!;
+    }
+
     /// <summary>One conversation of the inbox: <see cref="Game"/> is its entry in `Chat/conversations`; <see cref="Partner"/> the notice sender's id, or the partner's account id
     /// (a restored partner who is a player here, as the account that holds their profile) or, on a local server, the restored one's own user id; <see cref="Archived"/> the saved user ids whose thread the backup held.</summary>
     sealed class Conv(long partner, JsonObject game, bool unread, List<long> archived)
@@ -41,9 +113,24 @@ public sealed partial class State
         return HoldersOf(uids).Where(h => h.Value.Account == player).ToDictionary(h => h.Key, h => h.Value);
     }
 
+    /// <summary>The players the account exchanged messages with: id, handle, the newest message's time and text, and how many of theirs it has not read.</summary>
+    List<(long Partner, string Handle, long Ts, string Preview, long Unread)> MessagePartners(long account)
+    {
+        using var con = Store.Open();
+        return [.. con.Rows("""
+            SELECT t.p, a.handle, m.ts, m.content, t.unread
+            FROM (SELECT CASE WHEN sender = ?1 THEN recipient ELSE sender END AS p, MAX(id) AS mid, SUM(recipient = ?1 AND read = 0) AS unread
+                  FROM private_messages WHERE sender = ?1 OR recipient = ?1 GROUP BY p) t
+            JOIN private_messages m ON m.id = t.mid
+            JOIN accounts a ON a.id = t.p AND a.banned = 0
+            """, account).Select(r => ((long)r[0], (string)r[1], (long)r[2], (string)r[3], (long)r[4]))];
+    }
+
+    string PartnerAvatar(long partner) => AvatarUrl(partner, "", game: true) ?? ListedAvatarUrl(DefaultAvatar);
+
     /// <summary>The player's conversations: the notice sender's first (newest message as preview), then the others by time of their newest message. On a community server a restored conversation is listed only when
     /// its partner is a player here (<see cref="HoldersOf"/>) and not a `DeletedUser_` name; the others stay in the account's extras as saved and show again once their partner has an account (#1555). A restored
-    /// partner is listed by the account's current user id and handle, one conversation. <paramref name="only"/>: the one player a caller reads the conversation of
+    /// partner is listed by the account's current user id and handle, one conversation together with the messages they exchanged here. <paramref name="only"/>: the one player a caller reads the conversation of
     /// (-1: none), so the restored ones are not each looked up; the list has the notice conversation and that player's.</summary>
     List<Conv> Inbox(long account, long? only = null)
     {
@@ -84,13 +171,22 @@ public sealed partial class State
             }
             else order.Add(others[partner] = new(partner, game, false, [uids[i]]));
         }
+        foreach (var (partner, handle, ts, preview, unreadFrom) in Online ? MessagePartners(account) : [])
+            if (only is { } wanted && partner != wanted) continue;
+            else if (others.TryGetValue(partner, out var c))
+            {
+                if (ts >= Time(c.Game["ts"])) (c.Game["ts"], c.Game["preview"]) = (ts, preview);
+                (c.Game["read"], c.Unread) = (Py.Truthy(c.Game["read"]) && unreadFrom == 0 ? 1 : 0, unreadFrom > 0);
+            }
+            else
+                order.Add(others[partner] = new(partner, new JsonObject { ["handle"] = handle, ["user_id"] = partner, ["avatar"] = PartnerAvatar(partner), ["read"] = unreadFrom == 0 ? 1 : 0, ["ts"] = ts, ["preview"] = preview }, unreadFrom > 0, []));
         return [.. notice, .. order.OrderByDescending(c => Time(c.Game["ts"]))];
     }
 
     JsonObject EmptyThread() => new() { ["total"] = 0, ["messages"] = new JsonArray() };
 
-    /// <summary>The thread with a user id, newest first, as `{total, messages}`: the notice sender's
-    /// (reading it marks it read); else that partner's: the thread the backup held as saved (reading marks nothing). A user id that is none of the
+    /// <summary>The thread with a user id, newest first, as `{total, messages}`; a live message of the player's has its `id` (a message the player received: the one it can report), which the game's reply drops. The notice sender's
+    /// (reading it marks it read); else that partner's: the thread the backup held as saved and the messages they exchanged here, merged by time (reading marks the messages received here read). A user id that is none of the
     /// conversations of <see cref="Inbox"/> has an empty thread. <paramref name="known"/>: the conversation, when the caller has it already.</summary>
     JsonObject ThreadOf(long account, string userId, bool markRead, Conv? known = null)
     {
@@ -131,12 +227,58 @@ public sealed partial class State
                         messages.Add(m?.DeepClone());
                     }
                 }
-        if (only is not null) return only;
-        var all = new JsonArray([.. messages.OrderByDescending(m => Time(m?["ts"]))]);
+        List<object[]> live = [];
+        if (Online)
+        {
+            using var shared = Store.Open();
+            shared.Begin();
+            live = shared.Rows("SELECT id, sender, content, ts FROM private_messages WHERE (sender = ?1 AND recipient = ?2) OR (sender = ?2 AND recipient = ?1) ORDER BY id DESC", account, sender);
+            if (markRead) shared.Exec("UPDATE private_messages SET read = 1 WHERE recipient = ? AND sender = ? AND read = 0", account, sender);
+            shared.Commit();
+        }
+        if (live.Count == 0 && only is not null) return only;
+        var mine = Store.HandleOf(account) ?? "";
+        var liveMessages = live.Select(r =>
+        {
+            var fromMe = (long)r[1] == account;
+            var m = new JsonObject
+            {
+                ["handle"] = fromMe ? mine : Plain(conv.Game["handle"]), ["user_id"] = (long)r[1], ["avatar"] = PartnerAvatar((long)r[1]), ["content"] = (string)r[2], ["ts"] = (long)r[3],
+            };
+            if (!fromMe) m["id"] = (long)r[0];
+            return (JsonNode?)m;
+        });
+        // stable: on the same second the messages sent here come first
+        var all = new JsonArray([.. liveMessages.Concat(messages).OrderByDescending(m => Time(m?["ts"]))]);
         return new JsonObject { ["total"] = all.Count, ["messages"] = all };
     }
 
     /// <summary>Chat/conversation user_id=&lt;id&gt;: the thread, newest first.</summary>
-    public byte[] ConversationReply(long account, byte[] formBody) =>
-        Py.DumpBytes(ThreadOf(account, Form1(Py.ParseQs(Encoding.UTF8.GetString(formBody)), "user_id"), true));
+    public byte[] ConversationReply(long account, byte[] formBody)
+    {
+        var thread = ThreadOf(account, Form1(Py.ParseQs(Encoding.UTF8.GetString(formBody)), "user_id"), true);
+        foreach (var m in thread["messages"] as JsonArray ?? []) (m as JsonObject)?.Remove("id");
+        return Py.DumpBytes(thread);
+    }
+}
+
+/// <summary>The messages players reported (`review messages`): what `message_reports` keeps for the operator.</summary>
+public static class MessageReports
+{
+    public sealed record Report(long Id, long Ts, long Reporter, string? ReporterHandle, long Sender, string? SenderHandle, long SentTs, string Content);
+
+    /// <summary>Every report, newest first; the handles are null for an account that is gone.</summary>
+    public static List<Report> List(Store store)
+    {
+        using var con = store.Open();
+        return [.. con.Rows("SELECT r.id, r.ts, r.reporter, a.handle, r.sender, b.handle, r.sent_ts, r.content FROM message_reports r LEFT JOIN accounts a ON a.id = r.reporter LEFT JOIN accounts b ON b.id = r.sender ORDER BY r.id DESC")
+            .Select(r => new Report((long)r[0], (long)r[1], (long)r[2], r[3] as string, (long)r[4], r[5] as string, (long)r[6], (string)r[7]))];
+    }
+
+    /// <summary>Close a report (delete its row); false for an id that is none.</summary>
+    public static bool Dismiss(Store store, long id)
+    {
+        using var con = store.Open();
+        return con.Exec("DELETE FROM message_reports WHERE id = ?", id) > 0;
+    }
 }

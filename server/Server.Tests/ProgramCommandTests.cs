@@ -483,6 +483,27 @@ public class ProgramCommandTests : IDisposable
         Assert.Equal(["maintenance cancelled: no more notices"], Ok("admin", "maintenance", "--cancel"));
     }
 
+    /// <summary>`review messages` lists what players reported of the messages between friends, and `dismiss` closes one (#1545).</summary>
+    [Fact]
+    public void ReviewMessagesListsTheReportedMessagesAndDismissesOne()
+    {
+        var state = Seed();
+        Assert.Equal(["no reported messages"], Ok("review", "messages"));
+        long sent = 1_800_000_000;
+        using (var con = state.Store.Open())
+        {
+            con.Exec("INSERT INTO private_messages (sender, recipient, content, ts) VALUES (?, ?, 'rude' || char(10) || 'words', ?)", Bob, Alice, sent);
+            con.Exec("INSERT INTO message_reports (ts, reporter, sender, message_id, content, sent_ts) VALUES (?, ?, ?, 1, 'rude' || char(10) || 'words', ?)", sent + 60, Alice, Bob, sent);
+        }
+
+        var line = Assert.Single(Ok("review", "messages")).Split('\t');
+        Assert.Equal(["1", $"reported by account {Alice} alice", $"sent by account {Bob} bob", $"sent {DateTimeOffset.FromUnixTimeSeconds(sent):u}", $"reported {DateTimeOffset.FromUnixTimeSeconds(sent + 60):u}", "rude\\nwords"], line);
+        Assert.Equal("no reported message 9", Fails("review", "messages", "9", "dismiss"));
+        Assert.Equal(["1 dismissed"], Ok("review", "messages", "1", "dismiss"));
+        Assert.Equal(["no reported messages"], Ok("review", "messages"));
+        Assert.StartsWith("The backup zips and the archive claims players sent", Fails("review", "messages", "1"));
+    }
+
     [Fact]
     public void TheTextToolsNeedNoSettingsAndPrintTheirUsage()
     {

@@ -886,20 +886,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Something went wrong and your Steam purchase was aborted. Please try again.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Hunt now</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Messages</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Only allow messages from friends</value></data>
   <data name="Msg.New" xml:space="preserve"><value>New message</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Conversations</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Message text</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Send message</value></data>
   <data name="Msg.To" xml:space="preserve"><value>To:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Sent {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>You can read your messages here, but not reply: this server has no private messages between players.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>No messages yet. Notices from the server, such as the result of a backup restore, appear here.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Unread</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>You haven't sent or received any messages yet. When you start a chat with another hunter, it will appear here.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>No such user.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>You can't send messages to yourself.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>An error occurred while sending your message.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>You can only send messages to your friends.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>A message can have at most 1,024 characters.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>You are sending messages too fast. Try again in a few minutes.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Block</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Unblock</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>You blocked this player: the messages they send you are not delivered.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Report</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Reported. The operator of this server will read the message.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Notices from the server cannot be answered here.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Account settings</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Account email</value></data>
@@ -1590,6 +1596,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Sign-in cookies and game tokens, as hashes that cannot be read back.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Only if you link Discord: your Discord id and the tokens Discord gave the server to update your roles, kept encrypted. Nothing else of your Discord profile is kept. The server sends your handle and HunterScore to Discord for your roles.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Only if you link Discord: a record that the 5000 gm$ and 250 em$ reward was paid for your Discord id, kept as a keyed hash that cannot be turned back into the id.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Private messages between friends: the text and the time of each message you sent or received, the players you blocked, and the messages you reported, which the operator keeps until they have read them. They are deleted with your account.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>To show how far a multiplayer game's host is, the server looks up the approximate place (about a city) of your connection's address. Other players see only a short, medium or long distance. The place is kept in the server's memory for at most an hour, and is never written to disk or shared.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>What accounts do not hold</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Your e-mail address, real name, postal address or phone number: they are not asked for and not kept in your account. If a backup holds a field like that, it is not restored.</value></data>

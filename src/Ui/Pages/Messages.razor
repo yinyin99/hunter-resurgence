@@ -14,11 +14,7 @@
 
 <div class="page-min">
     <h2 class="page-title">@(L["Msg.Title"].Value.ToUpper(System.Globalization.CultureInfo.CurrentCulture))</h2>
-    @if (!ReadOnly)
-    {
-        <label class="check"><input class="tick" type="checkbox" id="receive-private-messages" checked="@onlyFriends" disabled="@savingOnly" @onchange="OnlyFriends" /> @L["Msg.OnlyFriends"]</label>
-        <a class="btn btn-primary new" href="/new-message">@L["Msg.New"]</a>
-    }
+    <a class="btn btn-primary new" href="/new-message">@L["Msg.New"]</a>
     <div class="cols">
         <aside>
             <h4>@L["Msg.Conversations"]</h4>
@@ -39,14 +35,21 @@
         </aside>
         <section>
             @if (composing) { <h3>@L["Msg.New"]</h3> }
-            else if (current.Length > 0) { <h4 class="head">@if (Linked) { <a href="/profile/@current">@current</a> } else { @current }</h4> }
-            @if (ReadOnly && !composing) { <p class="note"><Icon Name="lock" /> @L["Msg.ReadOnly"]</p> }
+            else if (current.Length > 0)
+            {
+                <div class="headrow">
+                    <h4 class="head">@if (Linked) { <a href="/profile/@current">@current</a> } else { @current }</h4>
+                    @if (Linked) { <button type="button" class="linkbtn" id="block" disabled="@working" @onclick="Block">@L[Blocked ? "Msg.Unblock" : "Msg.Block"]</button> }
+                </div>
+            }
+            @if (Notice) { <p class="note"><Icon Name="lock" /> @L["Msg.NoReply"]</p> }
+            else if (Blocked) { <p class="note"><Icon Name="lock" /> @L["Msg.Blocked"]</p> }
             @if (composing)
             {
                 <input id="message-recipient" class="field-light to" list="friends" placeholder="@L["Msg.To"]" @bind="recipient" @bind:event="oninput" />
                 <datalist id="friends">@foreach (var f in friends) { <option value="@f.Handle"></option> }</datalist>
             }
-            @if (!ReadOnly)
+            @if (!Notice)
             {
                 <div class="composer">
                     <textarea class="field-light" id="message" placeholder="@L["Msg.Text"]" maxlength="2048" @bind="text" @bind:event="oninput"></textarea>
@@ -58,13 +61,13 @@
             }
             @if (!composing)
             {
-                @if (conversations.Count == 0) { <p class="empty">@(ReadOnly ? L["Msg.EmptyReadOnly"] : L["Msg.Empty"])</p> }
+                @if (conversations.Count == 0) { <p class="empty">@L["Msg.Empty"]</p> }
                 <div class="thread">
                     @foreach (var m in thread)
                     {
                         <div class="@(m.Mine ? "me" : "you")">
                             @if (m.Mine || Linked) { <a href="/profile/@(m.Mine ? me : current)" class="h">@(m.Mine ? me : current)</a> } else { <span class="h">@current</span> }
-                            <div class="body"><AssetSlot Name="@(m.Mine ? meAvatar : partnerAvatar)" Width="60" Height="60" Class="av" /><div class="msg"><p>@m.Text</p><small title="@Fmt.Stamp(DateTime.UtcNow - m.Ago, Zone, DateFormat, TimeFormat)">@L["Msg.Sent", Fmt.Ago(L, m.Ago)]</small></div></div>
+                            <div class="body"><AssetSlot Name="@(m.Mine ? meAvatar : partnerAvatar)" Width="60" Height="60" Class="av" /><div class="msg"><p>@m.Text</p><small title="@Fmt.Stamp(DateTime.UtcNow - m.Ago, Zone, DateFormat, TimeFormat)">@L["Msg.Sent", Fmt.Ago(L, m.Ago)]@if (m.Id > 0) { <text> · </text><button type="button" class="linkbtn report" disabled="@working" @onclick="() => Report(m.Id)">@L["Msg.Report"]</button> }</small></div></div>
                         </div>
                     }
                 </div>
@@ -79,10 +82,7 @@
     IReadOnlyList<Friend> friends = [];
     IReadOnlyList<Message> thread = [];
     string text = "", recipient = "", me = "", meAvatar = Avatars.Default, current = "";
-    bool onlyFriends, savingOnly, sending;
-
-    /// <summary>The live site reads the messages only (nothing is sent, and the setting is the game's); the mock shows it with "messages:readonly".</summary>
-    bool ReadOnly => Mode.Live || Mode.Mock?.StartsWith("messages:readonly", StringComparison.Ordinal) == true;
+    bool sending, working;
 
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
@@ -91,6 +91,9 @@
     [Parameter] public string? Handle { get; set; }
     // the server's notices and a restored partner without an account there have no profile: their name is no link
     bool Linked => conversations.FirstOrDefault(c => c.Handle == current)?.Profile ?? true;
+    // the notice conversation (no profile) cannot be answered; a blocked partner's messages are not delivered to the player (a message to them still goes)
+    bool Notice => !composing && !Linked;
+    bool Blocked => !composing && conversations.FirstOrDefault(c => c.Handle == current)?.Blocked == true;
     bool composing => Nav.Uri.Contains("/new-message");
     string partnerAvatar => conversations.FirstOrDefault(c => c.Handle == current)?.Avatar ?? Avatars.Default;
     bool canSend => text.Trim().Length is > 0 and <= 1024 && (!composing || recipient.Trim().Length > 0);
@@ -105,7 +108,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        (text, recipient, onlyFriends) = ("", Handle ?? "", await Service.OnlyFriendsAsync());
+        (text, recipient, thread) = ("", Handle ?? "", []);  // the old thread is not shown under the new name while the new one is read
         current = composing ? "" : conversations.FirstOrDefault(c => string.Equals(c.Handle, Handle, StringComparison.OrdinalIgnoreCase))?.Handle ?? Handle ?? conversations.FirstOrDefault()?.Handle ?? "";
         await OpenThread();
     }
@@ -136,11 +139,24 @@
         catch (OperationCanceledException) { }
     }
 
-    async Task OnlyFriends(ChangeEventArgs e)
+    // a block is lifted the same way; a failure opens the alert dialog
+    async Task Block()
     {
-        (onlyFriends, savingOnly) = ((bool)e.Value!, true);
-        await Service.SetOnlyFriendsAsync(onlyFriends);
-        savingOnly = false;
+        working = true;
+        try
+        {
+            var r = await Service.BlockAsync(current, !Blocked);
+            if (!r.Ok) Modal.Alert(L[r.Error ?? "Msg.Failed"]);
+            else conversations = await Service.ConversationsAsync();
+        }
+        finally { working = false; }
+    }
+
+    async Task Report(long id)
+    {
+        working = true;
+        try { Modal.Alert(L[(await Service.ReportAsync(id)).Ok ? "Msg.Reported" : "Msg.Failed"]); }
+        finally { working = false; }
     }
 
     // at most one send a second; a failure opens the alert dialog; a message to someone new shows up in the conversations

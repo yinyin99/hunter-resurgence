@@ -886,20 +886,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Valami hiba történt, és a Steam-vásárlás megszakadt. Kérjük, próbáld újra.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Irány vadászni</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Üzenetek</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Csak a barátok üzeneteinek engedélyezése</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Új üzenet</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Beszélgetések</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Üzenet szövege</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Üzenet küldése</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Címzett:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Elküldve: {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Itt elolvashatod az üzeneteidet, de válaszolni nem tudsz: ezen a szerveren nincsenek privát üzenetek a játékosok között.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Még nincs üzeneted. A szerver értesítései, például egy biztonsági mentés visszaállításának eredménye, itt jelennek meg.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Olvasatlan</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Még nem küldtél és nem kaptál üzenetet. Ha csevegést kezdesz egy másik vadásszal, itt fog megjelenni.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Nincs ilyen felhasználó.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Nem küldhetsz üzenetet saját magadnak.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Hiba történt az üzenet elküldésekor.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Csak a barátaidnak küldhetsz üzenetet.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Egy üzenet legfeljebb 1024 karakter hosszú lehet.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Túl gyorsan küldesz üzeneteket. Próbáld újra néhány perc múlva.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Letiltás</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Letiltás feloldása</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Letiltottad ezt a játékost: a tőle érkező üzenetek nem jutnak el hozzád.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Jelentés</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Jelentve. A szerver üzemeltetője el fogja olvasni az üzenetet.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>A szerver értesítéseire itt nem lehet válaszolni.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Fiókbeállítások</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Fiók e-mail címe</value></data>
@@ -1590,6 +1596,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Bejelentkezési sütik és játéktokenek, visszafejthetetlen hash-ekként.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Csak ha összekapcsolod a Discordot: a Discord-azonosítód és a tokenek, amelyeket a Discord a szervernek adott a szerepköreid frissítéséhez, titkosítva tárolva. A Discord-profilodból semmi más nem tárolódik. A szerver elküldi a felhasználónevedet és a HunterScore-odat a Discordnak a szerepköreidhez.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Csak ha összekapcsolod a Discordot: egy bejegyzés arról, hogy az 5000 gm$ és 250 em$ jutalmat a Discord-azonosítódra kifizették, kulcsos hashként tárolva, amelyből az azonosító nem állítható vissza.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Barátok közötti privát üzenetek: minden elküldött vagy kapott üzenet szövege és ideje, a letiltott játékosok, valamint a jelentett üzenetek, amelyeket az üzemeltető addig őriz, amíg el nem olvassa őket. A fiókoddal együtt törlődnek.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Hogy megjeleníthessük, milyen messze van egy többjátékos játék házigazdája, a szerver megkeresi a kapcsolatod címének hozzávetőleges helyét (nagyjából a várost). A többi játékos csak rövid, közepes vagy nagy távolságot lát. A helyet a szerver memóriájában legfeljebb egy óráig őrizzük, lemezre soha nem írjuk, és nem osztjuk meg.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Mit nem tárolnak a fiókok</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Az e-mail-címed, valódi neved, postacímed vagy telefonszámod: ezeket nem kérjük, és nem tároljuk a fiókodban. Ha egy mentés ilyen mezőt tartalmaz, az nem áll vissza.</value></data>

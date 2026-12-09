@@ -58,8 +58,8 @@ public class LauncherGuardTests
     [InlineData("community_league/details/3", true)]
     [InlineData("steam_callback/abc", true)]
     [InlineData("wallet/ems", false)]                // the server's: the owner's history
-    [InlineData("/Messages", false)]                 // the server's: the restored messages, read only
-    [InlineData("new-message", true)]
+    [InlineData("/Messages", false)]                 // the server's: the messages between friends and the restored ones
+    [InlineData("new-message", false)]
     [InlineData("bank/ems", true)]
     [InlineData("inventory", false)]                 // the server's: the owner's items, and the sale of those it buys back
     [InlineData("referral", false)]                  // the server's: the owner's code, recruits and levels

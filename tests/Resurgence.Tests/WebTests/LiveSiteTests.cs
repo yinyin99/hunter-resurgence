@@ -641,7 +641,7 @@ public sealed class LiveSiteTests : UiContext
         new(new HttpClient(server) { BaseAddress = new Uri("http://server.test") }, new ServerCookie { Value = "abc" }, NullLogger<ServerFriendsService>.Instance);
 
     [Fact]
-    public void TheFriendsTabShowsTheServersFriendsWithoutMessageButtons()
+    public void TheFriendsTabShowsTheServersFriendsWithTheirMessageButtons()
     {
         var server = new FriendsServer();
         Services.AddSingleton<IProfileService>(new ServerProfileService(new HttpClient(server) { BaseAddress = new Uri("http://server.test") },
@@ -650,7 +650,7 @@ public sealed class LiveSiteTests : UiContext
         Live(true);
         var cut = Render<FriendsTab>(p => p.Add(t => t.Handle, "Fox").Add(t => t.Own, true));
         cut.WaitForAssertion(() => Assert.Equal(["Birch", "Elm"], cut.FindAll("ul.list a.handle").Select(a => a.TextContent)));
-        Assert.Empty(cut.FindAll("a[href^='/messages']"));  // the messages are the mock's
+        Assert.Equal(["/messages/Birch", "/messages/Elm"], cut.FindAll("a[href^='/messages']").Select(a => a.GetAttribute("href")!));  // messages between friends
         Assert.Equal(2, cut.FindAll("button.btn-inverse").Count);  // the remove buttons of the own list
         Assert.Equal("/profile/Fox/friends/2", cut.Find("p.pager a").GetAttribute("href"));  // 21 friends: a second page
     }
@@ -709,7 +709,7 @@ public sealed class LiveSiteTests : UiContext
         Assert.Contains("2", cut.Find("button.friends").GetAttribute("aria-label"));
         cut.Find("button.friends").Click();
         cut.WaitForAssertion(() => Assert.Equal(["Oak", "Birch", "Elm"], cut.FindAll("#friends .handle").Select(e => e.TextContent)));
-        Assert.Empty(cut.FindAll("#friends a[href^='/new-message']"));
+        Assert.Equal(["/new-message/Birch", "/new-message/Elm"], cut.FindAll("#friends a[href^='/new-message']").Select(a => a.GetAttribute("href")!));
         // accepting asks the server; declining removes
         cut.Find("#friends .answer .btn-primary").Click();
         cut.WaitForAssertion(() => Assert.Single(server.Posts));
@@ -737,7 +737,7 @@ public sealed class LiveSiteTests : UiContext
     }
 
     [Fact]
-    public void TheMessagesPageShowsTheRestoredConversationsReadOnly()
+    public void TheMessagesPageShowsTheConversationsAndTheComposer()
     {
         Services.AddSingleton<IMessagesService>(new ServerMessagesService(new HttpClient(new MessagesServer()) { BaseAddress = new Uri("http://server.test") },
             new ServerCookie { Value = "abc" }, NullLogger<ServerMessagesService>.Instance));
@@ -746,7 +746,8 @@ public sealed class LiveSiteTests : UiContext
         cut.WaitForAssertion(() => Assert.Equal(["Fern", "Moss"], cut.FindAll("aside .who").Select(e => e.TextContent)));
         Assert.Equal(["see you", "where?"], cut.FindAll("div.thread .msg p").Select(e => e.TextContent));
         Assert.Equal(1, cut.FindAll("div.thread div.me").Count);
-        Assert.Empty(cut.FindAll("textarea, #sendMessage, a[href='/new-message'], #receive-private-messages"));  // nothing is sent
+        Assert.Equal(3, cut.FindAll("textarea, #sendMessage, a[href='/new-message']").Count);  // messages can be sent to friends
+        Assert.Empty(cut.FindAll("#receive-private-messages"));
     }
 
     // opening a conversation in the launcher or on the website marks it read on the server: the status bar's dot goes at once, not at its next read

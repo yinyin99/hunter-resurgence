@@ -1522,10 +1522,11 @@ public sealed partial class State
 
     JsonObject Sender() => new() { ["handle"] = "Server", ["user_id"] = SYSTEM_SENDER, ["avatar"] = MediaUrl($"256/{SenderAvatar}.png") };
 
+    /// <summary>The unread messages of the account: the notice sender's and the private ones (`Me/poll`'s `unread_messages`, the status bar's dot).</summary>
     public long Unread(long account)
     {
         using var con = Con(account);
-        return (long)con.Scalar("SELECT COUNT(*) FROM messages WHERE account_id = $a AND read = 0")!;
+        return (long)con.Scalar("SELECT COUNT(*) FROM messages WHERE account_id = $a AND read = 0")! + PrivateUnread(account);
     }
 
     /// <summary>The conversations of Chat/conversations (<see cref="Inbox"/>), owner-only.</summary>
@@ -1538,11 +1539,12 @@ public sealed partial class State
     static string Plain(JsonNode? n) => n is JsonValue v ? v.ToString() : "";
     static long Time(JsonNode? n) => Py.IsNum(n) ? Py.L(n) : 0;
 
-    /// <summary>`GET /account/messages`: `{conversations: [{handle, preview, ts, unread, avatar, profile}]}`, the notice sender's first, then the others (<see cref="Inbox"/>); `avatar` is the partner's
-    /// (<see cref="ConversationAvatar"/>, on `site`). Only the notice thread can be `unread`, as the game's `unread_messages` counts only it: a restored
-    /// conversation saved unread can never be marked read, so it is sent as read. `profile` is whether the partner has a profile to link to (every one but the notice sender).</summary>
+    /// <summary>`GET /account/messages`: `{conversations: [{handle, preview, ts, unread, avatar, profile[, blocked]}]}`, the notice sender's first, then the others (<see cref="Inbox"/>); `avatar` is the partner's
+    /// (<see cref="ConversationAvatar"/>, on `site`). Only the notice thread and a partner with messages sent here can be `unread`, as the game's `unread_messages` counts only them: a restored
+    /// conversation saved unread can never be marked read, so it is sent as read. `profile` is whether the partner has a profile to link to (every one but the notice sender), `blocked` is present (true) for a partner the player blocked.</summary>
     public JsonObject WebConversations(long account, string site)
     {
+        var blocked = Online ? BlockedBy(account) : [];
         return new()
         {
             ["conversations"] = new JsonArray([.. Inbox(account).Select(c =>
@@ -1552,6 +1554,7 @@ public sealed partial class State
                     ["handle"] = Plain(c.Game["handle"]), ["preview"] = Plain(c.Game["preview"]), ["ts"] = Time(c.Game["ts"]), ["unread"] = c.Unread,
                     ["avatar"] = ConversationAvatar(c.Game, site), ["profile"] = c.Partner != SYSTEM_SENDER,
                 };
+                if (blocked.Contains(c.Partner)) o["blocked"] = true;
                 return (JsonNode?)o;
             })])
         };
@@ -1563,8 +1566,8 @@ public sealed partial class State
         : partner == SYSTEM_SENDER ? $"{site}/images/avatars/256/{SenderAvatar}.png"
         : AvatarUrl(partner, site);
 
-    /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts}]}` newest first, read only; `POST /account/messages/read` (<paramref name="markRead"/>) marks the notice
-    /// thread read, as the game's read does (a restored one stays as saved). Null for a handle
+    /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts[, id]}]}` newest first, read only; `POST /account/messages/read` (<paramref name="markRead"/>) marks the notice
+    /// thread and the messages received here read, as the game's read does (a restored one stays as saved). `id` is there for a message received here, the one `POST /account/messages/report` takes. Null for a handle
     /// that is none of the <see cref="Inbox"/> (a hidden restored conversation too). A message is the player's own when its author's user id is not the partner's.</summary>
     public JsonObject? WebThread(long account, string handle, bool markRead = false)
     {
@@ -1573,9 +1576,11 @@ public sealed partial class State
         var messages = ThreadOf(account, partner, markRead, c)["messages"] as JsonArray ?? [];
         return new()
         {
-            ["messages"] = new JsonArray([.. messages.Select(m => (JsonNode?)new JsonObject
+            ["messages"] = new JsonArray([.. messages.Select(m =>
             {
-                ["mine"] = m?["user_id"] is { } author && Plain(author) != partner, ["content"] = Plain(m?["content"]), ["ts"] = Time(m?["ts"]),
+                var o = new JsonObject { ["mine"] = m?["user_id"] is { } author && Plain(author) != partner, ["content"] = Plain(m?["content"]), ["ts"] = Time(m?["ts"]) };
+                if (m?["id"] is { } id) o["id"] = id.DeepClone();
+                return (JsonNode?)o;
             })])
         };
     }

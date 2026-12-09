@@ -886,20 +886,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Nekaj je šlo narobe in tvoj nakup prek Steama je bil prekinjen. Poskusi znova.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Na lov</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Sporočila</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Dovoli sporočila samo od prijateljev</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Novo sporočilo</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Pogovori</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Besedilo sporočila</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Pošlji sporočilo</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Prejemnik:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Poslano {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Tukaj lahko bereš svoja sporočila, a ne moreš odgovoriti: ta strežnik nima zasebnih sporočil med igralci.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Zaenkrat ni sporočil. Obvestila strežnika, na primer rezultat obnovitve varnostne kopije, se prikažejo tukaj.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Neprebrano</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Zaenkrat nimaš poslanih ali prejetih sporočil. Ko začneš pogovor z drugim lovcem, se bo prikazal tukaj.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Takega uporabnika ni.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Sporočila sebi ni mogoče poslati.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Pri pošiljanju sporočila je prišlo do napake.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Sporočila lahko pošiljaš samo prijateljem.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Sporočilo ima lahko največ 1024 znakov.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Sporočila pošiljaš prehitro. Poskusi znova čez nekaj minut.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Blokiraj</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Odblokiraj</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Tega igralca si blokiral: sporočila, ki ti jih pošlje, se ne dostavijo.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Prijavi</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Prijavljeno. Upravljavec tega strežnika bo sporočilo prebral.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Na obvestila strežnika tukaj ni mogoče odgovoriti.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Nastavitve računa</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>E-naslov računa</value></data>
@@ -1590,6 +1596,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Piškotki za prijavo in žetoni igre, kot zgoščene vrednosti, ki jih ni mogoče prebrati nazaj.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Samo če povežete Discord: vaš ID Discord in žetoni, ki jih je Discord dal strežniku za posodabljanje vaših vlog, shranjeni šifrirano. Nič drugega iz vašega profila Discord se ne shranjuje. Strežnik pošlje Discordu vaš vzdevek in HunterScore za vaše vloge.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Samo če povežete Discord: zapis, da je bila nagrada 5000 gm$ in 250 em$ izplačana za vaš ID Discord, shranjen kot zgoščena vrednost s ključem, ki je ni mogoče pretvoriti nazaj v ID.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Zasebna sporočila med prijatelji: besedilo in čas vsakega poslanega ali prejetega sporočila, igralci, ki si jih blokiral, in sporočila, ki si jih prijavil in jih upravljavec hrani, dokler jih ne prebere. Izbrišejo se skupaj z računom.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Za prikaz razdalje do gostitelja skupinskega lova strežnik poišče približno lokacijo (na ravni mesta) naslova vaše povezave. Drugi igralci vidijo samo kratko, srednjo ali dolgo razdaljo. Lokacija se hrani v pomnilniku strežnika največ eno uro, nikoli se ne zapiše na disk in se z nikomer ne deli.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Česa računi ne hranijo</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Vašega e-naslova, pravega imena, poštnega naslova ali telefonske številke: ti podatki se ne zahtevajo in se ne hranijo v vašem računu. Če varnostna kopija vsebuje tako polje, se ne obnovi.</value></data>

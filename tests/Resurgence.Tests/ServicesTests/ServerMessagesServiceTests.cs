@@ -41,8 +41,47 @@ public class ServerMessagesServiceTests
         var service = Make(new Fake(code, body));
         Assert.Empty(await service.ConversationsAsync());
         Assert.Empty(await service.ThreadAsync("Fern"));
-        Assert.False((await service.SendAsync("Fern", "hi")).Ok);
+        if (code != HttpStatusCode.OK) Assert.False((await service.SendAsync("Fern", "hi")).Ok);
     }
+
+    [Fact]
+    public async Task ABlockAndAnIdOfAReceivedMessageComeBackWithTheirConversationAndMessage()
+    {
+        var service = Make(new Fake(HttpStatusCode.OK, """{"conversations":[{"handle":"Fern","preview":"see you","ts":1700000200,"unread":false,"blocked":true},{"handle":"Moss","preview":"hello","ts":1700000100,"unread":false}],"messages":[{"mine":false,"content":"hi","ts":1700000150,"id":42},{"mine":true,"content":"where?","ts":1700000140}]}"""));
+        Assert.Equal([true, false], (await service.ConversationsAsync()).Select(c => c.Blocked));
+        Assert.Equal([42L, 0L], (await service.ThreadAsync("Fern")).Select(m => m.Id));
+    }
+
+    [Fact]
+    public async Task AMessageABlockAndAReportAreSentAsPostsOfThePlayersPageWithItsCookie()
+    {
+        var canned = new Canned(HttpStatusCode.OK, """{"status":"ok"}""");
+        var service = new ServerMessagesService(canned.Client(), new ServerCookie { Value = "abc", Host = "site.test" }, NullLogger<ServerMessagesService>.Instance);
+
+        Assert.True((await service.SendAsync("Fern", "hi there & co")).Ok);
+        Assert.True((await service.BlockAsync("Fern", true)).Ok);
+        Assert.True((await service.BlockAsync("Fern", false)).Ok);
+        Assert.True((await service.ReportAsync(42)).Ok);
+
+        Assert.Equal([("/account/messages/send", "handle=Fern&text=hi+there+%26+co"), ("/account/messages/block", "handle=Fern&on=1"), ("/account/messages/block", "handle=Fern&on=0"), ("/account/messages/report", "id=42")],
+            canned.Requests.Select(r => (r.Path, r.Body)));
+        Assert.All(canned.Requests, r => Assert.Equal((HttpMethod.Post, "hr_session=abc", true), (r.Method, r.Cookie, r.Marked)));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, "no_user", "Msg.NoUser")]
+    [InlineData(HttpStatusCode.BadRequest, "self", "Msg.Self")]
+    [InlineData(HttpStatusCode.Forbidden, "not_friend", "Msg.NotFriend")]
+    [InlineData(HttpStatusCode.BadRequest, "too_long", "Msg.TooLong")]
+    [InlineData(HttpStatusCode.TooManyRequests, "rate_limited", "Msg.Rate")]
+    [InlineData(HttpStatusCode.BadRequest, "empty", "Msg.Failed")]
+    [InlineData(HttpStatusCode.Unauthorized, "signed_out", "Msg.Failed")]
+    public async Task AMessageTheServerRefusesFailsWithTheKeyOfItsReason(HttpStatusCode code, string status, string key) =>
+        Assert.Equal(Result.Fail(key), await Make(new Fake(code, $$"""{"status":"{{status}}","message":"x","report":null}""")).SendAsync("Fern", "hi"));
+
+    [Fact]
+    public async Task ABrokenRefusalIsAFailure() =>
+        Assert.Equal(Result.Fail("Msg.Failed"), await Make(new Fake(HttpStatusCode.InternalServerError, "<html>")).SendAsync("Fern", "hi"));
 
     [Fact]
     public async Task WithoutASessionNothingIsAsked()

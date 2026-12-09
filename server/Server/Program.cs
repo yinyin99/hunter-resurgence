@@ -137,6 +137,9 @@ const string ReviewUsage = """
     gallery as an imported picture of no kill, with the date, reserve and animal of its file's name (its number is not shown): no score, rank, board or kill page changes. Use it for a picture of a kill the server does not have.
     <ids> is one id, a comma list and/or ranges (226-275, 226,230,240-245; up to 10000 ids) for approve and reject: one process does them in turn, each with its own line (`<id> approved: …`, `<id> rejected`, `<id> refused: <reason>`); a refusal does not stop the others, and the exit code is 1 when any id was refused. A kill id goes with one id only.
     review shots <ids> reject deletes a kept picture, or a picture approved before (from the gallery too); the same picture is not accepted again, except an imported (--gallery) one, which the player can send again.
+
+    review messages lists the private messages players reported, newest report first: id, the reporter (account and handle), the sender, when it was sent and reported, and the text (line breaks shown as \n). A report keeps its own copy of the text.
+    review messages <id> dismiss deletes a report once you have dealt with it (ban the sender with `admin ban`). The reports that name an account go with it when it is deleted.
     """;
 
 const string ClaimUsage = """
@@ -952,6 +955,11 @@ void Review(string[] a)
         ReviewShots(a);
         return;
     }
+    if (a is ["messages"] or ["messages", _, "dismiss"])
+    {
+        ReviewMessages(a);
+        return;
+    }
     long id = 0;
     long? onlyAccount = null;
     if (Array.IndexOf(a, "--account") is var at and >= 0)
@@ -1170,6 +1178,23 @@ void ReviewReports(string[] a)
             if (all.Count == 0) Console.WriteLine("no problem reports");
             break;
     }
+}
+
+void ReviewMessages(string[] a)
+{
+    Directory.CreateDirectory(settings.DataDir);
+    var state = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
+    if (state == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+    if (a is ["messages", var id, "dismiss"])
+    {
+        if (!long.TryParse(id, out var report) || !MessageReports.Dismiss(state.Store, report)) { Die($"no reported message {id}"); return; }
+        Console.WriteLine($"{report} dismissed");
+        return;
+    }
+    var all = MessageReports.List(state.Store);
+    foreach (var r in all)
+        Console.WriteLine($"{r.Id}\treported by account {r.Reporter} {r.ReporterHandle ?? "(deleted)"}\tsent by account {r.Sender} {r.SenderHandle ?? "(deleted)"}\tsent {DateTimeOffset.FromUnixTimeSeconds(r.SentTs):u}\treported {DateTimeOffset.FromUnixTimeSeconds(r.Ts):u}\t{r.Content.ReplaceLineEndings("\\n")}");
+    if (all.Count == 0) Console.WriteLine("no reported messages");
 }
 
 void ReviewShots(string[] a)
