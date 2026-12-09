@@ -45,7 +45,7 @@ Pushing a tag `v*` runs `.github/workflows/release.yml`: build, test, publish, t
 
 The release runs the tests of `tests/Resurgence.Tests` only when the tagged commit's `ci` run on `main` has not passed (yet): after a passed one they would be the same tests on the same commit.
 
-The release signs the Setup and the launcher's exes when the repository variable `CERTUM_CERTIFICATE_SHA1` is set, and then publishes nothing unless every one verifies; its job runs in the `signing` environment, so each release waits for the maintainer's approval. `ci` packs with a throwaway certificate and runs the same check (`.github/scripts/verify-signatures.ps1`). See [docs/deploy.md](docs/deploy.md#code-signing).
+The release signs the Setup and the launcher's exes when the repository variable `CERTUM_CERTIFICATE_SHA1` is set, and then publishes nothing unless every one verifies; its job runs in the `signing` environment, which holds the signing secrets and accepts only `v*` tags. `ci` packs with a throwaway certificate and runs the same check (`.github/scripts/verify-signatures.ps1`). See [docs/deploy.md](docs/deploy.md#code-signing).
 
 Separately, `.github/workflows/deploy.yml` deploys the website and the community server to the VPS when a `server-X.Y.Z` tag is pushed (see [docs/deploy.md](docs/deploy.md#deploys)). It is its own version, independent of the launcher's `vX.Y.Z`: a merge to `main` deploys nothing, and a launcher release deploys nothing. Its secrets are `DEPLOY_HOST`, `DEPLOY_USER` and `DEPLOY_KEY`; without them it deploys nothing.
 

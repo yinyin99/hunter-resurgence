@@ -10,7 +10,7 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
-    environment: signing # the signing secrets: the maintainer approves each run, v* tags only (docs/deploy.md, "Code signing")
+    environment: signing # the signing secrets: readable by v* tag runs only (docs/deploy.md, "Code signing")
     env:
       RestoreLockedMode: "true" # every restore of this job (build, test, publish.cmd) fails with NU1004 when a packages.lock.json does not match its project
     steps:
