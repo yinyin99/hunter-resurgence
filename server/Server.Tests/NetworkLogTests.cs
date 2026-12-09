@@ -48,11 +48,11 @@ public class NetworkLogTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void AnAddressOlderThan14DaysIsClearedAndItsCountryAndNetworkStay()
+    public void AnAddressOlderThan13DaysIsClearedAndItsCountryAndNetworkStay()
     {
         Hunt(player, Now - 15 * Day, "DE", "203.0.113.7", "64496");
-        Hunt(player, Now - 14 * Day - 1, "T1", "2001:db8::7");
-        Hunt(player, Now - 14 * Day + 60, "XX", "203.0.113.8");  // not yet 14 days old
+        Hunt(player, Now - 13 * Day - 1, "T1", "2001:db8::7");  // the purge runs daily: the cutoff is a day short of the 14 days, so none is older than 14 when it goes
+        Hunt(player, Now - 13 * Day + 60, "XX", "203.0.113.8");  // just inside
         Hunt(other, Now - 20 * Day, "FR", "198.51.100.1");
         Hunt(other, Now - Day, null, "198.51.100.2");
         Hunt(other, Now - 30 * Day, "DE");  // no address to clear
@@ -122,6 +122,9 @@ public class NetworkLogTests : StateTestBase, IAsyncLifetime
         Assert.Equal("state  200 GET signup.test/v1/Inventory/list [T1]", ConsoleLine(log, Request("/v1/Inventory/list", session: "not a token", country: "T1")));
         Assert.Equal("state  200 GET signup.test/v1/Inventory/list", ConsoleLine(log, Request("/v1/Inventory/list")));
         Assert.DoesNotContain("203.0.113.5", ConsoleLine(log, Request("/v1/Inventory/list", session: token, country: "DE")));
+        // only the first token is looked up: a good bearer behind a bad session header names nobody
+        var second = new Req("GET", "signup.test", "/v1/Inventory/list", "", h => h switch { "X-Hun-Session" => "not a token", "Authorization" => "Bearer " + token, _ => null }, [], false);
+        Assert.Equal("state  200 GET signup.test/v1/Inventory/list", ConsoleLine(log, second));
     }
 
     [Fact]

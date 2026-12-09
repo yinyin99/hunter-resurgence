@@ -207,10 +207,11 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
         return (text.Length + who.Length > MaxLine ? text[..(MaxLine - who.Length)] : text) + who;
     }
 
-    /// <summary>` [account 12, DE]`: the account of the game's token or the website's session cookie the request carries (the first that resolves; none: left out) and the country Cloudflare gave; empty when there is neither. Never the address.</summary>
+    /// <summary>` [account 12, DE]`: the account of the first game token the request carries (`X-Hun-Session`, bearer or `oauth_access_token`) or, when that is none or does not resolve, of the website's session cookie (none: left out) and the country Cloudflare gave; empty when there is neither. Never the address.</summary>
     string Who(Req r)
     {
-        var account = store is null ? null : r.Tokens().Select(store.ResolveToken).FirstOrDefault(a => a is not null) ?? SignIn.Session(store, r.Header("Cookie"));
+        var token = r.Tokens().FirstOrDefault();  // the first token only: the cost of a line stays one lookup, or two with the cookie
+        var account = store is null ? null : (token is null ? null : store.ResolveToken(token)) ?? SignIn.Session(store, r.Header("Cookie"));
         return account is null && r.Country is null ? "" : " [" + string.Join(", ", new[] { account is null ? null : "account " + account, r.Country }.OfType<string>()) + "]";
     }
 

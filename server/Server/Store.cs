@@ -1628,12 +1628,13 @@ public sealed class Store
     /// <summary>Days a hunt's address is kept (`expeditions.ip`); its country and network stay with the hunt.</summary>
     public const int IpDays = 14;
 
-    /// <summary>Clears the address of every hunt that started more than <see cref="IpDays"/> days before <paramref name="now"/> (at startup and in the daily purge); the number of hunts cleared.</summary>
+    /// <summary>Clears the address of every hunt that started more than <c>IpDays - 1</c> days before <paramref name="now"/> (at startup and in the daily purge), so that with a purge a day apart no address is older than <see cref="IpDays"/> days; the number of hunts cleared.</summary>
     public int ClearOldIps(long now)
     {
         using var con = Open();
         // ponytail: one statement over every account (Db refuses that for a per-player table, `Unchecked` does not look): it only blanks a column, and it is cheaper than a call per account
-        return con.Unchecked($"UPDATE expeditions SET ip = NULL WHERE ip IS NOT NULL AND start_ts < {now - IpDays * 86400L}");  // the cutoff is a number, formatted in
+        // ponytail: the purge runs once a day, so the cutoff is a day short of the promise: an address is at most IpDays old when it goes. Run it more often (and cut at IpDays) if a day's slack ever matters
+        return con.Unchecked($"UPDATE expeditions SET ip = NULL WHERE ip IS NOT NULL AND start_ts < {now - (IpDays - 1) * 86400L}");  // the cutoff is a number, formatted in
     }
 
     /// <summary>Delete the deletion times older than the claim cooldown: at startup and in the daily purge.</summary>
