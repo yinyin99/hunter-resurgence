@@ -860,8 +860,8 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var ck = Ck("hr_session", await SignIn("99999999999999991", "one"));
         for (var i = 1; i <= 12; i++) state.CreateAccount(100 + i, $"a_xyz{i:00}");
         state.CreateAccount(200, "XYZ");  // the exact handle, last by handle
-        var alerts = new List<long>();
-        state.ReadAlert = alerts.Add;
+        var alerts = new List<(long, string)>();
+        state.ReadAlert = (account, limit) => alerts.Add((account, limit));
         Task<Reply> Search(string text) => Get("web.test", "/account/friends/search?text=" + text, ck);
         static string[] Handles(Reply r) => [.. JsonNode.Parse(r.Body)!["hunters"]!.AsArray().Select(h => (string)h!["handle"]!)];
 
@@ -873,7 +873,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
             Assert.Equal(200, (await Search("abc")).Status);
         var refused = await Search("xyz");  // the 31st in the hour
         Assert.Equal((429, "rate_limited"), (refused.Status, (string)JsonNode.Parse(refused.Body)!["status"]!));
-        Assert.Equal([state.Store.Listed("one", null)!.Value], alerts);  // an alert to the review channel
+        Assert.Equal([(state.Store.Listed("one", null)!.Value, "30 friend searches an hour")], alerts);  // an alert to the review channel
         Assert.Equal(429, (await Search("xyz")).Status);
         Assert.Single(alerts);  // at most one an hour
         Assert.Empty(Handles(await Search("xy")));  // a short text is still answered: nothing
@@ -886,16 +886,45 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         state.CreateAccount(9, "Third");
         var now = 1_000_000.0;
         state.Clock = () => now;
-        var alerts = new List<long>();
-        state.ReadAlert = alerts.Add;
+        var alerts = new List<(long, string)>();
+        state.ReadAlert = (account, limit) => alerts.Add((account, limit));
         for (var i = 0; i < State.ReadsPerMinute; i++)
             Assert.Equal(200, (await Get("web.test", i % 2 == 0 ? "/hunters/third" : "/hunters/third/statistics", ck)).Status);
         var refused = await Get("web.test", "/hunters/third/hunts", ck);
         Assert.Equal((429, "rate_limited"), (refused.Status, (string)JsonNode.Parse(refused.Body)!["status"]!));
         Assert.Equal(429, (await Get("web.test", "/hunters/third", ck)).Status);
-        Assert.Single(alerts);
+        Assert.Equal("120 profile or hunt reads a minute", Assert.Single(alerts).Item2);
         now += 60;  // a minute later
         Assert.Equal(200, (await Get("web.test", "/hunters/third", ck)).Status);
+    }
+
+    [Fact]
+    public void TestTheReadLimitAlertNamesTheCapThatWasHit()
+    {
+        var now = 1_000_000.0;
+        state.Clock = () => now;
+        var alerts = new List<(long, string)>();
+        state.ReadAlert = (account, limit) => alerts.Add((account, limit));
+        (string Limit, Func<long, bool> Take, int Max)[] caps =
+        [
+            ("120 profile or hunt reads a minute", state.ReadAllowed, State.ReadsPerMinute),
+            ("600 pictures a minute", state.PictureAllowed, State.PicturesPerMinute),
+            ("30 friend searches an hour", state.SearchAllowed, State.SearchesPerHour),
+            ("60 renames an hour", state.RenameAllowed, State.RenamesPerHour),
+        ];
+        var account = 500L;
+        foreach (var (limit, take, max) in caps)
+        {
+            account++;
+            for (var i = 0; i < max; i++) Assert.True(take(account));
+            Assert.DoesNotContain(alerts, a => a.Item1 == account);  // the cap itself is no alert
+            Assert.False(take(account));
+            Assert.Equal([(account, limit)], alerts.Where(a => a.Item1 == account));
+        }
+        // one alert an hour per account, shared by the caps: the second cap of the same account is not alerted
+        for (var i = 0; i < State.RenamesPerHour; i++) Assert.True(state.RenameAllowed(501));
+        Assert.False(state.RenameAllowed(501));
+        Assert.Equal(4, alerts.Count);
     }
 
     [Fact]
