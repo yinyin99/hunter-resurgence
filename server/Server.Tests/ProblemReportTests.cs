@@ -208,7 +208,7 @@ public class ProblemReportTests : StateTestBase, IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, game.StatusCode);
 
         var diagnostics = await server.Http.GetFromJsonAsync<JsonObject>($"http://localhost/admin/diagnostics?account={player}", ct);
-        Assert.Equal(["crashes", "noDisconnect", "short", "event30"], diagnostics!.Select(p => p.Key));
+        Assert.Equal(["crashes", "noDisconnect", "short", "event30", "networks"], diagnostics!.Select(p => p.Key));
         Assert.Equal(HttpStatusCode.NotFound, (await server.Http.GetAsync("http://localhost/admin/diagnostics?account=nobody", ct)).StatusCode);
     }
 
