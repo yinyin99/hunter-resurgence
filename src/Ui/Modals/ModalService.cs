@@ -146,7 +146,8 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
 
     bool closingGame;
     volatile bool gameClosedByPlayer; // the close button ends the watched game: its exit is no news, the next start's is
-    // also the one slot (Show, Close) with its pending exit: the exit's watch changes them from the thread pool, the pages from the renderer, so a dialog and the exit it stands for change together
+    // also the one slot (Show, Close) with its pending exit: the exit's watch changes them from the thread pool, the pages from the renderer, so a dialog and the exit it stands for change together.
+    // Nothing under it may wait for the UI thread (Dispatcher.Invoke, .Wait(), .Result): the UI thread takes it in Show, so that would deadlock. Changed's handlers may run under it (a Show inside ShowExit or the watch's lock), so they only post.
     readonly object gate = new();
     int watch; // the start whose exit is the news: an older start's watcher, finishing late, says nothing
 
