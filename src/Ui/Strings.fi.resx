@@ -2230,4 +2230,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>PALKINNOT</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Palkinnot</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Seuraava palkinto</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Päivittäiset palkinnot</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Nämä linkit ovat ylläpitäjän omia. Ne vievät pois tältä sivustolta.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Vieraile</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Noudettu</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Seuraava palkinto: {0}</value></data>
 </root>

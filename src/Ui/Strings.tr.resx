@@ -2230,4 +2230,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>ÖDÜLLER</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Ödüller</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Sonraki ödül</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Günlük ödüller</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Bu bağlantılar işletmecinin kendisine aittir. Bu siteden dışarı götürür.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Ziyaret et</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Alındı</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Sonraki ödül: {0}</value></data>
 </root>

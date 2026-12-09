@@ -599,6 +599,28 @@ public static class AccountApi
                              + "or 409 `{status}` with `unknown` (no such code), `own` (his own), `loop` (the code's owner is his recruit), `already` (he entered one), `expired` (the window closed) or `banned` (the code's owner is banned); 400 `invalid` for another body; 401 `signed_out`.")
             .Produces(200, contentType: "application/json");
 
+        group.MapGet("/daily-links", (HttpContext ctx) =>
+                Account(ctx) is { } account ? Json(200, state.DailyLinksStatus(account)) : Refuse(401, "signed_out", "Sign in first."))
+            .WithName("AccountDailyLinks").WithSummary("The operator's links with a daily reward, and which the account claimed today")
+            .WithDescription("`links` `[{key, label, url, reward, claimed}]` (the `daily_links` setting in force, in its order; `reward` `{gm, em, items: [{id, name, count}]}`; `claimed`: this account claimed it today, UTC) and `resetAt` (unix seconds, the next 00:00 UTC). "
+                             + "An empty `links` when the operator has set none. 401 `signed_out`.")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/daily-links/claim", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                string? key;
+                try { key = (JsonNode.Parse(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync()) as JsonObject)?["key"]?.GetValue<string>(); }
+                catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException) { key = null; }
+                if (key is null) return Refuse(400, "invalid", "This needs a JSON body {\"key\": \"profile\"}.");
+                return state.ClaimDailyLink(account, key) is { } url ? Json(200, new JsonObject { ["url"] = url }) : Refuse(404, "unknown", "No such link.");
+            })
+            .WithName("AccountDailyLinksClaim").WithSummary("Claim a link's daily reward (JSON `{key}`)")
+            .WithDescription("Pays the link's reward once per account, link and UTC day (a claim made twice, also at once, pays once) as a wallet row \"Daily reward\" with no bonus, and answers `{url}`, the link's address, whether it paid or not; the game gets the wallet update with its next heartbeat. "
+                             + "404 `unknown` for a key that is not in the setting; 400 `invalid` for another body; 401 `signed_out`.")
+            .Produces(200, contentType: "application/json");
+
         group.MapPost("/restore-offer", (HttpContext ctx) =>
             {
                 if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");

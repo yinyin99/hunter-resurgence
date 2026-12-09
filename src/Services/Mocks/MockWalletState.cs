@@ -35,4 +35,11 @@ public sealed class MockWalletState
         (gms ? GmRows : EmRows).Insert(0, row);
         return true;
     }
+
+    /// <summary>Adds <paramref name="amount"/> gm$ to the balance and notes it as a reward row called <paramref name="summary"/>.</summary>
+    public void Earn(int amount, string summary)
+    {
+        GmRows.Insert(0, new WalletEntry(DateTime.UtcNow, amount, Gms, Gms + amount, "", summary));
+        Gms += amount;
+    }
 }

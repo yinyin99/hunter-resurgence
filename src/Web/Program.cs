@@ -86,6 +86,7 @@ builder.Services.AddScoped<ISeasonalEventsService>(sp => new MockSeasonalEventsS
 builder.Services.AddScoped<IDiscordInviteService, MockDiscordInviteService>();
 builder.Services.AddScoped<IDonateService>(sp => new MockDonateService(sp.GetRequiredService<ISessionService>(), sp.GetRequiredService<HostMode>().Mock));
 builder.Services.AddScoped<IReferralService>(sp => new MockReferralService(sp.GetRequiredService<HostMode>().Mock));
+builder.Services.Replace(ServiceDescriptor.Scoped<IDailyLinksService>(sp => new MockDailyLinksService(sp.GetRequiredService<HostMode>().Mock, sp.GetRequiredService<MockWalletState>())));  // Replace: the singleton mock of AddMockServices would be validated against the scoped wallet
 builder.Services.AddScoped<IRestoreOfferService, MockRestoreOfferService>();
 builder.Services.AddScoped<ISignupService>(sp => new MockSignupService(sp.GetRequiredService<HostMode>().Mock));
 builder.Services.AddScoped<ISignInService>(sp => new MockSignInService(sp.GetRequiredService<HostMode>().Mock));
@@ -116,6 +117,7 @@ if (builder.Configuration["SERVER_URL"] is { Length: > 0 })
     builder.Services.Replace(ServiceDescriptor.Scoped<IDiscordInviteService>(sp => new ServerDiscordInviteService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDiscordInviteService>>())));
     // the referral code, the recruits' progress and the entering of a code
     builder.Services.Replace(ServiceDescriptor.Scoped<IReferralService>(sp => new ServerReferralService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerReferralService>>())));
+    builder.Services.Replace(ServiceDescriptor.Scoped<IDailyLinksService>(sp => new ServerDailyLinksService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerDailyLinksService>>())));
     // the main page's online line: the server's public counts
     builder.Services.Replace(ServiceDescriptor.Scoped<IOnlineService>(sp => new ServerOnlineService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerOnlineService>>())));
     builder.Services.Replace(ServiceDescriptor.Scoped<IMaintenanceService>(sp => new ServerMaintenanceService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("server"), sp.GetRequiredService<ServerCookie>(), sp.GetRequiredService<ILogger<ServerMaintenanceService>>())));

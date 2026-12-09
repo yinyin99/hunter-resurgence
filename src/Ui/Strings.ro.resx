@@ -2230,4 +2230,9 @@
   <data name="Menu.Rewards" xml:space="preserve"><value>RECOMPENSE</value></data>
   <data name="Rewards.Title" xml:space="preserve"><value>Recompense</value></data>
   <data name="Referral.NextReward" xml:space="preserve"><value>Următoarea recompensă</value></data>
+  <data name="DailyLinks.Title" xml:space="preserve"><value>Recompense zilnice</value></data>
+  <data name="DailyLinks.Note" xml:space="preserve"><value>Aceste linkuri sunt ale operatorului. Duc în afara acestui site.</value></data>
+  <data name="DailyLinks.Visit" xml:space="preserve"><value>Vizitați</value></data>
+  <data name="DailyLinks.Claimed" xml:space="preserve"><value>Revendicată</value></data>
+  <data name="DailyLinks.Next" xml:space="preserve"><value>Următoarea recompensă: {0}</value></data>
 </root>
