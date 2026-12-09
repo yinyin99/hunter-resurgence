@@ -50,7 +50,7 @@ public sealed class SignupFlowTests : UiPageContext
         Assert.Null(Modal.Type);
 
         Nav.NavigateTo("/signup/page1");
-        await sessions.SignInAsync("hunter@example.test", "123456");
+        await sessions.SignInWithBrowserAsync();
         cut.Render();
 
         Assert.Single(cut.FindAll("#page"));
@@ -64,34 +64,18 @@ public sealed class SignupFlowTests : UiPageContext
     }
 
     [Fact]
-    public void ThePublicBarSignsInWithTheEmailAndTheCodeAndForgetsThemOnBack()
+    public async Task WithoutAServerThePublicBarsOneSteamButtonSignsTheMockSessionIn()
     {
-        var spy = ServiceSpy<ISessionService>.Wrap(new MockSessionService(), out var calls);
-        Services.AddSingleton(spy);
+        var sessions = new MockSessionService();
+        await sessions.SignOutAsync();
+        Services.AddSingleton<ISessionService>(sessions);
         var cut = Render<PublicBar>();
-        Assert.Single(cut.FindAll("button.toggle"));
+        Assert.Empty(cut.FindAll("input, form"));
+        Assert.Contains(T("Signin.Steam"), cut.Find("button.toggle").TextContent);
 
-        cut.Find("input[name=email]").Input("bad");
-        cut.Find("form#signin").Submit();
-        Assert.Equal(T("Validation.Email.Invalid"), cut.Find("div.error").TextContent);
+        cut.Find("button.toggle").Click();
 
-        cut.Find("input[name=email]").Input("hunter@example.test");
-        cut.Find("form#signin").Submit();
-        Assert.Equal(T("Signin.Sent", "hunter@example.test"), cut.Find("p.hint").TextContent);
-        Assert.Empty(cut.FindAll("div.error"));
-
-        cut.Find("input[name=code]").Input("12");
-        cut.Find("form#signin").Submit();
-        Assert.Equal(T("Validation.Code.Invalid"), cut.Find("div.error").TextContent);
-        cut.Find("a[href='#']").Click();
-        Assert.NotEmpty(cut.FindAll("input[name=email]"));
-        Assert.Empty(cut.FindAll("div.error"));
-
-        cut.Find("form#signin").Submit();
-        cut.Find("input[name=code]").Input("123456");
-        cut.Find("form#signin").Submit();
-        Assert.Contains("SignInAsync(hunter@example.test, 123456, False)", calls.Calls);
-        Assert.NotEmpty(cut.FindAll("input[name=email]")); // signed in: the shell swaps the bar; this one is back at its first step
+        Assert.Equal("Hunter01", (await sessions.CurrentAsync())?.Handle);
     }
 
     [Fact]
@@ -116,7 +100,7 @@ public sealed class SignupFlowTests : UiPageContext
         Modal.Show<LoginDialog>();
         var cut = Render<LoginDialog>();
         Assert.Equal(T("Dialog.Login.Title"), cut.Find("h2").TextContent);
-        Assert.Equal(T("Dialog.Login.Submit"), cut.Find("button[type=submit]").TextContent);
+        Assert.Equal(T("Signin.Steam"), cut.Find("button[type=submit]").TextContent);
 
         cut.Find("button[type=button]").Click();
 
@@ -129,51 +113,25 @@ public sealed class SignupFlowTests : UiPageContext
     {
         Modal.Show<LoginDialog>();
         var cut = Render<LoginDialog>();
-        cut.Find("input[name=email]").Input("hunter@example.test");
-        cut.Find("form").Submit();
-        cut.Find("input[name=code]").Input("123456");
+        Assert.Empty(cut.FindAll("input"));
         cut.Find("form").Submit();
         Assert.Null(Modal.Type);
     }
 
-    [Theory]
-    [InlineData("steam", "steam", true)]
-    [InlineData("login", "login", false)]
-    [InlineData("register", "register", false)]
-    [InlineData(null, "register", false)]
-    public void TheFirstSignupPageStartsInTheModeOfItsAddress(string? view, string mode, bool steam)
-    {
-        var cut = Render<Page0>(p => p.Add(c => c.View, view));
-        var card = cut.Find("section.p0");
-        Assert.Contains(mode, card.ClassList);
-        Assert.Equal(steam, card.ClassList.Contains("steam"));
-    }
-
     [Fact]
-    public void TheSteamChoiceLeadsToTheLoginOrTheRegistrationForm()
+    public void TheFirstSignupPageHasOneSteamButtonAndNoChoice()
     {
-        var cut = Render<Page0>(p => p.Add(c => c.View, "steam"));
+        var cut = Render<Page0>();
+        Assert.Equal([T("Signin.Steam")], cut.FindAll("button").Select(b => b.TextContent));
         Assert.Empty(cut.FindAll("input"));
-
-        cut.Find("button.su-connect").Click();
-        Assert.Contains("login", cut.Find("section.p0").ClassList);
-        Assert.NotEmpty(cut.FindAll("input[name=email]"));
-        Assert.Contains(T("Signup.SteamLink"), cut.Markup);
-
-        var again = Render<Page0>(p => p.Add(c => c.View, "steam"));
-        again.Find("button.su-new").Click();
-        Assert.Contains("register", again.Find("section.p0").ClassList);
-        Assert.DoesNotContain(T("Signup.SteamLink"), again.Markup);
+        Assert.Contains(T("Signup.SteamIntro"), cut.Markup);
     }
 
     [Fact]
     public void SigningInOnTheFirstPageGoesThroughTheStartCarryingTheNextPage()
     {
-        Nav.NavigateTo("/signup/page0/login?next=%2Fstore");
-        var cut = Render<Page0>(p => p.Add(c => c.View, "login"));
-        cut.Find("input[name=email]").Input("hunter@example.test");
-        cut.Find("form").Submit();
-        cut.Find("input[name=code]").Input("123456");
+        Nav.NavigateTo("/signup/page0?next=%2Fstore");
+        var cut = Render<Page0>();
         cut.Find("form").Submit();
         Assert.Contains("/signup/start", Nav.Uri);
         Assert.Contains("next=", Nav.Uri);
@@ -220,7 +178,7 @@ public sealed class SignupFlowTests : UiPageContext
 
         outcome = StartOutcome.LoggedOut;
         Render<Start>();
-        Assert.True(SpinWait.SpinUntil(() => Nav.Uri.EndsWith("/signup/page0/steam"), TimeSpan.FromSeconds(10)), Nav.Uri); // the mock launcher runs from Steam
+        Assert.True(SpinWait.SpinUntil(() => Nav.Uri.EndsWith("/signup/page0"), TimeSpan.FromSeconds(10)), Nav.Uri); // the launcher runs from Steam only
 
         outcome = StartOutcome.LoggedIn;
         Render<Start>();

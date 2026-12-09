@@ -68,7 +68,6 @@ public sealed class LauncherIntegrationTests : IAsyncLifetime
 
         Assert.Equal(StartOutcome.LoggedIn, await service.StartAsync());
         Assert.Equal(new Uri(new Uri(root), "/discord/link").AbsoluteUri, service.DiscordLinkUrl);
-        Assert.True(service.BrowserSignIn);
 
         await service.SignOutAsync();
 
@@ -103,9 +102,6 @@ public sealed class LauncherIntegrationTests : IAsyncLifetime
         Assert.Null(cookie.Value); // the 401 dropped it from the run
         Assert.True(File.Exists(SessionFile)); // the file keeps it until the next sign-in or sign-out
 
-        // the e-mail steps are the website's: here they fail with a key every language has
-        Assert.Equal("Validation.Email.Invalid", (await service.RequestCodeAsync("a@example.test")).Error);
-        Assert.Equal("Validation.Code.Invalid", (await service.SignInAsync("a@example.test", "1")).Error);
         Assert.Equal("Signup.P1.Taken", (await service.SetHandleAsync("x")).Error);
         Assert.True(await service.LicenseAcceptedAsync());
         var asked = seen.Count;

@@ -4,7 +4,6 @@
 @inject HostMode Mode
 @inject ISessionService Sessions
 @inject IProfileService Profile
-@inject ILauncherBridge Bridge
 
 <PageTitle>@L["Signup.Trying"]</PageTitle>
 
@@ -24,7 +23,7 @@
         {
             StartOutcome.LoggedIn => LauncherGuard.Destination(Next) ?? (await Profile.ExpeditionCountAsync() <= 10 ? "/launch-map/1" : "/feed"),
             StartOutcome.NeedsSignup => "/signup/page1",
-            _ => LauncherGuard.WithNext(Bridge.IsSteam ? "/signup/page0/steam" : "/signup/page0/register", Next),
+            _ => LauncherGuard.WithNext("/signup/page0", Next),
         };
         Nav.NavigateTo(next, replace: true);
     }

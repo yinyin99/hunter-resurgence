@@ -99,7 +99,7 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         var pending = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
         Assert.True((bool)pending["offer"]!);  // the website's page offers "I played before" only when the server has an archive
 
-        var done = await Post(login, "kind=old&old=ALPHA&handle=");  // empty name: the old one, free, any case of the typed old name
+        var done = await Post(login, "old=ALPHA&handle=");  // empty name: the old one, free, any case of the typed old name
         Assert.Equal(302, done.Status);
         var account = state.Store.AccountBySteam("99999999999999991")!.Value;
         Assert.Equal("Alpha", state.Store.HandleOf(account));
@@ -114,7 +114,7 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         state.CreateAccount(first, "Earlier", steam);
         new Uploads(state, tmp).Delete(first);
         var login = await NewLogin(steam);
-        Assert.Equal(302, (await Post(login, "kind=old&old=ALPHA&handle=")).Status);
+        Assert.Equal(302, (await Post(login, "old=ALPHA&handle=")).Status);
         var account = state.Store.AccountBySteam(steam)!.Value;
         Assert.DoesNotContain(state.Inventory(account), i => (string)i!["guid"]! == "9001");  // nothing was restored
         using var con = state.Store.Open(account);
@@ -125,10 +125,10 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
     public async Task TestAnArchivedNameLongerThanANewNameIsFoundAtTheFirstSignIn()
     {
         var login = await NewLogin("99999999999999995");
-        await Post(login, $"kind=old&old={LongName}&handle=!");  // refused: the form comes back with the whole old name, not cut to a new name's length
+        await Post(login, $"old={LongName}&handle=!");  // refused: the form comes back with the whole old name, not cut to a new name's length
         var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
         Assert.Equal(LongName, (string)shown["old"]!);
-        var done = await Post(login, $"kind=old&old={LongName}&handle=Fresh");  // 40 characters: more than a new name may have
+        var done = await Post(login, $"old={LongName}&handle=Fresh");  // 40 characters: more than a new name may have
         Assert.Equal(302, done.Status);
         Assert.Equal("Fresh", state.Store.HandleOf(state.Store.AccountBySteam("99999999999999995")!.Value));
         Assert.Contains("archived: `", await OneAlert());
@@ -138,21 +138,86 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
     public async Task TestAnUnknownOldNameShowsTheFormAgainAndMakesNoAccount()
     {
         var login = await NewLogin("99999999999999992");
-        var page = await Post(login, "kind=old&old=nobody&handle=Fresh");
+        var page = await Post(login, "old=nobody&handle=Fresh");
         Assert.Equal("/signin/handle", page.Headers.Single(h => h.Name == "Location").Value);
         var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
-        Assert.Equal(("unknown", "Fresh", "nobody", true), ((string)shown["error"]!, (string)shown["handle"]!, (string)shown["old"]!, (bool)shown["restore"]!));  // the page shows the form again, with the reason
+        Assert.Equal(("unknown", "Fresh", "nobody"), ((string)shown["error"]!, (string)shown["handle"]!, (string)shown["old"]!));  // the page shows the form again, with the reason
         Assert.Null(state.Store.AccountBySteam("99999999999999992"));
 
-        var taken = await Post(login, "kind=new&handle=Fresh");  // "I am new here" still works on the same login
+        var taken = await Post(login, "handle=Fresh");  // a corrected form works on the same login
         Assert.Equal(302, taken.Status);
         Assert.Equal("Fresh", state.Store.HandleOf(state.Store.AccountBySteam("99999999999999992")!.Value));
+    }
+
+    Task<Reply> Find(string login, string form, string csrf = "", params (string, string)[] extra) =>
+        server.SendAsync("POST", "web.test", "/auth/handle/find", [.. Form, .. extra, ("Cookie", "hr_login=" + login)], Encoding.UTF8.GetBytes($"csrf={(csrf == "" ? login : csrf)}&{form}"));
+
+    [Fact]
+    public async Task TestTheNameStepsFindShowsTheArchivedProfileAndWhetherItsNameIsFree()
+    {
+        var login = await NewLogin("99999999999999996");
+        var found = JsonNode.Parse(Body(await Find(login, "old=ALPHA", extra: ("Origin", "https://web.test"))))!;
+        Assert.Equal((true, "Alpha", 500L, true), ((bool)found["found"]!, (string)found["handle"]!, (long)found["hunterscore"]!, (bool)found["nameFree"]!));
+        Assert.False((bool)JsonNode.Parse(Body(await Find(login, "old=nobody", extra: ("Origin", "https://web.test"))))!["found"]!);
+
+        await Post(await NewLogin("99999999999999997"), "handle=alpha");  // another account took the name
+        Assert.False((bool)JsonNode.Parse(Body(await Find(login, "old=Alpha", extra: ("Origin", "https://web.test"))))!["nameFree"]!);
+
+        Assert.Equal(404, (await Find(login, "old=Alpha", "other", ("Origin", "https://web.test"))).Status);  // the step's own token only
+        Assert.Equal(400, (await Find(login, "old=Alpha")).Status);  // from a page of this server only
+    }
+
+    [Fact]
+    public async Task TestTheSteamPersonaOfAnArchivedPlayersNameIsNotSuggested()
+    {
+        var steamApi = new FakeSteamApi { Body = new JsonObject { ["response"] = new JsonObject { ["players"] = new JsonArray(new JsonObject { ["personaname"] = "alpha" }) } }.ToJsonString() };
+        var cfg = (JsonObject)Cfg.DeepClone();
+        (cfg["steam_web_api_key"], cfg["steam_app_id"]) = ("a-key", "12345");
+        await server.DisposeAsync();
+        server = await Loopback.StartAsync(new Game(cfg, state, tmp), tmp, steamHttp: new HttpClient(fake), licenceHttp: new HttpClient(steamApi));
+        var start = await server.SendAsync("GET", "web.test", "/auth/steam/login");
+        var login = start.Headers.Where(h => h.Name == "Set-Cookie" && h.Value.StartsWith("hr_login=")).Select(h => h.Value.Split(';')[0]["hr_login=".Length..]).First();
+        var returnTo = HttpUtility.ParseQueryString(new Uri(start.Headers.Single(h => h.Name == "Location").Value).Query)["openid.return_to"]!;
+        await server.SendAsync("GET", "web.test", returnTo["https://web.test".Length..] + "&" + FakeSteam.Assertion(returnTo, "99999999999999989"), [("Cookie", "hr_login=" + login)]);
+        var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+        Assert.Equal("", (string)shown["handle"]!);  // a stranger could take an archived name with no claim
+    }
+
+    [Fact]
+    public async Task TestAnArchivedNameOfAFormComesBackAsACardAndABannedSteamIdCannotFind()
+    {
+        var login = await NewLogin("99999999999999990");
+        await Post(login, "old=Alpha&handle=!");
+        var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+        Assert.Equal(("invalid", "Alpha", 500L), ((string)shown["error"]!, (string)shown["find"]!["handle"]!, (long)shown["find"]!["hunterscore"]!));
+
+        state.Store.Ban("99999999999999990", "test", (long)state.Clock());
+        Assert.Equal(404, (await Find(login, "old=Alpha", extra: ("Origin", "https://web.test"))).Status);
+    }
+
+    [Fact]
+    public async Task TestTheNameStepsLookupsAreLimitedPerSteamIdAndAnUnknownOldNameCostsOne()
+    {
+        var origin = ("Origin", "https://web.test");
+        var login = await NewLogin("99999999999999998");
+        for (var i = 0; i < Claims.LookupsPerDay; i++) Assert.Equal(200, (await Find(login, "old=nobody", extra: origin)).Status);
+        var sixth = await Find(login, "old=Alpha", extra: origin);
+        Assert.Equal(429, sixth.Status);
+        Assert.Equal("limit", (string)JsonNode.Parse(Body(sixth))!["status"]!);
+
+        await Post(login, "old=Alpha&handle=!");  // a name posted with the form is a lookup too, found or not: once used up the answer is `limit`, never invalid/taken (which would say it exists)
+        var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+        Assert.Equal("limit", (string)shown["error"]!);
+        Assert.Null(shown["find"]);
+        Assert.Null(state.Store.AccountBySteam("99999999999999998"));
+
+        Assert.Equal(200, (await Find(await NewLogin("99999999999999999"), "old=nobody", extra: origin)).Status);  // another Steam id has its own five
     }
 
     [Fact]
     public async Task TestASignUpSendsOneSignupAlertWithItsOutcome()
     {
-        var fresh = await Post(await NewLogin("99999999999999993"), "kind=new&handle=Newbie");
+        var fresh = await Post(await NewLogin("99999999999999993"), "handle=Newbie");
         Assert.Equal(302, fresh.Status);
         var text = await OneAlert();
         Assert.StartsWith("\U0001F195 **New account**\nhandle: `Newbie`\naccount: ", text);
@@ -161,7 +226,7 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         Assert.Contains("\nsteam: [profile](<https://steamcommunity.com/profiles/99999999999999993>)", text);
 
         hook.Texts.Clear();
-        await Post(await NewLogin("99999999999999994"), "kind=old&old=Alpha&handle=");
+        await Post(await NewLogin("99999999999999994"), "old=Alpha&handle=");
         var claimed = await OneAlert();
         Assert.Contains("\narchived: `Alpha`, hunterscore 500\noutcome: claim restored", claimed);
 

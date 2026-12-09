@@ -233,3 +233,9 @@ public sealed record ServerNameChange(string Handle, int CooldownDays, long? Nex
 
 /// <summary>An answer of <see cref="ServerAccountApi.Rename"/>: <c>status</c>, <c>until</c> unix seconds of a cooldown, <c>applied</c> and <c>nextAt</c> unix seconds.</summary>
 public sealed record ServerRename(string Status, long? Until = null, bool Applied = false, long? NextAt = null);
+
+/// <summary>The JSON of <see cref="ServerAccountApi.Archive"/> with <c>?name=</c>, and of <see cref="ServerSessionApi.FindOld"/> (the same shape): what a claim of the old profile would restore.</summary>
+public sealed record ArchiveFindJson(bool Found, string? Handle, long Hunterscore, int Items, int Trophies, int Lodges, bool Skills, bool Statistics, bool Achievements, bool NameFree)
+{
+    public ArchiveFind ToFind() => Found ? new("found", new(Handle ?? "", Hunterscore, Items, Trophies, Lodges, Skills, Statistics, Achievements, NameFree)) : new("notfound");
+}

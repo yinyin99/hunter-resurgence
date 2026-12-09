@@ -6,7 +6,6 @@ namespace Resurgence.Tests.ServicesTests;
 public sealed class BareBridge : ILauncherBridge
 {
     public List<string> Started { get; } = [];
-    public bool IsSteam => false;
     public Result OpenFolder(string kind) => Result.Success;
     public Result ShowFile(string path) => Result.Success;
     public GameInstallInfo GameInstall => new(null, null, []);

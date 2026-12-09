@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Jag godkänner användarvillkoren</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Jag har läst sidan Dina uppgifter</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Är du redan jägare?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Logga in</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-post</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Kod</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Skicka kod</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Logga in</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Använd en annan e-postadress</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>Vi har skickat en sexsiffrig kod till {0}.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Ange en giltig e-postadress.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Felaktig kod. Försök igen.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>SPELA GRATIS</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Läs här</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Jaga</value></data>
@@ -410,12 +401,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Uppdateringen är klar – slutför guiden för att börja spela.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Redo att spela!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Vänta lite, vi försöker logga in dig...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Hej. Du startar spelet från Steam, men vi kunde inte se om du har ett konto. Välj ett alternativ nedan:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Logga in nedan för att koppla ditt konto till Steam.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Koppla befintligt konto till Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Registrera ett nytt Hunter Resurgence-konto</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- eller -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-postadress</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Logga in med ditt Steam-konto för att spela. Om det är första gången väljer du sedan ditt jägarnamn.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Fortsätt</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>ANVÄNDARNAMN OCH AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Välj ett namn</value></data>
@@ -441,7 +427,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Jaga!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Logga in</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-postadress</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Logga in</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Avbryt</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-postadress krävs</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Ogiltig e-postadress</value></data>
@@ -1589,7 +1574,7 @@
   <data name="Data.Title" xml:space="preserve"><value>Dina uppgifter</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Vad den här servern sparar om dig och hur du blir av med det.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Vad som lagras</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Ditt Steam-id, numret som Steam ger när du loggar in. Inget annat från din Steam-profil sparas.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Ditt Steam-id, numret som Steam ger när du loggar in. Inget annat från din Steam-profil sparas. Ditt Steam-namn läses bara en gång, enbart för att föreslå ett namn när du väljer ditt eget, och sparas inte.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Ditt handle, namnet som andra jägare ser.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Speldata för ditt konto: inventarie, plånbok, färdigheter, statistik, prestationer, troféer, jakter, fällningar och de foton du tar i spelet.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Varje zip-fil med säkerhetskopia du laddar upp, oförändrad: sparas för att en operatör ska granska den, och efter att den återställts, så att operatören kan återställa ditt konto och återställa det igen. En zip-fil innehåller det som säkerhetskopieringsverktyget sparade från ditt konto.</value></data>
@@ -1681,13 +1666,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Ta bort</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Ta även bort launcherns data (språk, spelmapp och sparad inloggning i %APPDATA%\hunter-resurgence)? Välj Nej för att behålla dem.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Välj ditt namn</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Det här är namnet som andra jägare ser.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Det här Steam-kontot har ingen jägare än. Välj namnet som andra jägare ser.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Ditt namn</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 till 30 bokstäver, siffror, - eller _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Jag är ny här</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Jag har spelat förut: återställ det som sparades av min gamla profil</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Spelat förut?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Vi sparade en del av de offentliga profilerna: föremål, troféer, stugor, färdigheter, statistik och prestationer. Jakter, foton och pengar sparades inte. Profiler med hög poäng kontrolleras först av operatören.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Lämna tomt för att använda ditt gamla namn när det är ledigt.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Ett namn har 3 till 30 bokstäver, siffror, - eller _ och börjar med en bokstav eller en siffra.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Det här namnet är upptaget.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Välj ett namn: det gamla är upptaget.</value></data>

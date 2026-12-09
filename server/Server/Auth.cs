@@ -187,7 +187,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
 
     /// <summary>One sign-in in progress in one browser. Steam: set when Steam confirmed the id. Account: set when the
     /// account exists (first sign-in: after the name). Link: the launcher waiting for it, if any. App: the app on this PC that asked for it, if any.
-    /// Typed, Old, Restore and Error: the last name form and what was wrong with it, for the website's page to show again.
+    /// Typed, Old and Error: the last name form and what was wrong with it, for the website's page to show again (Typed also holds the name suggested from the Steam persona).
     /// Banned: the operator's ban reason ("" without one) once the Steam id turned out banned; the sign-in goes no further and /auth/pending gives the reason to this browser only.</summary>
     sealed class Login(string id, string next, string? link, AppRequest? app, DateTimeOffset expires)
     {
@@ -198,8 +198,9 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         public string? Steam;
         public long? Account;
         public string Typed = "", Old = "";
-        public bool Restore;
         public string? Error;
+        /// <summary>The archived profile of the old name the last refused form carried (as <see cref="Card"/>), so the page shows it again without a new lookup.</summary>
+        public JsonObject? Card;
         public string? Banned;
     }
 
@@ -387,7 +388,17 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
             return Banned(r, login, steamId, why);
         login.Steam = steamId;
         login.Expires = now() + Lifetimes.Login;
-        return Store.AccountBySteam(steamId) is { } account ? Finish(r, login, account) : Redirect(Page(r, "handle"));
+        if (Store.AccountBySteam(steamId) is { } account) return Finish(r, login, account);
+        if (Licence is not null && await Licence.PersonaAsync(steamId) is { } persona && Suggested(persona) is { } name) login.Typed = name;
+        return Redirect(Page(r, "handle"));
+    }
+
+    /// <summary>The Steam persona as a handle for the name page to suggest: spaces become `_`, cut to 30; null when that is no valid handle, is not free or is the name of an archived player. Read once per sign-in, kept nowhere but in this login.</summary>
+    string? Suggested(string persona)
+    {
+        var handle = persona.Trim().Replace(' ', '_');
+        if (handle.Length > 30) handle = handle[..30];
+        return Handles.Problem(handle) is null && !Held(handle) && claims?.Peek(handle) is null ? handle : null;  // not an archived player's name: a stranger could take it without a claim
     }
 
     /// <summary>The account is known: a launcher or an app waits (ask the player to confirm), or this browser gets its cookie.</summary>
@@ -422,7 +433,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
             return Json(200, new JsonObject
             {
                 ["step"] = "handle", ["csrf"] = login.Id, ["offer"] = claims is { Enabled: true },
-                ["handle"] = login.Typed, ["old"] = login.Old, ["restore"] = login.Restore, ["error"] = login.Error,
+                ["handle"] = login.Typed, ["old"] = login.Old, ["error"] = login.Error, ["find"] = login.Card?.DeepClone(),
             });
         return Json(200, new JsonObject
         {
@@ -434,8 +445,8 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
     /// <summary>The handle is not free for a new account: another account has it (any case), or left it less than `rename_cooldown_days` days ago and has it reserved (<see cref="Store.Reserved(string, long?, long, int)"/>).</summary>
     bool Held(string handle) => Store.AccountByHandle(handle) is not null || Store.Reserved(handle, null, (long)state.Clock(), state.RenameCooldownDays);
 
-    /// <summary>GET and POST /auth/handle: the first sign-in picks the name (Steam's is not read, nothing is stored of it). GET goes to the website's page;
-    /// a refused POST keeps the form and its error (a key of that page: invalid, taken, unknown, old-taken) and goes back there.</summary>
+    /// <summary>GET and POST /auth/handle: the first sign-in picks the name (the Steam persona is only a suggestion, nothing is stored of it). GET goes to the website's page;
+    /// a refused POST keeps the form and its error (a key of that page: invalid, taken, unknown, old-taken) and goes back there. An `old` name asks for that archived profile; an empty `handle` with it takes its name.</summary>
     public Reply ChooseHandle(Req r)
     {
         if (Current(r) is not { Steam: { } steamId, Account: null } login)
@@ -451,13 +462,14 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         if (!OwnPost(r) || F("csrf") != login.Id) return Problem(r, "form");
         var handle = F("handle").Trim();
         var old = F("old").Trim();
-        var restore = offer && F("kind") == "old";
+        var restore = offer && old != "";
         string? error = null;
         ArchivedPlayer? player = null;
-        if (restore)  // the lookup is free here: there is no account yet, and each try is one POST of one sign-in
+        if (restore)  // every try costs one of the Steam id's lookups of the day, found or not, and none is answered once they are used: the form is no way to list the archive
         {
-            player = claims!.Peek(old);
-            if (player is null) error = "unknown";
+            var spent = claims!.SpendFor(steamId);
+            player = spent ? claims.Peek(old) : null;
+            if (player is null) error = spent ? "unknown" : "limit";
             else if (handle == "")
             {
                 if (Handles.Problem(player.Handle) is null && !Held(player.Handle)) handle = player.Handle;
@@ -483,7 +495,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
             }
         if (error is not null)
         {
-            (login.Typed, login.Old, login.Restore, login.Error) = (handle.Length > 30 ? handle[..30] : handle, old.Length > 50 ? old[..50] : old, restore, error);
+            (login.Typed, login.Old, login.Error, login.Card) = (handle.Length > 30 ? handle[..30] : handle, old.Length > 50 ? old[..50] : old, error, player is null ? null : Card(player));
             return Redirect(Page(r, "handle"));
         }
         var outcome = "fresh start";
@@ -503,6 +515,29 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
             ("archived", claimed), ("outcome", outcome)));
         return Finish(r, login, account);
     }
+
+    /// <summary>POST /auth/handle/find: the name page's "Find": the archived profile named `old` (form `csrf`, `old`) as `/account/archive` answers it, for a sign-in that has no account yet. Each try counts against the Steam id's `Claims.LookupsPerDay` of the UTC day (429 `{status: limit}` over it);
+    /// `nameFree` is whether its name could be taken now. 404 without a sign-in that waits for its name, or without an archive.</summary>
+    public Reply FindOld(Req r)
+    {
+        if (!OwnPost(r)) return Json(400, new JsonObject { ["error"] = "not from a page of this server" });
+        var form = Py.ParseQs(Encoding.UTF8.GetString(r.Body));
+        string F(string k) => form.TryGetValue(k, out var v) ? v[0] : "";
+        if (Current(r) is not { Steam: not null, Account: null } login || claims is not { Enabled: true } || F("csrf") != login.Id)
+            return Json(404, new JsonObject { ["status"] = "expired" });
+        if (Store.BanReason(login.Steam) is not null) return Json(404, new JsonObject { ["status"] = "expired" });  // as the name form: a banned Steam id gets nothing
+        if (!claims.SpendFor(login.Steam)) return Json(429, new JsonObject { ["status"] = "limit" });
+        if (claims.Peek(F("old").Trim()) is not { } p) return Json(200, new JsonObject { ["found"] = false });
+        return Json(200, Card(p));
+    }
+
+    /// <summary>What a found archived profile shows: the answer of the name page's Find (as `GET /account/archive?name=`).</summary>
+    JsonObject Card(ArchivedPlayer p) => new()
+    {
+        ["found"] = true, ["handle"] = p.Handle, ["hunterscore"] = p.Hunterscore, ["items"] = p.Items, ["trophies"] = p.Trophies, ["lodges"] = p.Lodges,
+        ["skills"] = p.Skills, ["skillsEstimated"] = p.SkillsEstimated, ["statistics"] = p.Statistics, ["achievements"] = p.Achievements,
+        ["nameFree"] = Handles.Problem(p.Handle) is null && !Held(p.Handle),
+    };
 
     /// <summary>GET and POST /auth/confirm: the player's browser says the launcher that shows the code, or the app on this PC, may be signed in. The app gets a one-time code at 127.0.0.1.
     /// GET goes to the website's page.</summary>

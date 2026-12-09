@@ -9,10 +9,8 @@ public class SignupTests
         var s = new Resurgence.Services.Mocks.MockSessionService();
         await s.SignOutAsync();
         Assert.True(await s.StartAsync() == Resurgence.Services.StartOutcome.LoggedOut, "start without a session goes to the sign-in");
-        var shortCode = await s.SignInAsync("a@b.test", "12");
-        var noAt = await s.RequestCodeAsync("nope");
-        Assert.True(shortCode.Error == "Validation.Code.Invalid" && noAt.Error == "Validation.Email.Invalid", "a short code and an address without @ are refused");
-        await s.SignInAsync("a@b.test", "123456", register: true);
+        Assert.True((await s.SignInWithBrowserAsync()).Ok, "signing in with Steam is at once");
+        s.SignUp();
         Assert.True(await s.StartAsync() == Resurgence.Services.StartOutcome.NeedsSignup, "a new account without a username goes to the username page");
         await s.SetHandleAsync("Name");
         Assert.True(await s.StartAsync() == Resurgence.Services.StartOutcome.LoggedIn, "an account with a username is logged in");
