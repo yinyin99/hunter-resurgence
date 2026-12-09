@@ -21,7 +21,7 @@ static class LauncherServices
         services.AddLogging(b => b.AddProvider(LauncherLog.Default)); // what the launcher's own classes log goes to launcher.log
         services.AddWpfBlazorWebView();
         var brand = Branding.Load(Settings.FilePath);
-        services.AddUiLocalization(brand);
+        services.AddUiLocalization(brand).AddZoneCascade();
         // the operator's pictures from the website at server_url (docs/images.md): the list is fetched while the window starts; the first slot waits for it.
         // When that one fetch fails, the singleton is the empty list and RecoverImages fills it in later (#1118); the shell then draws the pictures again
         var images = Task.Run(async () =>
@@ -47,7 +47,7 @@ static class LauncherServices
         // Steam's Play button opens the launcher: the launch option, written with the player's OK (docs/launcher.md#start-it-from-steam)
         services.AddSingleton<ISteamOptionService>(sp => mock is null ? new LauncherSteamOption(sp.GetRequiredService<LauncherEnv>(), SteamOption.StableExe) : new MockSteamOptionService());
         services.AddSingleton<IGameSettingsService>(sp => mock == "settings:first" ? new MockGameSettingsService(sp.GetRequiredService<ILogger<MockGameSettingsService>>(), mock)
-            : new GameSettingsService(sp.GetRequiredService<LauncherEnv>().Settings, sp.GetRequiredService<LauncherEnv>().Prefs, GameFiles.AppData, sp.GetRequiredService<LauncherEnv>().Save, SteamProbes.Real.PlannedMode));
+            : new GameSettingsService(sp.GetRequiredService<LauncherEnv>().Settings, sp.GetRequiredService<LauncherEnv>().Prefs, GameFiles.AppData, sp.GetRequiredService<LauncherEnv>().Save, SteamProbes.Real.PlannedMode, log: sp.GetRequiredService<LauncherEnv>().Log));
         services.AddSingleton<IWalletService>(sp => new MockWalletService(sp.GetRequiredService<MockWalletState>(), mock));
         services.AddSingleton<IStoreService>(sp => new MockStoreService(sp.GetRequiredService<MockWalletState>(), mock));
         services.AddSingleton<IBankService>(sp => new MockBankService(sp.GetRequiredService<MockWalletState>(), mock));

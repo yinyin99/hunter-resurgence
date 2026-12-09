@@ -24,8 +24,6 @@ public class ServerProfileServiceTests
         public event Action? Changed { add { } remove { } }
         public Task<Session?> CurrentAsync() => Task.FromResult<Session?>(new Session("fox", 0));
         public string? SignInUrl(string next) => null;
-        public Task<Result> RequestCodeAsync(string email) => throw new NotSupportedException();
-        public Task<Result> SignInAsync(string email, string code, bool register = false) => throw new NotSupportedException();
         public Task<Result> SetHandleAsync(string handle) => throw new NotSupportedException();
         public Task SignOutAsync() => throw new NotSupportedException();
         public Task<StartOutcome> StartAsync() => throw new NotSupportedException();

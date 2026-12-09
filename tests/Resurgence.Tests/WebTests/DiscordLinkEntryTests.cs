@@ -20,8 +20,6 @@ public sealed class DiscordLinkEntryTests : UiContext
         public Task<Session?> CurrentAsync() => Task.FromResult(session);
         public event Action? Changed { add { } remove { } }
         public string? DiscordLinkUrl => url;
-        public Task<Result> RequestCodeAsync(string email) => throw new NotSupportedException();
-        public Task<Result> SignInAsync(string email, string code, bool register = false) => throw new NotSupportedException();
         public Task<Result> SetHandleAsync(string handle) => throw new NotSupportedException();
         public Task<StartOutcome> StartAsync() => throw new NotSupportedException();
         public Task SignOutAsync() => throw new NotSupportedException();

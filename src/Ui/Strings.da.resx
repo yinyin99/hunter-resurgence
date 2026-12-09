@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Jeg accepterer brugsvilkårene</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Jeg har læst siden Dine data</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Er du allerede jæger?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Log ind</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-mail</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Kode</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Send kode</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Log ind</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Brug en anden e-mailadresse</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>Vi har sendt en 6-cifret kode til {0}.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Angiv en gyldig e-mailadresse.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Forkert kode. Prøv igen.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>SPIL GRATIS</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Læs det her</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Gå på jagt</value></data>
@@ -259,6 +250,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>Spillet er lukket. Start det igen herfra.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kunne ikke afslutte spillet. Genstart pc'en.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>Spillet kører med administratorrettigheder. Luk det fra Jobliste, eller start launcheren som administrator.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>Windows kan ikke afslutte nogle kopier af spillet i baggrunden. De er ikke selve spillet, og spillet kan stadig starte. En genstart af pc’en fjerner dem. Et overlay (Discord, NVIDIA, Steam, …) er en sandsynlig årsag: slå det fra i det pågældende programs indstillinger.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>Lukker spillet…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Lukker det forrige spil…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Spillet blev ikke fundet. Tjek dets mappe i indstillingerne.</value></data>
@@ -410,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Opdateringen er færdig – afslut guiden for at begynde at spille.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Klar til at spille!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Vent et øjeblik, vi prøver at logge dig ind...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Hej. Du starter spillet fra Steam, men vi kunne ikke se, om du har en konto. Vælg en nedenfor:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Log ind nedenfor for at knytte din konto til Steam.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Tilknyt eksisterende konto til Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Opret en ny Hunter Resurgence-konto</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- eller -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-mailadresse</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Log ind med din Steam-konto for at spille. Hvis det er første gang, vælger du bagefter dit jægernavn.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Fortsæt</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>BRUGERNAVN OG AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Vælg et navn</value></data>
@@ -441,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Jagt nu!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Log ind</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-mailadresse</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Log ind</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Annuller</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-mailadresse er påkrævet</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Ugyldig e-mailadresse</value></data>
@@ -886,20 +872,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Noget gik galt, og dit Steam-køb blev afbrudt. Prøv igen.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Jagt nu</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Beskeder</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Tillad kun beskeder fra venner</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Ny besked</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Samtaler</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Beskedtekst</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Send besked</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Til:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Sendt {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Du kan læse dine beskeder her, men ikke svare: denne server har ingen private beskeder mellem spillere.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Ingen beskeder endnu. Meddelelser fra serveren, for eksempel resultatet af en gendannelse af en sikkerhedskopi, vises her.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Ulæst</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Du har endnu ikke sendt eller modtaget nogen beskeder. Når du starter en samtale med en anden jæger, vises den her.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Brugeren findes ikke.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Du kan ikke sende beskeder til dig selv.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Der opstod en fejl, da din besked skulle sendes.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Du kan kun sende beskeder til dine venner.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>En besked kan højst være på 1.024 tegn.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Du sender beskeder for hurtigt. Prøv igen om nogle minutter.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Blokér</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Fjern blokering</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Du har blokeret denne spiller: de beskeder, vedkommende sender dig, bliver ikke leveret.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Anmeld</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Anmeldt. Serverens operatør læser beskeden.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Meddelelser fra serveren kan ikke besvares her.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Kontoindstillinger</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Konto-e-mail</value></data>
@@ -1583,13 +1575,14 @@
   <data name="Data.Title" xml:space="preserve"><value>Dine data</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Hvad denne server gemmer om dig, og hvordan du slipper af med det.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Hvad der gemmes</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Dit Steam-id, det nummer, Steam giver, når du logger ind. Intet andet fra din Steam-profil gemmes.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Dit Steam-id, det nummer, Steam giver, når du logger ind. Intet andet fra din Steam-profil gemmes. Dit Steam-navn læses kun én gang for at foreslå et navn, når du vælger dit eget, og gemmes ikke.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Dit handle, det navn, andre jægere ser.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Spildataene på din konto: inventar, tegnebog, færdigheder, statistik, milepæle, trofæer, jagter, nedlagte dyr og de fotos, du tager i spillet.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Hver backup-zip, du uploader, uændret: gemt, så en operatør kan tjekke den, og efter gendannelsen, så operatøren kan nulstille din konto og gendanne den igen. En zip indeholder det, backupværktøjet har gemt fra din konto.</value></data>
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Login-cookies og spiltokens, som hashes, der ikke kan læses tilbage.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Kun hvis du forbinder Discord: dit Discord-id og de tokens, Discord gav serveren til at opdatere dine roller, gemt krypteret. Intet andet fra din Discord-profil gemmes. Serveren sender dit handle og din HunterScore til Discord til dine roller.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Kun hvis du forbinder Discord: en registrering af, at belønningen på 5000 gm$ og 250 em$ er udbetalt for dit Discord-id, gemt som en nøglet hash, der ikke kan omdannes tilbage til id'et.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Private beskeder mellem venner: teksten og tidspunktet for hver besked, du har sendt eller modtaget, de spillere, du har blokeret, og de beskeder, du har anmeldt, som operatøren gemmer, indtil vedkommende har læst dem. De slettes sammen med din konto.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>For at vise, hvor langt væk værten for et multiplayer-spil er, slår serveren den omtrentlige placering (cirka en by) af din forbindelses adresse op. Andre spillere ser kun en kort, mellemlang eller lang afstand. Placeringen gemmes i serverens hukommelse i højst en time og skrives aldrig til disk eller deles.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Hvad konti ikke indeholder</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Din e-mailadresse, dit rigtige navn, din postadresse eller dit telefonnummer: der spørges ikke efter dem, og de gemmes ikke på din konto. Hvis en backup indeholder et sådant felt, gendannes det ikke.</value></data>
@@ -1674,13 +1667,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Slet</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Slet også launcherens data (sprog, spilmappe og gemt login i %APPDATA%\hunter-resurgence)? Vælg Nej for at beholde dem.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Vælg dit navn</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Det er det navn, andre jægere ser.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Denne Steam-konto har endnu ingen jæger. Vælg det navn, andre jægere ser.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Dit navn</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 til 30 bogstaver, cifre, - eller _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Jeg er ny her</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Jeg har spillet før: gendan det, der blev gemt af min gamle profil</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Spillet før?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Vi gemte en del af de offentlige profiler: genstande, trofæer, hytter, færdigheder, statistik og præstationer. Jagter, fotos og penge blev ikke gemt. Profiler med høj score tjekkes først af operatøren.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Lad feltet stå tomt for at bruge dit gamle navn, når det er ledigt.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Et navn har 3 til 30 bogstaver, cifre, - eller _ og begynder med et bogstav eller et ciffer.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Dette navn er optaget.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Vælg et navn: det gamle er optaget.</value></data>

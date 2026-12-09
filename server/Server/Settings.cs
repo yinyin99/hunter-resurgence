@@ -125,7 +125,7 @@ public sealed class Settings
             throw new InvalidDataException("discord_client_id: the application id, digits only");
         cfg["discord_client_id"] = discordId;
         cfg["discord_client_secret"] = discordSecret;
-        // the role bot (LinkedRoles.RoleBot): a second Discord application's bot with Manage Roles only that gives the linked players the Verified hunter and Veteran roles; the token is the operator's, never committed.
+        // the role bot (LinkedRoles.RoleBot): a second Discord application's bot that gives the linked players the Verified hunter and Veteran roles and posts and tags the bug bounty threads; the token is the operator's, never committed.
         // Off unless the token, the guild and both roles are set (with Linked Roles on)
         cfg["discord_role_bot_token"] = Text(root, "discord_role_bot_token");
         foreach (var key in new[] { "discord_guild_id", "discord_role_verified", "discord_role_veteran" })

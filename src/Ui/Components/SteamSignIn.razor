@@ -1,0 +1,60 @@
+@implements IDisposable
+@inject ISessionService Sessions
+@inject IJSRuntime JS
+
+@* the one way in: the player signs in with Steam in the browser; the server tells from the Steam id whether the account exists, so there is nothing to type or choose.
+   The button waits until the browser is back, a cancel ends the wait *@
+<form class="su-form" @onsubmit="Run" novalidate>
+    <div class="@(busy && Sessions.BrowserSignInUrl is not null ? "su-msgs link" : "su-msgs")">
+        @if (busy && Sessions.BrowserSignInUrl is { } link)
+        {
+            @* the same address the launcher opened: pasted into any browser on this PC it signs in the same way; a browser that did not open says so at once *@
+            @if (Sessions.BrowserOpenFailed) { <p class="su-hint">@L["Signin.LinkNotOpened"]</p> }
+            else { <p class="su-hint">@L["Signin.Link"]</p><p class="su-hint">@L["Signin.LinkCopy"]</p> }
+            <input class="su-address" type="text" readonly value="@link" aria-label="@L["Signin.LinkCopy"]" />
+            <button type="button" class="su-btn medium su-copy" @onclick="() => CopyAsync(link)">@L[copied ? "Referral.Copied" : "Referral.Copy"]</button>
+        }
+        else if (busy) { <p class="su-hint">@L["Signin.Link"]</p> }
+        @if (error is not null) { <div class="su-login-error" role="alert">@L[error]</div> }
+    </div>
+    <div class="@(busy ? "su-actions waiting" : "su-actions")">
+        <button type="submit" class="su-btn @(Dialog ? "medium" : "large")" disabled="@busy">@L["Signin.Steam"]</button>
+        @if (busy && !Dialog) { <button type="button" class="su-btn medium" @onclick="Sessions.CancelBrowserSignIn">@L["Dialog.Cancel"]</button> }
+        @Cancel
+    </div>
+</form>
+
+@code {
+    bool busy, copied;
+    string? error;
+
+    /// <summary>The dialog variant: a medium button and a cancel button next to it.</summary>
+    [Parameter] public bool Dialog { get; set; }
+    [Parameter] public RenderFragment? Cancel { get; set; }
+    [Parameter] public EventCallback Done { get; set; }
+
+    public void Dispose() { if (busy) Sessions.CancelBrowserSignIn(); } // a sign-in nobody waits for must not finish later
+
+    /// <summary>The browser opens, a sign-in there ends the wait (or the cancel, or the time running out).</summary>
+    async Task Run()
+    {
+        if (busy) return;
+        busy = true;
+        (error, copied) = (null, false);
+        var result = await Sessions.SignInWithBrowserAsync();
+        busy = false;
+        error = result.Error;
+        if (result.Ok) await Done.InvokeAsync();
+    }
+
+    async Task CopyAsync(string address)
+    {
+        try
+        {
+            await using var shell = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
+            await shell.InvokeVoidAsync("copy", address);
+            copied = true;
+        }
+        catch (JSException) { } // the clipboard refused: the address stays selectable in its box
+    }
+}

@@ -18,7 +18,7 @@ Only a backup made in My account mode can be restored with your wallet. Each run
 
 ## 2. Sign in on the website
 
-Open [hunter-resurgence.com](https://hunter-resurgence.com), choose **Already a hunter? Sign in** and sign in with Steam. The first time, you choose a name; the restore in step 4 replaces it with your profile's name. The same page has **I played before: restore what was kept of my old profile**: it is the claim of step 3 (leave the name empty to take your old name when it is free). Use the Steam account you play the game with: it is your account on the community server, on the website and in the game. The first time, the agreements page then asks you to tick **I accept the Terms of use** and **I have read the Your data page** and press **Continue**.
+Open [hunter-resurgence.com](https://hunter-resurgence.com), choose **Already a hunter? Sign in** and sign in with Steam. The first time with a Steam account, one page asks for your name (it suggests your Steam name when that is free). If you played before, type your old hunter name under **Played before?** and press **Find**: it shows the old profile, and **Use my old name** takes its name when it is free. It is the claim of step 3; then press **Continue**. An account you already made is signed in at once, with no name page. Use the Steam account you play the game with: it is your account on the community server, on the website and in the game. The first time, the agreements page then asks you to tick **I accept the Terms of use** and **I have read the Your data page** and press **Continue**.
 
 ## 3. Claim your old profile or send your backup
 

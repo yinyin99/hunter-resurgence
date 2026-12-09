@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Hyväksyn käyttöehdot</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Olen lukenut Tietosi-sivun</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Oletko jo metsästäjä?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Kirjaudu</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>Sähköposti</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Koodi</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Lähetä koodi</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Kirjaudu</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Käytä toista sähköpostiosoitetta</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>Lähetimme 6-numeroisen koodin osoitteeseen {0}.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Anna kelvollinen sähköpostiosoite.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Väärä koodi. Yritä uudelleen.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>PELAA ILMAISEKSI</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Lue se täältä</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Metsästämään</value></data>
@@ -259,6 +250,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>Peli on suljettu. Käynnistä se uudelleen täältä.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows ei voinut lopettaa peliä. Käynnistä tietokone uudelleen.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>Peli toimii järjestelmänvalvojan oikeuksilla. Sulje se Tehtävienhallinnasta tai käynnistä launcher järjestelmänvalvojana.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>Windows ei voi lopettaa joitakin pelin taustalla olevia kopioita. Ne eivät ole itse peli, ja pelin voi silti käynnistää. Tietokoneen uudelleenkäynnistys poistaa ne. Todennäköinen syy on peittokuva (Discord, NVIDIA, Steam, …): poista se käytöstä kyseisen ohjelman asetuksista.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>Suljetaan peliä…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Suljetaan edellistä peliä…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Peliä ei löytynyt. Tarkista sen kansio asetuksista.</value></data>
@@ -410,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Päivitys valmis – suorita ohjattu asennus loppuun aloittaaksesi pelaamisen.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Valmista pelattavaksi!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Hetkinen, yritämme kirjata sinut sisään...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Hei. Käynnistät pelin Steamistä, mutta emme havainneet, onko sinulla tiliä. Valitse jokin alla olevista:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Kirjaudu sisään alla yhdistääksesi tilisi Steamiin.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Yhdistä olemassa oleva tili Steamiin</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Luo uusi Hunter Resurgence -tili</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- tai -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>Sähköpostiosoite</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Kirjaudu sisään Steam-tililläsi pelataksesi. Jos olet täällä ensimmäistä kertaa, valitset seuraavaksi metsästäjänimesi.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Jatka</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>KÄYTTÄJÄNIMI JA AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Valitse nimi</value></data>
@@ -441,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Metsästämään!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Kirjaudu sisään</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>Sähköpostiosoite</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Kirjaudu</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Peruuta</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>Sähköpostiosoite vaaditaan</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Virheellinen sähköpostiosoite</value></data>
@@ -886,20 +872,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Jokin meni pieleen ja Steam-ostoksesi keskeytettiin. Yritä uudelleen.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Metsästämään</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Viestit</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Salli viestit vain kavereilta</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Uusi viesti</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Keskustelut</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Viestin teksti</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Lähetä viesti</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Kenelle:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Lähetetty {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Voit lukea viestisi täällä, mutta et vastata niihin: tällä palvelimella ei ole pelaajien välisiä yksityisviestejä.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Ei vielä viestejä. Palvelimen ilmoitukset, kuten varmuuskopion palautuksen tulos, näkyvät tässä.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Lukematon</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Et ole vielä lähettänyt tai vastaanottanut viestejä. Kun aloitat keskustelun toisen metsästäjän kanssa, se näkyy tässä.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Käyttäjää ei löydy.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Et voi lähettää viestejä itsellesi.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Viestin lähettämisessä tapahtui virhe.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Voit lähettää viestejä vain kavereillesi.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Viesti voi olla enintään 1 024 merkkiä pitkä.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Lähetät viestejä liian nopeasti. Yritä uudelleen muutaman minuutin kuluttua.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Estä</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Poista esto</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Olet estänyt tämän pelaajan: hänen lähettämiään viestejä ei toimiteta sinulle.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Ilmoita</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Ilmoitettu. Palvelimen ylläpitäjä lukee viestin.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Palvelimen ilmoituksiin ei voi vastata täällä.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Tilin asetukset</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Tilin sähköposti</value></data>
@@ -1583,13 +1575,14 @@
   <data name="Data.Title" xml:space="preserve"><value>Tietosi</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Mitä tämä palvelin säilyttää sinusta ja miten pääset niistä eroon.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Mitä tallennetaan</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Steam-tunnuksesi, numero jonka Steam antaa kirjautuessasi. Muuta Steam-profiilistasi ei tallenneta.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Steam-tunnuksesi, numero jonka Steam antaa kirjautuessasi. Muuta Steam-profiilistasi ei tallenneta. Steam-nimesi luetaan vain kerran ehdottamaan nimeä, kun valitset omasi, eikä sitä tallenneta.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Käyttäjänimesi, nimi jonka muut metsästäjät näkevät.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Tilisi pelitiedot: varusteet, lompakko, taidot, tilastot, saavutukset, palkinnot, metsästykset, kaadot ja pelissä ottamasi valokuvat.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Jokainen lähettämäsi varmuuskopio-zip muuttumattomana: säilytetään, jotta operaattori voi tarkistaa sen, ja palauttamisen jälkeen, jotta operaattori voi nollata tilisi ja palauttaa sen uudelleen. Zip sisältää sen, minkä varmuuskopiotyökalu tallensi tilistäsi.</value></data>
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Sisäänkirjautumisevästeet ja pelitunnisteet tiivisteinä, joita ei voi palauttaa luettavaan muotoon.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Vain jos yhdistät Discordin: Discord-tunnuksesi ja tokenit, jotka Discord antoi palvelimelle roolisi päivittämistä varten, salattuina. Muuta Discord-profiilistasi ei tallenneta. Palvelin lähettää käyttäjänimesi ja HunterScoresi Discordille rooliasi varten.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Vain jos yhdistät Discordin: merkintä siitä, että 5000 gm$ ja 250 em$ palkinto on maksettu Discord-tunnuksellesi, tallennettuna avaimellisena tiivisteenä, jota ei voi muuttaa takaisin tunnukseksi.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Kavereiden väliset yksityisviestit: jokaisen lähettämäsi tai vastaanottamasi viestin teksti ja aika, estämäsi pelaajat sekä ilmoittamasi viestit, joita ylläpitäjä säilyttää, kunnes on lukenut ne. Ne poistetaan tilisi mukana.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Jotta voidaan näyttää, kuinka kaukana moninpelin isäntä on, palvelin hakee yhteytesi osoitteen likimääräisen sijainnin (suunnilleen kaupungin tarkkuudella). Muut pelaajat näkevät vain lyhyen, keskipitkän tai pitkän etäisyyden. Sijaintia säilytetään palvelimen muistissa enintään tunnin, eikä sitä koskaan kirjoiteta levylle tai jaeta.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Mitä tilit eivät sisällä</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Sähköpostiosoitteesi, oikea nimesi, postiosoitteesi tai puhelinnumerosi: niitä ei kysytä eikä tallenneta tilillesi. Jos varmuuskopio sisältää tällaisen kentän, sitä ei palauteta.</value></data>
@@ -1674,13 +1667,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Poista</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Poistetaanko myös käynnistimen tiedot (kieli, pelikansio ja tallennettu kirjautuminen kansiossa %APPDATA%\hunter-resurgence)? Valitse Ei säilyttääksesi ne.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Valitse nimesi</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Tämän nimen muut metsästäjät näkevät.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Tällä Steam-tilillä ei ole vielä metsästäjää. Valitse nimi, jonka muut metsästäjät näkevät.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Nimesi</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3–30 kirjainta, numeroa, - tai _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Olen uusi täällä</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Olen pelannut ennen: palauta se, mitä vanhasta profiilistani säilytettiin</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Oletko pelannut ennen?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Säilytimme osan julkisista profiileista: esineet, trofeet, majat, taidot, tilastot ja saavutukset. Metsästyksiä, kuvia ja rahaa ei säilytetty. Ylläpitäjä tarkistaa korkean pistemäärän profiilit ensin.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Jätä tyhjäksi, jos haluat käyttää vanhaa nimeäsi, kun se on vapaa.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Nimessä on 3–30 kirjainta, numeroa, - tai _, ja se alkaa kirjaimella tai numerolla.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Tämä nimi on jo käytössä.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Valitse nimi: vanha on jo käytössä.</value></data>

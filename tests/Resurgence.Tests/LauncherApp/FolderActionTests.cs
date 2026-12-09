@@ -96,6 +96,25 @@ public class FolderActionTests : IDisposable
         Assert.True(Bridge().ClearCache("game").Ok); // nothing left to clear is not a failure
     }
 
+    // #1551: a game held by Windows' error-reporting window is a crashed game: it is ended and its cache is cleared
+    [Fact]
+    public void AGameHeldByAnErrorReportingWindowDoesNotBlockTheCacheClearing()
+    {
+        using var client = new ProbeProcess();
+        var cache = Path.Combine(appData, client.Name, "cache", "Cache");
+        Directory.CreateDirectory(cache);
+        using var reporter = new ProbeProcess("WerFault");
+        using var held = client.Start();
+        using var window = reporter.Start($"-p {held.Id}");
+        var b = new LauncherBridge(() => new(game, client.Exe), new MockLauncherBridge(NullLogger<MockLauncherBridge>.Instance), _ => true, LauncherFakes.Up, LauncherFakes.Signed, null,
+            appData: appData, blocks: e => GameFiles.ClientBlocks(e, reporterAge: TimeSpan.Zero));
+
+        Assert.True(b.ClearCache("game").Ok);
+
+        Assert.False(Directory.Exists(cache));
+        Assert.True(held.WaitForExit(5000) && window.WaitForExit(5000));
+    }
+
     [Fact]
     public void TheGameCacheIsNotClearedWhileTheGameRunsOrWithoutAGame()
     {

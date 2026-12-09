@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Aceito os Termos de uso</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Li a página Seus dados</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Já é um caçador?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Entrar</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-mail</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Código</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Enviar código</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Entrar</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Usar outro endereço de e-mail</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>Enviamos um código de 6 dígitos para {0}.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Digite um endereço de e-mail válido.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Código incorreto. Tente novamente.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>JOGUE DE GRAÇA</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Leia aqui</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Caçar</value></data>
@@ -259,6 +250,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>O jogo foi fechado. Inicie-o novamente por aqui.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>O Windows não conseguiu encerrar o jogo. Reinicie o PC.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>O jogo está em execução com direitos de administrador. Feche-o pelo Gerenciador de Tarefas ou inicie o launcher como administrador.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>O Windows não consegue encerrar algumas cópias do jogo em segundo plano. Elas não são o jogo em si, e o jogo ainda pode iniciar. Reiniciar o PC as elimina. Um overlay (Discord, NVIDIA, Steam, …) é uma causa provável: desative-o nas configurações desse programa.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>Fechando o jogo…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Fechando o jogo anterior…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Jogo não encontrado. Verifique a pasta dele nas configurações.</value></data>
@@ -410,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Atualização concluída. Finalize o assistente para começar a jogar.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Tudo pronto para jogar!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Aguarde, estamos tentando fazer seu login…</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Olá. Você está iniciando o jogo pela Steam, mas não conseguimos verificar se você tem uma conta. Escolha uma opção abaixo:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Entre abaixo para vincular sua conta à Steam.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Vincular conta existente à Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Criar uma nova conta do Hunter Resurgence</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- ou -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>Endereço de e-mail</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Entre com sua conta Steam para jogar. Se for a sua primeira vez, em seguida você escolhe o nome de caçador.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Continuar</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>NOME DE USUÁRIO E AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Escolha um nome</value></data>
@@ -441,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Caçar agora!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Entrar</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>Endereço de e-mail</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Entrar</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>Endereço de e-mail obrigatório</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Endereço de e-mail inválido</value></data>
@@ -886,20 +872,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Algo deu errado e sua compra na Steam foi cancelada. Tente novamente.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Caçar Agora</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Mensagens</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Permitir apenas mensagens de amigos</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Nova mensagem</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Conversas</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Texto da mensagem</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Enviar mensagem</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Para:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Enviada {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Você pode ler suas mensagens aqui, mas não responder: este servidor não tem mensagens privadas entre jogadores.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Nenhuma mensagem ainda. Os avisos do servidor, como o resultado da restauração de um backup, aparecem aqui.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Não lida</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Você ainda não enviou nem recebeu mensagens. Quando iniciar uma conversa com outro caçador, ela aparecerá aqui.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Usuário não encontrado.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Você não pode enviar mensagens para si mesmo.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Ocorreu um erro ao enviar sua mensagem.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Você só pode enviar mensagens aos seus amigos.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Uma mensagem pode ter no máximo 1.024 caracteres.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Você está enviando mensagens rápido demais. Tente novamente em alguns minutos.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Bloquear</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Você bloqueou este jogador: as mensagens que ele enviar não serão entregues a você.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Denunciar</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Denunciada. O operador deste servidor vai ler a mensagem.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Os avisos do servidor não podem ser respondidos aqui.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Ajustes da Conta</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mail da conta</value></data>
@@ -1583,13 +1575,14 @@
   <data name="Data.Title" xml:space="preserve"><value>Seus dados</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>O que este servidor guarda sobre você e como se livrar disso.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>O que é guardado</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Seu id da Steam, o número que a Steam fornece quando você entra. Nada mais do seu perfil da Steam é guardado.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Seu id da Steam, o número que a Steam fornece quando você entra. Nada mais do seu perfil da Steam é guardado. Seu nome na Steam é lido uma única vez, apenas para sugerir um nome quando você escolhe o seu, e não é guardado.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Seu nome de usuário, o nome que os outros caçadores veem.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Os dados de jogo da sua conta: inventário, carteira, habilidades, estatísticas, conquistas, troféus, caçadas, abates e as fotos que você tira no jogo.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Cada zip de backup que você envia, sem alterações: guardado para um operador conferir e, depois de restaurado, para que o operador possa redefinir sua conta e restaurá-la de novo. Um zip contém o que a ferramenta de backup salvou da sua conta.</value></data>
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Cookies de login e tokens de jogo, como hashes que não podem ser lidos de volta.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Somente se você vincular o Discord: seu id do Discord e os tokens que o Discord deu ao servidor para atualizar seus cargos, guardados criptografados. Nada mais do seu perfil do Discord é guardado. O servidor envia seu nome de usuário e seu HunterScore ao Discord para os seus cargos.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Somente se você vincular o Discord: um registro de que a recompensa de 5000 gm$ e 250 em$ foi paga pelo seu id do Discord, guardado como um hash com chave que não pode ser convertido de volta no id.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Mensagens privadas entre amigos: o texto e o horário de cada mensagem que você enviou ou recebeu, os jogadores que você bloqueou e as mensagens que você denunciou, que o operador guarda até lê-las. Elas são excluídas junto com a sua conta.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Para mostrar a que distância está o anfitrião de um jogo multiplayer, o servidor consulta a localização aproximada (mais ou menos a cidade) do endereço da sua conexão. Os outros jogadores veem apenas uma distância curta, média ou longa. A localização fica na memória do servidor por no máximo uma hora e nunca é gravada em disco nem compartilhada.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>O que as contas não guardam</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Seu e-mail, nome verdadeiro, endereço postal ou telefone: eles não são pedidos nem guardados na sua conta. Se um backup tiver um campo assim, ele não é restaurado.</value></data>
@@ -1674,13 +1667,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Excluir</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Excluir também os dados do launcher (idioma, pasta do jogo e login salvo em %APPDATA%\hunter-resurgence)? Escolha Não para mantê-los.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Escolha seu nome</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Este é o nome que os outros caçadores veem.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Esta conta Steam ainda não tem um caçador. Escolha o nome que os outros caçadores verão.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Seu nome</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>De 3 a 30 letras, dígitos, - ou _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Sou novo aqui</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Já joguei antes: restaurar o que foi guardado do meu perfil antigo</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Já jogou antes?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Guardamos parte dos perfis públicos: itens, troféus, cabanas, habilidades, estatísticas e conquistas. Caçadas, fotos e dinheiro não foram guardados. Os perfis com pontuação alta são verificados antes pelo operador.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Deixe vazio para usar seu nome antigo, se ele estiver livre.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Um nome tem de 3 a 30 letras, dígitos, - ou _ e começa com uma letra ou um dígito.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Este nome já está em uso.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Escolha um nome: o antigo já está em uso.</value></data>

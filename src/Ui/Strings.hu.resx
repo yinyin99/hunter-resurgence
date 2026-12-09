@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Elfogadom a felhasználási feltételeket</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Elolvastam az Adataid oldalt</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Már vadász vagy?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Bejelentkezés</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-mail</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Kód</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Kód küldése</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Bejelentkezés</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Másik e-mail cím használata</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>6 jegyű kódot küldtünk a következő címre: {0}.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Kérjük, adj meg érvényes e-mail címet.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Helytelen kód. Kérjük, próbáld újra.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>JÁTSZ INGYEN</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Olvasd el itt</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Irány vadászni</value></data>
@@ -259,6 +250,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>A játék bezárult. Indítsd újra innen.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>A Windows nem tudta befejezni a játékot. Indítsd újra a gépet.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>A játék rendszergazdai jogokkal fut. Zárd be a Feladatkezelőből, vagy indítsd a launchert rendszergazdaként.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>A Windows nem tudja leállítani a játék néhány háttérben futó másolatát. Ezek nem maga a játék, és a játék ettől még elindulhat. A számítógép újraindítása megszünteti őket. Valószínű ok egy overlay (Discord, NVIDIA, Steam, …): kapcsold ki az adott program beállításaiban.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>A játék bezárása…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Az előző játék bezárása…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>A játék nem található. Ellenőrizd a mappáját a beállításokban.</value></data>
@@ -410,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>A frissítés kész – a játék megkezdéséhez fejezd be a varázslót.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Készen áll a játékra!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Egy pillanat, megpróbálunk bejelentkeztetni...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Üdv! A játékot a Steamről indítod, de nem találtuk meg a fiókodat. Kérjük, válassz az alábbiak közül:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Jelentkezz be lent, hogy összekapcsold a fiókodat a Steammel.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Meglévő fiók összekapcsolása a Steammel</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Új Hunter Resurgence fiók regisztrálása</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- vagy -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-mail cím</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Jelentkezz be a Steam-fiókoddal a játékhoz. Ha először jársz itt, utána kiválasztod a vadásznevedet.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Tovább</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>FELHASZNÁLÓNÉV ÉS AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Válassz nevet</value></data>
@@ -441,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Vadássz!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Bejelentkezés</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-mail cím</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Bejelentkezés</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Mégsem</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-mail cím megadása kötelező</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Érvénytelen e-mail cím</value></data>
@@ -886,20 +872,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Valami hiba történt, és a Steam-vásárlás megszakadt. Kérjük, próbáld újra.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Irány vadászni</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Üzenetek</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Csak a barátok üzeneteinek engedélyezése</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Új üzenet</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Beszélgetések</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Üzenet szövege</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Üzenet küldése</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Címzett:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Elküldve: {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Itt elolvashatod az üzeneteidet, de válaszolni nem tudsz: ezen a szerveren nincsenek privát üzenetek a játékosok között.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Még nincs üzeneted. A szerver értesítései, például egy biztonsági mentés visszaállításának eredménye, itt jelennek meg.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Olvasatlan</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Még nem küldtél és nem kaptál üzenetet. Ha csevegést kezdesz egy másik vadásszal, itt fog megjelenni.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Nincs ilyen felhasználó.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Nem küldhetsz üzenetet saját magadnak.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Hiba történt az üzenet elküldésekor.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Csak a barátaidnak küldhetsz üzenetet.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Egy üzenet legfeljebb 1024 karakter hosszú lehet.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Túl gyorsan küldesz üzeneteket. Próbáld újra néhány perc múlva.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Letiltás</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Letiltás feloldása</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Letiltottad ezt a játékost: a tőle érkező üzenetek nem jutnak el hozzád.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Jelentés</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Jelentve. A szerver üzemeltetője el fogja olvasni az üzenetet.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>A szerver értesítéseire itt nem lehet válaszolni.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Fiókbeállítások</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Fiók e-mail címe</value></data>
@@ -1583,13 +1575,14 @@
   <data name="Data.Title" xml:space="preserve"><value>Adataid</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Mit tart nyilván rólad ez a szerver, és hogyan szabadulhatsz meg tőle.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Mi van tárolva</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>A Steam-azonosítód, vagyis az a szám, amelyet a Steam bejelentkezéskor ad. A Steam-profilod egyéb adatai nem kerülnek tárolásra.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>A Steam-azonosítód, vagyis az a szám, amelyet a Steam bejelentkezéskor ad. A Steam-profilod egyéb adatai nem kerülnek tárolásra. A Steam-neved egyszer kerül beolvasásra, csak azért, hogy névjavaslatot adjunk, amikor a sajátodat választod, és nem tároljuk.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Felhasználóneved, azaz a név, amelyet a többi vadász lát.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>A fiókod játékadatai: felszerelés, pénztárca, készségek, statisztikák, eredmények, trófeák, vadászatok, elejtések és a játékban készített fotóid.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Minden feltöltött mentési zip változtatás nélkül: megőrizzük, hogy egy üzemeltető ellenőrizhesse, és a visszaállítás után is, hogy az üzemeltető alaphelyzetbe állíthassa a fiókodat, és újra visszaállíthassa. A zip azt tartalmazza, amit a mentőeszköz elmentett a fiókodról.</value></data>
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Bejelentkezési sütik és játéktokenek, visszafejthetetlen hash-ekként.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Csak ha összekapcsolod a Discordot: a Discord-azonosítód és a tokenek, amelyeket a Discord a szervernek adott a szerepköreid frissítéséhez, titkosítva tárolva. A Discord-profilodból semmi más nem tárolódik. A szerver elküldi a felhasználónevedet és a HunterScore-odat a Discordnak a szerepköreidhez.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Csak ha összekapcsolod a Discordot: egy bejegyzés arról, hogy az 5000 gm$ és 250 em$ jutalmat a Discord-azonosítódra kifizették, kulcsos hashként tárolva, amelyből az azonosító nem állítható vissza.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Barátok közötti privát üzenetek: minden elküldött vagy kapott üzenet szövege és ideje, a letiltott játékosok, valamint a jelentett üzenetek, amelyeket az üzemeltető addig őriz, amíg el nem olvassa őket. A fiókoddal együtt törlődnek.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Hogy megjeleníthessük, milyen messze van egy többjátékos játék házigazdája, a szerver megkeresi a kapcsolatod címének hozzávetőleges helyét (nagyjából a várost). A többi játékos csak rövid, közepes vagy nagy távolságot lát. A helyet a szerver memóriájában legfeljebb egy óráig őrizzük, lemezre soha nem írjuk, és nem osztjuk meg.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Mit nem tárolnak a fiókok</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Az e-mail-címed, valódi neved, postacímed vagy telefonszámod: ezeket nem kérjük, és nem tároljuk a fiókodban. Ha egy mentés ilyen mezőt tartalmaz, az nem áll vissza.</value></data>
@@ -1674,13 +1667,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Törlés</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Törli az indító adatait is (nyelv, játékmappa és mentett bejelentkezés itt: %APPDATA%\hunter-resurgence)? A megtartásukhoz válassza a Nemet.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Válaszd ki a neved</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Ezt a nevet látják a többi vadászok.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Ennek a Steam-fióknak még nincs vadásza. Válaszd ki a nevet, amelyet a többi vadász lát.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>A neved</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3–30 betű, számjegy, - vagy _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Új vagyok itt</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Játszottam korábban: állítsd vissza, amit a régi profilomból megőriztünk</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Játszottál már korábban?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>A nyilvános profilok egy részét megőriztük: tárgyakat, trófeákat, vadászházakat, képességeket, statisztikákat és teljesítményeket. A vadászatokat, a fotókat és a pénzt nem őriztük meg. A magas pontszámú profilokat először az üzemeltető ellenőrzi.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Hagyd üresen, ha a régi neved akarod használni, amíg szabad.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>A név 3–30 betűből, számjegyből, - vagy _ jelből áll, és betűvel vagy számjeggyel kezdődik.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Ez a név foglalt.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Válassz nevet: a régi foglalt.</value></data>

@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Ik accepteer de gebruiksvoorwaarden</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Ik heb de pagina Jouw gegevens gelezen</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Al een jager?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Inloggen</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>E-mail</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Code</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Code sturen</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Inloggen</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Een ander e-mailadres gebruiken</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>We hebben een code van 6 cijfers naar {0} gestuurd.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Voer een geldig e-mailadres in.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Onjuiste code. Probeer het opnieuw.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>GRATIS SPELEN</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Lees het hier</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Op jacht gaan</value></data>
@@ -259,6 +250,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>Het spel is gesloten. Start het opnieuw vanaf hier.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kon het spel niet beëindigen. Start de pc opnieuw op.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>Het spel draait met beheerdersrechten. Sluit het af via Taakbeheer of start de launcher als beheerder.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>Windows kan sommige kopieën van het spel op de achtergrond niet beëindigen. Het zijn niet het spel zelf en het spel kan nog steeds starten. Een herstart van de pc ruimt ze op. Een overlay (Discord, NVIDIA, Steam, …) is een waarschijnlijke oorzaak: schakel die uit in de instellingen van dat programma.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>Het spel wordt gesloten…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Het vorige spel wordt gesloten…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Het spel is niet gevonden. Controleer de map in de instellingen.</value></data>
@@ -410,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update voltooid - rond de wizard af om te beginnen met spelen.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Klaar om te spelen!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Even geduld, we proberen je in te loggen...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Hallo. Je start het spel via Steam, maar we konden niet zien of je een account hebt. Kies hieronder een optie:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Log hieronder in om je account aan Steam te koppelen.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Bestaand account aan Steam koppelen</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Een nieuw Hunter Resurgence-account registreren</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- of -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>E-mailadres</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Log in met je Steam-account om te spelen. Als je hier voor het eerst bent, kies je daarna je jagersnaam.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Doorgaan</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>GEBRUIKERSNAAM EN AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Kies een naam</value></data>
@@ -441,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Jaag nu!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Inloggen</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>E-mailadres</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Inloggen</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Annuleren</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>E-mailadres is verplicht</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Ongeldig e-mailadres</value></data>
@@ -886,20 +872,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Er is iets misgegaan en je Steam-aankoop is afgebroken. Probeer het opnieuw.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Jaag nu</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Berichten</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Alleen berichten van vrienden toestaan</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Nieuw bericht</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Gesprekken</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Berichttekst</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Bericht sturen</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Aan:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Verstuurd {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Je kunt je berichten hier lezen, maar niet beantwoorden: deze server heeft geen privéberichten tussen spelers.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Nog geen berichten. Meldingen van de server, zoals het resultaat van een herstelde back-up, verschijnen hier.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Ongelezen</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Je hebt nog geen berichten verstuurd of ontvangen. Wanneer je een chat met een andere jager start, verschijnt die hier.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Gebruiker bestaat niet.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Je kunt jezelf geen berichten sturen.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Er is een fout opgetreden bij het versturen van je bericht.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Je kunt alleen berichten sturen naar je vrienden.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Een bericht mag maximaal 1.024 tekens bevatten.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Je verstuurt berichten te snel. Probeer het over een paar minuten opnieuw.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Blokkeren</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Blokkering opheffen</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Je hebt deze speler geblokkeerd: berichten die hij je stuurt, worden niet bezorgd.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Melden</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Gemeld. De beheerder van deze server leest het bericht.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Meldingen van de server kunnen hier niet worden beantwoord.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Accountinstellingen</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Account-e-mail</value></data>
@@ -1583,13 +1575,14 @@
   <data name="Data.Title" xml:space="preserve"><value>Jouw gegevens</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Wat deze server over jou bewaart en hoe je het kunt laten verwijderen.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Wat er wordt opgeslagen</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Je Steam-id, het nummer dat Steam geeft wanneer je inlogt. Verder wordt niets van je Steam-profiel bewaard.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Je Steam-id, het nummer dat Steam geeft wanneer je inlogt. Verder wordt niets van je Steam-profiel bewaard. Je Steam-naam wordt één keer gelezen, alleen om een naam voor te stellen wanneer je de jouwe kiest, en wordt niet bewaard.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Je gebruikersnaam, de naam die andere jagers zien.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>De spelgegevens van je account: inventaris, portemonnee, vaardigheden, statistieken, prestaties, trofeeën, jachten, afschot en de foto's die je in het spel maakt.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Elke back-upzip die je uploadt, ongewijzigd: bewaard zodat een operator hem kan controleren, en ook nadat hij is hersteld, zodat de operator je account kan resetten en opnieuw kan herstellen. Een zip bevat wat de back-uptool van je account heeft opgeslagen.</value></data>
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Inlogcookies en spelsleutels, als hashes die niet kunnen worden teruggelezen.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Alleen als je Discord koppelt: je Discord-id en de tokens die Discord aan de server gaf om je rollen bij te werken, versleuteld bewaard. Verder wordt niets van je Discord-profiel bewaard. De server stuurt je gebruikersnaam en je HunterScore naar Discord voor je rollen.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Alleen als je Discord koppelt: een vermelding dat de beloning van 5000 gm$ en 250 em$ is uitbetaald voor je Discord-id, bewaard als hash met sleutel die niet terug te rekenen is naar het id.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Privéberichten tussen vrienden: de tekst en het tijdstip van elk bericht dat je hebt verstuurd of ontvangen, de spelers die je hebt geblokkeerd en de berichten die je hebt gemeld en die de beheerder bewaart tot hij ze heeft gelezen. Ze worden samen met je account verwijderd.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Om te tonen hoe ver de host van een multiplayerspel weg is, zoekt de server de globale locatie (ongeveer de stad) van het adres van je verbinding op. Andere spelers zien alleen een korte, middellange of lange afstand. De locatie blijft maximaal een uur in het geheugen van de server en wordt nooit naar schijf geschreven of gedeeld.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Wat accounts niet bevatten</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Je e-mailadres, echte naam, postadres of telefoonnummer: daar wordt niet om gevraagd en ze worden niet in je account bewaard. Als een back-up zo'n veld bevat, wordt het niet hersteld.</value></data>
@@ -1674,13 +1667,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Verwijderen</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Ook de gegevens van de launcher verwijderen (taal, spelmap en opgeslagen aanmelding in %APPDATA%\hunter-resurgence)? Kies Nee om ze te bewaren.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Kies je naam</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Dit is de naam die andere jagers zien.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Dit Steam-account heeft nog geen jager. Kies de naam die andere jagers zien.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Je naam</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 tot 30 letters, cijfers, - of _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Ik ben nieuw hier</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Ik heb eerder gespeeld: herstel wat is bewaard van mijn oude profiel</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Eerder gespeeld?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>We hebben een deel van de openbare profielen bewaard: voorwerpen, trofeeën, jachthutten, vaardigheden, statistieken en prestaties. Jachten, foto's en geld zijn niet bewaard. Profielen met een hoge score worden eerst door de operator gecontroleerd.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Laat dit leeg om je oude naam te gebruiken als die vrij is.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Een naam heeft 3 tot 30 letters, cijfers, - of _ en begint met een letter of een cijfer.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Deze naam is al in gebruik.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Kies een naam: de oude is al in gebruik.</value></data>

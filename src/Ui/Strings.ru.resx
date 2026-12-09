@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>Я принимаю «Условия использования»</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>Я прочитал(а) страницу «Ваши данные»</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Уже охотник?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Войти</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>Электронная почта</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Код</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Отправить код</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Войти</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Использовать другой адрес</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>Мы отправили 6-значный код на адрес {0}.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Введите действительный адрес электронной почты.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Неверный код. Попробуйте ещё раз.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>ИГРАЙТЕ БЕСПЛАТНО</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Читать</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Пойти на охоту</value></data>
@@ -259,6 +250,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>Игра закрыта. Запустите её снова отсюда.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows не смог завершить игру. Перезагрузите компьютер.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>Игра запущена с правами администратора. Закройте её в диспетчере задач или запустите лаунчер от имени администратора.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>Windows не может завершить некоторые фоновые копии игры. Это не сама игра, и игру всё равно можно запустить. Перезагрузка ПК их убирает. Вероятная причина — оверлей (Discord, NVIDIA, Steam, …): отключите его в настройках этой программы.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>Закрывается игра…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Закрывается предыдущая игра…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>Игра не найдена. Проверьте её папку в настройках.</value></data>
@@ -410,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Обновление завершено — закончите работу мастера установки, чтобы начать игру.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Можно играть!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Подождите, мы пытаемся выполнить вход...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Здравствуйте! Вы запускаете игру из Steam, но нам не удалось определить, есть ли у вас аккаунт. Выберите вариант ниже:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Войдите ниже, чтобы привязать аккаунт к Steam.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Привязать существующий аккаунт к Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Зарегистрировать новый аккаунт Hunter Resurgence</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>— или —</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>Адрес эл. почты</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Войдите через аккаунт Steam, чтобы играть. Если вы здесь впервые, дальше вы выберете имя охотника.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Продолжить</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>ИМЯ ПОЛЬЗОВАТЕЛЯ И АВАТАР</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Выберите имя</value></data>
@@ -441,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>На охоту!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Вход</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>Адрес эл. почты</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Войти</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Отмена</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>Укажите адрес эл. почты</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Неверный адрес эл. почты</value></data>
@@ -886,20 +872,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Что-то пошло не так, и покупка в Steam была отменена. Повторите попытку.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Охота</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Сообщения</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Разрешить сообщения только от друзей</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Новое сообщение</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Диалоги</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Текст сообщения</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Отправить сообщение</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Кому:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Отправлено {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Здесь можно читать сообщения, но нельзя отвечать: на этом сервере нет личных сообщений между игроками.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Сообщений пока нет. Уведомления сервера, например результат восстановления резервной копии, появятся здесь.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Не прочитано</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Вы ещё не отправляли и не получали сообщений. Когда вы начнёте чат с другим охотником, он появится здесь.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Такого пользователя нет.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Нельзя отправлять сообщения самому себе.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>При отправке сообщения произошла ошибка.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Сообщения можно отправлять только друзьям.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Сообщение может содержать не более 1 024 символов.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Вы отправляете сообщения слишком быстро. Повторите попытку через несколько минут.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Заблокировать</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Разблокировать</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Вы заблокировали этого игрока: его сообщения вам не доставляются.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Пожаловаться</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Жалоба отправлена. Оператор этого сервера прочитает сообщение.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>На уведомления сервера здесь нельзя отвечать.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Настройки аккаунта</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Аватар</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Эл. почта аккаунта</value></data>
@@ -1583,13 +1575,14 @@
   <data name="Data.Title" xml:space="preserve"><value>Ваши данные</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>Что этот сервер хранит о вас и как это удалить.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>Что хранится</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Ваш Steam ID — число, которое Steam выдаёт при входе. Больше ничего из вашего профиля Steam не хранится.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Ваш Steam ID — число, которое Steam выдаёт при входе. Больше ничего из вашего профиля Steam не хранится. Ваше имя в Steam считывается один раз, только чтобы предложить вам имя при выборе своего, и не сохраняется.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Ваш ник — имя, которое видят другие охотники.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>Игровые данные вашего аккаунта: инвентарь, кошелёк, навыки, статистика, достижения, трофеи, охоты, добыча и фотографии, которые вы делаете в игре.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Каждый загруженный вами zip-архив резервной копии в неизменном виде: хранится, чтобы оператор проверил его, и после восстановления — чтобы оператор мог сбросить ваш аккаунт и восстановить его снова. В zip-архиве то, что инструмент резервного копирования сохранил из вашего аккаунта.</value></data>
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Файлы cookie для входа и игровые токены в виде хэшей, которые невозможно прочитать обратно.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Только если вы свяжете Discord: ваш идентификатор Discord и токены, которые Discord передал серверу для обновления ваших ролей, в зашифрованном виде. Больше ничего из вашего профиля Discord не хранится. Сервер отправляет в Discord ваш ник и HunterScore для ваших ролей.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Только если вы свяжете Discord: запись о том, что награда 5000 gm$ и 250 em$ выплачена за ваш идентификатор Discord, в виде хеша с ключом, который нельзя превратить обратно в идентификатор.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Личные сообщения между друзьями: текст и время каждого отправленного или полученного вами сообщения, игроки, которых вы заблокировали, и сообщения, на которые вы пожаловались, — оператор хранит их, пока не прочитает. Они удаляются вместе с вашей учётной записью.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Чтобы показать, как далеко находится хост многопользовательской игры, сервер определяет примерное местоположение (с точностью примерно до города) адреса вашего соединения. Другие игроки видят только близкое, среднее или большое расстояние. Местоположение хранится в памяти сервера не дольше часа и никогда не записывается на диск и не передаётся.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Чего нет в аккаунтах</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Ваш адрес электронной почты, настоящее имя, почтовый адрес или номер телефона: их не запрашивают и не хранят в вашем аккаунте. Если резервная копия содержит такое поле, оно не восстанавливается.</value></data>
@@ -1674,13 +1667,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Удалить</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Удалить также данные лаунчера (язык, папку игры и сохранённый вход в %APPDATA%\hunter-resurgence)? Выберите «Нет», чтобы сохранить их.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Выберите имя</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>Это имя увидят другие охотники.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>У этого аккаунта Steam ещё нет охотника. Выберите имя, которое увидят другие охотники.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Ваше имя</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>От 3 до 30 букв, цифр, - или _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>Я здесь новичок</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Я играл раньше: восстановить то, что сохранилось от моего старого профиля</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Играли раньше?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>Мы сохранили часть публичных профилей: предметы, трофеи, залы трофеев, навыки, статистику и достижения. Охоты, фотографии и деньги сохранены не были. Профили с высоким счётом сначала проверяет оператор.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Оставьте пустым, чтобы использовать старое имя, если оно свободно.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>Имя содержит от 3 до 30 букв, цифр, - или _ и начинается с буквы или цифры.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>Это имя занято.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Выберите имя: старое занято.</value></data>

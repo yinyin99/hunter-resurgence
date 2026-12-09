@@ -343,14 +343,14 @@ The server marks every HTML reply of the direct host `Cache-Control: ... no-tran
 
 ## Discord Linked Roles
 
-Players link their Discord account to their hunter from the website or the launcher and get 5000 gm$ and 250 em$ once; the server then gives them the Discord server's roles "Verified hunter" and "Veteran" (HunterScore of `discord_veteran_at`, default 20000, or more) with a second, minimal bot, and their profile box on Discord shows their handle with the hunterscore under it (`12345 HunterScore`, from the metadata record's name) ([server.md](server.md#discord-linked-roles)). The feature is off until the server's `settings.json` has both `discord_client_id` (the application's id: Developer Portal, General Information, "Application ID") and `discord_client_secret` (OAuth2, "Client Secret"), then `docker compose up -d`; the roles need the role bot's settings too (below). The application is the project's existing Discord (bot) application: its role-connection metadata, one record `key: "hunterscore"` named "HunterScore" of type integer greater than or equal, is registered once with the bot token, outside the repository and the server, which never needs that bot token.
+Players link their Discord account to their hunter from the website or the launcher and get 5000 gm$ and 250 em$ once; the server then gives them the Discord server's roles "Verified hunter" and "Veteran" (HunterScore of `discord_veteran_at`, default 20000, or more) with a second bot, and their profile box on Discord shows their handle with the hunterscore under it (`12345 HunterScore`, from the metadata record's name) ([server.md](server.md#discord-linked-roles)). The feature is off until the server's `settings.json` has both `discord_client_id` (the application's id: Developer Portal, General Information, "Application ID") and `discord_client_secret` (OAuth2, "Client Secret"), then `docker compose up -d`; the roles need the role bot's settings too (below). The application is the project's existing Discord (bot) application: its role-connection metadata, one record `key: "hunterscore"` named "HunterScore" of type integer greater than or equal, is registered once with the bot token, outside the repository and the server, which never needs that bot token.
 
 **Steps for the operator** (in any order; players can link once the first two are done and the deploy is out). `<site>` is the website's domain, `SITE_DOMAIN`, the same as the server's `web_host`:
 
 1. Developer Portal, the application, OAuth2: add the redirect `https://<site>/discord/callback`, exactly this address, and copy the client secret into the server's `settings.json` as `discord_client_secret`.
 2. Developer Portal, General Information: set **Linked Roles Verification URL** to `https://<site>/discord/link`.
 
-**The roles.** Discord's Linked Roles are managed roles that only the member can claim, and a bot cannot assign them (403 Missing Permissions), so "Verified hunter" and "Veteran" are normal roles that the server gives with a second, minimal bot. Its token goes only into the server's `settings.json`; the project application's bot token never goes on the server. Being the only bot the server holds, the role bot also posts the [bug bounty](server.md#bug-bounty)'s reward messages in the bug forum. Players see it under its name on the Discord server: give it the project's name as its server nickname and its own avatar (on the community server: "Hunter Resurgence" and the project's paw on blue, against the project bot's paw on cream), so its messages read as the project's and the two bots are told apart. The one Linked Role is "Linked" (step 5): Discord shows the profile box only to members who claimed a role that requires the application's connection.
+**The roles.** Discord's Linked Roles are managed roles that only the member can claim, and a bot cannot assign them (403 Missing Permissions), so "Verified hunter" and "Veteran" are normal roles that the server gives with a second bot. Its token goes only into the server's `settings.json`; the project application's bot token never goes on the server. Being the only bot whose token the community server holds, the role bot also posts the [bug bounty](server.md#bug-bounty)'s reward messages in the bug forum. Players see it under its name on the Discord server: give it the project's name as its server nickname and its own avatar (on the community server: "Hunter Resurgence" and the project's paw on blue, against the project bot's paw on cream), so its messages read as the project's and the two bots are told apart. The one Linked Role is "Linked" (step 5): Discord shows the profile box only to members who claimed a role that requires the application's connection.
 
 1. Developer Portal: create a second application ("New Application"), give it a bot (Bot: copy its token; turn every Privileged Gateway Intent off, it needs none), and invite it to the Discord server with Manage Roles: OAuth2, URL Generator, scope `bot`, permission Manage Roles, which makes `https://discord.com/oauth2/authorize?client_id=<its application id>&scope=bot&permissions=268435456`. For the [bug bounty](server.md#bug-bounty), give it on #bug-reports only (the channel's permissions): View Channel, Read Message History, Send Messages in Threads and Manage Threads.
 2. Discord Server Settings, Roles: drag the new bot's role above "Verified hunter" and "Veteran" (a bot can only give roles below its own; otherwise Discord answers 403 and the server logs it once per sweep).
@@ -413,27 +413,24 @@ docker compose up -d
 
 ## Missions audit
 
-Once a day a cron line of the `deploy` user posts the server's `admin missions-audit --discord` and `admin missions-stuck --discord` ([server.md](server.md#missions)) to a Discord webhook: the mission completions of the last 24 hours that look suspicious with the count of each flag, then the objectives players attempt and nobody completes. The webhook's URL is the `MISSIONS_AUDIT_WEBHOOK=<url>` line of `~/web/.env`, which the operator adds by hand (deploys leave the line alone; without it nothing is posted). The script, `~/web/missions-audit.sh`, needs `jq` and `curl` on the host:
+Once a day a cron line of the `deploy` user writes the server's `admin missions-audit` and `admin missions-stuck` ([server.md](server.md#missions)) to files on the VPS: `~/web/reports/missions-audit-<date>.txt` (the mission completions of the last 24 hours that look suspicious, with the count of each flag) and `~/web/reports/missions-stuck-<date>.txt` (the objectives players attempt and nobody completes), the date in UTC, kept 30 days. They are read on demand: when a player says a mission does not complete, grep the newest stuck file for its mission id to see which condition refused the attempts and the values it saw; compare the two newest files to see what is new. The script, `~/web/missions-audit.sh`:
 
 ```
 #!/bin/sh
-cd ~/web && url=$(sed -n 's/^MISSIONS_AUDIT_WEBHOOK=//p' .env) && [ -n "$url" ] || exit 0
-post() {  # $1: the admin command and its options, $2: the first words of its report
-  docker compose exec -T server dotnet server.dll admin $1 --discord | sed -n "/^\*\*$2/,\$p" |
-    jq -Rsc 'rtrimstr("\n") | split("\n---8<---\n")[] | {content: ., allowed_mentions: {parse: []}}' |
-    while read -r body; do curl -fsS -o /dev/null -H 'Content-Type: application/json' -d "$body" "$url"; sleep 1; done
-}
-post missions-audit 'missions audit'
-post 'missions-stuck --min-candidates 50' 'missions stuck'
+# Daily mission reports as files: ~/web/reports/missions-{audit,stuck}-<UTC date>.txt, kept 30 days.
+cd ~/web && mkdir -p reports && d=$(date -u +%F) || exit 1
+docker compose exec -T server dotnet server.dll admin missions-audit </dev/null > reports/missions-audit-$d.txt 2>&1
+docker compose exec -T server dotnet server.dll admin missions-stuck </dev/null > reports/missions-stuck-$d.txt 2>&1
+find reports -name 'missions-*.txt' -mtime +30 -delete
 ```
 
-Each message is one post (`allowed_mentions` empty, so a handle such as `@everyone` pings nobody; one second apart, under the webhook's rate limit); `sed` drops what the server prints before the report. The crontab line (`crontab -e` as `deploy`), with the output kept for a failed post:
+The crontab line (`crontab -e` as `deploy`):
 
 ```
-30 6 * * * sh ~/web/missions-audit.sh >> ~/web/missions-audit.log 2>&1
+0 6 * * * sh ~/web/missions-audit.sh >> ~/web/missions-audit.log 2>&1
 ```
 
-`sh ~/web/missions-audit.sh` by hand posts it at once. Both reports only read the database, so they run in the live container. The stuck report's own default is 5 candidates, which listed over 130 objectives at first; the script asks for 50 (`--min-candidates 50`), so the daily post lists only the objectives with many attempts and no completion, or one condition that refuses nearly all of them. Lower the number in the script, or run the command by hand with the default, to see more.
+`sh ~/web/missions-audit.sh` by hand writes today's files at once (about 9 minutes for both on 2026-12-09). Both reports only read the database, so they run in the live container. The stuck file uses the command's defaults (5 candidates), so it lists every objective worth looking up; the daily Discord post this replaced asked for 50 and was read by nobody.
 
 ## Logs
 
@@ -521,6 +518,26 @@ A prerelease (`vX.Y.Z-rc.N`) resolves nothing, and the next stable release's ran
 | `DISCORD_GUILD_ID` | the Discord server's id |
 
 Without them (a fork) the run ends with a notice. To run it again for a release or a deploy (or to catch up after the secrets were added), start the workflow by hand (Actions, discord-release-threads, Run workflow) with the `vX.Y.Z` or `server-X.Y.Z` tag, and optionally `from`, the tag of the same kind where the range starts.
+
+## Code signing
+
+The `release` workflow signs the Setup and every exe it ships (the launcher exe, Velopack's Update and the update stub) with one code signing certificate, issued to the maintainer as a person by Certum ("Open Source Code Signing in the Cloud"; Windows shows "Open Source Developer, <the maintainer's name>" as the publisher). Signed releases share the publisher's reputation with Windows SmartScreen and the antivirus engines, where every unsigned file starts from zero; a new certificate still has to earn that reputation, so the first signed releases can show the SmartScreen warning.
+
+**How it works.** The private key never leaves the certificate authority's cloud and is in no file, secret or log. The job installs the authority's desktop client (SimplySign Desktop, pinned by version and SHA-256) and logs in with the account name and a one-time code computed from the enrolment secret (the action `learn-more/certum-signing`, stage `setup`, pinned to a commit); the client then shows the certificate in the runner's store, and each signature is made in the cloud. `src\Launcher\publish.cmd` passes `SIGN_PARAMS` to `vpk pack --signParams`, and `vpk` signs the exes with SHA-256, the timestamp of `http://time.certum.pl` (a timestamped signature stays valid after the certificate expires) and the authority's intermediate certificate. Before the release is created, `.github/scripts/verify-signatures.ps1` runs `signtool verify /pa` on the Setup, on every exe and dll of the full package and, after a silent install on the runner, on the installed ones, and requires a timestamp on each: one failure and nothing is published. The attested launcher exe is the signed one from the package.
+
+| Where | Name | Value |
+|---|---|---|
+| Repository variable | `CERTUM_CERTIFICATE_SHA1` | the certificate's SHA-1 thumbprint (40 hex digits; public, printed in the log) |
+| Secret of the `signing` environment | `CERTUM_USERNAME` | the SimplySign account name |
+| Secret of the `signing` environment | `CERTUM_OTP_URI` | the whole `otpauth://totp/...` text of the QR code shown when the SimplySign account is activated (read it with a QR reader before or while adding it to the phone app) |
+
+Whoever holds the two secrets can sign as the maintainer, so they are environment secrets, not repository secrets: the `signing` environment accepts only `v*` tags, so no pull request, branch or other workflow can read them. It has no required reviewer, so that a release runs unattended: whoever can push a `v*` tag can run a workflow that reads them, which is why write access to the repository stays with the maintainer. Without the variable the release is built unsigned, as before, and its notes say so; with it, a missing secret or a failed login fails the release.
+
+**Limits.** The authority documents only a login by hand; the unattended login relies on its client's `/autologin` switch and may need a new action version when the client changes. One login covers a release. The login can only be tried with the real account, so `ci` proves the rest: it packs with a throwaway certificate made and trusted on its runner and runs the same verification, without the timestamp.
+
+**Renewal.** Renew the certificate in the authority's shop under the same name before it expires, so the publisher stays the same for SmartScreen, then set `CERTUM_CERTIFICATE_SHA1` to the new thumbprint; the secrets stay. Releases signed before stay valid (timestamps).
+
+**Replacing the secrets.** If the enrolment secret may have leaked, have the authority reset the SimplySign account's second factor (a new QR code) and store the new text as `CERTUM_OTP_URI`; ask for the certificate's revocation if something was signed with it that no release explains.
 
 ## VirusTotal scan
 

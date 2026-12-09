@@ -32,12 +32,12 @@ public sealed class FriendsDropdownTests : UiPageContext
     }
 
     [Fact]
-    public void OnTheLiveSiteThereIsNoMessageLink()
+    public void OnTheLiveSiteTheFriendsHaveTheirMessageLinkToo()
     {
         Friends();
         Services.GetRequiredService<HostMode>().Live = true;
         var cut = Render<FriendsDropdown>();
-        Assert.Empty(cut.FindAll("a[href^='/new-message']"));
+        Assert.Equal(["/new-message/Ranger_Test", "/new-message/Moss_Walker", "/new-message/Hunter02"], cut.FindAll("a[href^='/new-message']").Select(a => a.GetAttribute("href")!));
         Assert.Equal(3, cut.FindAll("li button").Count);
     }
 

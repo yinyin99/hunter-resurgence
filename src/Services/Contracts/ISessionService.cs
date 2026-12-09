@@ -14,19 +14,17 @@ public sealed record Session(string Handle, int HunterScore, bool Membership = f
 /// <summary>Where the launcher goes at start: on to the game, to the username step of a new account, or to the sign-in.</summary>
 public enum StartOutcome { LoggedIn, NeedsSignup, LoggedOut }
 
-/// <summary>Sign-in is e-mail then one-time code, two steps. A session whose Handle is empty is an account that has not picked its username yet.</summary>
+/// <summary>Sign-in is "Sign in with Steam" (the server identifies players by their Steam id). A session whose Handle is empty is an account that has not picked its username yet.</summary>
 public interface ISessionService
 {
     Task<Session?> CurrentAsync();
     /// <summary>Raised after a sign-in or sign-out so the shell can switch between the public and the signed-in bar.</summary>
     event Action? Changed;
-    /// <summary>Set when signing in is a page load of the community server (the website with SERVER_URL): where to go, to come back to the local path <paramref name="next"/>. Null: sign in with the e-mail methods below.</summary>
+    /// <summary>Set when signing in is a page load of the community server (the website with SERVER_URL): where to go, to come back to the local path <paramref name="next"/>. Null: sign in with <see cref="SignInWithBrowserAsync"/> (the launcher, the development mock).</summary>
     string? SignInUrl(string next) => null;
     /// <summary>Where a player links Discord (the community server's <c>/discord/link</c>): a path of the website, or the whole address when the launcher opens it in the browser. Null: nothing to offer.</summary>
     string? DiscordLinkUrl => null;
-    /// <summary>True when signing in is the server's, through the player's browser (<see cref="SignInWithBrowserAsync"/>), and not the e-mail methods below.</summary>
-    bool BrowserSignIn => false;
-    /// <summary>Signs in through the player's browser and ends when the player has signed in there (a session now exists), cancelled, or ran out of time. A cancel is <c>new Result(false)</c>: no message.</summary>
+    /// <summary>Signs in with Steam through the player's browser and ends when the player has signed in there (a session now exists), cancelled, or ran out of time. A cancel is <c>new Result(false)</c>: no message.</summary>
     Task<Result> SignInWithBrowserAsync() => Task.FromResult(Result.Fail("Signin.LinkFailed"));
     /// <summary>The whole address the running <see cref="SignInWithBrowserAsync"/> asked the browser to open, which the player can paste into a browser by hand (it is the same sign-in, so the loopback listener completes it); null when none waits.</summary>
     string? BrowserSignInUrl => null;
@@ -34,9 +32,6 @@ public interface ISessionService
     bool BrowserOpenFailed => false;
     /// <summary>Ends a <see cref="SignInWithBrowserAsync"/> that still waits (the player cancelled or left the sign-in).</summary>
     void CancelBrowserSignIn() { }
-    Task<Result> RequestCodeAsync(string email);
-    /// <param name="register">The account is new: the session has no handle yet.</param>
-    Task<Result> SignInAsync(string email, string code, bool register = false);
     Task<Result> SetHandleAsync(string handle);
     Task<StartOutcome> StartAsync();
     Task SignOutAsync();

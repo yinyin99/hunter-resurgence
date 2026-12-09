@@ -20,6 +20,7 @@ public sealed partial class State
     // `, N animals` and a radius are bounded: a herd of 0 never exists, one of a thousand would be spawned
     const long MaxHerd = 20, MaxRadius = 5000;
     static readonly Regex NamedNear = new(@"\Anamed animal near \((?<x>-?\d+(?:\.\d+)?), (?<z>-?\d+(?:\.\d+)?)\) m(?:, (?<n>\d+) animals)?(?:, otherwise place (?<p>[A-Z0-9_]+))?\z", RegexOptions.CultureInvariant);
+    static readonly Regex SpawnNear = new(@"\Aspawn (?<n>\d+) (?<s>[^,;]+) near \((?<x>-?\d+(?:\.\d+)?), (?<z>-?\d+(?:\.\d+)?)\) m\z", RegexOptions.CultureInvariant);
     static readonly Regex EachFootprint = new(@"\Afootprints of each of (?<s>.+) within (?<r>\d+) m of \((?<x>-?\d+(?:\.\d+)?), (?<z>-?\d+(?:\.\d+)?)\)\z", RegexOptions.CultureInvariant);
     static readonly Regex AfterObjective = new(@"\Aafter objective (?<n>\d+)\z", RegexOptions.CultureInvariant);
     static readonly Regex ArriveWithin = new(@"\Awithin 200 m of \((?<x>-?\d+(?:\.\d+)?), (?<z>-?\d+(?:\.\d+)?)\)\z", RegexOptions.CultureInvariant);
@@ -190,12 +191,14 @@ public sealed partial class State
         // what an event of the kind carries: a spot has no weapon, hit or harvest; a clue has its kind and its animal
         Check[]? only = kind switch
         {
-            Kind.Spot => [Check.Stand, Check.Reserve, Check.Place, Check.Named, Check.Species, Check.Coat, Check.NotCoat, Check.Different],
-            Kind.Track => [Check.Clue, Check.Reserve, Check.Place, Check.Species, Check.Coat, Check.NotCoat, Check.Different, Check.EachSpecies, Check.Within, Check.Each],  // `3 tracks from a <species>` counted over the hunt: `in the hunt: 3`
+            Kind.Spot => [Check.Stand, Check.Reserve, Check.Place, Check.Named, Check.Spawn, Check.Species, Check.Coat, Check.NotCoat, Check.Different],
+            Kind.Track => [Check.Clue, Check.Reserve, Check.Place, Check.Species, Check.Coat, Check.NotCoat, Check.Different, Check.EachSpecies, Check.Spawn, Check.Within, Check.Each],  // `3 tracks from a <species>` counted over the hunt: `in the hunt: 3`
             _ => null,
         };
         if (tests.FirstOrDefault(t => only is null ? t.Check is Check.Clue or Check.Different or Check.EachSpecies : !only.Contains(t.Check)) is { } wrong)
             throw new InvalidDataException($"a {rest[0]} rule cannot check \"{Describe(wrong)}\"");
+        if (tests.Count(t => t.Check == Check.Spawn) > 1 || tests.Any(t => t.Check == Check.Spawn) && tests.Any(t => t.Check == Check.Named))
+            throw new InvalidDataException("a rule has one \"spawn\" and no \"named animal\"");
         if (kind == Kind.Track && tests.Count(t => t.Check == Check.Clue) != 1)
             throw new InvalidDataException("a track rule has one clues condition");
         return new Rule(kind, speciesId, gender, ordered, string.Join("; ", parts), [.. tests.OrderBy(t => IsSequence(t.Check))], After: after, Together: rest.Contains("together"));  // a sequence last, as the reader puts it
@@ -216,6 +219,7 @@ public sealed partial class State
             _ when NamedNear.Match(part) is { Success: true } near =>
                 new(Check.Named, Coordinate(near.Groups["x"].Value), Coordinate(near.Groups["z"].Value),
                     Place: near.Groups["p"].Success ? near.Groups["p"].Value : null, Count: near.Groups["n"].Success ? Whole(near.Groups["n"].Value, 1, MaxHerd, "a herd size") : 1),
+            _ when SpawnNear.Match(part) is { Success: true } spawn => SpawnIn(spawn),
             _ when EachFootprint.Match(part) is { Success: true } each =>
                 new(Check.EachSpecies, Coordinate(each.Groups["x"].Value), Coordinate(each.Groups["z"].Value),
                     Ids: [.. SpeciesIn(each.Groups["s"].Value)], Count: Whole(each.Groups["r"].Value, 1, MaxRadius, "a radius in metres")),
@@ -254,6 +258,16 @@ public sealed partial class State
                 : Reader.CoatIds(c.ToLowerInvariant(), animals) is { Length: > 0 } ids ? ids : throw new InvalidDataException($"no coat is named \"{c}\""))]),
             _ => throw new InvalidDataException($"\"{part}\" is no condition the server knows"),
         };
+    }
+
+    // `spawn <n> <species> near (<x>, <z>) m`: a group the server places, on a point <see cref="NamedAnimalOf"/> accepts (the client's map, not (0, 0))
+    Test SpawnIn(Match m)
+    {
+        var (x, z) = (Coordinate(m.Groups["x"].Value), Coordinate(m.Groups["z"].Value));
+        if (Math.Abs(Math.Round(x)) > Spawner.Limit || Math.Abs(Math.Round(z)) > Spawner.Limit || Math.Round(x) == 0 && Math.Round(z) == 0)
+            throw new InvalidDataException($"({m.Groups["x"].Value}, {m.Groups["z"].Value}) is no point of the map: within {Spawner.Limit} m on each axis and not (0, 0)");
+        return new(Check.Spawn, x, z, Ids: [.. SpeciesIn(m.Groups["s"].Value) is { Length: 1 } one ? one : throw new InvalidDataException($"\"{m.Groups["s"].Value}\" is not one species")],
+            Count: Whole(m.Groups["n"].Value, 1, MaxHerd, "a herd size"));
     }
 
     static string[] List(string value) => value.Split(", ", StringSplitOptions.TrimEntries);

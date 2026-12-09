@@ -156,6 +156,8 @@ public class HandleTests
     [InlineData("naïve")]
     [InlineData("a<b>c")]
     [InlineData("abc\n")]
+    [InlineData("Server")]
+    [InlineData("sERVER")]
     public void TestBadHandles(string handle) => Assert.NotNull(Handles.Problem(handle));
 }
 
@@ -287,7 +289,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal("owned", (string)(await Me(cookie))!["steamLicence"]!);
         steamApi.Body = FakeSteamApi.NotOwned;
         Assert.Equal("owned", (string)(await Me(cookie))!["steamLicence"]!);  // today's answer is kept
-        var asked = Assert.Single(steamApi.Asked);
+        var asked = Assert.Single(Licence(steamApi));
         Assert.Equal("99999999999999991", HttpUtility.ParseQueryString(asked.Query)["steamid"]);  // the signed-in account's Steam id
     }
 
@@ -313,7 +315,63 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var later = await Get("web.test", "/auth/me", Ck("hr_session", cookie));
         Assert.Equal("owned", (string)JsonNode.Parse(later.Body)!["steamLicence"]!);
         Assert.DoesNotContain("a-secret-key", Body(later));
-        Assert.Single(steamApi.Asked);
+        Assert.Single(Licence(steamApi));
+    }
+
+    /// <summary>The licence check's calls to Steam (the sign-in also asks for the persona name).</summary>
+    static List<Uri> Licence(FakeSteamApi api) => [.. api.Asked.Where(u => u.AbsolutePath.Contains("GetOwnedGames"))];
+
+    static string Persona(string name) => new JsonObject { ["response"] = new JsonObject { ["players"] = new JsonArray(new JsonObject { ["personaname"] = name }) } }.ToJsonString();
+
+    [Theory]
+    [InlineData("down")]
+    [InlineData("refused")]
+    [InlineData("slow")]
+    [InlineData("not json")]
+    public async Task TestASteamThatDoesNotAnswerForThePersonaStillReachesTheNameStepWithNoSuggestion(string how)
+    {
+        var gate = new TaskCompletionSource();
+        var steamApi = new FakeSteamApi();
+        if (how == "down") steamApi.Down = true;
+        else if (how == "refused") steamApi.Status = System.Net.HttpStatusCode.Forbidden;
+        else if (how == "slow") steamApi.Gate = gate.Task;
+        else steamApi.Body = "not json";
+        var cfg = (JsonObject)Cfg.DeepClone();
+        (cfg["steam_web_api_key"], cfg["steam_app_id"]) = ("a-secret-key", "12345");
+        await StartAsync(false, cfg, new HttpClient(steamApi));
+
+        var begun = await Begin("web.test");
+        var back = await Return("web.test", begun, "99999999999999994");
+
+        Assert.Equal("/signin/handle", Location(back));
+        var step = JsonNode.Parse((await Pending("web.test", begun.Login)).Body)!;
+        Assert.Equal(("handle", ""), ((string)step["step"]!, (string)step["handle"]!));
+        gate.SetResult();
+    }
+
+    [Theory]
+    [InlineData("Big Hunter", "Big_Hunter")]  // spaces become underscores
+    [InlineData("Hunter_One", "")]  // an account has the name
+    [InlineData("Ünïcode", "")]  // not a handle
+    [InlineData("", "")]
+    public async Task TestTheNameStepSuggestsTheSteamPersonaOnlyWhenItIsAFreeName(string persona, string suggested)
+    {
+        var steamApi = new FakeSteamApi { Body = Persona(persona) };
+        var cfg = (JsonObject)Cfg.DeepClone();
+        (cfg["steam_web_api_key"], cfg["steam_app_id"]) = ("a-key", "12345");
+        await StartAsync(false, cfg, new HttpClient(steamApi));
+        await SignIn("99999999999999992");  // the account that holds Hunter_One
+        steamApi.Asked.Clear();
+
+        var begun = await Begin("web.test");
+        Assert.Equal("/signin/handle", Location(await Return("web.test", begun, "99999999999999993")));
+        Assert.Equal(suggested, (string)JsonNode.Parse((await Pending("web.test", begun.Login)).Body)!["handle"]!);
+        var asked = Assert.Single(steamApi.Asked);
+        Assert.Equal(("/ISteamUser/GetPlayerSummaries/v2/", "99999999999999993"), (asked.AbsolutePath, HttpUtility.ParseQueryString(asked.Query)["steamids"]));
+
+        steamApi.Asked.Clear();
+        Assert.Equal("/", Location(await Return("web.test", await Begin("web.test"), "99999999999999992")));  // an account that exists signs in: Steam is not asked for a name
+        Assert.Empty(steamApi.Asked);
     }
 
     [Fact]
@@ -567,6 +625,8 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var ck = Ck("hr_session", await SignIn("99999999999999991", "one"));
         var me = state.Store.Listed("one", null)!.Value;
         state.CreateAccount(9, "Other");
+        state.CreateAccount(501, "Fern");  // the partners are players here: a conversation of a partner who is not is hidden
+        state.CreateAccount(502, "Moss");
         const string List = """[{"handle": "Fern", "user_id": 501, "read": 0, "ts": 1700000200, "preview": "see you"}, {"handle": "Moss", "user_id": "502", "read": 1, "ts": 1700000100, "preview": "hello"}]""";
         const string Fern = """{"total": 2, "messages": [{"handle": "Fern", "user_id": 501, "content": "see you", "ts": 1700000200}, {"handle": "one", "user_id": 7, "content": "where?", "ts": 1700000150}]}""";
         using (var con = state.Store.Open(me))
@@ -594,7 +654,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal(401, (await Get("web.test", "/account/messages/thread?handle=Fern")).Status);
     }
 
-    // the pictures of the conversations: the notice sender's own, a partner's when they have an account here, else the avatar of the game's list the backup saved (an upload on the original's host is gone)
+    // the pictures of the conversations: the notice sender's own and the partner's own; a partner with no account here is not listed
     [Fact]
     public async Task TestTheConversationsCarryTheirPictures()
     {
@@ -614,8 +674,8 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
                 """));
         }
         var all = JsonNode.Parse((await Get("web.test", "/account/messages", ck)).Body)!["conversations"]!.AsArray();
-        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true], ["Listed", "{{PickedSite}}", false], ["Advisor", "https://web.test/images/avatars/256/10000000.png", false], ["Uploaded", null, false], ["Grey", null, false]]""",
-            new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone(), c["profile"]!.DeepClone()))]));  // a profile to link to only for a player of this server
+        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true]]""",
+            new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone(), c["profile"]!.DeepClone()))]));  // the others are no players of this server: not listed; a profile to link to for every partner
     }
 
     // the launcher and the website mark a thread read when the player opens it, as the game's read does: the status bar's dot and the game's counter go; reading it alone (the page's poll) marks nothing
@@ -631,14 +691,14 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var xhr = new[] { ck, ("X-Requested-With", "XMLHttpRequest") };
         Eq("true", Unread(await Get("web.test", "/account/messages", ck)));
 
-        Assert.Equal(200, (await Get("web.test", "/account/messages/thread?handle=server", ck)).Status);
+        Assert.Equal(200, (await Get("web.test", "/account/messages/thread?handle=@notice", ck)).Status);
         Assert.Equal(1, state.Unread(me));  // read only
-        Assert.Equal(400, (await MarkRead("handle=Server", ck)).Status);  // not from a page of this server
-        Assert.Equal(401, (await MarkRead("handle=Server", ("X-Requested-With", "XMLHttpRequest"))).Status);
+        Assert.Equal(400, (await MarkRead("handle=@notice", ck)).Status);  // not from a page of this server
+        Assert.Equal(401, (await MarkRead("handle=@notice", ("X-Requested-With", "XMLHttpRequest"))).Status);
         Assert.Equal(404, (await MarkRead("handle=nobody", xhr)).Status);
         Assert.Equal(1, state.Unread(me));
 
-        Assert.Equal(200, (await MarkRead("handle=server", xhr)).Status);
+        Assert.Equal(200, (await MarkRead("handle=@notice", xhr)).Status);
 
         Eq("false", Unread(await Get("web.test", "/account/messages", ck)));
         Assert.Equal(0, state.Unread(me));  // Me/poll's unread_messages
@@ -765,7 +825,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal([PickedSite], Avatars((await Read("/account/friends/search?text=thir", ck))!["hunters"]));
         Assert.Equal([null, PickedSite], Avatars((await Read("/hunters/one/friends", ck))!["rows"]));
         Assert.Equal([PickedSite, null, DefaultSite], Avatars((await Read("/hunters", ck))!["rows"]));  // by account id: Third, Fourth, one
-        Assert.Equal([PickedSite, null], Avatars((await Read("/account/messages", ck))!["conversations"]));  // a partner without an account here has none
+        Assert.Equal([PickedSite], Avatars((await Read("/account/messages", ck))!["conversations"]));  // a partner without an account here is not listed
         Assert.Null((await Read("/hunters/fourth"))!["avatar"]);
     }
 
@@ -911,6 +971,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
             ("600 pictures a minute", state.PictureAllowed, State.PicturesPerMinute),
             ("30 friend searches an hour", state.SearchAllowed, State.SearchesPerHour),
             ("60 renames an hour", state.RenameAllowed, State.RenamesPerHour),
+            ("30 messages in 10 minutes", state.MessageAllowed, State.MessagesPerWindow),
         ];
         var account = 500L;
         foreach (var (limit, take, max) in caps)
@@ -924,7 +985,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         // one alert an hour per account, shared by the caps: the second cap of the same account is not alerted
         for (var i = 0; i < State.RenamesPerHour; i++) Assert.True(state.RenameAllowed(501));
         Assert.False(state.RenameAllowed(501));
-        Assert.Equal(4, alerts.Count);
+        Assert.Equal(5, alerts.Count);
     }
 
     [Fact]

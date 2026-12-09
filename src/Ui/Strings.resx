@@ -186,15 +186,6 @@
   <data name="Eula.AgreeEula" xml:space="preserve"><value>I accept the Terms of use</value></data>
   <data name="Eula.AgreePrivacy" xml:space="preserve"><value>I have read the Your data page</value></data>
   <data name="Public.Already" xml:space="preserve"><value>Already a hunter?</value></data>
-  <data name="Public.SignIn" xml:space="preserve"><value>Sign in</value></data>
-  <data name="Signin.Email" xml:space="preserve"><value>Email</value></data>
-  <data name="Signin.Code" xml:space="preserve"><value>Code</value></data>
-  <data name="Signin.SendCode" xml:space="preserve"><value>Send code</value></data>
-  <data name="Signin.Submit" xml:space="preserve"><value>Sign in</value></data>
-  <data name="Signin.Back" xml:space="preserve"><value>Use another email address</value></data>
-  <data name="Signin.Sent" xml:space="preserve"><value>We sent a 6-digit code to {0}.</value></data>
-  <data name="Validation.Email.Invalid" xml:space="preserve"><value>Please enter a valid email address.</value></data>
-  <data name="Validation.Code.Invalid" xml:space="preserve"><value>Incorrect code. Please try again.</value></data>
   <data name="Landing.Play" xml:space="preserve"><value>PLAY FOR FREE</value></data>
   <data name="News.ReadIt" xml:space="preserve"><value>Read it here</value></data>
   <data name="Hunt.Go" xml:space="preserve"><value>Go Hunting</value></data>
@@ -259,6 +250,7 @@
   <data name="Launch.Closed" xml:space="preserve"><value>The game is closed. Start it again from here.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows could not end the game; restart the PC.</value></data>
   <data name="Launch.CloseDenied" xml:space="preserve"><value>The game runs with administrator rights; close it from Task Manager or start the launcher as administrator.</value></data>
+  <data name="Launch.CloseHelpers" xml:space="preserve"><value>Windows cannot end some background copies of the game. They are not the game itself, and the game can still start. Restarting the PC clears them. An overlay (Discord, NVIDIA, Steam, …) is a likely cause: turn it off in that program’s settings.</value></data>
   <data name="Launch.Closing" xml:space="preserve"><value>Closing the game…</value></data>
   <data name="Launch.ClosingPrevious" xml:space="preserve"><value>Closing the previous game…</value></data>
   <data name="Launch.NoGame" xml:space="preserve"><value>The game was not found. Check its folder in the settings.</value></data>
@@ -410,12 +402,7 @@
   <data name="Installer.UpdateComplete" xml:space="preserve"><value>Update complete - finish the wizard to begin playing.</value></data>
   <data name="Installer.Ready" xml:space="preserve"><value>Ready to play!</value></data>
   <data name="Signup.Trying" xml:space="preserve"><value>Hang on, we're trying to sign you in...</value></data>
-  <data name="Signup.SteamIntro" xml:space="preserve"><value>Hello. You are starting the game from Steam, but we couldn't see if you have an account. Please choose one below:</value></data>
-  <data name="Signup.SteamLink" xml:space="preserve"><value>Sign in below to link your account to Steam.</value></data>
-  <data name="Signup.SteamConnect" xml:space="preserve"><value>Connect existing account to Steam</value></data>
-  <data name="Signup.SteamRegister" xml:space="preserve"><value>Register for a new Hunter Resurgence account</value></data>
-  <data name="Signup.Or" xml:space="preserve"><value>- or -</value></data>
-  <data name="Signup.Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Signup.SteamIntro" xml:space="preserve"><value>Sign in with your Steam account to play. If this is your first time, you pick your hunter name next.</value></data>
   <data name="Signup.Continue" xml:space="preserve"><value>Continue</value></data>
   <data name="Signup.P1.Title" xml:space="preserve"><value>USERNAME AND AVATAR</value></data>
   <data name="Signup.P1.Pick" xml:space="preserve"><value>Pick a name</value></data>
@@ -441,7 +428,6 @@
   <data name="Signup.P5.Hunt" xml:space="preserve"><value>Hunt now!</value></data>
   <data name="Dialog.Login.Title" xml:space="preserve"><value>Sign in</value></data>
   <data name="Dialog.Email" xml:space="preserve"><value>Email Address</value></data>
-  <data name="Dialog.Login.Submit" xml:space="preserve"><value>Sign in</value></data>
   <data name="Dialog.Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Dialog.EmailRequired" xml:space="preserve"><value>Email address required</value></data>
   <data name="Dialog.EmailInvalid" xml:space="preserve"><value>Invalid email address</value></data>
@@ -886,20 +872,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Something went wrong and your Steam purchase was aborted. Please try again.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Hunt now</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Messages</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Only allow messages from friends</value></data>
   <data name="Msg.New" xml:space="preserve"><value>New message</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Conversations</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Message text</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Send message</value></data>
   <data name="Msg.To" xml:space="preserve"><value>To:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Sent {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>You can read your messages here, but not reply: this server has no private messages between players.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>No messages yet. Notices from the server, such as the result of a backup restore, appear here.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Unread</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>You haven't sent or received any messages yet. When you start a chat with another hunter, it will appear here.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>No such user.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>You can't send messages to yourself.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>An error occurred while sending your message.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>You can only send messages to your friends.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>A message can have at most 1,024 characters.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>You are sending messages too fast. Try again in a few minutes.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Block</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Unblock</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>You blocked this player: the messages they send you are not delivered.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Report</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Reported. The operator of this server will read the message.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Notices from the server cannot be answered here.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Account settings</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Account email</value></data>
@@ -1583,13 +1575,14 @@
   <data name="Data.Title" xml:space="preserve"><value>Your data</value></data>
   <data name="Data.Intro" xml:space="preserve"><value>What this server keeps about you, and how to get rid of it.</value></data>
   <data name="Data.Stored.Title" xml:space="preserve"><value>What is stored</value></data>
-  <data name="Data.Stored.Steam" xml:space="preserve"><value>Your Steam id, the number Steam gives when you sign in. Nothing else of your Steam profile is kept.</value></data>
+  <data name="Data.Stored.Steam" xml:space="preserve"><value>Your Steam id, the number Steam gives when you sign in. Nothing else of your Steam profile is kept. Your Steam name is read once, only to suggest a name when you pick yours, and is not kept.</value></data>
   <data name="Data.Stored.Handle" xml:space="preserve"><value>Your handle, the name other hunters see.</value></data>
   <data name="Data.Stored.Game" xml:space="preserve"><value>The game data of your account: inventory, wallet, skills, statistics, achievements, trophies, hunts, kills and the photos you take in the game.</value></data>
   <data name="Data.Stored.Zip" xml:space="preserve"><value>Each backup zip you upload, unchanged: kept for an operator to check, and after it is restored, so that the operator can reset your account and restore it again. A zip holds what the backup tool saved of your account.</value></data>
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Sign-in cookies and game tokens, as hashes that cannot be read back.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Only if you link Discord: your Discord id and the tokens Discord gave the server to update your roles, kept encrypted. Nothing else of your Discord profile is kept. The server sends your handle and HunterScore to Discord for your roles.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Only if you link Discord: a record that the 5000 gm$ and 250 em$ reward was paid for your Discord id, kept as a keyed hash that cannot be turned back into the id.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Private messages between friends: the text and the time of each message you sent or received, the players you blocked, and the messages you reported, which the operator keeps until they have read them. They are deleted with your account.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>To show how far a multiplayer game's host is, the server looks up the approximate place (about a city) of your connection's address. Other players see only a short, medium or long distance. The place is kept in the server's memory for at most an hour, and is never written to disk or shared.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>What accounts do not hold</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Your e-mail address, real name, postal address or phone number: they are not asked for and not kept in your account. If a backup holds a field like that, it is not restored.</value></data>
@@ -1674,13 +1667,11 @@
   <data name="Cleanup.Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Uninstall.DeleteData" xml:space="preserve"><value>Also delete your launcher data (language, game folder and saved sign-in in %APPDATA%\hunter-resurgence)? Choose No to keep it.</value></data>
   <data name="SignInPage.Handle.Title" xml:space="preserve"><value>Choose your name</value></data>
-  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>This is the name other hunters see.</value></data>
+  <data name="SignInPage.Handle.Intro" xml:space="preserve"><value>This Steam account has no hunter yet. Pick the name other hunters see.</value></data>
   <data name="SignInPage.Handle.Label" xml:space="preserve"><value>Your name</value></data>
   <data name="SignInPage.Handle.Rule" xml:space="preserve"><value>3 to 30 letters, digits, - or _.</value></data>
-  <data name="SignInPage.Handle.New" xml:space="preserve"><value>I am new here</value></data>
-  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>I played before: restore what was kept of my old profile</value></data>
+  <data name="SignInPage.Handle.Old" xml:space="preserve"><value>Played before?</value></data>
   <data name="SignInPage.Handle.OldNote" xml:space="preserve"><value>We kept part of the public profiles: items, trophies, lodges, skills, statistics and achievements. Hunts, photos and money were not kept. High-score profiles are checked by the operator first.</value></data>
-  <data name="SignInPage.Handle.OldEmpty" xml:space="preserve"><value>Leave it empty to use your old name when it is free.</value></data>
   <data name="SignInPage.Handle.Invalid" xml:space="preserve"><value>A name has 3 to 30 letters, digits, - or _ and starts with a letter or a digit.</value></data>
   <data name="SignInPage.Handle.Taken" xml:space="preserve"><value>This name is taken.</value></data>
   <data name="SignInPage.Handle.OldTaken" xml:space="preserve"><value>Choose a name: the old one is taken.</value></data>

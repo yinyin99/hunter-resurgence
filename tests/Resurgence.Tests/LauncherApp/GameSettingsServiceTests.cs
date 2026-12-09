@@ -12,11 +12,11 @@ public class GameSettingsServiceTests
 
     static Settings Config(string? client = null) => new("1", client ?? "no-such-client.exe", "g.cfg", "o.bin", "fake_");
 
-    static (GameSettingsService Svc, Prefs Prefs, int[] Saves, GameOptions Options) Make(string root, Settings s)
+    static (GameSettingsService Svc, Prefs Prefs, int[] Saves, GameOptions Options) Make(string root, Settings s, Func<string?, bool>? blocks = null)
     {
         var prefs = new Prefs();
         var saves = new int[1];
-        var svc = new GameSettingsService(s, prefs, root, () => saves[0]++);
+        var svc = new GameSettingsService(s, prefs, root, () => saves[0]++, clientBlocks: blocks);
         return (svc, prefs, saves, GameSettingsService.ToOptions(GameFiles.ReadGraphics(Path.Combine(root, "g.cfg")).Value!, GameFiles.ReadOptions(Path.Combine(root, "o.bin"), "fake_").Value, DisplayMode.Windowed));
     }
 
@@ -31,6 +31,48 @@ public class GameSettingsServiceTests
         Assert.Equal("GameSettings.ClientRunning", r.Error);
         Assert.Equal(Gfx, Bytes(Path.Combine(temp.Path, "g.cfg")));
         Assert.Equal((0, false), (saves[0], prefs.GameSettingsSaved));
+    }
+
+    // #1551: a game held by Windows' error-reporting window is a crashed game: it is ended and the save goes on
+    [Fact]
+    public async Task AGameHeldByAnErrorReportingWindowDoesNotBlockTheSave()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        Write(Path.Combine(temp.Path, "o.bin"), Opt);
+        using var client = new ProbeProcess();
+        using var reporter = new ProbeProcess("WerFault");
+        using var held = client.Start();
+        using var window = reporter.Start($"-p {held.Id}");
+        var (svc, prefs, saves, o) = Make(temp.Path, Config(client.Exe), e => GameFiles.ClientBlocks(e, reporterAge: TimeSpan.Zero));
+
+        Assert.True((await svc.SaveAsync(o with { Scene = 3 })).Ok);
+
+        Assert.Equal(3, GameFiles.ReadGraphics(Path.Combine(temp.Path, "g.cfg")).Value!.Scene);
+        Assert.True(held.WaitForExit(5000) && window.WaitForExit(5000));
+        Assert.Equal((1, true), (saves[0], prefs.GameSettingsSaved));
+    }
+
+    // #1552: a windowless browser helper of the game that Windows will not let the launcher end is no reason to refuse the save
+    [Fact]
+    public async Task AWindowlessHelperThatCannotBeEndedDoesNotBlockTheSaveButTheMainProcessDoes()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        Write(Path.Combine(temp.Path, "o.bin"), Opt);
+        using var client = new ProbeProcess();
+        using var helper = client.Start("--type=gpu-process");
+        var (svc, _, saves, o) = Make(temp.Path, Config(client.Exe), e => GameFiles.ClientBlocks(e, endDenied: id => id == helper.Id)); // Windows' refusal fed in: it depends on the account's rights
+        try
+        {
+            Assert.True((await svc.SaveAsync(o with { Scene = 3 })).Ok);
+            Assert.Equal(1, saves[0]);
+
+            using var main = client.Start();
+            Assert.Equal("GameSettings.ClientRunning", (await svc.SaveAsync(o with { Scene = 2 })).Error);
+            Assert.Equal(3, GameFiles.ReadGraphics(Path.Combine(temp.Path, "g.cfg")).Value!.Scene);
+        }
+        finally { helper.Kill(true); }
     }
 
     [Theory]

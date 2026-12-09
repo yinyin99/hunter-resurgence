@@ -39,7 +39,7 @@ public sealed class Claims(State state, Archive archive, string dataDir)
     public bool Enabled => archive.Enabled;
 
     bool NameFree(long account, string handle) =>
-        Uploads.AdoptableHandle.IsMatch(handle) && (Store.AccountByHandle(handle) is not { } holder || holder == account) && !Store.Reserved(handle, account, (long)state.Clock(), state.RenameCooldownDays);
+        Uploads.AdoptableHandle.IsMatch(handle) && !Handles.Reserved(handle) && (Store.AccountByHandle(handle) is not { } holder || holder == account) && !Store.Reserved(handle, account, (long)state.Clock(), state.RenameCooldownDays);
 
     /// <summary>Count one lookup of the account today; false when the day's lookups are used (the count is a row, so a restart keeps it).</summary>
     bool Spend(long account)
@@ -52,6 +52,17 @@ public sealed class Claims(State state, Archive archive, string dataDir)
         con.Exec("INSERT INTO claim_lookups (account_id, day, n) VALUES (?, ?, 1) ON CONFLICT (account_id, day) DO UPDATE SET n = n + 1", account, day);
         con.Commit();
         return true;
+    }
+
+    // ponytail: in memory, so a restart forgets the day's count; a table needs a schema step (claim_lookups is keyed on the account, and a sign-in has none yet)
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Day, int N)> steamLookups = new();
+
+    /// <summary>Count one lookup of a Steam id that has no account yet (the sign-in's name page) against the same <see cref="LookupsPerDay"/> of the UTC day; false when they are used.</summary>
+    public bool SpendFor(string steamId)
+    {
+        var day = Store.Now() / 86400;
+        foreach (var gone in steamLookups.Where(e => e.Value.Day < day).Select(e => e.Key)) steamLookups.TryRemove(gone, out _);  // past days are forgotten
+        return steamLookups.AddOrUpdate(steamId, (day, 1), (_, old) => old.Day == day ? (day, old.N + 1) : (day, 1)).N <= LookupsPerDay;
     }
 
     /// <summary>The archived player named exactly `name` (any case), counted as one of the account's lookups of the day.</summary>

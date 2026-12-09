@@ -9,7 +9,9 @@ namespace Resurgence.Launcher;
 /// The launcher's own update, shown on the existing patch screens: check at start, download (Downloading, Kind Launcher), then the "launcher updated" notice;
 /// its OK button restarts into the new version (<see cref="ApplyAndRestart"/>). Nothing happens while the game runs, and any failure leaves the installed version.
 /// </summary>
-public sealed class LauncherUpdater(UpdateManager manager, Func<bool> gameRunning) : IPatchService
+/// <param name="gameRunning">Whether the game runs, asked fresh before a check and before an apply.</param>
+/// <param name="statusRunning">The same for the half-second status poll of the patch screens; null: <paramref name="gameRunning"/>. It may be a cached answer: only what is shown follows it, never what is done.</param>
+public sealed class LauncherUpdater(UpdateManager manager, Func<bool> gameRunning, Func<bool>? statusRunning = null) : IPatchService
 {
     const string Repo = "https://github.com/yinyin99/hunter-resurgence";
 
@@ -19,7 +21,21 @@ public sealed class LauncherUpdater(UpdateManager manager, Func<bool> gameRunnin
     /// <summary>The updater of an installed launcher, with the releases of this repository as its feed; null when the launcher was not installed by Velopack (a dev run, the tests).</summary>
     public static LauncherUpdater? Create() =>
         VelopackLocator.IsCurrentSet && new UpdateManager(new GithubSource(Repo, null, false)) is { IsInstalled: true } m
-            ? new(m, () => GameFiles.ClientRunning(Settings.Load().ClientExe)) : null;
+            ? new(m, GameFiles.ClientBlocksNow, Every(TimeSpan.FromSeconds(10), GameFiles.ClientBlocksNow)) : null;
+
+    /// <summary>The probe's last answer for <paramref name="span"/>: the patch screens ask every half second, and the probe (<see cref="GameFiles.ClientBlocks"/>) queries WMI while a game runs.</summary>
+    internal static Func<bool> Every(TimeSpan span, Func<bool> probe)
+    {
+        var (at, last) = (DateTime.MinValue, false);
+        return () =>
+        {
+            lock (probe)
+            {
+                if (DateTime.UtcNow - at >= span) (at, last) = (DateTime.UtcNow, probe());
+                return last;
+            }
+        };
+    }
 
     /// <summary>The new window comes to the front only after the restart of an update, and never over a running game.</summary>
     public static bool ShouldActivate(bool restartedAfterUpdate, bool gameRunning) => restartedAfterUpdate && !gameRunning;
@@ -27,14 +43,14 @@ public sealed class LauncherUpdater(UpdateManager manager, Func<bool> gameRunnin
     /// <summary>The update is found, downloaded and waiting for the restart.</summary>
     public bool Pending => downloaded is not null;
 
-    public Task<PatchStatus> StatusAsync() => Task.FromResult(Pending && gameRunning() ? PatchStatus.Idle : status);
+    public Task<PatchStatus> StatusAsync() => Pending ? Task.Run(() => (statusRunning ?? gameRunning)() ? PatchStatus.Idle : status) : Task.FromResult(status); // off the page's thread: the probe queries WMI while a game runs
 
     /// <summary>Check and download once. False when there was no update, the game runs, or something failed (the installed version stays).</summary>
     public async Task<bool> CheckAsync()
     {
         try
         {
-            if (!manager.IsInstalled || gameRunning()) return false;
+            if (!manager.IsInstalled || await Task.Run(gameRunning)) return false; // off the caller's thread: the start calls this synchronously
             if (await manager.CheckForUpdatesAsync() is not { } update) return false;
             var asset = update.TargetFullRelease;
             status = new(PatchState.Downloading, DownloadKind.Launcher, 0, asset.Version.ToString(), asset.Size);

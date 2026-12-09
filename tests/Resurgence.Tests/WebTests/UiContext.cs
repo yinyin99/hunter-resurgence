@@ -11,7 +11,7 @@ public abstract class UiContext : BunitContext
 {
     protected UiContext()
     {
-        Services.AddUiLocalization(new Branding());
+        Services.AddUiLocalization(new Branding()).AddZoneCascade();
         Services.AddMockServices();
         Services.AddSingleton(new HostMode());
         Services.AddSingleton<RunningGame>();
