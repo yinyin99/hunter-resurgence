@@ -12,7 +12,7 @@ public static class Traffic
 
     public const string Usage = """
         Usage: admin traffic [--country <XX>] [--since <ISO time>]
-        Per country of the hunts since --since (an ISO time, no zone means UTC; default: 7 days ago; `-` is a hunt with no country recorded): hunts; never connected (the launch came, the game's connect did not);
+        Per country of the hunts since --since (an ISO time, no zone means UTC; default: 7 days ago; `-` is a hunt with no country recorded): hunts; never connected (the launch came, no connect and no heartbeat did);
         no heartbeat (the connect was answered, no heartbeat came); under 60 s (a connected hunt that ended within a minute); no disconnect (a hunt that ended by silence after its last heartbeat);
         failed % (never connected and no heartbeat, of the hunts). A hunt younger than 10 minutes with no end is not counted as failed. --country shows one country (two letters, `XX` unknown, `T1` Tor).
         """;
@@ -34,12 +34,12 @@ public static class Traffic
             foreach (var r in con.Rows("SELECT country, start_ts, end_ts, last_seen, connection FROM expeditions WHERE account_id = $a AND start_ts >= ?1 AND (?2 IS NULL OR country = ?2)", since, country))
             {
                 var (start, end, seen) = (Convert.ToDouble(r[1]), r[2] is DBNull ? (double?)null : Convert.ToDouble(r[2]), r[3] is DBNull ? (double?)null : Convert.ToDouble(r[3]));
-                var connected = r[4] is not DBNull;
+                var connected = r[4] is not DBNull || seen is not null;  // a heartbeat proves the connect: the hunts before `connection` was kept (#1489) have no other sign
                 var settled = end is not null || start < now - GraceSeconds;
                 var n = by.TryGetValue(r[0] as string ?? "-", out var counts) ? counts : by[r[0] as string ?? "-"] = new long[5];
                 n[0]++;
                 if (settled && !connected) n[1]++;
-                if (settled && connected && seen is null) n[2]++;
+                if (settled && r[4] is not DBNull && seen is null) n[2]++;
                 if (connected && end is { } e && e - start < Diagnostics.ShortSeconds) n[3]++;
                 if (seen is not null && end == seen) n[4]++;
             }

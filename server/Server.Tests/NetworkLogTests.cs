@@ -203,7 +203,7 @@ public class NetworkLogTests : StateTestBase, IAsyncLifetime
         Hunt(other, Now - 4 * Day, "FR", end: Now - 4 * Day + 1200, seen: Now - 4 * Day + 1100, connection: "direct");
         // a Tor hunt that started a minute ago and has not connected yet: no failure; a hunt with no country; and one before the window
         Hunt(player, Now - 60, "T1");
-        Hunt(other, Now - 5 * Day, null, end: Now - 5 * Day + 300, seen: Now - 5 * Day + 280, connection: "kit");
+        Hunt(other, Now - 5 * Day, null, end: Now - 5 * Day + 300, seen: Now - 5 * Day + 280);  // from before the connection was kept: its heartbeat shows it connected
         Hunt(player, Now - 9 * Day, "DE", end: Now - 9 * Day + 5);
     }
 
