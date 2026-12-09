@@ -574,7 +574,7 @@ public sealed partial class State
                 {
                     var client = new JsonObject
                     {
-                        ["user_id"] = m.Account, ["handle"] = Store.HandleOf(m.Account), ["guid"] = m.Guid, ["color"] = m.Color, ["avatar"] = Avatar(m.Account),
+                        ["user_id"] = m.Account, ["handle"] = Store.HandleOf(m.Account), ["guid"] = m.Guid, ["color"] = m.Color, ["avatar"] = website && AvatarSite is { } site ? AvatarUrl(m.Account, site) : Avatar(m.Account),
                         ["x"] = shown ? Coord(m.X) : 0, ["y"] = shown ? Coord(m.Y) : 0, ["z"] = shown ? Coord(m.Z) : 0, ["hunterscore"] = HunterScore(m.Account),
                     };
                     if (caller is null) return (JsonNode?)client;
