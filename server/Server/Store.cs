@@ -293,11 +293,11 @@ public sealed class Store
         """;
 
     // the bug bounty's ledger (#1560, BugBounty.cs, docs/server.md#bug-bounty): one row per issue paid. `issue` (the key) and `thread` (the Discord forum post; null for a payment by command without one) are each unique, so an issue and a thread are paid once whatever
-    // the order or the number of the requests; `item_ids` is a JSON array of the items given. It names an account: it goes with it (the foreign key) and moves with it (Restorer.Adopt), like the referral tables. Not in PlayerTables: `admin bounty list` reads every account's rows.
+    // the order or the number of the requests; `item_ids` is a JSON array of the items given. It names an account: it goes with it (`DeleteAccount`) and moves with it (`Restorer.Adopt`). It has NO foreign key, like `local_shots` and `handle_history`: a server of an older version, after a rollback, does not know the table, and its `Adopt` (a restore that gives the account another user id) would fail at commit on a row it never moved. Not in PlayerTables: `admin bounty list` reads every account's rows.
     // `bug_bounty_paid`: a keyed hash (HMAC with a key derived from the secret key file, never the number or id) of every issue and thread paid, no account: it outlives the account, like `discord_rewards`, so deleting the account and linking the same Discord to a new one never pays the same issue or thread again.
     const string BugBountyTable = """
         CREATE TABLE IF NOT EXISTS bug_bounty (
-            issue INTEGER PRIMARY KEY, thread TEXT UNIQUE, account_id INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+            issue INTEGER PRIMARY KEY, thread TEXT UNIQUE, account_id INTEGER NOT NULL,
             level TEXT NOT NULL, gm INTEGER NOT NULL, em INTEGER NOT NULL, item_ids TEXT NOT NULL, ts INTEGER NOT NULL);
         CREATE INDEX IF NOT EXISTS bug_bounty_account ON bug_bounty (account_id);
         CREATE TABLE IF NOT EXISTS bug_bounty_paid (hash TEXT PRIMARY KEY) WITHOUT ROWID;
@@ -1139,6 +1139,7 @@ public sealed class Store
         con.Exec("DELETE FROM friends WHERE account_id = ?1 OR other_id = ?1", id);
         con.Exec("DELETE FROM host_bans WHERE host_id = ?1 OR banned_id = ?1", id);
         con.Exec("DELETE FROM handle_history WHERE account_id = ?", id);
+        con.Exec("DELETE FROM bug_bounty WHERE account_id = ?", id);  // no foreign key (the table's comment); bug_bounty_paid stays
         con.Exec("DELETE FROM local_shots WHERE account_id = ?", id);
         con.Exec("DELETE FROM accounts WHERE id = ?", id);
         Aggregates.Rebuild(con, id);  // no account: its aggregate rows go

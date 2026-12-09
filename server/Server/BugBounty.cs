@@ -234,6 +234,19 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         return CryptographicOperations.FixedTimeEquals(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), body), given);
     }
 
+    /// <summary>The words after `admin bounty pay`: the issue number, who, the level and exactly one of `--thread <forum post id>` and `--no-thread` (a private report has no thread; a forum report's thread is recorded, so one thread is one reward), and `--apply`. Null: a usage error.</summary>
+    public static (long Issue, string Who, string Level, string? Thread, bool Apply)? ParsePayArgs(string[] words)
+    {
+        if (words is not [var issueText, var who, var level, .. var options] || !long.TryParse(issueText, NumberStyles.None, CultureInfo.InvariantCulture, out var issue) || issue < 1) return null;
+        var (apply, noThread, thread) = (false, false, (string?)null);
+        for (var i = 0; i < options.Length; i++)
+            if (options[i] == "--apply") apply = true;
+            else if (options[i] == "--no-thread") noThread = true;
+            else if (options[i] == "--thread" && i + 1 < options.Length && thread is null && BugBountyHook.ThreadId(options[++i]) is { } id && LinkedRoles.IsDiscordId(id)) thread = id;
+            else return null;
+        return noThread == (thread is null) ? (issue, who, level, thread, apply) : null;
+    }
+
     /// <summary>A thread id as the ledger and its hashes hold it: digits only, no leading zero (the hook and `admin bounty pay --thread` both go through this); null for anything else.</summary>
     public static string? ThreadId(string? raw) =>
         long.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id.ToString(CultureInfo.InvariantCulture) : null;
@@ -245,6 +258,13 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
     {
         Log($"bug bounty: issue #{issue}: {why}");
         return Answer(200, "ignored");
+    }
+
+    /// <summary>A delivery that failed with nothing written: 500 and one log line with the issue number. GitHub never sends a failed delivery again by itself: the operator redelivers it by hand from the webhook's "Recent Deliveries" (kept 3 days), or pays it with `admin bounty pay`.</summary>
+    Reply Failed(long issue, string why, string what)
+    {
+        Log($"bug bounty: issue #{issue}: {why}; answered 500 and nothing was written: resend the delivery from the webhook's Recent Deliveries (3 days) or pay it with `admin bounty pay`");
+        return Answer(500, what);
     }
 
     public async Task<Reply> Handle(Req r)
@@ -279,9 +299,8 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         var labels = (issue["labels"] as JsonArray)?.Select(l => Text(Get(l, "name"))).OfType<string>().ToList() ?? [];
         if (labels.Contains(BugBountyConfig.NoBountyLabel, StringComparer.OrdinalIgnoreCase)) return Skip(number, $"has the label {BugBountyConfig.NoBountyLabel}");
         var firstLine = (Text(issue["body"]) ?? "").Split('\n', 2)[0].TrimEnd('\r');
-        if (ThreadLine.Match(firstLine) is not { Success: true } link || !long.TryParse(link.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var threadId))
-            return Skip(number, "no \"Discord report: <thread link>\" on the first line of its body");
-        var thread = ThreadId(link.Groups[1].Value)!;
+        if (ThreadLine.Match(firstLine) is not { Success: true } link || ThreadId(link.Groups[1].Value) is not { } thread || !long.TryParse(thread, NumberStyles.None, CultureInfo.InvariantCulture, out var threadId))
+            return Skip(number, "no \"Discord report: <thread link>\" on the first line of its body");  // an all-zeros or too long id is no thread
         var levels = labels.Select(cfg.KeyOf).OfType<string>().Where(k => !k.Equals(BugBountyConfig.ExploitLevel, StringComparison.OrdinalIgnoreCase)).Distinct().ToList();
         if (levels.Count == 0) return Skip(number, "no priority label");
         if (levels.Count > 1) return Skip(number, "more than one priority label");
@@ -293,14 +312,12 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         try { read = await discord.BotCall(HttpMethod.Get, $"/channels/{thread}"); }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException)
         {
-            Log($"bug bounty: issue #{number}: reading the Discord thread failed: {e.Message}");
-            return Answer(500, "discord");  // GitHub's redelivery tries again
+            return Failed(number, $"reading the Discord thread failed: {e.Message}", "discord");
         }
         if (read.Status == 404) return Skip(number, "Discord has no such thread");
         if (read.Status != 200 || read.Body is not { } channel)
         {
-            Log($"bug bounty: issue #{number}: Discord answered {read.Status} reading the thread" + (read.Status == 403 ? " (the role bot cannot see the forum)" : ""));
-            return Answer(500, "discord");
+            return Failed(number, $"Discord answered {read.Status} reading the thread" + (read.Status == 403 ? " (the role bot cannot see the forum)" : ""), "discord");
         }
         if (Text(channel["parent_id"]) != cfg.Forum) return Skip(number, "its thread is not in the forum of the settings");
         if (!DateTimeOffset.TryParse(Text(issue["created_at"]), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var opened)) return Skip(number, "no time of creation");
@@ -313,8 +330,7 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
         try { paid = state.PayBounty(number, thread, account, owner, level); }
         catch (Microsoft.Data.Sqlite.SqliteException e)
         {
-            Log($"bug bounty: issue #{number}: the payment was not written, a redelivery tries again: {e.Message}");
-            return Answer(500, "database");
+            return Failed(number, $"the payment was not written: {e.Message}", "database");
         }
         switch (paid.Result)
         {
@@ -324,7 +340,8 @@ public sealed class BugBountyHook(State state, LinkedRoles discord)
                 return Answer(200, "paid");
             case BountyResult.Already: return Skip(number, "already paid: it was paid before");
             case BountyResult.Banned: return Skip(number, $"account {account} is banned");
-            default: return Skip(number, $"account {account} is no longer linked to that Discord id");
+            case BountyResult.NoLevel: return Failed(number, $"the level {level} has no reward now: the settings changed during the delivery", "settings");
+            default: return Failed(number, $"account {account} is no longer linked to that Discord id: it changed during the delivery", "account");
         }
     }
 
@@ -384,7 +401,7 @@ public static class BugBountyApi
             .RequireHost(game.Web).WithName("BugBountyHook").WithGroupName("game").WithTags("Bug bounty (web_host, GitHub webhook)")
             .WithSummary("The repository's `issues` webhook: pays the reporter of a closed, completed issue")
             .WithDescription("Needs `bug_bounty` in the settings (404 without) and the signature `X-Hub-Signature-256` of the raw body (401). Acts only on `closed` with `state_reason` `completed` from the settings' repository, closed by one of its closers; "
-                             + "every other delivery answers 200 and does nothing. 500 when Discord or the database failed: GitHub's redelivery tries again.");
+                             + "every other delivery answers 200 and does nothing. 500 (one log line with the issue number) when Discord, the database or a settings change failed the payment: GitHub does not send it again by itself; the operator resends the delivery by hand from the webhook's Recent Deliveries (3 days) or pays with `admin bounty pay`.");
     }
 
     static readonly Reply Reply404 = new(404, [("Content-Type", "application/json")], Py.DumpBytes(new JsonObject { ["status"] = "off" }), "hook");

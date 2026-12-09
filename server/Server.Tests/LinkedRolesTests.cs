@@ -23,6 +23,7 @@ sealed class FakeDiscord : HttpMessageHandler
     public int RoleStatus = 204;  // the answer to a role given or taken away
     public int Limited;  // how many guild calls get a 429 first
     public readonly Dictionary<string, JsonObject> Channels = [];  // the guild's channels and forum posts by id (a channel object as Discord sends it); anyone else is 404
+    public Action? OnChannelRead;  // runs when a channel is read, before Discord answers: what happens meanwhile
     public int ChannelStatus = 200;  // the answer to a channel read; another than 200 is an error body
     public TimeSpan PatchDelay;  // how long a channel edit takes
     public int PatchStatus = 200;  // the answer to a channel's edit (the forum post's tags); another than 200 changes nothing
@@ -59,6 +60,7 @@ sealed class FakeDiscord : HttpMessageHandler
         if (path.EndsWith("/role-connection", StringComparison.Ordinal) && request.Method == HttpMethod.Delete) return new(HttpStatusCode.NoContent);
         if (path.StartsWith("/api/v10/channels/", StringComparison.Ordinal))  // /api/v10/channels/<id>
         {
+            if (request.Method == HttpMethod.Get) OnChannelRead?.Invoke();
             if (ChannelStatus != 200) return Json(ChannelStatus, """{"message": "error", "code": 0, "retry_after": 0.01}""");
             if (request.Method == HttpMethod.Patch && PatchDelay > TimeSpan.Zero) await Task.Delay(PatchDelay, cancellationToken);
             lock (Channels)

@@ -401,6 +401,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
             ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: http://discord.com/channels/{Guild}/{ThreadOf((int)n)}")),
             ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: <https://discord.com/channels/{Guild}/{ThreadOf((int)n)}>")),
             ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: https://discord.com/channels/{Guild}/{ThreadOf((int)n)}9999999999999999999999")),
+            ("no \"Discord report: <thread link>\" on the first line of its body", false, n => Delivery(n, Reported((int)n).Thread, body: $"Discord report: https://discord.com/channels/{Guild}/000000000000000")),  // an all-zeros id is no thread: no Discord call
             ("no priority label", false, n => Delivery(n, Reported((int)n).Thread, labels: ["bug"])),
             ("no priority label", false, n => Delivery(n, Reported((int)n).Thread, labels: ["bug", "exploit"])),  // exploit is paid by command only
             ("has the label no-bounty", false, n => Delivery(n, Reported((int)n).Thread, labels: ["P2", "no-bounty"])),
@@ -443,7 +444,7 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         var reply = await Send(delivery);
         Assert.Equal((500, "discord"), (reply.Status, Status(reply)));
         Assert.Equal((0L, gm, 0), (Count("bug_bounty"), Gm(alice), Rows(alice).Count));
-        Assert.Contains(Lines(), l => l.StartsWith($"bug bounty: issue #300: Discord answered {status} reading the thread"));
+        Assert.Contains(Lines(), l => l.StartsWith($"bug bounty: issue #300: Discord answered {status} reading the thread") && l.EndsWith("resend the delivery from the webhook's Recent Deliveries (3 days) or pay it with `admin bounty pay`"));  // one clear line, naming the issue and what to do
         discord.ChannelStatus = 200;
         Assert.Equal((200, "paid"), ((await Send(delivery)).Status, "paid"));
         Assert.Equal((1L, gm + 3750), (Count("bug_bounty"), Gm(alice)));
@@ -768,6 +769,48 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task ASettingsReloadDuringADeliveryAnswers500WithTheRealReasonAndTheResendPays()
+    {
+        var (delivery, thread) = Reported(720);
+        var gm = Gm(alice);
+        discord.OnChannelRead = () => state.LoadBugBounty(null);  // the block is removed while the thread is read
+        Assert.Equal((500, "settings"), ((await Send(delivery)).Status, "settings"));
+        Assert.Contains(Lines(), l => l.StartsWith("bug bounty: issue #720: the level P2 has no reward now: the settings changed during the delivery; answered 500"));
+        Assert.Equal((0L, gm), (Count("bug_bounty"), Gm(alice)));
+        state.LoadBugBounty(JsonNode.Parse(Config()));
+        Assert.Equal(BountyResult.Unlinked, state.PayBounty(720, thread, alice, Stranger, "P2").Result);  // the link is another Discord id's when the payment is written: refused under the lock, and the hook answers 500 for it
+        discord.OnChannelRead = null;
+        Assert.Equal("paid", Status(await Send(delivery)));  // the resend by hand
+        Assert.Equal((1L, gm + 3750), (Count("bug_bounty"), Gm(alice)));
+        Assert.Contains($"thread {thread}", Lines().Last());
+    }
+
+    [Fact]
+    public void ThePayCommandNeedsTheThreadOrTheExplicitNoThread()
+    {
+        var thread = ThreadOf(730);
+        Assert.Equal((730L, "alice", "P2", thread, false), BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--thread", "000" + thread])!.Value is var a ? (a.Issue, a.Who, a.Level, a.Thread, a.Apply) : default);
+        Assert.Equal((730L, "alice", "P2", (string?)null, true), BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--no-thread", "--apply"])!.Value is var b ? (b.Issue, b.Who, b.Level, b.Thread, b.Apply) : default);
+        Assert.True(BugBountyHook.ParsePayArgs(["730", "alice", "P2", "--apply", "--thread", thread]) is { Thread: not null, Apply: true });
+        foreach (var bad in new[]
+        {
+            new[] { "730", "alice", "P2" },  // neither
+            ["730", "alice", "P2", "--apply"],
+            ["730", "alice", "P2", "--thread", thread, "--no-thread"],  // both
+            ["730", "alice", "P2", "--thread"],
+            ["730", "alice", "P2", "--thread", "12"],  // not a forum post id
+            ["730", "alice", "P2", "--thread", "000000000000000"],
+            ["730", "alice", "P2", "--thread", "abc"],
+            ["730", "alice", "P2", "--thread", thread, "--thread", thread],
+            ["0", "alice", "P2", "--no-thread"],
+            ["x", "alice", "P2", "--no-thread"],
+            ["730", "alice"],
+            ["730", "alice", "P2", "--no-thread", "--unknown"],
+        })
+            Assert.Null(BugBountyHook.ParsePayArgs(bad));
+    }
+
+    [Fact]
     public void TheTableIsMadeAtEveryStart()
     {
         var file = Path.Combine(tmp, "schema.db");
@@ -778,7 +821,8 @@ public class BugBountyTests : StateTestBase, IAsyncLifetime
         using var check = second.Open();
         Assert.Equal(0L, check.Scalar("SELECT COUNT(*) FROM bug_bounty"));
         Assert.Equal((long)Store.Version, check.Scalar("PRAGMA user_version"));
-        Assert.Equal(1L, check.Scalar("SELECT COUNT(*) FROM pragma_foreign_key_list('bug_bounty') WHERE \"table\" = 'accounts' AND on_delete = 'CASCADE'"));
+        Assert.Equal(0L, check.Scalar("SELECT COUNT(*) FROM pragma_foreign_key_list('bug_bounty')"));  // none: an older server after a rollback does not know the table, and its restore would fail at commit
+        Assert.Equal(0L, check.Scalar("SELECT COUNT(*) FROM pragma_foreign_key_list('bug_bounty_paid')"));
     }
 
     [Fact]

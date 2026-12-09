@@ -25,7 +25,7 @@ const string AdminUsage = """
     admin referral list [--account <id or handle>] lists the recruiters with their code, their recruits (hours and hunterscore since the entry of 'referral' in settings.json, and the state: waiting, qualified over the weekly cap, paid, dropped) and the tiers and Discord milestones reached (docs/server.md#referrals); with --account, that account as recruiter and as recruit. Nothing is written.
     admin referral revoke <recruit: id or handle> drops his entry while the recruiter has not been paid for him (the entry stays on record: he cannot enter another code; paid rewards stay).
     admin referral pay-qualified [--apply] pays the tier and Discord milestone rewards that are set now to the recruiters who already reached them while the reward was unset, once each. Without --apply it only lists them.
-    admin bounty pay <issue number> <Discord user id or handle> <level> [--thread <forum post id>] [--apply] pays the bug bounty (docs/server.md#bug-bounty) of the level in settings.json 'bug_bounty' for the issue to the account that has that Discord id linked (or the account of that handle or user id), once. Without --apply it only says what it would pay. Refused: an issue or forum post already in the ledger, an unlinked Discord id, a banned account, an unknown level.
+    admin bounty pay <issue number> <Discord user id or handle> <level> (--thread <forum post id> | --no-thread) [--apply] pays the bug bounty (docs/server.md#bug-bounty) of the level in settings.json 'bug_bounty' for the issue to the account that has that Discord id linked (or the account of that handle or user id), once; the forum post of a report is recorded (--thread: one thread is one reward), a private report has none (--no-thread). Without --apply it only says what it would pay. Refused: an issue or forum post already paid, an unlinked Discord id, a banned account, an unknown level.
     admin bounty list [--account <id or handle>] lists the bug bounty ledger, newest first (issue, time, account, level, gm$, em$, items, forum post) and the total per currency.
     admin backfill-rewards --events <file> [--apply] gives every payment made before the events log existed its base: the file is a JSON array of {"name", "start", "end", "multiplier", "applies_to": "harvest_gm"} bonuses (and name/start/end periods, no multiplier, for events with no bonus);
     a harvest payment inside a bonus's period gets base = paid / multiplier and that event, every other payment base = amount, and the events are written. Without --apply nothing is written (a line per event and the counts); a second run changes nothing. Run it with the server stopped, after `backup`.
@@ -441,14 +441,8 @@ void Admin(string[] a)
                 if (AdminApi.ResolveAccount(loaded, name) is not { } listed || !loaded.Store.AccountExists(listed)) { Die($"no account {name}"); return; }
                 foreach (var line in loaded.BountyReport(listed)) Console.WriteLine(line);
                 break;
-            case ["pay", var issueText, var reporter, var level, .. var options]:
-                var apply = false;
-                string? thread = null;
-                for (var i = 0; i < options.Length; i++)
-                    if (options[i] == "--apply") apply = true;
-                    else if (options[i] == "--thread" && i + 1 < options.Length) thread = options[++i];
-                    else { Die(AdminUsage); return; }
-                if (!long.TryParse(issueText, NumberStyles.None, CultureInfo.InvariantCulture, out var issue) || issue < 1 || (thread is not null && !LinkedRoles.IsDiscordId(thread))) { Die(AdminUsage); return; }
+            case ["pay", .. var payWords]:
+                if (BugBountyHook.ParsePayArgs(payWords) is not var (issue, reporter, level, thread, apply)) { Die(AdminUsage); return; }
                 var (done, message) = loaded.PayBountyByHand(issue, reporter, level, thread, apply);
                 if (!done) { Die(message); return; }
                 Console.WriteLine(message);
