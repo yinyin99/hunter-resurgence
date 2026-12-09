@@ -99,7 +99,7 @@ Caddy passes Cloudflare's `CF-Connecting-IP` to the apps as `X-Forwarded-For`. T
 
 ### The network number header
 
-The server keeps the autonomous system number of the network each hunt connected from ([server.md](server.md#network-logs), `expeditions.asn`). Cloudflare gives it to the origin only through a rule; without the rule `asn` stays empty and nothing else changes. It works on the free plan (Transform Rules are available to every plan, 10 active rules on Free).
+The server keeps the autonomous system number of the network each hunt connected from ([server.md](server.md#network-logs), `expeditions.asn`). Cloudflare gives it to the origin only through a rule, and **the rule must exist before this release is deployed**: Caddy passes `X-Client-ASN` on and the server believes it from Caddy, so without the rule (which overwrites whatever a visitor sends) a player could write any number into the `asn` of his own hunts. The server before this release ignores the header, so the rule is safe to create now. It works on the free plan (Transform Rules are available to every plan, 10 active rules on Free).
 
 1. In the Cloudflare dashboard, the zone, **Rules** > **Overview** > **Create rule** > **Request Header Transform Rule**.
 2. **Rule name** `Network number`; **When incoming requests match**: *All incoming requests*. The rule must cover every request: it overwrites a header a visitor sends himself, which the server would believe from Caddy.
