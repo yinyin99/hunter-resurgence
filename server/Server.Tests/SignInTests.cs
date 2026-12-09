@@ -567,6 +567,8 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var ck = Ck("hr_session", await SignIn("99999999999999991", "one"));
         var me = state.Store.Listed("one", null)!.Value;
         state.CreateAccount(9, "Other");
+        state.CreateAccount(501, "Fern");  // the partners are players here: a conversation of a partner who is not is hidden
+        state.CreateAccount(502, "Moss");
         const string List = """[{"handle": "Fern", "user_id": 501, "read": 0, "ts": 1700000200, "preview": "see you"}, {"handle": "Moss", "user_id": "502", "read": 1, "ts": 1700000100, "preview": "hello"}]""";
         const string Fern = """{"total": 2, "messages": [{"handle": "Fern", "user_id": 501, "content": "see you", "ts": 1700000200}, {"handle": "one", "user_id": 7, "content": "where?", "ts": 1700000150}]}""";
         using (var con = state.Store.Open(me))
@@ -594,7 +596,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal(401, (await Get("web.test", "/account/messages/thread?handle=Fern")).Status);
     }
 
-    // the pictures of the conversations: the notice sender's own, a partner's when they have an account here, else the avatar of the game's list the backup saved (an upload on the original's host is gone)
+    // the pictures of the conversations: the notice sender's own and the partner's own; a partner with no account here is not listed
     [Fact]
     public async Task TestTheConversationsCarryTheirPictures()
     {
@@ -614,8 +616,8 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
                 """));
         }
         var all = JsonNode.Parse((await Get("web.test", "/account/messages", ck)).Body)!["conversations"]!.AsArray();
-        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true], ["Listed", "{{PickedSite}}", false], ["Advisor", "https://web.test/images/avatars/256/10000000.png", false], ["Uploaded", null, false], ["Grey", null, false]]""",
-            new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone(), c["profile"]!.DeepClone()))]));  // a profile to link to only for a player of this server
+        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true]]""",
+            new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone(), c["profile"]!.DeepClone()))]));  // the others are no players of this server: not listed; a profile to link to for every partner
     }
 
     // the launcher and the website mark a thread read when the player opens it, as the game's read does: the status bar's dot and the game's counter go; reading it alone (the page's poll) marks nothing
@@ -765,7 +767,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Equal([PickedSite], Avatars((await Read("/account/friends/search?text=thir", ck))!["hunters"]));
         Assert.Equal([null, PickedSite], Avatars((await Read("/hunters/one/friends", ck))!["rows"]));
         Assert.Equal([PickedSite, null, DefaultSite], Avatars((await Read("/hunters", ck))!["rows"]));  // by account id: Third, Fourth, one
-        Assert.Equal([PickedSite, null], Avatars((await Read("/account/messages", ck))!["conversations"]));  // a partner without an account here has none
+        Assert.Equal([PickedSite], Avatars((await Read("/account/messages", ck))!["conversations"]));  // a partner without an account here is not listed
         Assert.Null((await Read("/hunters/fourth"))!["avatar"]);
     }
 
