@@ -12,10 +12,14 @@ namespace Resurgence.Server;
 /// <summary>A game request: method, lowercase host without port, raw path and query (not percent-decoded: recorded
 /// replies are keyed by the raw URL), headers and body. Ip: the address it came from (a trusted proxy's `X-Forwarded-For` counts), null if unknown.
 /// DirectHost: the name the client used when it was `game_direct_host` (Host is then `game_web_host`'s, or the host the path mapping moved it to; <see cref="Server.DirectHost"/>), else null.
-/// Country: the `CF-IPCountry` of a trusted proxy's request (two letters or digits, `XX` unknown, `T1` Tor), null from any other peer and when it is not that shape.</summary>
-public sealed record Req(string Method, string Host, string Path, string Query, Func<string, string?> Header, byte[] Body, bool IsHttps, string? Ip = null, string? DirectHost = null, string? Country = null)
+/// Country: the `CF-IPCountry` of a trusted proxy's request (two letters or digits, `XX` unknown, `T1` Tor), null from any other peer and when it is not that shape.
+/// Asn: the autonomous system number in <see cref="AsnHeader"/> (a Cloudflare Transform Rule sets it from `ip.src.asnum`), as a whole number from 1 to 4294967295 (leading zeros dropped); null from any other peer and when it is not that.</summary>
+public sealed record Req(string Method, string Host, string Path, string Query, Func<string, string?> Header, byte[] Body, bool IsHttps, string? Ip = null, string? DirectHost = null, string? Country = null, string? Asn = null)
 {
-    public const string IpKey = "client_ip", CountryKey = "client_country";
+    public const string IpKey = "client_ip", CountryKey = "client_country", AsnKey = "client_asn";
+
+    /// <summary>The request header that carries the network number. Not `CF-Connecting-ASN`: Cloudflare lets no rule set a header that starts with `cf-` or `x-cf-`.</summary>
+    public const string AsnHeader = "X-Client-ASN";
     const string StartKey = "started";
 
     /// <summary>The time since the request's handler started reading it (null: not read yet).</summary>
@@ -39,7 +43,7 @@ public sealed record Req(string Method, string Host, string Path, string Query, 
         var headers = ctx.Request.Headers;
         var req = new Req(ctx.Request.Method, host, q < 0 ? target : target[..q], q < 0 ? "" : target[(q + 1)..],
                           k => headers.TryGetValue(k, out var v) && v.Count > 0 ? v[0] : null, body.ToArray(), ctx.Request.IsHttps, ctx.Items[IpKey] as string,
-                          (ctx.Items[Server.DirectHost.Key] as Server.DirectHost)?.Name, ctx.Items[CountryKey] as string);
+                          (ctx.Items[Server.DirectHost.Key] as Server.DirectHost)?.Name, ctx.Items[CountryKey] as string, ctx.Items[AsnKey] as string);
         ctx.Items[typeof(Req)] = req;
         return req;
     }
@@ -155,10 +159,11 @@ public sealed class RequestLog(bool console, string? missesPath, string? telemet
         }
         if (!show && line is null && tele is null)
             return;
+        var text = show && r.Path != Replay.CONNECT ? Line(r, reply, PageTail(r, elapsed)) : null;  // a connect's line is written after its reply was sent (ConnectSent); built outside the lock: it reads the database
         lock (gate)
         {
-            if (show && r.Path != Replay.CONNECT)  // a connect's line is written after its reply was sent (ConnectSent)
-                Console.WriteLine(Line(r, reply, PageTail(r, elapsed)));
+            if (text is not null)
+                Console.WriteLine(text);
             if (line != null)  // text mode: OS line ending
                 File.AppendAllText(missesPath!, Py.Dumps(line) + Environment.NewLine, new UTF8Encoding(false));
             if (tele != null)

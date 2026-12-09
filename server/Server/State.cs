@@ -18,6 +18,8 @@ public sealed partial class State
     // the client often exits without disconnect: an open expedition with no heartbeat for this long has ended
     // (the client sends heartbeats about every 20 s)
     public const int HEARTBEAT_TIMEOUT = 120;
+    /// <summary>Seconds between the client's heartbeats, about (the comment above); `admin traffic` calls a silence of three of them a gap (<see cref="Traffic.DefaultGapSeconds"/>).</summary>
+    public const int HEARTBEAT_INTERVAL = 20;
     /// <summary>The time of the stale checks and heartbeats; a test sets it.</summary>
     public Func<double> Clock { get; set; } = Py.Now;
     public const long SYSTEM_SENDER = 1024;  // the id this server gives its notice sender (Chat inbox)
@@ -194,7 +196,8 @@ public sealed partial class State
                  + " AND id = (SELECT MAX(id) FROM expeditions WHERE account_id = $a)");
         if (standingAt is { } at)
             Walk(con, now, at);
-        con.Exec("UPDATE expeditions SET last_seen = ? WHERE account_id = $a AND end_ts IS NULL", now);
+        // `max_gap`: the longest silence between two of the hunt's heartbeats so far (#1613); the right side of a SET reads the row as it was, so last_seen is the previous heartbeat's
+        con.Exec("UPDATE expeditions SET max_gap = MAX(COALESCE(max_gap, 0), ?1 - COALESCE(last_seen, ?1)), last_seen = ?1 WHERE account_id = $a AND end_ts IS NULL", now);
         var updates = new JsonArray(con.Rows("SELECT id, body FROM pending WHERE account_id = $a ORDER BY id").Select(r => JsonNode.Parse((string)r[1])).ToArray());
         con.Exec("DELETE FROM pending WHERE account_id = $a");
         var huntEvent = HuntEvent(con);  // the heartbeat's events are the latest hunt's
@@ -1652,9 +1655,9 @@ public sealed partial class State
     /// <summary>Connect: the sample's reply with the current inventory and the open expedition (opened here if no
     /// Launch/start came first, e.g. a direct launch), starting at its location. `session` is the token the game connects with and `ip` the address it came from:
     /// the token of a multiplayer session (<see cref="Games"/>) gets that session's `network`, any other a single-player one. `connection` is how the game reached the server, `direct` or `kit` (null: not recorded): it is logged and
-    /// kept on the open hunt (`expeditions.connection`, #1489). `country` is the request's (<see cref="Req.Country"/>); it and `ip` are kept on the open hunt too (`expeditions.country`, `ip`, #1613): the game's own connection, over what the launch
+    /// kept on the open hunt (`expeditions.connection`, #1489). `country` and `asn` are the request's (<see cref="Req.Country"/>, <see cref="Req.Asn"/>); they and `ip` are kept on the open hunt too (`expeditions.country`, `ip`, `asn`, #1613): the game's own connection, over what the launch
     /// recorded, a null one leaves the launch's.</summary>
-    public byte[] ConnectReply(long account, string? session = null, string? ip = null, string? connection = null, string? country = null)
+    public byte[] ConnectReply(long account, string? session = null, string? ip = null, string? connection = null, string? country = null, string? asn = null)
     {
         if (connection is not null) Console.WriteLine($"connect account {account} via {connection}");
         var tutorial = session is not null && latestTutorial.TryGetValue(account, out var latest) && latest.Session == session ? Tutorial(latest.Id) : null;
@@ -1714,7 +1717,7 @@ public sealed partial class State
                 (locationId, reserve) = (C(lodge), null);
             }
             if (tutorial is null && connection is not null)
-                con.Exec("UPDATE expeditions SET connection = ?, country = COALESCE(?, country), ip = COALESCE(?, ip) WHERE account_id = $a AND id = ?", connection, country, ip, Py.L(expeditionId));
+                con.Exec("UPDATE expeditions SET connection = ?, country = COALESCE(?, country), ip = COALESCE(?, ip), asn = COALESCE(?, asn) WHERE account_id = $a AND id = ?", connection, country, ip, asn, Py.L(expeditionId));
             // a tent picked up since the launch is no start any more: the hunt then starts at its location
             if (tutorial is null && row?[4] is long tentGuid)
                 tent = con.Rows($"SELECT metadata FROM items WHERE account_id = $a AND guid = ? AND slot = {PLACED_SLOT}", tentGuid).FirstOrDefault() is { } placed ? Parse(placed[0]) : null;
@@ -2689,9 +2692,9 @@ public sealed partial class State
             location = (long.Parse(reserve) - 1) * 100;
         else if (!tentStart && Py.IsDigit(start) && long.TryParse(start, out var lodge))
             location = lodge;
-        con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent, launcher, connection_why, country, ip) VALUES ($a, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent, launcher, connection_why, country, ip, asn) VALUES ($a, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                  Py.IsDigit(reserve) ? long.Parse(reserve) : null, location, now, LastEvent(con),
-                 Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null, launcher, why, from?.Country, from?.Ip);  // out of one day: the recorded time stays; the request's country and address (#1613: the launcher's or the game's, the connect's replaces them)
+                 Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null, launcher, why, from?.Country, from?.Ip, from?.Asn);  // out of one day: the recorded time stays; the request's country and address (#1613: the launcher's or the game's, the connect's replaces them)
         MissionLaunch(con, tent is null && !hostTent ? location : null);  // a tent is no lodge: no `Start at` objective
         // the previous launch's hidden marks go first: the loadout takes any row, and RefillAmmo decides again which lodge stacks the game is shown
         con.Exec($"UPDATE items SET metadata = json_remove(metadata, '$.{HIDDEN}') WHERE account_id = $a AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL");

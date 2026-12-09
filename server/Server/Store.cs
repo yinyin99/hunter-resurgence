@@ -851,11 +851,14 @@ public sealed class Store
             if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = ?", column)! == 0)
                 con.Script($"ALTER TABLE expeditions ADD COLUMN {column} TEXT");
         // additive columns (#1613), guarded by the column and not by the version (every start); an older server ignores them, so `Version` stays: where the hunt's game connected from, set by the launch and the connect:
-        // `country` (Cloudflare's `CF-IPCountry`, two letters, `XX` unknown, `T1` Tor), `ip` (cleared after <see cref="IpDays"/> days, <see cref="ClearOldIps"/>) and `asn` (the network's number: nothing fills it yet, there is no ASN database).
+        // `country` (Cloudflare's `CF-IPCountry`, two letters, `XX` unknown, `T1` Tor), `ip` (cleared after <see cref="IpDays"/> days, <see cref="ClearOldIps"/>) and `asn` (the network's number, `X-Client-ASN`, a Cloudflare Transform Rule's header).
         // NULL: a hunt from before the columns, one with no trusted proxy in front, and every hunt the retention cleared (`ip`)
         foreach (var column in new[] { "country", "ip", "asn" })
             if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = ?", column)! == 0)
                 con.Script($"ALTER TABLE expeditions ADD COLUMN {column} TEXT");
+        // additive column (#1613), guarded by the column and not by the version (every start): the longest silence in seconds between two heartbeats of the hunt (NULL: none yet, and every hunt before this column)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('expeditions') WHERE name = 'max_gap'")! == 0)
+            con.Script("ALTER TABLE expeditions ADD COLUMN max_gap REAL");
         con.Script(StoreSalePicks);  // schema 45 (#1047), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: the hunterscore of every heartbeat with hunt events reads the open hunt's harvests through it (State.HuntStatsOf), not all the account's under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS harvests_expedition ON harvests (account_id, json_extract(body, '$.expedition_id'))");

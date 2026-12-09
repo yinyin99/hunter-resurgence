@@ -1,5 +1,6 @@
 // The server's web host: the game hosts (GameApi, replay fallback) and, on localhost only, the admin API, the
 // OpenAPI documents (/openapi/game.json, /openapi/admin.json) and Swagger UI (/swagger).
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -178,8 +179,10 @@ public static class ServerApp
             var direct = IsDirectLocal(ctx.Connection.RemoteIpAddress, ctx.Connection.LocalIpAddress, ctx.Connection.LocalPort, ctx.Request.Headers,
                 o.HostHeader, o.AdminListeners);
             ctx.Items[Req.IpKey] = ClientIp(ctx, o.TrustedProxies);
-            // Cloudflare's country is believed from the proxies of this server only, as the game host above (#1613)
-            ctx.Items[Req.CountryKey] = InAny(ctx.Connection.RemoteIpAddress, o.TrustedProxies) && ctx.Request.Headers["CF-IPCountry"] is { Count: 1 } country && CountryCode.IsMatch(country[0]!) ? country[0] : null;
+            // Cloudflare's country and the network's number (a Transform Rule's header) are believed from the proxies of this server only, as the game host above (#1613)
+            var proxied = InAny(ctx.Connection.RemoteIpAddress, o.TrustedProxies);
+            ctx.Items[Req.CountryKey] = proxied && ctx.Request.Headers["CF-IPCountry"] is { Count: 1 } country && CountryCode.IsMatch(country[0]!) ? country[0] : null;
+            ctx.Items[Req.AsnKey] = proxied && ctx.Request.Headers[Req.AsnHeader] is { Count: 1 } asn && uint.TryParse(asn[0], NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number > 0 ? number.ToString(CultureInfo.InvariantCulture) : null;
             // behind a proxy the game host arrives in a header; only the proxies of this server are believed
             if (InAny(ctx.Connection.RemoteIpAddress, o.TrustedProxies) && ctx.Request.Headers[o.HostHeader] is { Count: 1 } game
                 && HostName.IsMatch(game[0]!))
@@ -289,12 +292,13 @@ public static class ServerApp
         {
             void Purge()
             {
+                try { kept.Store.ClearOldIps(Store.Now()); }  // first and on its own: a failure of the others never skips the privacy rule
+                catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException) { Console.Error.WriteLine("clearing of old addresses: " + e.Message); }  // retried the next day
                 try
                 {
                     CrashReports.Purge(kept.Store, Store.Now());
                     app.Services.GetService<ProblemReports>()?.Purge(Store.Now());
                     kept.Store.PurgeDeletions(Store.Now());
-                    kept.Store.ClearOldIps(Store.Now());
                 }
                 catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException) { Console.Error.WriteLine("purge of reports and deletion records: " + e.Message); }  // retried the next day
             }

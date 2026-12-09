@@ -10,10 +10,10 @@ public sealed record Diagnostics(List<CrashReports.Row> Crashes, List<Diagnostic
     public const int Days = 30, ShortSeconds = 60, MaxHunts = 100;
 
     /// <summary>`Launcher`: the launcher version that started the hunt (null: unknown). `Connection`: `direct` or `kit`, how its game reached the server; `Why`: the launcher's reason for its connection (#1489; both null: unknown).</summary>
+    public sealed record Hunt(long Id, long Start, long Seconds, string? Launcher = null, string? Connection = null, string? Why = null);
+
     /// <summary>The hunts that started from one address: `Country`, `Asn` and `Ip` as `expeditions` keeps them (null: not known, or the address cleared), how many hunts, and the latest start.</summary>
     public sealed record Network(string? Country, string? Asn, string? Ip, long Hunts, long Last);
-
-    public sealed record Hunt(long Id, long Start, long Seconds, string? Launcher = null, string? Connection = null, string? Why = null);
 
     public static Diagnostics Of(Store store, long account, long now)
     {

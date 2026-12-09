@@ -35,10 +35,10 @@ public class NetworkLogTests : StateTestBase, IAsyncLifetime
         return id;
     }
 
-    void Hunt(long account, long start, string? country, string? ip = null, string? asn = null, long? end = null, long? seen = null, string? connection = null)
+    void Hunt(long account, long start, string? country, string? ip = null, string? asn = null, long? end = null, long? seen = null, string? connection = null, double? gap = null)
     {
         using var con = state.Store.Open(account);
-        con.Exec("INSERT INTO expeditions (account_id, start_ts, end_ts, last_seen, connection, country, ip, asn) VALUES ($a, ?, ?, ?, ?, ?, ?, ?)", start, end, seen, connection, country, ip, asn);
+        con.Exec("INSERT INTO expeditions (account_id, start_ts, end_ts, last_seen, connection, country, ip, asn, max_gap) VALUES ($a, ?, ?, ?, ?, ?, ?, ?, ?)", start, end, seen, connection, country, ip, asn, gap);
     }
 
     List<object[]> Rows(long account, string columns = "country, ip, asn")
@@ -156,32 +156,41 @@ public class NetworkLogTests : StateTestBase, IAsyncLifetime
     [Fact]
     public async Task AConnectBehindATrustedProxyKeepsTheCountryAndTheForwardedAddressOnTheHunt()
     {
-        await Connect(await Server(proxied: true), ("X-Forwarded-For", "198.51.100.9, 203.0.113.7"), ("CF-IPCountry", "DE"));
-        Assert.Equal([["DE", "203.0.113.7"]], Rows(player, "country, ip"));
+        await Connect(await Server(proxied: true), ("X-Forwarded-For", "198.51.100.9, 203.0.113.7"), ("CF-IPCountry", "DE"), ("X-Client-ASN", "64496"));
+        Assert.Equal([["DE", "203.0.113.7", "64496"]], Rows(player));
     }
 
     [Fact]
-    public async Task ACountryHeaderFromAnyoneButATrustedProxyOrOfAnotherShapeIsNotBelieved()
+    public async Task ACountryOrNetworkHeaderFromAnyoneButATrustedProxyOrOfAnotherShapeIsNotBelieved()
     {
-        await Connect(await Server(proxied: false), ("CF-IPCountry", "FR"));  // the peer is no proxy: its address is the peer's, and the header is anyone's
-        Assert.Equal([[DBNull.Value, "127.0.0.1"]], Rows(player, "country, ip"));
+        await Connect(await Server(proxied: false), ("CF-IPCountry", "FR"), ("X-Client-ASN", "64496"));  // the peer is no proxy: its address is the peer's, and the headers are anyone's
+        Assert.Equal([[DBNull.Value, "127.0.0.1", DBNull.Value]], Rows(player));
         foreach (var bad in new[] { "de", "DEU", "D", "" })
         {
             await Connect(await Server(proxied: true), ("X-Forwarded-For", "203.0.113.7"), ("CF-IPCountry", bad));
             Assert.Equal(DBNull.Value, Rows(player, "country")[0][0]);
         }
+        foreach (var bad in new[] { "AS64496", "64496x", "-1", "+1", "4294967296", "0", "6 4", "6.4", "" })
+        {
+            await Connect(await Server(proxied: true), ("X-Forwarded-For", "203.0.113.7"), ("X-Client-ASN", bad));
+            Assert.Equal(DBNull.Value, Rows(player, "asn")[0][0]);
+        }
+        await Connect(await Server(proxied: true), ("X-Client-ASN", "4294967295"), ("X-Forwarded-For", "203.0.113.7"));  // the top of the 32-bit range
+        Assert.Equal("4294967295", Rows(player, "asn")[0][0]);
     }
 
     [Fact]
     public async Task ALaunchRecordsTheNetworkAndTheGamesConnectKeepsOrReplacesIt()
     {
-        var launch = Request("/v1/Launch/start") with { Ip = "203.0.113.7", Country = "XX" };
+        var launch = Request("/v1/Launch/start") with { Ip = "203.0.113.7", Country = "XX", Asn = "64496" };
         state.NoteLaunch(player, "reserve=1&lodge_id=101"u8.ToArray(), launch);
-        Assert.Equal([["XX", "203.0.113.7"]], Rows(player, "country, ip"));
-        await Connect(await Server(proxied: false));  // no trusted proxy: the connect knows no country, the launch's stays; the address is the connect's
-        Assert.Equal([["XX", "127.0.0.1"]], Rows(player, "country, ip"));
-        await Connect(await Server(proxied: true), ("X-Forwarded-For", "198.51.100.9"), ("CF-IPCountry", "FR"));
-        Assert.Equal([["FR", "198.51.100.9"]], Rows(player, "country, ip"));
+        Assert.Equal([["XX", "203.0.113.7", "64496"]], Rows(player));
+        await Connect(await Server(proxied: false));  // no trusted proxy: the connect knows no country and no network, the launch's stay; the address is the connect's
+        Assert.Equal([["XX", "127.0.0.1", "64496"]], Rows(player));
+        await Connect(await Server(proxied: true), ("X-Forwarded-For", "198.51.100.9"), ("CF-IPCountry", "FR"), ("X-Client-ASN", "64497"));
+        Assert.Equal([["FR", "198.51.100.9", "64497"]], Rows(player));
+        await Connect(await Server(proxied: true), ("X-Forwarded-For", "198.51.100.9"), ("CF-IPCountry", "FR"));  // a connect with no network number keeps the one it has
+        Assert.Equal([["FR", "198.51.100.9", "64497"]], Rows(player));
     }
 
     static string[] Traffic(Store store, params string[] args)
@@ -194,12 +203,12 @@ public class NetworkLogTests : StateTestBase, IAsyncLifetime
     void InventedTraffic()
     {
         // Germany: one hunt that went well, one launch that never connected (ended by the next launch), one connect that got no heartbeat
-        Hunt(player, Now - 3 * Day, "DE", end: Now - 3 * Day + 1000, seen: Now - 3 * Day + 990, connection: "direct");
+        Hunt(player, Now - 3 * Day, "DE", end: Now - 3 * Day + 1000, seen: Now - 3 * Day + 990, connection: "direct", gap: 61);  // one silence just over the threshold
         Hunt(player, Now - 2 * Day, "DE", end: Now - 2 * Day + 5);
         Hunt(other, Now - 2 * Day, "DE", end: Now - 2 * Day + 600, connection: "kit");
         // France: a hunt that ended at once after its connect (a disconnect), one that ended by silence, one that went well
-        Hunt(player, Now - Day, "FR", end: Now - Day + 30, seen: Now - Day + 20, connection: "kit");
-        Hunt(other, Now - Day, "FR", end: Now - Day + 900, seen: Now - Day + 900, connection: "kit");
+        Hunt(player, Now - Day, "FR", end: Now - Day + 30, seen: Now - Day + 20, connection: "kit", gap: 300);
+        Hunt(other, Now - Day, "FR", end: Now - Day + 900, seen: Now - Day + 900, connection: "kit", gap: 60);  // exactly the threshold: no gap
         Hunt(other, Now - 4 * Day, "FR", end: Now - 4 * Day + 1200, seen: Now - 4 * Day + 1100, connection: "direct");
         // a Tor hunt that started a minute ago and has not connected yet: no failure; a hunt with no country; and one before the window
         Hunt(player, Now - 60, "T1");
@@ -214,13 +223,13 @@ public class NetworkLogTests : StateTestBase, IAsyncLifetime
         Assert.Equal(
         [
             "exit 0",
-            "hunts since 2030-03-10 17:46:40Z",
-            "country\thunts\tnever connected\tno heartbeat\tunder 60 s\tno disconnect\tfailed %",
-            "-\t1\t0\t0\t0\t0\t0.0",
-            "DE\t3\t1\t1\t0\t0\t66.7",
-            "FR\t3\t0\t0\t1\t1\t0.0",
-            "T1\t1\t0\t0\t0\t0\t0.0",
-            "all\t8\t1\t1\t1\t1\t25.0",
+            "hunts since 2030-03-10 17:46:40Z, gap over 60 s",
+            "country\thunts\tnever connected\tno heartbeat\tunder 60 s\tno disconnect\theartbeat gaps\tfailed %",
+            "-\t1\t0\t0\t0\t0\t0\t0.0",
+            "DE\t3\t1\t1\t0\t0\t1\t66.7",
+            "FR\t3\t0\t0\t1\t1\t1\t0.0",
+            "T1\t1\t0\t0\t0\t0\t0\t0.0",
+            "all\t8\t1\t1\t1\t1\t2\t25.0",
         ], Traffic(state.Store));
     }
 
@@ -231,23 +240,49 @@ public class NetworkLogTests : StateTestBase, IAsyncLifetime
         Assert.Equal(
         [
             "exit 0",
-            "hunts since 2030-03-10 17:46:40Z, country DE",
-            "country\thunts\tnever connected\tno heartbeat\tunder 60 s\tno disconnect\tfailed %",
-            "DE\t3\t1\t1\t0\t0\t66.7",
-            "all\t3\t1\t1\t0\t0\t66.7",
+            "hunts since 2030-03-10 17:46:40Z, country DE, gap over 60 s",
+            "country\thunts\tnever connected\tno heartbeat\tunder 60 s\tno disconnect\theartbeat gaps\tfailed %",
+            "DE\t3\t1\t1\t0\t0\t1\t66.7",
+            "all\t3\t1\t1\t0\t0\t1\t66.7",
         ], Traffic(state.Store, "--country", "de"));
         // from a time: the launch of 9 days ago that never connected counts too
         var since = DateTimeOffset.FromUnixTimeSeconds(Now - 10 * Day).ToString("O");
         Assert.Equal(
         [
             "exit 0",
-            "hunts since 2030-03-07 17:46:40Z, country DE",
-            "country\thunts\tnever connected\tno heartbeat\tunder 60 s\tno disconnect\tfailed %",
-            "DE\t4\t2\t1\t0\t0\t75.0",
-            "all\t4\t2\t1\t0\t0\t75.0",
+            "hunts since 2030-03-07 17:46:40Z, country DE, gap over 60 s",
+            "country\thunts\tnever connected\tno heartbeat\tunder 60 s\tno disconnect\theartbeat gaps\tfailed %",
+            "DE\t4\t2\t1\t0\t0\t1\t75.0",
+            "all\t4\t2\t1\t0\t0\t1\t75.0",
         ], Traffic(state.Store, "--since", since, "--country", "DE"));
+        // a shorter threshold counts the hunt whose longest silence was exactly 60 s too
+        Assert.Equal(
+        [
+            "exit 0",
+            "hunts since 2030-03-10 17:46:40Z, country FR, gap over 30 s",
+            "country\thunts\tnever connected\tno heartbeat\tunder 60 s\tno disconnect\theartbeat gaps\tfailed %",
+            "FR\t3\t0\t0\t1\t1\t2\t0.0",
+            "all\t3\t0\t0\t1\t1\t2\t0.0",
+        ], Traffic(state.Store, "--country", "FR", "--gap", "30"));
+        Assert.Equal("exit 1", Traffic(state.Store, "--gap", "0")[0]);
         Assert.Equal("exit 1", Traffic(state.Store, "--country", "Germany")[0]);
         Assert.Equal("exit 1", Traffic(state.Store, "--since", "last week")[0]);
+    }
+
+    [Fact]
+    public void AHeartbeatKeepsTheLongestSilenceOfItsHunt()
+    {
+        var clock = 1_900_000_000L;
+        state.Clock = () => clock;
+        state.ConnectReply(player);
+        long? Gap() => Rows(player, "max_gap")[0][0] is double g ? (long)g : null;
+        Assert.Null(Gap());  // no heartbeat yet
+        foreach (var (at, gap) in new[] { (0L, 0L), (20L, 20L), (95L, 75L), (100L, 75L), (140L, 75L) })
+        {
+            clock = 1_900_000_000L + at;
+            state.HeartbeatReply(player, "{\"events\": []}"u8.ToArray());
+            Assert.Equal(gap, Gap());  // the first heartbeat has no silence before it; the longest silence stays when shorter ones follow
+        }
     }
 
     [Fact]

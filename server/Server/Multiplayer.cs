@@ -425,7 +425,7 @@ public sealed partial class State
     /// <summary>A world coordinate as the game sends it: whole numbers without a fraction.</summary>
     static JsonNode Coord(double d) => d == Math.Floor(d) ? (JsonNode)(long)d : d;
 
-    /// <summary>Launch/start_mp: the account opens a session as its host and a hunt at the form's start (as <see cref="NoteLaunch(long, byte[])"/>); `session` is the token the game
+    /// <summary>Launch/start_mp: the account opens a session as its host and a hunt at the form's start (as <see cref="NoteLaunch(long, byte[], Req)"/>); `session` is the token the game
     /// will connect with. The form: `reserve`, `start` and `loctype` (or `lodge_id`), `time`, `loadout_id`, and the session's `name` (up to 25 characters, else "&lt;handle&gt;'s game"),
     /// `description` (255), `language` (one of <see cref="Games.HostLanguages"/>, else none), `public_game` (0: friends only), `free_players`, `hs_min`, `hs_max`, `password` (20) and `max_players` (2 to 8, else 8).</summary>
     public void HostGame(long account, string session, byte[] formBody, Req? from = null)
