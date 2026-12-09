@@ -871,20 +871,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Algo salió mal y tu compra de Steam se canceló. Inténtalo de nuevo.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Cazar ahora</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Mensajes</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Permitir solo mensajes de amigos</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Nuevo mensaje</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Conversaciones</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Texto del mensaje</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Enviar mensaje</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Para:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Enviado {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Aquí puedes leer tus mensajes, pero no responder: este servidor no tiene mensajes privados entre jugadores.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Aún no hay mensajes. Los avisos del servidor, como el resultado de la restauración de una copia, aparecerán aquí.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Sin leer</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Aún no has enviado ni recibido ningún mensaje. Cuando inicies un chat con otro cazador, aparecerá aquí.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>No existe ese usuario.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>No puedes enviar mensajes a tu propia cuenta.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Se ha producido un error al enviar tu mensaje.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Solo puedes enviar mensajes a tus amigos.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Un mensaje puede tener como máximo 1024 caracteres.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Estás enviando mensajes demasiado rápido. Inténtalo de nuevo dentro de unos minutos.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Bloquear</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Has bloqueado a este jugador: los mensajes que te envíe no se entregan.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Denunciar</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Denunciado. El operador de este servidor leerá el mensaje.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Los avisos del servidor no se pueden responder aquí.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Configuración de la cuenta</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Email de la cuenta</value></data>
@@ -1575,6 +1581,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Cookies de inicio de sesión y tokens de juego, como hashes que no se pueden revertir.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Solo si vinculas Discord: tu id de Discord y los tokens que Discord dio al servidor para actualizar tus roles, guardados cifrados. No se guarda nada más de tu perfil de Discord. El servidor envía tu nombre de usuario y tu HunterScore a Discord para tus roles.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Solo si vinculas Discord: un registro de que la recompensa de 5000 gm$ y 250 em$ se pagó por tu id de Discord, guardado como un hash con clave que no se puede convertir de nuevo en el id.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Mensajes privados entre amigos: el texto y la hora de cada mensaje que enviaste o recibiste, los jugadores que bloqueaste y los mensajes que denunciaste, que el operador conserva hasta leerlos. Se eliminan junto con tu cuenta.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Para mostrar a qué distancia está el host de una partida multijugador, el servidor consulta la ubicación aproximada (más o menos una ciudad) de la dirección de tu conexión. Los demás jugadores solo ven una distancia corta, media o larga. La ubicación se guarda en la memoria del servidor como máximo una hora y nunca se escribe en el disco ni se comparte.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Lo que las cuentas no contienen</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Tu dirección de email, nombre real, dirección postal o número de teléfono: no se piden ni se guardan en tu cuenta. Si una copia de seguridad contiene un campo así, no se restaura.</value></data>

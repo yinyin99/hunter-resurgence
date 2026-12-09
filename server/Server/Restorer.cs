@@ -325,6 +325,11 @@ public static class Restorer
         foreach (var column in new[] { "host_id", "banned_id" })  // the host bans (no foreign keys either)
             con.Exec($"UPDATE OR IGNORE host_bans SET {column} = ? WHERE {column} = ?", to, from);
         con.Exec("DELETE FROM host_bans WHERE host_id = ?1 OR banned_id = ?1", from);
+        foreach (var (table, column) in new[] { ("private_messages", "sender"), ("private_messages", "recipient"), ("message_reports", "reporter"), ("message_reports", "sender") })  // private messages (#1545): no foreign keys either
+            con.Exec($"UPDATE {table} SET {column} = ? WHERE {column} = ?", to, from);
+        foreach (var column in new[] { "blocker", "blocked" })
+            con.Exec($"UPDATE OR IGNORE message_blocks SET {column} = ? WHERE {column} = ?", to, from);
+        con.Exec("DELETE FROM message_blocks WHERE blocker = ?1 OR blocked = ?1", from);
     }
 
     /// <summary>The friend edges of the restored `User_friendslist` and `Me_friends` replies: a friend, an incoming request (`requests`),

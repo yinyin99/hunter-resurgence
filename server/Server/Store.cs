@@ -17,7 +17,7 @@ public sealed class Store
          "missions", "mission_prefs", "mission_rollbacks", "challenges", "daily_missions", "own_limit_removals", "unethical_kills", "harvest_links", "purchases"];
 
     /// <summary>PRAGMA user_version of the schema below. A change adds a step to Migrate and raises this.</summary>
-    public const int Version = 54;
+    public const int Version = 55;
 
     const string A = "account_id INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE";
 
@@ -257,6 +257,22 @@ public sealed class Store
             id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, old_handle TEXT NOT NULL COLLATE NOCASE, new_handle TEXT NOT NULL, ts INTEGER NOT NULL, kind TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS handle_history_account ON handle_history (account_id, id);
         CREATE INDEX IF NOT EXISTS handle_history_old ON handle_history (old_handle);
+        """;
+
+    // private messages between friends (#1545, docs/server.md#messages): one row per message (`sender` and `recipient` are account ids, `read` is 1 once the recipient opened the conversation); message_blocks: `blocker`
+    // refuses what `blocked` sends (the sender is not told); message_reports: the text of a message the recipient reported, kept for `review messages` (its own copy; DeleteAccount drops the reports that name the
+    // account). Like friends, no foreign keys (an older server that does not know the tables can still delete or re-id an account): DeleteAccount drops the rows, Restorer.Adopt moves them. Not in PlayerTables:
+    // both ends are accounts. The notice sender's messages stay in `messages`.
+    const string PrivateMessageTables = """
+        CREATE TABLE IF NOT EXISTS private_messages (
+            id INTEGER PRIMARY KEY, sender INTEGER NOT NULL, recipient INTEGER NOT NULL, content TEXT NOT NULL, ts INTEGER NOT NULL, read INTEGER NOT NULL DEFAULT 0);
+        CREATE INDEX IF NOT EXISTS private_messages_recipient ON private_messages (recipient, sender, id);
+        CREATE INDEX IF NOT EXISTS private_messages_sender ON private_messages (sender, recipient);
+        CREATE TABLE IF NOT EXISTS message_blocks (
+            blocker INTEGER NOT NULL, blocked INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (blocker, blocked)) WITHOUT ROWID;
+        CREATE INDEX IF NOT EXISTS message_blocks_blocked ON message_blocks (blocked);
+        CREATE TABLE IF NOT EXISTS message_reports (
+            id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, reporter INTEGER NOT NULL, sender INTEGER NOT NULL, message_id INTEGER NOT NULL UNIQUE, content TEXT NOT NULL, sent_ts INTEGER NOT NULL);
         """;
 
     // Discord Linked Roles (LinkedRoles.cs, docs/server.md#discord-linked-roles). discord_links: one row per account and per Discord id (both UNIQUE), the user's two OAuth tokens sealed (AES-GCM, the key
@@ -859,6 +875,7 @@ public sealed class Store
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: a heartbeat's challenge reads the deaths of the last minutes (Challenges.cs, DeathRows) and the harvests by receive time through it, not all the account's events under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS events_ts ON events (account_id, event, ts)");
         Aggregates.Migrate(con);  // schema 54 (#747), every start and guarded by its tables (not by the version), like the steps above: the per-player aggregates (`bests`, ...) are made and filled once
+        con.Script(PrivateMessageTables);  // schema 55 (#1545), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         // #1402, once (the mark in `schema_marks` is keyed by the issue number, not a schema number; every start, guarded by it and not by the version): the loadout rows of the accounts that own more units of the loadout item
         // than they have loadouts (a profile restored from public data brought the item and no loadout), State.AddMissingLoadouts. No other table is written; an older server ignores the mark.
         con.Script("CREATE TABLE IF NOT EXISTS schema_marks (version INTEGER PRIMARY KEY, ts INTEGER NOT NULL, last_event INTEGER NOT NULL)");
@@ -1143,7 +1160,7 @@ public sealed class Store
     }
 
     /// <summary>Delete an account and, by the foreign keys, everything of it: every per-player row, its tokens, its cookie
-    /// sessions, its Steam id and handle, its Discord link and tokens; and its friend edges both ways. Files are the caller's. Its Steam id and the time `at` (default now)
+    /// sessions, its Steam id and handle, its Discord link and tokens; its friend edges both ways; and its private messages (sent and received), blocks and reports. Files are the caller's. Its Steam id and the time `at` (default now)
     /// stay in `steam_deletions` for the claim cooldown; and its keyed Discord hash stays in the reward ledger (`discord_rewards`), the account cleared. Nothing else of the account does.</summary>
     public void DeleteAccount(long id, long? at = null)
     {
@@ -1153,6 +1170,9 @@ public sealed class Store
         con.Exec("DELETE FROM friends WHERE account_id = ?1 OR other_id = ?1", id);
         con.Exec("DELETE FROM host_bans WHERE host_id = ?1 OR banned_id = ?1", id);
         con.Exec("DELETE FROM handle_history WHERE account_id = ?", id);
+        con.Exec("DELETE FROM private_messages WHERE sender = ?1 OR recipient = ?1", id);  // no foreign keys (the tables' comment): what the account sent and what it received
+        con.Exec("DELETE FROM message_blocks WHERE blocker = ?1 OR blocked = ?1", id);
+        con.Exec("DELETE FROM message_reports WHERE reporter = ?1 OR sender = ?1", id);
         con.Exec("DELETE FROM bug_bounty WHERE account_id = ?", id);  // no foreign key (the table's comment); bug_bounty_paid stays
         con.Exec("DELETE FROM local_shots WHERE account_id = ?", id);
         con.Exec("DELETE FROM daily_link_claims WHERE account_id = ?", id);
@@ -1303,7 +1323,7 @@ public sealed class Store
 
     /// <summary>The account that now holds the profile of the old user id `uid` (inside the caller's transaction): the account with that id (it kept its own, or took the
     /// zip's), else the account a zip of that user id was restored onto (`restored_ids`; it proves more than the archive), else the account of the first restored claim
-    /// of that archived user id. Null while none does.</summary>
+    /// of that archived user id. Null while none does. `State.HoldersOf` (the inbox) repeats this order in one SQL query for a whole list: change both together.</summary>
     public static long? Holder(Db con, long uid) =>
         (con.Scalar("SELECT id FROM accounts WHERE id = ?", uid) as long?)
         ?? (con.Scalar("SELECT account_id FROM restored_ids WHERE user_id = ?", uid) as long?)

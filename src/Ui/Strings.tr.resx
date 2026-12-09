@@ -871,20 +871,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Bir şeyler ters gitti ve Steam satın alımınız iptal edildi. Lütfen tekrar deneyin.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Ava çık</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Mesajlar</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Yalnızca arkadaşlarımdan gelen mesajlara izin ver</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Yeni mesaj</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Konuşmalar</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Mesaj metni</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Mesaj gönder</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Kime:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Gönderildi: {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Mesajlarınızı burada okuyabilirsiniz ama yanıtlayamazsınız: bu sunucuda oyuncular arasında özel mesaj yoktur.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Henüz mesaj yok. Sunucunun bildirimleri, örneğin bir yedeğin geri yüklenmesinin sonucu, burada görünür.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Okunmadı</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Henüz hiç mesaj göndermediniz veya almadınız. Başka bir avcıyla sohbet başlattığınızda burada görünecek.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Böyle bir kullanıcı yok.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Kendinize mesaj gönderemezsiniz.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Mesajınız gönderilirken bir hata oluştu.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Yalnızca arkadaşlarınıza mesaj gönderebilirsiniz.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Bir mesaj en fazla 1.024 karakter olabilir.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Mesajları çok hızlı gönderiyorsunuz. Birkaç dakika sonra yeniden deneyin.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Engelle</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Engeli kaldır</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Bu oyuncuyu engellediniz: size gönderdiği mesajlar iletilmez.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Bildir</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Bildirildi. Bu sunucunun operatörü mesajı okuyacak.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Sunucudan gelen bildirimlere buradan yanıt verilemez.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Hesap ayarları</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Hesap e-postası</value></data>
@@ -1575,6 +1581,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Oturum açma çerezleri ve oyun belirteçleri; geri okunamayan karma değerler olarak.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Yalnızca Discord'u bağlarsanız: Discord kimliğiniz ve Discord'un rollerinizi güncellemek için sunucuya verdiği belirteçler, şifrelenmiş olarak saklanır. Discord profilinizden başka hiçbir şey saklanmaz. Sunucu, rolleriniz için kullanıcı adınızı ve HunterScore'unuzu Discord'a gönderir.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Yalnızca Discord'u bağlarsanız: 5000 gm$ ve 250 em$ ödülünün Discord kimliğiniz için ödendiğine dair bir kayıt, kimliğe geri çevrilemeyen anahtarlı bir özet (hash) olarak saklanır.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Arkadaşlar arasındaki özel mesajlar: gönderdiğiniz veya aldığınız her mesajın metni ve zamanı, engellediğiniz oyuncular ve bildirdiğiniz mesajlar; operatör bunları okuyana kadar saklar. Hesabınızla birlikte silinirler.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Çok oyunculu bir oyunun kurucusunun ne kadar uzakta olduğunu göstermek için sunucu, bağlantınızın adresinin yaklaşık konumunu (kabaca şehir düzeyinde) belirler. Diğer oyuncular yalnızca kısa, orta veya uzun mesafeyi görür. Konum, sunucunun belleğinde en fazla bir saat tutulur ve asla diske yazılmaz veya paylaşılmaz.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Hesapların içermedikleri</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>E-posta adresiniz, gerçek adınız, posta adresiniz veya telefon numaranız: bunlar istenmez ve hesabınızda saklanmaz. Bir yedek böyle bir alan içeriyorsa geri yüklenmez.</value></data>

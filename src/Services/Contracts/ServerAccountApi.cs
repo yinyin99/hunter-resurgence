@@ -36,12 +36,19 @@ public static class ServerAccountApi
     public const string GalleryDelete = "/account/gallery/delete";
     /// <summary>GET with the cookie: 200 with the player's own gallery as a zip of its pictures.</summary>
     public const string GalleryZip = "/account/gallery/zip";
-    /// <summary>GET with the cookie: 200 <see cref="ServerConversations"/>, the player's own conversations (the server's notices and the restored ones), read only.</summary>
+    /// <summary>GET with the cookie: 200 <see cref="ServerConversations"/>, the player's own conversations (the server's notices, the messages between friends and the restored ones of players who are on the server).</summary>
     public const string Messages = "/account/messages";
     /// <summary>GET with the cookie and <c>?handle=</c>: 200 <see cref="ServerThread"/>, one of the conversations newest first, or 404 for a handle that is none of them.</summary>
     public const string MessagesThread = "/account/messages/thread";
-    /// <summary>POST with <c>X-Requested-With</c> and the form <c>handle</c>: the player opened that conversation, the server marks its notices read; 200, or 404 for a handle that is none of them.</summary>
+    /// <summary>POST with <c>X-Requested-With</c> and the form <c>handle</c>: the player opened that conversation, the server marks its notices and the messages a player sent read; 200, or 404 for a handle that is none of them.</summary>
     public const string MessagesRead = "/account/messages/read";
+    /// <summary>POST with <c>X-Requested-With</c> and the form <c>handle</c>, <c>text</c>: a message to a friend; 200, also when the friend blocked the sender (nothing is delivered). A refusal has its reason in the body's <c>status</c>:
+    /// <c>no_user</c>, <c>self</c>, <c>not_friend</c>, <c>empty</c>, <c>too_long</c> or <c>rate_limited</c>.</summary>
+    public const string MessagesSend = "/account/messages/send";
+    /// <summary>POST with <c>X-Requested-With</c> and the form <c>handle</c>, <c>on</c> (<c>0</c> lifts the block): what the player sends is dropped; 200, or 404 for a handle that is not another player.</summary>
+    public const string MessagesBlock = "/account/messages/block";
+    /// <summary>POST with <c>X-Requested-With</c> and the form <c>id</c> (<see cref="ServerMessage.Id"/>): the operator keeps the text of that message; 200, or 404 for one the player did not receive.</summary>
+    public const string MessagesReport = "/account/messages/report";
     /// <summary>GET with the cookie: 200 <see cref="ServerAvatars"/>.</summary>
     public const string AvatarChoices = "/account/avatars";
     /// <summary>POST with <c>X-Requested-With</c> and the form <c>id</c> (an id of <see cref="ServerAvatars.Ids"/>, or <c>imported</c>): chooses the player's avatar, 200 <see cref="ServerAvatars"/>, or 404 for an id that is none of the choices.</summary>
@@ -107,13 +114,13 @@ public static class ServerAccountApi
     public static string InLanguage(string path) => Language is { Length: > 0 } language ? $"{path}?lang={Uri.EscapeDataString(language)}" : path;
 }
 
-/// <summary>A conversation of <see cref="ServerAccountApi.Messages"/>: <c>Ts</c> is unix seconds, <c>Profile</c> whether the partner is a player of this server (a profile to link to); a server that does not say has one.</summary>
-public sealed record ServerConversation(string Handle, string Preview, long Ts, bool Unread, string? Avatar = null, bool Profile = true);
+/// <summary>A conversation of <see cref="ServerAccountApi.Messages"/>: <c>Ts</c> is unix seconds, <c>Profile</c> whether the partner has a profile to link to (the server's notices have none; a server that does not say has one), <c>Blocked</c> whether the player blocked the partner, <c>Key</c> what the other calls take for it (the handle, but <c>@notice</c> for the server's notices: a player may have the notice sender's name); a server that does not say has the handle.</summary>
+public sealed record ServerConversation(string Handle, string Preview, long Ts, bool Unread, string? Avatar = null, bool Profile = true, bool Blocked = false, string? Key = null);
 
 public sealed record ServerConversations(ServerConversation[] Conversations);
 
-/// <summary>A message of <see cref="ServerAccountApi.MessagesThread"/>: <c>Mine</c> when the player wrote it.</summary>
-public sealed record ServerMessage(bool Mine, string Content, long Ts);
+/// <summary>A message of <see cref="ServerAccountApi.MessagesThread"/>: <c>Mine</c> when the player wrote it; <c>Id</c> is there for one a player sent the player (the one it can report).</summary>
+public sealed record ServerMessage(bool Mine, string Content, long Ts, long Id = 0);
 
 public sealed record ServerThread(ServerMessage[] Messages);
 

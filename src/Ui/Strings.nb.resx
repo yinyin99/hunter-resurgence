@@ -871,20 +871,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Noe gikk galt, og Steam-kjøpet ditt ble avbrutt. Prøv igjen.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Jakt</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Meldinger</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Tillat bare meldinger fra venner</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Ny melding</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Samtaler</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Meldingstekst</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Send melding</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Til:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Sendt {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Du kan lese meldingene dine her, men ikke svare: denne serveren har ingen private meldinger mellom spillere.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Ingen meldinger ennå. Varsler fra serveren, for eksempel resultatet av en gjenoppretting av sikkerhetskopi, vises her.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Ulest</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Du har ikke sendt eller mottatt noen meldinger ennå. Når du starter en samtale med en annen jeger, dukker den opp her.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Fant ingen slik bruker.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Du kan ikke sende meldinger til deg selv.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Det oppstod en feil under sending av meldingen.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Du kan bare sende meldinger til vennene dine.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>En melding kan ha maks 1 024 tegn.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Du sender meldinger for raskt. Prøv igjen om noen minutter.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Blokker</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Opphev blokkering</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Du har blokkert denne spilleren: meldingene vedkommende sender deg, blir ikke levert.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Rapporter</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Rapportert. Operatøren av denne serveren leser meldingen.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Varsler fra serveren kan ikke besvares her.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Kontoinnstillinger</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Kontoens e-post</value></data>
@@ -1575,6 +1581,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Innloggingsinformasjonskapsler og spilltokener, som hasher som ikke kan leses tilbake.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Bare hvis du kobler til Discord: Discord-iden din og tokenene Discord ga serveren for å oppdatere rollene dine, lagret kryptert. Ingenting annet fra Discord-profilen din lagres. Serveren sender handlen din og HunterScore til Discord for rollene dine.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Bare hvis du kobler til Discord: en registrering av at belønningen på 5000 gm$ og 250 em$ er utbetalt for Discord-iden din, lagret som en nøklet hash som ikke kan gjøres om til iden.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Private meldinger mellom venner: teksten og tidspunktet for hver melding du har sendt eller mottatt, spillerne du har blokkert, og meldingene du har rapportert, som operatøren beholder til vedkommende har lest dem. De slettes sammen med kontoen din.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>For å vise hvor langt unna verten i et flerspillerspill er, slår serveren opp den omtrentlige plasseringen (omtrent byen) av adressen til tilkoblingen din. Andre spillere ser bare en kort, middels eller lang avstand. Plasseringen oppbevares i serverens minne i høyst én time, og blir aldri skrevet til disk eller delt.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Hva kontoer ikke inneholder</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>E-postadressen din, ditt virkelige navn, postadresse eller telefonnummer: det etterspørres ikke og lagres ikke i kontoen din. Hvis en sikkerhetskopi inneholder et slikt felt, gjenopprettes det ikke.</value></data>

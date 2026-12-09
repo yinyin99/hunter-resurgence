@@ -65,20 +65,6 @@ public sealed class MessagesPageTests : UiPageContext
     }
 
     [Fact]
-    public void TheOnlyFriendsBoxSavesTheChoice()
-    {
-        Messages();
-        var cut = Render<Messages>();
-        Assert.False(cut.Find("#receive-private-messages").HasAttribute("checked"));
-
-        cut.Find("#receive-private-messages").Change(true);
-
-        Assert.Contains("SetOnlyFriendsAsync(True)", spy!.Calls);
-        Assert.True(cut.Find("#receive-private-messages").HasAttribute("checked"));
-        Assert.False(cut.Find("#receive-private-messages").HasAttribute("disabled"));
-    }
-
-    [Fact]
     public void AMessageIsSentToTheOpenConversationAndShowsAtTheTopOfTheThread()
     {
         Messages();
@@ -114,6 +100,8 @@ public sealed class MessagesPageTests : UiPageContext
     [InlineData("nobody_here", "Msg.NoUser")]
     [InlineData("Hunter01", "Msg.Self")]
     [InlineData("error_case", "Msg.Failed")]
+    [InlineData("stranger_case", "Msg.NotFriend")]
+    [InlineData("slow_case", "Msg.Rate")]
     public void ARefusedMessageOpensAnAlertAndKeepsTheText(string to, string key)
     {
         Messages();
@@ -139,12 +127,12 @@ public sealed class MessagesPageTests : UiPageContext
         Assert.Equal(["Ranger_Test", "Moss_Walker", "Hunter02"], cut.FindAll("#friends option").Select(o => o.GetAttribute("value")!));
         Assert.True(cut.Find("#sendMessage").HasAttribute("disabled")); // no recipient yet
 
-        cut.Find("#message-recipient").Input("Pine_Walker");
+        cut.Find("#message-recipient").Input("Hunter02");
         cut.Find("#message").Input("Hello");
         cut.Find("#sendMessage").Click();
 
-        Assert.Contains("SendAsync(Pine_Walker, Hello)", spy!.Calls);
-        Assert.Contains("Pine_Walker", cut.Find("aside").TextContent);
+        Assert.Contains("SendAsync(Hunter02, Hello)", spy!.Calls);
+        Assert.Contains("Hunter02", cut.Find("aside").TextContent);
         Assert.EndsWith("/new-message", Nav.Uri); // new conversation: the page stays
     }
 
@@ -161,30 +149,47 @@ public sealed class MessagesPageTests : UiPageContext
     }
 
     [Fact]
-    public void OnTheLiveSiteTheMessagesAreReadOnly()
+    public void OnTheLiveSiteTheComposerAndTheNewMessageButtonAreThere()
     {
         Messages();
         Services.GetRequiredService<HostMode>().Live = true;
         var cut = Render<Messages>();
-        Assert.Empty(cut.FindAll("#message, #sendMessage, #receive-private-messages, a.new"));
+        Assert.NotEmpty(cut.FindAll("#message, #sendMessage, a.new"));
+        Assert.Empty(cut.FindAll("#receive-private-messages"));  // friends only is the rule, not a setting
         Assert.NotEmpty(cut.FindAll(".thread > div"));
     }
 
     [Fact]
-    public void TheReadOnlyInboxSaysWhyNothingCanBeSentAndDrawsTheNoticeSenderAsNoPlayer()
+    public void TheNoticeConversationCannotBeAnsweredAndDrawsTheNoticeSenderAsNoPlayer()
     {
-        Messages("messages:readonly");
-        Services.GetRequiredService<HostMode>().Mock = "messages:readonly";
+        Messages("messages:notice");
         var cut = Render<Messages>();
 
         Assert.Equal(["Server", "Moss_Walker", "Ranger_Test"], cut.FindAll("aside .who").Select(e => e.TextContent));
-        Assert.Equal(T("Msg.ReadOnly"), cut.Find("section .note").TextContent.Trim());
-        Assert.Empty(cut.FindAll("#message, #sendMessage, #receive-private-messages, a.new"));
+        Assert.Equal(T("Msg.NoReply"), cut.Find("section .note").TextContent.Trim());
+        Assert.Empty(cut.FindAll("#message, #sendMessage, #block"));  // no composer, nothing to block: the sender is no player
+        Assert.NotEmpty(cut.FindAll("a.new"));
         // the notices come from the server: its picture is the website's stock copy, its name is no profile link, in the header or above a message
         Assert.EndsWith("/images/avatars/256/10000000.png", cut.Find("aside li img").GetAttribute("src"));
         Assert.Equal("Server", cut.Find("section h4").TextContent);
         Assert.Empty(cut.FindAll("section h4 a, .thread a.h"));
         Assert.Equal(["Server", "Server", "Server"], cut.FindAll(".thread .h").Select(e => e.TextContent));
+    }
+
+    [Fact]
+    public void APlayerNamedLikeTheNoticeSenderIsAnotherConversationThanTheNotices()
+    {
+        Messages();
+        spy!.Replace[nameof(IMessagesService.ConversationsAsync)] = _ => Task.FromResult<IReadOnlyList<Conversation>>(
+            [new("Server", "A notice", new DateTime(2026, 1, 4), false, Avatars.Default, Profile: false, Key: "@notice"), new("Server", "A player", new DateTime(2026, 1, 3), false)]);
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Server"));
+
+        Assert.Equal(["/messages/@notice", "/messages/Server"], cut.FindAll("aside li a").Select(a => a.GetAttribute("href")!));
+        Assert.Contains("ThreadAsync(Server)", spy.Calls);  // the player's, not the notices'
+        Assert.DoesNotContain("ThreadAsync(@notice)", spy.Calls);
+        Assert.Equal("/profile/Server", cut.Find("section h4 a").GetAttribute("href"));
+        Assert.Single(cut.FindAll("aside li.on"));
+        Assert.NotEmpty(cut.FindAll("#sendMessage"));
     }
 
     [Fact]
@@ -208,13 +213,11 @@ public sealed class MessagesPageTests : UiPageContext
     }
 
     [Fact]
-    public void WithNoMessageTheReadOnlyInboxSaysWhatCanArrive()
+    public void WithNoMessageTheInboxSaysSo()
     {
-        Messages("messages:readonly-empty");
-        Services.GetRequiredService<HostMode>().Mock = "messages:readonly-empty";
+        Messages("messages:notice-empty");
         var cut = Render<Messages>();
-        Assert.Equal(T("Msg.EmptyReadOnly"), cut.Find("section p.empty").TextContent);
-        Assert.NotEmpty(cut.FindAll("section .note"));
+        Assert.Equal(T("Msg.Empty"), cut.Find("section p.empty").TextContent);
         Assert.Empty(cut.FindAll("aside li"));
     }
 
@@ -229,11 +232,70 @@ public sealed class MessagesPageTests : UiPageContext
     [Fact]
     public void ARowSaysHowLongAgoAndTheExactTimeOnHover()
     {
-        Messages("messages:readonly");
-        Services.GetRequiredService<HostMode>().Mock = "messages:readonly";
+        Messages("messages:notice");
         var when = Render<Messages>().Find("aside li time");
         Assert.Equal(T("Fmt.AgoHours", 5), when.TextContent);
         Assert.Matches(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC", when.GetAttribute("title"));
+    }
+
+    [Fact]
+    public void ABlockIsMadeAndLiftedFromTheHeaderAndTheNoteSaysSo()
+    {
+        Messages();
+        var cut = Render<Messages>();
+        Assert.Equal(T("Msg.Block"), cut.Find("#block").TextContent);
+        Assert.Empty(cut.FindAll("section .note"));
+
+        cut.Find("#block").Click();
+
+        Assert.Contains("BlockAsync(Moss_Walker, True)", spy!.Calls);
+        Assert.Equal(T("Msg.Unblock"), cut.Find("#block").TextContent);
+        Assert.Equal(T("Msg.Blocked"), cut.Find("section .note").TextContent.Trim());
+        Assert.NotEmpty(cut.FindAll("#message, #sendMessage"));  // a block refuses what the partner sends, not what the player does
+
+        cut.Find("#block").Click();
+
+        Assert.Contains("BlockAsync(Moss_Walker, False)", spy.Calls);
+        Assert.Equal(T("Msg.Block"), cut.Find("#block").TextContent);
+        Assert.Empty(cut.FindAll("section .note"));
+    }
+
+    [Fact]
+    public void AConversationBlockedBeforeShowsItsNoteAndAnUnblockButton()
+    {
+        Messages("messages:blocked");
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Ranger_Test"));
+        Assert.Equal(T("Msg.Unblock"), cut.Find("#block").TextContent);
+        Assert.Equal(T("Msg.Blocked"), cut.Find("section .note").TextContent.Trim());
+    }
+
+    [Fact]
+    public void OnlyAMessageTheOtherPlayerSentCanBeReportedAndTheAnswerIsAnAlert()
+    {
+        Messages();
+        var cut = Render<Messages>();
+        Assert.Equal(2, cut.FindAll(".thread button.report").Count);  // the partner's two messages, not the player's own
+        Assert.All(cut.FindAll(".thread .me"), m => Assert.Empty(m.QuerySelectorAll("button.report")));
+
+        cut.FindAll(".thread button.report")[0].Click();
+
+        Assert.Contains("ReportAsync(1)", spy!.Calls);
+        Assert.Equal(T("Msg.Reported"), AlertText);
+    }
+
+    [Fact]
+    public void TheOldThreadIsNotShownUnderTheNewNameWhileTheNewOneLoads()
+    {
+        Messages();
+        var gate = new TaskCompletionSource();
+        var cut = Render<Messages>();
+        spy!.Replace[nameof(IMessagesService.ThreadAsync)] = _ => Task.Run<IReadOnlyList<Message>>(async () => { await gate.Task; return []; });
+
+        cut.Render(p => p.Add(m => m.Handle, "Ranger_Test"));
+
+        cut.WaitForAssertion(() => Assert.Equal("Ranger_Test", cut.Find("section h4").TextContent), Wait);
+        Assert.Empty(cut.FindAll(".thread > div"));
+        gate.SetResult();
     }
 
     [Fact]

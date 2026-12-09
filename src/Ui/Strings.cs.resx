@@ -871,20 +871,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Něco se pokazilo a váš nákup přes Steam byl přerušen. Zkuste to prosím znovu.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Jít lovit</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Zprávy</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Povolit zprávy pouze od přátel</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Nová zpráva</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Konverzace</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Text zprávy</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Poslat zprávu</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Komu:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Odesláno {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Své zprávy si tu můžete přečíst, ale nemůžete na ně odpovídat: tento server nemá soukromé zprávy mezi hráči.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Zatím žádné zprávy. Oznámení od serveru, například výsledek obnovení zálohy, se zobrazí tady.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Nepřečteno</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Zatím jste neodeslali ani nepřijali žádné zprávy. Až začnete chatovat s jiným lovcem, objeví se tady.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Takový uživatel neexistuje.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Nemůžete posílat zprávy sami sobě.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Při odesílání zprávy došlo k chybě.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Zprávy můžete posílat jen svým přátelům.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Zpráva může mít nejvýše 1 024 znaků.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Posíláte zprávy příliš rychle. Zkuste to znovu za několik minut.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Blokovat</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Odblokovat</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Tohoto hráče jste zablokovali: zprávy, které vám pošle, se nedoručí.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Nahlásit</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Nahlášeno. Provozovatel tohoto serveru zprávu přečte.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Na oznámení od serveru nelze odpovídat.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Nastavení účtu</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>E-mail účtu</value></data>
@@ -1575,6 +1581,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Přihlašovací cookies a herní tokeny, uložené jako hashe, které nelze přečíst zpět.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Jen pokud propojíte Discord: vaše ID na Discordu a tokeny, které Discord předal serveru k aktualizaci vašich rolí, uložené v zašifrované podobě. Nic dalšího z vašeho profilu na Discordu se neukládá. Server posílá Discordu vaši přezdívku a HunterScore pro vaše role.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Jen pokud propojíte Discord: záznam, že odměna 5000 gm$ a 250 em$ byla vyplacena za vaše ID na Discordu, uložený jako klíčovaný otisk (hash), který nelze převést zpět na ID.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Soukromé zprávy mezi přáteli: text a čas každé zprávy, kterou jste odeslali nebo přijali, hráči, které jste zablokovali, a zprávy, které jste nahlásili a které provozovatel uchovává, dokud je nepřečte. Smažou se spolu s vaším účtem.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Aby bylo možné zobrazit, jak daleko je hostitel hry s ostatními, server zjistí přibližnou polohu (zhruba město) adresy vašeho připojení. Ostatní hráči vidí jen krátkou, střední nebo dlouhou vzdálenost. Poloha se uchovává v paměti serveru nejvýše hodinu a nikdy se nezapisuje na disk ani nesdílí.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Co účty neobsahují</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Vaši e-mailovou adresu, skutečné jméno, poštovní adresu ani telefonní číslo: nevyžadují se a v účtu se neukládají. Pokud záloha takové pole obsahuje, neobnoví se.</value></data>

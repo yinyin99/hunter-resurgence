@@ -871,20 +871,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Etwas ist schiefgelaufen und dein Steam-Kauf wurde abgebrochen. Bitte versuche es erneut.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Jagd beginnen</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Mitteilungen</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Nur Nachrichten von Freunden zulassen</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Neue Nachricht</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Unterhaltungen</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Nachrichtentext</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Nachricht senden</value></data>
   <data name="Msg.To" xml:space="preserve"><value>An:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Gesendet {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Sie können Ihre Nachrichten hier lesen, aber nicht antworten: Dieser Server hat keine privaten Nachrichten zwischen Spielern.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Noch keine Nachrichten. Hinweise des Servers, etwa zum Ergebnis einer Wiederherstellung, erscheinen hier.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Ungelesen</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Sie haben noch keine Nachrichten gesendet oder erhalten. Wenn Sie einen Chat mit einem anderen Jäger beginnen, erscheint er hier.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Benutzer nicht gefunden.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Sie können keine Nachrichten an sich selbst senden.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Beim Senden Ihrer Nachricht ist ein Fehler aufgetreten.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Sie können nur Ihren Freunden Nachrichten senden.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Eine Nachricht darf höchstens 1.024 Zeichen lang sein.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Sie senden Nachrichten zu schnell. Versuchen Sie es in ein paar Minuten erneut.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Blockieren</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Blockierung aufheben</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Sie haben diesen Spieler blockiert: Nachrichten, die er Ihnen sendet, werden nicht zugestellt.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Melden</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Gemeldet. Der Betreiber dieses Servers wird die Nachricht lesen.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Mitteilungen des Servers können hier nicht beantwortet werden.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Kontoeinstellungen</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Konto-E-Mail</value></data>
@@ -1575,6 +1581,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Anmelde-Cookies und Spiel-Tokens, als Hashes, die sich nicht zurücklesen lassen.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Nur wenn Sie Discord verknüpfen: Ihre Discord-ID und die Token, die Discord dem Server zum Aktualisieren Ihrer Rollen gegeben hat, verschlüsselt gespeichert. Sonst wird nichts von Ihrem Discord-Profil gespeichert. Der Server sendet Ihr Handle und Ihren HunterScore für Ihre Rollen an Discord.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Nur wenn Sie Discord verknüpfen: ein Vermerk, dass die Belohnung von 5000 gm$ und 250 em$ für Ihre Discord-ID ausgezahlt wurde, gespeichert als Hash mit Schlüssel, der sich nicht in die ID zurückrechnen lässt.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Private Nachrichten zwischen Freunden: der Text und die Uhrzeit jeder Nachricht, die Sie gesendet oder erhalten haben, die Spieler, die Sie blockiert haben, und die Nachrichten, die Sie gemeldet haben und die der Betreiber aufbewahrt, bis er sie gelesen hat. Sie werden mit Ihrem Konto gelöscht.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Um anzuzeigen, wie weit der Host eines Multiplayer-Spiels entfernt ist, ermittelt der Server den ungefähren Standort (etwa die Stadt) der Adresse Ihrer Verbindung. Andere Spieler sehen nur eine kurze, mittlere oder lange Distanz. Der Standort wird höchstens eine Stunde im Arbeitsspeicher des Servers gehalten und nie auf die Festplatte geschrieben oder weitergegeben.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Was Konten nicht enthalten</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Ihre E-Mail-Adresse, Ihr echter Name, Ihre Postanschrift oder Telefonnummer: Diese Angaben werden nicht abgefragt und nicht in Ihrem Konto gespeichert. Enthält ein Backup ein solches Feld, wird es nicht wiederhergestellt.</value></data>

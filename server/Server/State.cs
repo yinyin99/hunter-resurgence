@@ -1526,117 +1526,76 @@ public sealed partial class State
         return RestoredReads.FillMissing(me, baseReply);
     }
 
+    /// <summary>What the website's message calls take for the notice conversation (`handle` of `GET /account/messages/thread`, `POST /account/messages/read`): no handle can be it (a handle starts with a letter or a digit). The handle `Server` still opens the notices while no listed player has that name.</summary>
+    public const string NoticeKey = "@notice";
+
+    /// <summary>The notice sender's name: the handle of its conversation, and what launchers before <see cref="NoticeKey"/> still ask for.</summary>
+    const string NoticeHandle = "Server";
+
     JsonObject Sender() => new() { ["handle"] = "Server", ["user_id"] = SYSTEM_SENDER, ["avatar"] = MediaUrl($"256/{SenderAvatar}.png") };
 
+    /// <summary>The unread messages of the account: the notice sender's and the private ones (`Me/poll`'s `unread_messages`, the status bar's dot).</summary>
     public long Unread(long account)
     {
         using var con = Con(account);
-        return (long)con.Scalar("SELECT COUNT(*) FROM messages WHERE account_id = $a AND read = 0")!;
+        return (long)con.Scalar("SELECT COUNT(*) FROM messages WHERE account_id = $a AND read = 0")! + PrivateUnread(account);
     }
 
-    /// <summary>The conversations of Chat/conversations: the notice sender's thread (newest message as preview) and the restored ones as saved, owner-only.</summary>
-    JsonArray Conversations(long account)
-    {
-        object[]? newest;
-        long unread;
-        List<JsonNode?> restored;
-        using (var con = Con(account))
-        {
-            newest = con.Rows("SELECT content, ts FROM messages WHERE account_id = $a AND sender = ? ORDER BY id DESC LIMIT 1", SYSTEM_SENDER).FirstOrDefault();
-            unread = (long)con.Scalar("SELECT COUNT(*) FROM messages WHERE account_id = $a AND read = 0")!;
-            restored = PlayerRows.RestoredConversations(con);
-        }
-        var all = new JsonArray();
-        if (newest is not null)
-        {
-            var thread = Sender();
-            thread["read"] = unread == 0 ? 1 : 0;
-            thread["ts"] = Py.FromSql(newest[1]);
-            thread["preview"] = Py.FromSql(newest[0]);
-            all.Add(thread);
-        }
-        foreach (var c in restored) all.Add(c?.DeepClone());
-        return all;
-    }
+    /// <summary>The conversations of Chat/conversations (<see cref="Inbox"/>), owner-only.</summary>
+    JsonArray Conversations(long account) => new([.. Inbox(account).Select(c => (JsonNode?)c.Game)]);
 
     public byte[] ConversationsReply(long account) => Py.DumpBytes(Conversations(account));
 
-    /// <summary>The thread with a user id, newest first: the notice sender's (reading it marks it read), else a restored one as saved (reading marks nothing).</summary>
-    JsonNode ThreadOf(long account, string userId, bool markRead)
-    {
-        var sender = Py.IsDigit(userId) ? long.Parse(userId) : -1;
-        List<object[]> rows;
-        using (var con = Con(account))
-        {
-            if (sender != SYSTEM_SENDER && PlayerRows.RestoredThread(con, userId) is { } saved) return saved;
-            con.Begin();
-            rows = con.Rows("SELECT content, ts FROM messages WHERE account_id = $a AND sender = ? ORDER BY id DESC", sender);
-            if (markRead) con.Exec("UPDATE messages SET read = 1 WHERE account_id = $a AND sender = ?", sender);
-            con.Commit();
-        }
-        return new JsonObject
-        {
-            ["total"] = rows.Count,
-            ["messages"] = new JsonArray(rows.Select(r =>
-            {
-                var m = Sender();
-                m["content"] = Py.FromSql(r[0]);
-                m["ts"] = Py.FromSql(r[1]);
-                return (JsonNode?)m;
-            }).ToArray()),
-        };
-    }
-
-    /// <summary>Chat/conversation user_id=&lt;id&gt;: the thread, newest first.</summary>
-    public byte[] ConversationReply(long account, byte[] formBody) =>
-        Py.DumpBytes(ThreadOf(account, Form1(Py.ParseQs(Encoding.UTF8.GetString(formBody)), "user_id"), true));
+    // the thread of a conversation (`Chat/conversation`): PrivateMessages.cs
 
     static string Plain(JsonNode? n) => n is JsonValue v ? v.ToString() : "";
     static long Time(JsonNode? n) => Py.IsNum(n) ? Py.L(n) : 0;
 
-    /// <summary>`GET /account/messages`: `{conversations: [{handle, preview, ts, unread, avatar, profile}]}`, the notice sender's first, then the restored ones as saved; `avatar` is the partner's
-    /// (<see cref="ConversationAvatar"/>, on `site`). Only the notice thread can be `unread`, as the game's `unread_messages` counts only it: a restored
-    /// conversation saved unread can never be marked read, so it is sent as read. `profile` is whether the partner is a player of this server (the notice sender and a partner of the backup with no
-    /// account here have no profile to link to).</summary>
-    public JsonObject WebConversations(long account, string site) =>
-        new()
-        {
-            ["conversations"] = new JsonArray([.. Conversations(account).Select(c => (JsonNode?)new JsonObject
-        {
-            ["handle"] = Plain(c?["handle"]), ["preview"] = Plain(c?["preview"]), ["ts"] = Time(c?["ts"]),
-            ["unread"] = Py.IsNum(c?["user_id"]) && Py.L(c?["user_id"]) == SYSTEM_SENDER && !Py.Truthy(c?["read"]),
-            ["avatar"] = ConversationAvatar(c, site), ["profile"] = long.TryParse(Plain(c?["user_id"]), out var who) && PublicAccount(who) is not null,
-        })])
-        };
-
-    /// <summary>The picture a page draws for a conversation: the notice sender's, the partner's own when they have an account here, else the avatar of the game's list the backup saved for them
-    /// (the saved address of one that is none of the list, an upload on the original's host, is gone: null, the page's default).</summary>
-    string? ConversationAvatar(JsonNode? c, string site)
+    /// <summary>`GET /account/messages`: `{conversations: [{handle, key, preview, ts, unread, avatar, profile[, blocked]}]}`, the notice sender's first, then the others (<see cref="Inbox"/>); `avatar` is the partner's
+    /// (<see cref="ConversationAvatar"/>, on `site`). Only the notice thread and a partner with messages sent here can be `unread`, as the game's `unread_messages` counts only them: a restored
+    /// conversation saved unread can never be marked read, so it is sent as read. `key` is what the other calls take for the conversation: the handle, but <see cref="NoticeKey"/> for the notice thread (no handle can be that, while a player may have the notice sender's name). `profile` is whether the partner has a profile to link to (every one but the notice sender), `blocked` is present (true) for a partner the player blocked.</summary>
+    public JsonObject WebConversations(long account, string site)
     {
-        if (long.TryParse(Plain(c?["user_id"]), out var partner))
-        {
-            if (partner == SYSTEM_SENDER) return $"{site}/images/avatars/256/{SenderAvatar}.png";
-            if (PublicAccount(partner) is { } other) return AvatarUrl(other, site);
-        }
-        var saved = Plain(c?["avatar"]);
-        if (saved.EndsWith($"/256/{SenderAvatar}.png", StringComparison.Ordinal)) return $"{site}/images/avatars/256/{SenderAvatar}.png";  // the original's own notice sender, restored as a conversation
-        return new ItemCatalogue(items, avatars).AvatarId(saved) is { } id ? $"{site}/images/avatars/256/{id}.png" : null;
-    }
-
-    /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts}]}` newest first, read only; `POST /account/messages/read` (<paramref name="markRead"/>) marks the notice
-    /// thread read, as the game's read does (a restored one stays as saved). Null for a handle that is no conversation.
-    /// A message is the player's own when its author's user id is not the partner's.</summary>
-    public JsonObject? WebThread(long account, string handle, bool markRead = false)
-    {
-        if (Conversations(account).FirstOrDefault(c => string.Equals(Plain(c?["handle"]), handle, StringComparison.OrdinalIgnoreCase)) is not { } c) return null;
-        var partner = Plain(c["user_id"]);
-        var messages = (ThreadOf(account, partner, markRead) as JsonObject)?["messages"] as JsonArray ?? [];
+        var blocked = Online ? BlockedBy(account) : [];
         return new()
         {
-            ["messages"] = new JsonArray([.. messages.Select(m => (JsonNode?)new JsonObject
+            ["conversations"] = new JsonArray([.. Inbox(account).Select(c =>
+            {
+                var o = new JsonObject
+                {
+                    ["handle"] = Plain(c.Game["handle"]), ["key"] = c.Partner == SYSTEM_SENDER ? NoticeKey : Plain(c.Game["handle"]), ["preview"] = Plain(c.Game["preview"]), ["ts"] = Time(c.Game["ts"]), ["unread"] = c.Unread,
+                    ["avatar"] = ConversationAvatar(c.Game, site), ["profile"] = c.Partner != SYSTEM_SENDER,
+                };
+                if (blocked.Contains(c.Partner)) o["blocked"] = true;
+                return (JsonNode?)o;
+            })])
+        };
+    }
+
+    /// <summary>The picture a page draws for a conversation: the notice sender's own, else the partner's (their picture as `GET /hunters/&lt;handle&gt;` has it, null for the page's default): a listed partner is always a player here.</summary>
+    string? ConversationAvatar(JsonNode? c, string site) =>
+        !long.TryParse(Plain(c?["user_id"]), out var partner) ? null
+        : partner == SYSTEM_SENDER ? $"{site}/images/avatars/256/{SenderAvatar}.png"
+        : AvatarUrl(partner, site);
+
+    /// <summary>`GET /account/messages/thread?handle=`: `{messages: [{mine, content, ts[, id]}]}` newest first, read only; `POST /account/messages/read` (<paramref name="markRead"/>) marks the notice
+    /// thread and the messages received here read, as the game's read does (a restored one stays as saved). `id` is there for a message received here, the one `POST /account/messages/report` takes. Null for a handle
+    /// that is none of the <see cref="Inbox"/> (a hidden restored conversation too). A message is the player's own when its author's user id is not the partner's.</summary>
+    public JsonObject? WebThread(long account, string handle, bool markRead = false)
+    {
+        Conv? Find(bool notice) => Inbox(account, notice ? -1 : PublicAccount(handle) ?? -1).FirstOrDefault(c => notice ? c.Partner == SYSTEM_SENDER : c.Partner != SYSTEM_SENDER && string.Equals(Plain(c.Game["handle"]), handle, StringComparison.OrdinalIgnoreCase));
+        // released launchers ask for the notices by the handle `Server`: it is the notice thread unless a listed player has that name
+        if ((handle == NoticeKey ? Find(true) : Find(false) ?? (string.Equals(handle, NoticeHandle, StringComparison.OrdinalIgnoreCase) ? Find(true) : null)) is not { } c) return null;
+        var partner = c.Partner.ToString();
+        var messages = ThreadOf(account, partner, markRead, c)["messages"] as JsonArray ?? [];
+        return new()
         {
-            ["mine"] = m?["user_id"] is { } author && Plain(author) != partner, ["content"] = Plain(m?["content"]), ["ts"] = Time(m?["ts"]),
-        })])
+            ["messages"] = new JsonArray([.. messages.Select(m =>
+            {
+                var o = new JsonObject { ["mine"] = m?["user_id"] is { } author && Plain(author) != partner, ["content"] = Plain(m?["content"]), ["ts"] = Time(m?["ts"]) };
+                if (m?["id"] is { } id) o["id"] = id.DeepClone();
+                return (JsonNode?)o;
+            })])
         };
     }
 

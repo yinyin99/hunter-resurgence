@@ -871,20 +871,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Jokin meni pieleen ja Steam-ostoksesi keskeytettiin. Yritä uudelleen.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Metsästämään</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Viestit</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Salli viestit vain kavereilta</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Uusi viesti</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Keskustelut</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Viestin teksti</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Lähetä viesti</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Kenelle:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Lähetetty {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Voit lukea viestisi täällä, mutta et vastata niihin: tällä palvelimella ei ole pelaajien välisiä yksityisviestejä.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Ei vielä viestejä. Palvelimen ilmoitukset, kuten varmuuskopion palautuksen tulos, näkyvät tässä.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Lukematon</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Et ole vielä lähettänyt tai vastaanottanut viestejä. Kun aloitat keskustelun toisen metsästäjän kanssa, se näkyy tässä.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Käyttäjää ei löydy.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Et voi lähettää viestejä itsellesi.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Viestin lähettämisessä tapahtui virhe.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Voit lähettää viestejä vain kavereillesi.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Viesti voi olla enintään 1 024 merkkiä pitkä.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Lähetät viestejä liian nopeasti. Yritä uudelleen muutaman minuutin kuluttua.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Estä</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Poista esto</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Olet estänyt tämän pelaajan: hänen lähettämiään viestejä ei toimiteta sinulle.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Ilmoita</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Ilmoitettu. Palvelimen ylläpitäjä lukee viestin.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Palvelimen ilmoituksiin ei voi vastata täällä.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Tilin asetukset</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Tilin sähköposti</value></data>
@@ -1575,6 +1581,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Sisäänkirjautumisevästeet ja pelitunnisteet tiivisteinä, joita ei voi palauttaa luettavaan muotoon.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Vain jos yhdistät Discordin: Discord-tunnuksesi ja tokenit, jotka Discord antoi palvelimelle roolisi päivittämistä varten, salattuina. Muuta Discord-profiilistasi ei tallenneta. Palvelin lähettää käyttäjänimesi ja HunterScoresi Discordille rooliasi varten.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Vain jos yhdistät Discordin: merkintä siitä, että 5000 gm$ ja 250 em$ palkinto on maksettu Discord-tunnuksellesi, tallennettuna avaimellisena tiivisteenä, jota ei voi muuttaa takaisin tunnukseksi.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Kavereiden väliset yksityisviestit: jokaisen lähettämäsi tai vastaanottamasi viestin teksti ja aika, estämäsi pelaajat sekä ilmoittamasi viestit, joita ylläpitäjä säilyttää, kunnes on lukenut ne. Ne poistetaan tilisi mukana.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Jotta voidaan näyttää, kuinka kaukana moninpelin isäntä on, palvelin hakee yhteytesi osoitteen likimääräisen sijainnin (suunnilleen kaupungin tarkkuudella). Muut pelaajat näkevät vain lyhyen, keskipitkän tai pitkän etäisyyden. Sijaintia säilytetään palvelimen muistissa enintään tunnin, eikä sitä koskaan kirjoiteta levylle tai jaeta.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Mitä tilit eivät sisällä</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Sähköpostiosoitteesi, oikea nimesi, postiosoitteesi tai puhelinnumerosi: niitä ei kysytä eikä tallenneta tilillesi. Jos varmuuskopio sisältää tällaisen kentän, sitä ei palauteta.</value></data>

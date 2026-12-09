@@ -871,20 +871,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Er is iets misgegaan en je Steam-aankoop is afgebroken. Probeer het opnieuw.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Jaag nu</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Berichten</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Alleen berichten van vrienden toestaan</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Nieuw bericht</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Gesprekken</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Berichttekst</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Bericht sturen</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Aan:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Verstuurd {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Je kunt je berichten hier lezen, maar niet beantwoorden: deze server heeft geen privéberichten tussen spelers.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Nog geen berichten. Meldingen van de server, zoals het resultaat van een herstelde back-up, verschijnen hier.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Ongelezen</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Je hebt nog geen berichten verstuurd of ontvangen. Wanneer je een chat met een andere jager start, verschijnt die hier.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Gebruiker bestaat niet.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Je kunt jezelf geen berichten sturen.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>Er is een fout opgetreden bij het versturen van je bericht.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Je kunt alleen berichten sturen naar je vrienden.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Een bericht mag maximaal 1.024 tekens bevatten.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Je verstuurt berichten te snel. Probeer het over een paar minuten opnieuw.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Blokkeren</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Blokkering opheffen</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Je hebt deze speler geblokkeerd: berichten die hij je stuurt, worden niet bezorgd.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Melden</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Gemeld. De beheerder van deze server leest het bericht.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>Meldingen van de server kunnen hier niet worden beantwoord.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Accountinstellingen</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Avatar</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Account-e-mail</value></data>
@@ -1575,6 +1581,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Inlogcookies en spelsleutels, als hashes die niet kunnen worden teruggelezen.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Alleen als je Discord koppelt: je Discord-id en de tokens die Discord aan de server gaf om je rollen bij te werken, versleuteld bewaard. Verder wordt niets van je Discord-profiel bewaard. De server stuurt je gebruikersnaam en je HunterScore naar Discord voor je rollen.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Alleen als je Discord koppelt: een vermelding dat de beloning van 5000 gm$ en 250 em$ is uitbetaald voor je Discord-id, bewaard als hash met sleutel die niet terug te rekenen is naar het id.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Privéberichten tussen vrienden: de tekst en het tijdstip van elk bericht dat je hebt verstuurd of ontvangen, de spelers die je hebt geblokkeerd en de berichten die je hebt gemeld en die de beheerder bewaart tot hij ze heeft gelezen. Ze worden samen met je account verwijderd.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Om te tonen hoe ver de host van een multiplayerspel weg is, zoekt de server de globale locatie (ongeveer de stad) van het adres van je verbinding op. Andere spelers zien alleen een korte, middellange of lange afstand. De locatie blijft maximaal een uur in het geheugen van de server en wordt nooit naar schijf geschreven of gedeeld.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Wat accounts niet bevatten</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Je e-mailadres, echte naam, postadres of telefoonnummer: daar wordt niet om gevraagd en ze worden niet in je account bewaard. Als een back-up zo'n veld bevat, wordt het niet hersteld.</value></data>

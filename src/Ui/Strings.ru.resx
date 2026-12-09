@@ -871,20 +871,26 @@
   <data name="Bank.SteamAborted" xml:space="preserve"><value>Что-то пошло не так, и покупка в Steam была отменена. Повторите попытку.</value></data>
   <data name="Bank.HuntNow" xml:space="preserve"><value>Охота</value></data>
   <data name="Msg.Title" xml:space="preserve"><value>Сообщения</value></data>
-  <data name="Msg.OnlyFriends" xml:space="preserve"><value>Разрешить сообщения только от друзей</value></data>
   <data name="Msg.New" xml:space="preserve"><value>Новое сообщение</value></data>
   <data name="Msg.Conversations" xml:space="preserve"><value>Диалоги</value></data>
   <data name="Msg.Text" xml:space="preserve"><value>Текст сообщения</value></data>
   <data name="Msg.Send" xml:space="preserve"><value>Отправить сообщение</value></data>
   <data name="Msg.To" xml:space="preserve"><value>Кому:</value></data>
   <data name="Msg.Sent" xml:space="preserve"><value>Отправлено {0}</value></data>
-  <data name="Msg.ReadOnly" xml:space="preserve"><value>Здесь можно читать сообщения, но нельзя отвечать: на этом сервере нет личных сообщений между игроками.</value></data>
-  <data name="Msg.EmptyReadOnly" xml:space="preserve"><value>Сообщений пока нет. Уведомления сервера, например результат восстановления резервной копии, появятся здесь.</value></data>
   <data name="Msg.Unread" xml:space="preserve"><value>Не прочитано</value></data>
   <data name="Msg.Empty" xml:space="preserve"><value>Вы ещё не отправляли и не получали сообщений. Когда вы начнёте чат с другим охотником, он появится здесь.</value></data>
   <data name="Msg.NoUser" xml:space="preserve"><value>Такого пользователя нет.</value></data>
   <data name="Msg.Self" xml:space="preserve"><value>Нельзя отправлять сообщения самому себе.</value></data>
   <data name="Msg.Failed" xml:space="preserve"><value>При отправке сообщения произошла ошибка.</value></data>
+  <data name="Msg.NotFriend" xml:space="preserve"><value>Сообщения можно отправлять только друзьям.</value></data>
+  <data name="Msg.TooLong" xml:space="preserve"><value>Сообщение может содержать не более 1 024 символов.</value></data>
+  <data name="Msg.Rate" xml:space="preserve"><value>Вы отправляете сообщения слишком быстро. Повторите попытку через несколько минут.</value></data>
+  <data name="Msg.Block" xml:space="preserve"><value>Заблокировать</value></data>
+  <data name="Msg.Unblock" xml:space="preserve"><value>Разблокировать</value></data>
+  <data name="Msg.Blocked" xml:space="preserve"><value>Вы заблокировали этого игрока: его сообщения вам не доставляются.</value></data>
+  <data name="Msg.Report" xml:space="preserve"><value>Пожаловаться</value></data>
+  <data name="Msg.Reported" xml:space="preserve"><value>Жалоба отправлена. Оператор этого сервера прочитает сообщение.</value></data>
+  <data name="Msg.NoReply" xml:space="preserve"><value>На уведомления сервера здесь нельзя отвечать.</value></data>
   <data name="Set.Title" xml:space="preserve"><value>Настройки аккаунта</value></data>
   <data name="Set.TabAvatar" xml:space="preserve"><value>Аватар</value></data>
   <data name="Set.TabEmail" xml:space="preserve"><value>Эл. почта аккаунта</value></data>
@@ -1575,6 +1581,7 @@
   <data name="Data.Stored.Sessions" xml:space="preserve"><value>Файлы cookie для входа и игровые токены в виде хэшей, которые невозможно прочитать обратно.</value></data>
   <data name="Data.Stored.Discord" xml:space="preserve"><value>Только если вы свяжете Discord: ваш идентификатор Discord и токены, которые Discord передал серверу для обновления ваших ролей, в зашифрованном виде. Больше ничего из вашего профиля Discord не хранится. Сервер отправляет в Discord ваш ник и HunterScore для ваших ролей.</value></data>
   <data name="Data.Stored.DiscordReward" xml:space="preserve"><value>Только если вы свяжете Discord: запись о том, что награда 5000 gm$ и 250 em$ выплачена за ваш идентификатор Discord, в виде хеша с ключом, который нельзя превратить обратно в идентификатор.</value></data>
+  <data name="Data.Stored.Messages" xml:space="preserve"><value>Личные сообщения между друзьями: текст и время каждого отправленного или полученного вами сообщения, игроки, которых вы заблокировали, и сообщения, на которые вы пожаловались, — оператор хранит их, пока не прочитает. Они удаляются вместе с вашей учётной записью.</value></data>
   <data name="Data.Place" xml:space="preserve"><value>Чтобы показать, как далеко находится хост многопользовательской игры, сервер определяет примерное местоположение (с точностью примерно до города) адреса вашего соединения. Другие игроки видят только близкое, среднее или большое расстояние. Местоположение хранится в памяти сервера не дольше часа и никогда не записывается на диск и не передаётся.</value></data>
   <data name="Data.Never.Title" xml:space="preserve"><value>Чего нет в аккаунтах</value></data>
   <data name="Data.Never.Text" xml:space="preserve"><value>Ваш адрес электронной почты, настоящее имя, почтовый адрес или номер телефона: их не запрашивают и не хранят в вашем аккаунте. Если резервная копия содержит такое поле, оно не восстанавливается.</value></data>

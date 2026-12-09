@@ -6,11 +6,14 @@ public sealed partial class State
 {
     public const int ReadsPerMinute = 120, PicturesPerMinute = 600, SearchesPerHour = 30, RenamesPerHour = 60;
 
+    /// <summary>The most messages one player sends in <see cref="MessageWindowSeconds"/> (#1545).</summary>
+    public const int MessagesPerWindow = 30, MessageWindowSeconds = 600;
+
     /// <summary>Called with the account and the cap it hit (like `60 renames an hour`) when it keeps hitting caps (at most once an hour per account, whichever cap): the server alerts the review channel.</summary>
     public Action<long, string>? ReadAlert { get; set; }
 
     // ponytail: in memory, so a restart forgets the counts; one queue of times per account and cap, pruned as it is read
-    enum Cap { Read, Picture, Search, Rename, Shot }
+    enum Cap { Read, Picture, Search, Rename, Shot, Message }
     readonly Dictionary<(long Account, Cap Cap), Queue<double>> readTimes = [];
     readonly Dictionary<long, double> readAlerted = [];
 
@@ -26,6 +29,9 @@ public sealed partial class State
 
     /// <summary>Count one rename or check of a name of the account (`POST /account/rename`, #1268; the page checks as the player types): false, nothing counted, past <see cref="RenamesPerHour"/> in the last hour. A probe of names is what it stops.</summary>
     public bool RenameAllowed(long account) => Take(account, Cap.Rename, RenamesPerHour, 3600) || Refused(account, $"{RenamesPerHour} renames an hour");
+
+    /// <summary>Count one message try of the account (`POST /account/messages/send`): false, nothing counted, past <see cref="MessagesPerWindow"/> in <see cref="MessageWindowSeconds"/> seconds.</summary>
+    public bool MessageAllowed(long account) => Take(account, Cap.Message, MessagesPerWindow, MessageWindowSeconds) || Refused(account, $"{MessagesPerWindow} messages in {MessageWindowSeconds / 60} minutes");
 
     /// <summary>Whether <see cref="Take"/> would count one more now; nothing is counted.</summary>
     bool Room(long account, Cap cap, int max, double seconds)
