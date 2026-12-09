@@ -3,7 +3,7 @@
 # within $bound seconds of the start. Otherwise, when the server is what fails and the previous server image opens the database, puts the WEB_TAG, SERVER_TAG and NATPT_TAG that ran before
 # back, starts those and exits 1; in every other case it keeps the new images and exits 1 saying what failed and whether the release is in place (docs/deploy.md, "Deploys").
 set -u
-bound=300 # seconds the server may take from its start to answering, start_period in compose.yml (ci checks they match): 80 to 100 s on the live data, more on the first start after a schema change
+bound=300 # seconds the server may take from its start to answering, start_period in compose.yml (ci checks they match): about 10 s on the live data, more on the first start after a schema change
 sha=${1:-}
 natpt=${2:-$sha}
 case $sha in '') echo "usage: rollout.sh <commit sha> [<natpt commit sha>]" >&2; exit 2;; esac

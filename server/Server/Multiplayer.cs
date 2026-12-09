@@ -173,7 +173,7 @@ public sealed class Games
     string saved = "";
 
     /// <summary>A session as <see cref="Keep"/> stores it: the form's settings (with the password, if any) and every member (the host first) with the account, the SHA-256 of its session token (never the token), when it joined, its address,
-    /// port, network id, colour and start tent. Not the positions or the time of the last heartbeat.</summary>
+    /// port, network id, colour, start tent and lodge flag. Not the positions or the time of the last heartbeat.</summary>
     static JsonObject Dump(Game g) => new()
     {
         ["id"] = g.Id, ["host"] = g.Host, ["reserve"] = g.Reserve, ["name"] = g.Name, ["description"] = g.Description, ["password"] = g.Password, ["time"] = g.Time, ["language"] = g.Language,
@@ -574,7 +574,7 @@ public sealed partial class State
                 {
                     var client = new JsonObject
                     {
-                        ["user_id"] = m.Account, ["handle"] = Store.HandleOf(m.Account), ["guid"] = m.Guid, ["color"] = m.Color, ["avatar"] = Avatar(m.Account),
+                        ["user_id"] = m.Account, ["handle"] = Store.HandleOf(m.Account), ["guid"] = m.Guid, ["color"] = m.Color, ["avatar"] = website && AvatarSite is { } site ? AvatarUrl(m.Account, site) : Avatar(m.Account),
                         ["x"] = shown ? Coord(m.X) : 0, ["y"] = shown ? Coord(m.Y) : 0, ["z"] = shown ? Coord(m.Z) : 0, ["hunterscore"] = HunterScore(m.Account),
                     };
                     if (caller is null) return (JsonNode?)client;

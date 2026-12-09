@@ -1280,21 +1280,27 @@ public sealed partial class State
     }
 
     /// <summary>{weapon: {id: n}, tracking: [n], spotting: [n]} with n = number(xp): the shape of Skill/list
-    /// (Skills.Value) and of the connect's `skills` (levels). A weapon type's number is on every item of its family.</summary>
+    /// (Skills.Value) and of the connect's `skills` (levels). A weapon type's number is on every item of its family, and every catalogue weapon item is listed (no row: the fresh value).</summary>
     JsonObject SkillNumbers(long account, Func<double, JsonNode> number)
     {
         List<object[]> rows;
         using (var con = Con(account))
             rows = con.Rows("SELECT kind, key, xp FROM skills WHERE account_id = $a ORDER BY kind, key");
         var weapon = new JsonObject();
-        foreach (var (item, xp) in WeaponSkills(rows).SelectMany(w => (Weapons.Of(w.Key)?.Members ?? [w.Key]).Select(m => (Item: m, w.Xp))).OrderBy(w => w.Item))
+        foreach (var (item, xp) in WeaponTypes(rows.Where(r => (string)r[0] == "weapon").Select(r => (Convert.ToInt64(r[1]), Convert.ToDouble(r[2])))).SelectMany(w => (Weapons.Of(w.Key)?.Members ?? [w.Key]).Select(m => (Item: m, w.Xp))).OrderBy(w => w.Item))
             weapon[item.ToString()] = number(xp);
         JsonArray Of(string kind) => new(rows.Where(r => (string)r[0] == kind).Select(r => (JsonNode?)number(Convert.ToDouble(r[2]))).ToArray());
         return new JsonObject { ["weapon"] = weapon, ["tracking"] = Of("tracking"), ["spotting"] = Of("spotting") };
     }
 
-    List<(long Key, double Xp)> WeaponSkills(IEnumerable<object[]> rows) =>
-        OneSkillPerWeaponType(rows.Where(r => (string)r[0] == "weapon").Select(r => (Convert.ToInt64(r[1]), Convert.ToDouble(r[2]))));
+    /// <summary>The weapon types of an account (<see cref="OneSkillPerWeaponType"/> of its rows) and, at <see cref="Skills.FRESH_XP"/>, every catalogue family it has no row in: a missing row is a skill never earned, as on the original server (1.007 on every weapon item of every archived list).</summary>
+    List<(long Key, double Xp)> WeaponTypes(IEnumerable<(long Item, double Xp)> rows)
+    {
+        var types = OneSkillPerWeaponType(rows);
+        var held = types.Select(t => t.Key).ToHashSet();
+        types.AddRange(Weapons.All.Where(f => !held.Contains(f.Representative) && f.Members.Any(items.ContainsKey)).Select(f => (f.Representative, Skills.FRESH_XP)));
+        return [.. types.OrderBy(t => t.Key)];
+    }
 
     /// <summary>Skill/list for the user_id: the player's own, and on a community server another account's the player may see
     /// (<see cref="SeenAccount"/>); null for anyone else (a local server has no answer, a community
@@ -1337,20 +1343,20 @@ public sealed partial class State
         };
     }
 
-    /// <summary>The weapon types the Skills tab lists for the account, ascending by representative: the item that names the row (the representative, else the first shown member), the type's XP and its other shown items.
+    /// <summary>The weapon types the Skills tab lists for the account, ascending by representative: the item that names the row (the representative, else the first shown member), the type's XP (a type with no row: <see cref="Skills.FRESH_XP"/>) and its other shown items.
     /// A weapon item is shown when the store catalogue lists it or the account owns it (an item row in its inventory); an item that only the game's install data defines and nobody owns is shown nowhere and never names a row.
-    /// A type with a stored row is listed when one of its members is shown, wherever the row is stored (per item before the merge, under the representative after it): the visibility rule decides, the storage form does not.</summary>
+    /// A type is listed when one of its members is shown, with a stored row or without, wherever the row is stored (per item before the merge, under the representative after it): the visibility rule decides, the storage form does not.</summary>
     List<(long Item, double Xp, List<long> Finishes)> ShownWeaponSkills(Db con)
     {
         var owned = con.Rows("SELECT DISTINCT item_id FROM items WHERE account_id = $a").Select(r => Convert.ToInt64(r[0])).ToHashSet();
         bool Shown(long id) => items.ContainsKey(id) || owned.Contains(id);
         var rows = con.Rows("SELECT key, xp FROM skills WHERE account_id = $a AND kind = 'weapon'").Select(r => (Item: Convert.ToInt64(r[0]), Xp: Convert.ToDouble(r[1])));
         var listed = new List<(long, double, List<long>)>();
-        foreach (var g in rows.GroupBy(r => SkillKey(r.Item)).OrderBy(g => g.Key))
+        foreach (var (key, xp) in WeaponTypes(rows))
         {
-            var shown = (Weapons.Of(g.Key)?.Members ?? [g.Key]).Where(Shown).ToList();
+            var shown = (Weapons.Of(key)?.Members ?? [key]).Where(Shown).ToList();
             if (shown.Count > 0)
-                listed.Add((shown[0], g.Max(r => r.Xp), shown[1..]));
+                listed.Add((shown[0], xp, shown[1..]));
         }
         return listed;
     }
@@ -2529,7 +2535,7 @@ public sealed partial class State
     /// <summary>The placed items the launcher's map shows, by catalogue define (the first pattern that matches): the word a placed item with no catalogue name is called by. The bait sites are not here: <see cref="PlacedKind"/> takes them by their row's `bait_item`.</summary>
     static readonly (string Kind, string Word, System.Text.RegularExpressions.Regex Rx)[] PlacedKinds =
     [
-        ("tent", "Tent", TentDefine), ("caller", "Caller", new("ELECTRONIC_CALLER")), ("groundblind", "Blind", new("GROUND_BLIND|WATERFOWL_BLIND")),
+        ("tent", "Tent", TentDefine), ("caller", "Caller", new("ELECTRONIC_CALLER")), ("waterfowlblind", "Blind", new("WATERFOWL_BLIND")), ("groundblind", "Blind", new("GROUND_BLIND")),
         ("treestand", "Stand", new("TREE_STAND")), ("tripod", "Tripod", new("TRIPOD_STAND")), ("deployabletower", "Tower", new("DEPLOYABLE_HUNTING_TOWER")),
         ("climbing", "Rope", new("CLIMBING_GEAR")),
     ];

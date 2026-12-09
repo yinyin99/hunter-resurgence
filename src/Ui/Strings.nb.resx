@@ -1462,7 +1462,7 @@
   <data name="Download.Trouble.Guide" xml:space="preserve"><value>Spillerguide: hvert steg og løsninger på vanlige problemer</value></data>
   <data name="Download.Click" xml:space="preserve"><value>Last ned launcheren</value></data>
   <data name="Download.Step" xml:space="preserve"><value>Trinn {0}</value></data>
-  <data name="Download.Step2.Text" xml:space="preserve"><value>Ved første start viser launcheren Steams dialog om Spill-knappen: velg «Lukk Steam og sett det». Steam starter igjen av seg selv. Spillets filer endres aldri.</value></data>
+  <data name="Download.Step2.Text" xml:space="preserve"><value>Ingenting trenger å settes opp: launcheren kobler selv spillet til fellesskapsserveren. Den tilbyr å overta Spill-knappen i Steam, høyst én gang om dagen, til du godtar eller krysser av for «Ikke spør igjen»: velg «Lukk Steam og sett det» (Steam starter igjen av seg selv). Spillets filer endres aldri.</value></data>
   <data name="Download.Step3.Text" xml:space="preserve"><value>Trykk «Logg inn med Steam» i launcheren, og logg inn i nettleseren som åpnes, med Steam-kontoen du spiller med. Velg et reservat og et startpunkt, og trykk Start spillet. Første gang spør Windows-brannmuren om spillet: velg Tillat. Hold launcheren åpen mens du spiller.</value></data>
   <data name="Download.Trouble.Title" xml:space="preserve"><value>Feilsøking</value></data>
   <data name="Settings.Restore" xml:space="preserve"><value>Gjenopprett sikkerhetskopien din</value></data>
