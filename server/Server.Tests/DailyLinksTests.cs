@@ -142,6 +142,8 @@ public class DailyLinksTests : StateTestBase
 
     [Theory]
     [InlineData("""[{"key": "a", "url": "http://example.com/", "label": "A", "reward": {"gm": 1}}]""", "daily_links[0].url")]
+    [InlineData("""[{"key": "a", "url": "https://user@example.com/", "label": "A", "reward": {"gm": 1}}]""", "without a user name or password")]
+    [InlineData("""[{"key": "a", "url": "https://user:pw@example.com/", "label": "A", "reward": {"gm": 1}}]""", "without a user name or password")]
     [InlineData("""[{"key": "a", "url": "ftp://example.com/", "label": "A", "reward": {"gm": 1}}]""", "daily_links[0].url")]
     [InlineData("""[{"key": "a", "url": "https://example.com/ x", "label": "A", "reward": {"gm": 1}}]""", "daily_links[0].url")]
     [InlineData("""[{"key": "a", "url": "https://example.com/", "label": "A", "reward": {"gm": 1}}, {"key": "A", "url": "https://example.com/2", "label": "B", "reward": {"gm": 1}}]""", "listed twice")]
@@ -254,6 +256,31 @@ public class DailyLinksTests : StateTestBase
             con.Commit();
         }
         Assert.True((bool)Status(99)[0]!["claimed"]!);
+    }
+
+    [Fact]
+    public void AdoptingAnIdThatHoldsClaimsAlreadyKeepsTheirsAndMovesTheRest()
+    {
+        Links(Two);
+        var a = Account("alice");
+        state.ClaimDailyLink(a, "profile");
+        state.ClaimDailyLink(a, "site");
+        using (var con = state.Store.Open())
+        {
+            // rows already under the target id (no account of it: there is no foreign key), one the same link and day as a claim of alice
+            con.Exec("INSERT INTO daily_link_claims (account_id, link, day, ts) VALUES (99, 'profile', ?, 7)", DateTime.UnixEpoch.AddSeconds(at).ToString("yyyy-MM-dd"));
+            con.Exec("INSERT INTO daily_link_claims (account_id, link, day, ts) VALUES (99, 'profile', '2020-01-01', 8)");
+        }
+        using (var con = state.Store.Open(a))
+        {
+            con.Begin();
+            Restorer.Adopt(con, a, 99);
+            con.Commit();
+        }
+        using var check = state.Store.Open();
+        Assert.Equal(0L, check.Scalar("SELECT COUNT(*) FROM daily_link_claims WHERE account_id = ?", a));
+        var rows = check.Rows("SELECT link, day, ts FROM daily_link_claims WHERE account_id = 99 ORDER BY link, day").Select(r => ((string)r[0], (long)r[2])).ToList();
+        Assert.Equal([("profile", 8L), ("profile", 7L), ("site", (long)at)], rows);  // the old id's duplicate is dropped, the others moved
     }
 
     [Fact]

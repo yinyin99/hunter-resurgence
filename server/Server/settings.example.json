@@ -34,8 +34,5 @@
   "discord_veteran_at": 20000,
   "bug_bounty": null,
   "donate_min_hours": 12,
-  "daily_links": [
-    { "key": "profile", "url": "https://example.com/profile", "label": "Example profile", "reward": { "gm": 50 } },
-    { "key": "website", "url": "https://example.com/", "label": "Example website", "reward": { "gm": 50 } }
-  ]
+  "daily_links": []
 }

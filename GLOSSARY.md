@@ -383,6 +383,12 @@ The antler points outside the typical shape, counted apart on the score sheet.
 To set a finished objective back to not met because no harvest or clue recorded on the community server since the mission was activated meets it (for a single-hunt mission, only the one hunt that meets most of its finished objectives counts); the player keeps the reward already paid, and the mission pays again when finished again.
 _Avoid_: revert, reset
 
+## Daily links
+
+**Daily links**:
+The operator's own links (setting `daily_links`, table `daily_link_claims`) listed in the Rewards page's "Daily rewards" section. Opening one from the page pays its reward once per account, link and UTC day, as the wallet row "Daily reward". It needs no play, so it is not the daily mission's reward ("Reward for Daily Mission").
+_Avoid_: daily bonus, login reward
+
 ## Referrals
 
 **Referral code**:

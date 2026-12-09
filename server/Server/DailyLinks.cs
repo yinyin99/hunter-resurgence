@@ -29,8 +29,8 @@ public sealed record DailyLinkEntry(string Key, string Url, string Label, Reward
             if (!key.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-')) throw new InvalidDataException($"{where}.key: letters, digits, _ and - only");
             if (links.Any(l => string.Equals(l.Key, key, StringComparison.OrdinalIgnoreCase))) throw new InvalidDataException($"{where}.key: \"{key}\" is listed twice");
             var url = Text(o, "url", where, 500);
-            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || url.Any(c => char.IsControl(c) || c is ' ' or '"' or '<' or '>'))
-                throw new InvalidDataException($"{where}.url: an https address");
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || uri.UserInfo.Length > 0 || url.Any(c => char.IsControl(c) || c is ' ' or '"' or '<' or '>'))
+                throw new InvalidDataException($"{where}.url: an https address without a user name or password");
             var label = Text(o, "label", where, 60);
             if (label.Any(char.IsControl)) throw new InvalidDataException($"{where}.label: text without control characters");
             links.Add(new(key, url, label, Reward.Parse(o["reward"], $"{where}.reward") ?? throw new InvalidDataException($"{where}.reward: gm$, em$ or items, not nothing")));

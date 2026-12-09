@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Resurgence.Services;
 using Resurgence.Services.Mocks;
 using Resurgence.Ui;
+using Resurgence.Ui.Modals;
 using Resurgence.Ui.Pages;
 using Resurgence.Ui.Shell;
 
@@ -104,6 +105,21 @@ public sealed class DailyRewardsTests : UiContext
         cut.FindAll("li.card a.btn")[1].Click();
 
         Assert.Equal([true, true, false], cut.FindAll("li.card").Select(c => c.ClassList.Contains("done")));
+    }
+
+    [Fact]
+    public void AClaimThatPaidMakesTheStatusBarReadTheBalancesAndOneThatDidNotDoesNot()
+    {
+        Use();
+        var modal = Services.GetRequiredService<ModalService>();
+        var reads = 0;
+        modal.Changed += () => reads++;
+        var cut = Render<DailyRewards>();
+
+        cut.FindAll("li.card a.btn")[0].Click();  // claimed already: nothing is paid
+        Assert.Equal(0, reads);
+        cut.FindAll("li.card a.btn")[1].Click();
+        Assert.Equal(1, reads);
     }
 
     [Fact]
