@@ -9,6 +9,7 @@ h3 { margin: 32px 0 8px; color: #fff; font-size: var(--fs-h3); line-height: 32px
 .card p { margin: 0; line-height: 20px; }
 .name { color: #fff; font-size: var(--fs-h4); line-height: 24px; overflow-wrap: anywhere; }
 .reward { color: var(--text-1); }
+.card ::deep .items { grid-template-columns: 1fr; }  /* one item a row: a name is never squeezed into a third of the card */
 .back { color: var(--text-3); font-size: 13px; }
 .ok { color: var(--success); }
 .card .btn { align-self: flex-start; margin-top: auto; }
