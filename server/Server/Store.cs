@@ -292,6 +292,15 @@ public sealed class Store
         CREATE TABLE IF NOT EXISTS referral_steam (steam_id64 TEXT PRIMARY KEY, ts INTEGER NOT NULL) WITHOUT ROWID;
         """;
 
+    // the bug bounty's ledger (#1560, BugBounty.cs, docs/server.md#bug-bounty): one row per issue paid. `issue` (the key) and `thread` (the Discord forum post; null for a payment by command without one) are each unique, so an issue and a thread are paid once whatever
+    // the order or the number of the requests; `item_ids` is a JSON array of the items given. It names an account: it goes with it (the foreign key) and moves with it (Restorer.Adopt), like the referral tables. Not in PlayerTables: `admin bounty list` reads every account's rows.
+    const string BugBountyTable = """
+        CREATE TABLE IF NOT EXISTS bug_bounty (
+            issue INTEGER PRIMARY KEY, thread TEXT UNIQUE, account_id INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+            level TEXT NOT NULL, gm INTEGER NOT NULL, em INTEGER NOT NULL, item_ids TEXT NOT NULL, ts INTEGER NOT NULL);
+        CREATE INDEX IF NOT EXISTS bug_bounty_account ON bug_bounty (account_id);
+        """;
+
     // the game's crash and error reports (CrashReports): one row per event id and account, kept 30 days; not in PlayerTables, because the purge
     // runs over every account at once. `frames` is a JSON array of "module+offset" texts, the crashing frame first.
     const string CrashReports = $"""
@@ -828,6 +837,7 @@ public sealed class Store
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         con.Script(MissionRewards);  // #1356, the same
         con.Script(RestoreKeeps);  // #1473, the same
+        con.Script(BugBountyTable);  // #1560, the same
         // the lodge counter starts at the highest lodge id any account holds now: a granted lodge a restore deletes later never gives its id back
         con.Script($"INSERT INTO restore_keep SELECT * FROM (SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0), {Now()} FROM lodges) WHERE NOT EXISTS (SELECT 1 FROM restore_keep)");
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: a heartbeat's challenge reads the deaths of the last minutes (Challenges.cs, DeathRows) and the harvests by receive time through it, not all the account's events under the write lock

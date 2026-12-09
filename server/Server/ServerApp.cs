@@ -98,10 +98,16 @@ public static class ServerApp
         // Linked Roles (docs/server.md#discord-linked-roles): on only with the Discord application's id and secret in the settings; the role bot only with its token, the guild and both roles too
         var roleBot = LinkedRoles.RoleBot.From(o.Game.Cfg);
         if (o.Game.State is { Online: true } linking && (string?)o.Game.Cfg["discord_client_id"] is { } discordId && (string?)o.Game.Cfg["discord_client_secret"] is { } discordSecret)
-            builder.Services.AddSingleton(new LinkedRoles(linking, o.DiscordHttp ?? new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 1 << 20 }, discordId, discordSecret, o.Game.Web, roleBot));
+        {
+            var linkedRoles = new LinkedRoles(linking, o.DiscordHttp ?? new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 1 << 20 }, discordId, discordSecret, o.Game.Web, roleBot);
+            builder.Services.AddSingleton(linkedRoles);
+            builder.Services.AddSingleton(new BugBountyHook(linking, linkedRoles));  // docs/server.md#bug-bounty: reads the forum with the role bot
+        }
         else roleBot = null;
         if (roleBot is null && new[] { "discord_role_bot_token", "discord_guild_id", "discord_role_verified", "discord_role_veteran" }.Any(k => o.Game.Cfg[k] is not null))  // a half-done setup says so once
             Console.Error.WriteLine("discord roles: off until discord_role_bot_token, discord_guild_id, discord_role_verified and discord_role_veteran are all set, with discord_client_id and discord_client_secret on an online server");
+        if (roleBot is null && o.Game.Cfg["bug_bounty"] is not null)  // the bug bounty reads the forum with the role bot, and its hook is served with the Discord application only
+            Console.Error.WriteLine("bug_bounty: pays nothing until discord_client_id, discord_client_secret and the role bot (discord_role_bot_token, discord_guild_id, discord_role_verified, discord_role_veteran) are all set on an online server");
         if (o.Game.State is { } news && o.WorkDir is not null) builder.Services.AddSingleton(new News(news.Store, o.WorkDir));  // the posts of the feed (docs/server.md#news)
         // the account's own pages (/account/) keep and delete files in the work folder; offline or without one they are off
         if (o.Game.State is { Online: true } state && o.WorkDir is not null)
