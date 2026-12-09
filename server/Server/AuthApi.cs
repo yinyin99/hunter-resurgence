@@ -36,8 +36,10 @@ public static class AuthApi
         group.MapGet("/steam/return", Do(game, auth.Return)).WithName("SteamReturn").WithSummary("Steam's answer; sets the session cookie");
         group.MapGet("/pending", Do(game, auth.Pending)).WithName("SignInPending").WithSummary("The sign-in in progress in this browser, for the website's page of its step")
              .WithDescription("Needs `X-Requested-With`. 200 `{step: handle|confirm|app, csrf, ...}` (the token the step's form posts back), 404 `{status: expired}` without a sign-in in progress.");
-        group.MapMethods("/handle", ["GET", "POST"], Do(game, auth.ChooseHandle)).WithName("ChooseHandle").WithSummary("Pick a name at the first sign-in: GET goes to the website's page, POST (form `csrf`, `handle`, `kind`, `old`) answers a redirect")
-             .WithDescription("A post needs a same-origin `Origin` (or `X-Requested-With`) and the step's `csrf` token.");
+        group.MapMethods("/handle", ["GET", "POST"], Do(game, auth.ChooseHandle)).WithName("ChooseHandle").WithSummary("Pick a name at the first sign-in: GET goes to the website's page, POST (form `csrf`, `handle`, `old`) answers a redirect")
+             .WithDescription("A post needs a same-origin `Origin` (or `X-Requested-With`) and the step's `csrf` token. An `old` name (with an archive) asks for that old profile; an empty `handle` then takes its name when it is free.");
+        group.MapPost("/handle/find", Do(game, auth.FindOld)).WithName("FindOldProfile").WithSummary("The name page's Find: the archived profile named `old` (form `csrf`, `old`)")
+             .WithDescription("Needs a same-origin `Origin` (or `X-Requested-With`) and the step's `csrf` token. `{found: false}`, or `{found: true, handle, hunterscore, items, trophies, lodges, skills, skillsEstimated, statistics, achievements, nameFree}` as `GET /account/archive`; 404 `{status: expired}` without a sign-in waiting for its name or without an archive. No lookup is counted.");
         group.MapMethods("/confirm", ["GET", "POST"], Do(game, auth.Confirm)).WithName("ConfirmLauncher").WithSummary("Let the launcher that shows the code, or the app on this PC, sign in: GET goes to the website's page, POST (form `csrf`) answers a redirect")
              .WithDescription("A post needs a same-origin `Origin` (or `X-Requested-With`) and the step's `csrf` token.");
         group.MapPost("/link", Do(game, auth.NewLink)).WithName("NewLink").WithSummary("A launcher asks to be signed in by the player's browser");
