@@ -74,7 +74,7 @@
             @if (s.Description.Length > 0) { <p class="description">@s.Description</p> }
             @if (Reason(s) is { } refusal) { <p class="refusal">@refusal</p> }
             @if (Fails(s)) { <p class="refusal">@L["Servers.JoinsFail"] @if (s.Why is "own") { <br /><ExternalLink Key="support_connections">@L["Servers.InfoLink"]</ExternalLink> }</p> }
-            <button class="btn btn-primary btn-large btn-block" disabled="@(!ready || s.Refused)" @onclick="() => Modal.Show<JoinMapModal>(new Dictionary<string, object?> { [nameof(JoinMapModal.Server)] = s, [nameof(JoinMapModal.Loadout)] = loadout })">@(ready ? L["Servers.Join"].Value : L["Servers.Patching"].Value)</button>
+            <button class="btn btn-primary btn-large btn-block" disabled="@(!ready || s.Refused)" @onclick="() => Modal.Show<JoinMapModal>(new Dictionary<string, object?> { [nameof(JoinMapModal.Server)] = s, [nameof(JoinMapModal.Loadout)] = loadout, [nameof(JoinMapModal.Joined)] = Reset })">@(ready ? L["Servers.Join"].Value : L["Servers.Patching"].Value)</button>
             <h5>@L["Servers.Details"]</h5>
             <p class="line">@L["Servers.HostLabel"] <a href="/profile/@s.Host">@s.Host</a></p>
             @if (Languages.FindHost(s.Language) is { } language) { <p class="line">@L["Servers.LanguageLabel"] @language.Name</p> }
@@ -108,6 +108,8 @@
     GameServer? selected;
     IReadOnlyList<Loadout> loadouts = [];
     int loadout;
+    /// <summary>A join that started the game puts the preview's picker back to Last used equipment (#1628).</summary>
+    EventCallback Reset => EventCallback.Factory.Create(this, () => loadout = 0);
 
     // "patching" ends when the launcher reports its ready state, which PatchWatcher keeps current
     bool ready => Status.State is PatchState.Ready or PatchState.Done;

@@ -42,15 +42,19 @@ public sealed class LaunchMapTests : UiContext
     sealed class Recording : IServersService
     {
         public (int Reserve, int Marker)? Started;
+        /// <summary>The loadout of every start, in order.</summary>
+        public List<int> Loadouts = [];
+        public IReadOnlyList<Loadout> Saved = [];
+        public Result Answer = Result.Success;
         public IReadOnlyList<MapMarker> Markers = [new(300, MarkerKind.Tower, "Tower 1", 50, 20), new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(102, MarkerKind.Lodge, "Lodge 2", 90, 20)];
         public Task<IReadOnlyList<Reserve>> ReservesAsync() => Task.FromResult<IReadOnlyList<Reserve>>([new(2, "Test Reserve")]);
         public Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) => Task.FromResult(Markers);
         public Task<IReadOnlyList<GameServer>> ServersAsync() => Task.FromResult<IReadOnlyList<GameServer>>([]);
         public Task<JoinMap> JoinMarkersAsync(long server, int reserve, string? password) => Task.FromResult<JoinMap>(new(null, "Launch.Failed"));
         public Task<IReadOnlyList<Tutorial>> TutorialsAsync() => Task.FromResult<IReadOnlyList<Tutorial>>([]);
-        public Task<IReadOnlyList<Loadout>> LoadoutsAsync() => Task.FromResult<IReadOnlyList<Loadout>>([]);
-        public Task<Result> StartSingleAsync(int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); return Task.FromResult(Result.Success); }
-        public Task<Result> CreateAsync(NewGame game, int reserve, int marker, int minutes, int loadout) => Task.FromResult(Result.Fail("Launch.Failed"));
+        public Task<IReadOnlyList<Loadout>> LoadoutsAsync() => Task.FromResult(Saved);
+        public Task<Result> StartSingleAsync(int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Loadouts.Add(loadout); return Task.FromResult(Answer); }
+        public Task<Result> CreateAsync(NewGame game, int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Loadouts.Add(loadout); return Task.FromResult(Answer); }
         public Task<Result> JoinAsync(long server, int marker, string? password, int loadout) => Task.FromResult(Result.Fail("Launch.Failed"));
         public Task<Result> StartTutorialAsync(int id) => Task.FromResult(Result.Success);
     }
@@ -66,6 +70,32 @@ public sealed class LaunchMapTests : UiContext
         cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
         cut.Find("button.go").Click();
         cut.WaitForAssertion(() => Assert.Equal((2, 101), service.Started));
+    }
+
+    // #1628: a start that succeeded puts the picker back to Last used equipment, so the next one sends 0; a refused start keeps the saved loadout for the retry
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    public void ASuccessfulStartResetsTheLoadoutPickerAndARefusedOneKeepsIt(int kind, bool succeeds)
+    {
+        var service = new Recording { Saved = [new(4, "My hunt")], Answer = succeeds ? Result.Success : Result.Fail("Launch.Failed") };
+        Services.AddSingleton<IServersService>(service);
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, kind));
+        string Shown() => cut.Find("#loadout .text").TextContent;
+        string Go() => kind == 1 ? "button.go" : ".start button.btn-primary";
+        cut.WaitForAssertion(() => Assert.Null(cut.Find(Go()).GetAttribute("disabled")));
+
+        cut.Find(".loadout .pop li:nth-child(2) button").Click();
+        Assert.Equal("My hunt", Shown());
+        cut.Find(Go()).Click();
+        cut.WaitForAssertion(() => Assert.Equal([4], service.Loadouts));
+
+        cut.WaitForAssertion(() => Assert.Equal(succeeds ? "Last used equipment" : "My hunt", Shown()));
+        cut.WaitForAssertion(() => Assert.Null(cut.Find(Go()).GetAttribute("disabled")));
+        cut.Find(Go()).Click();
+        cut.WaitForAssertion(() => Assert.Equal([4, succeeds ? 0 : 4], service.Loadouts));
     }
 
     // #1342: with extra files in the game folder Play opens the dialog first; the hunt starts only after Start anyway (or Move them), and Escape starts nothing
