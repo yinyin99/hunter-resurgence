@@ -277,6 +277,7 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
         Assert.Equal(1, state.Unread(Me));
         Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=Server")).Status);  // a link or launcher from before #1608
         Assert.Equal(0, state.Unread(Me));
+        using (var con = state.Store.Open(Me)) con.Exec("DELETE FROM messages WHERE account_id = $a AND ts = 2");
         Assert.Equal(404, (await Get(Me, "/account/messages/thread?handle=Docs")).Status);
 
         // a player named Doc, listed (a friend who wrote): the handle is his
