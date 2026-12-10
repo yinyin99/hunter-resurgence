@@ -2206,7 +2206,7 @@ public sealed partial class State
     /// and `add_to_backpack` flags, which are ignored.</summary>
     public byte[] BuyReply(long account, byte[] formBody)
     {
-        var form = Py.ParseQs(Encoding.UTF8.GetString(formBody));
+        var form = Py.ParseQs(Encoding.UTF8.GetString(formBody), keepBlank: true);
         var (itemId, amount, wallet) = (Form1(form, "item_id"), form.ContainsKey("amount") ? Form1(form, "amount") : "1", Form1(form, "wallet"));
         var item = Py.IsDigit(itemId) ? items.GetValueOrDefault(long.Parse(itemId)) : null;
         var (currency, key) = WALLETS.TryGetValue(wallet, out var w) ? w : (null!, null!);
