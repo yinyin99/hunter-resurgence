@@ -28,13 +28,16 @@ public sealed class MultiplayerPagesTests : UiContext
         public Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) => Task.FromResult<IReadOnlyList<MapMarker>>([new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(102, MarkerKind.Lodge, "Lodge 2", 90, 20)]);
         public Task<IReadOnlyList<GameServer>> ServersAsync() => Task.FromResult(Games);
         public Task<IReadOnlyList<Tutorial>> TutorialsAsync() => Task.FromResult<IReadOnlyList<Tutorial>>([]);
-        public Task<IReadOnlyList<Loadout>> LoadoutsAsync() => Task.FromResult<IReadOnlyList<Loadout>>([]);
+        public IReadOnlyList<Loadout> Saved = [];
+        /// <summary>The loadout of every join, in order.</summary>
+        public List<int> JoinLoadouts = [];
+        public Task<IReadOnlyList<Loadout>> LoadoutsAsync() => Task.FromResult(Saved);
         public Task<Result> StartSingleAsync(int reserve, int marker, int minutes, int loadout) => Task.FromResult(Result.Success);
         /// <summary>When set, a create or join waits for it: the launch is "in flight".</summary>
         public TaskCompletionSource<Result>? Pending;
         public int Launches;
         public Task<Result> CreateAsync(NewGame game, int reserve, int marker, int minutes, int loadout) { Hosted = (game, reserve, marker, minutes); Launches++; return Pending?.Task ?? Task.FromResult(Result.Success); }
-        public Task<Result> JoinAsync(long server, int marker, string? password, int loadout) { Joined = (server, marker, password); Launches++; return Pending?.Task ?? Task.FromResult(Join(password)); }
+        public Task<Result> JoinAsync(long server, int marker, string? password, int loadout) { Joined = (server, marker, password); JoinLoadouts.Add(loadout); Launches++; return Pending?.Task ?? Task.FromResult(Join(password)); }
         public Task<Result> StartTutorialAsync(int id) => Task.FromResult(Result.Success);
     }
 
@@ -213,6 +216,63 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.Equal(2, cut.FindAll("aside .player").Count);
         cut.FindAll("aside .player")[0].MouseEnter();
         Assert.Contains("HostOne", cut.Find("span.hunter-label").TextContent);
+    }
+
+    // #1628: the loadout picked in the list's preview goes to the join map; a join that started the game puts the preview's picker and the map's back to Last used equipment, a refused join keeps both
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AJoinThatStartedTheGameResetsTheLoadoutOfThePreviewAndTheMapAndARefusedOneKeepsIt(bool succeeds)
+    {
+        var fake = new Fake { Games = [Open], Saved = [new(4, "My hunt")], Join = _ => succeeds ? Result.Success : Result.Fail("Join.Full") };
+        Services.AddSingleton<IServersService>(fake);
+        var modal = Services.GetRequiredService<ModalService>();
+        var cut = Render<Servers>();
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("table.tbl tbody tr")));
+        cut.Find("table.tbl tbody tr").Click();
+        cut.Find("#preview-loadout ~ .pop li:nth-child(2) button").Click();
+        cut.WaitForAssertion(() => Assert.Null(cut.Find("aside.preview .btn-block").GetAttribute("disabled")));
+        cut.Find("aside.preview .btn-block").Click();
+        Assert.Equal(typeof(JoinMapModal), modal.Type);
+        var map = Render<JoinMapModal>(p => p.Add(m => m.Server, (GameServer)modal.Parameters![nameof(JoinMapModal.Server)]!).Add(m => m.Loadout, (int)modal.Parameters[nameof(JoinMapModal.Loadout)]!).Add(m => m.LoadoutChanged, (Microsoft.AspNetCore.Components.EventCallback<int>)modal.Parameters[nameof(JoinMapModal.LoadoutChanged)]!));
+        cut.WaitForAssertion(() => Assert.NotEmpty(map.FindAll("button.marker")));
+        Assert.Equal("My hunt", map.Find("#join-loadout .text").TextContent);  // the preview's pick came along
+
+        map.Find("button.marker").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal([4], fake.JoinLoadouts));
+        var again = succeeds ? "Last used equipment" : "My hunt";
+        cut.WaitForAssertion(() => Assert.Equal(again, cut.Find("#preview-loadout .text").TextContent));
+        map.WaitForAssertion(() => Assert.Equal(again, map.Find("#join-loadout .text").TextContent));
+    }
+
+    // a pick made in the join window outlives a refused join (the refusal replaces the window): the preview holds it, and the window opened again starts from it; a join that started the game resets it
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ALoadoutPickedInTheJoinWindowSurvivesARefusedJoinAndIsResetByASuccessfulOne(bool succeeds)
+    {
+        var fake = new Fake { Games = [Open], Saved = [new(4, "My hunt")], Join = _ => succeeds ? Result.Success : Result.Fail("Join.Full") };
+        Services.AddSingleton<IServersService>(fake);
+        var modal = Services.GetRequiredService<ModalService>();
+        var cut = Render<Servers>();
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("table.tbl tbody tr")));
+        cut.Find("table.tbl tbody tr").Click();
+        cut.WaitForAssertion(() => Assert.Null(cut.Find("aside.preview .btn-block").GetAttribute("disabled")));
+        Assert.Equal("Last used equipment", cut.Find("#preview-loadout .text").TextContent);
+        cut.Find("aside.preview .btn-block").Click();
+        IRenderedComponent<JoinMapModal> OpenMap() => Render<JoinMapModal>(p => p.Add(m => m.Server, (GameServer)modal.Parameters![nameof(JoinMapModal.Server)]!).Add(m => m.Loadout, (int)modal.Parameters[nameof(JoinMapModal.Loadout)]!).Add(m => m.LoadoutChanged, (Microsoft.AspNetCore.Components.EventCallback<int>)modal.Parameters[nameof(JoinMapModal.LoadoutChanged)]!));
+        var map = OpenMap();
+        map.WaitForAssertion(() => Assert.NotEmpty(map.FindAll("button.marker")));
+
+        map.Find("#join-loadout ~ .pop li:nth-child(2) button").Click();  // picked in the window, not in the preview
+        cut.WaitForAssertion(() => Assert.Equal("My hunt", cut.Find("#preview-loadout .text").TextContent));
+        map.Find("button.marker").Click();
+        cut.WaitForAssertion(() => Assert.Equal([4], fake.JoinLoadouts));
+
+        cut.WaitForAssertion(() => Assert.Equal(succeeds ? "Last used equipment" : "My hunt", cut.Find("#preview-loadout .text").TextContent));
+        cut.Find("aside.preview .btn-block").Click();  // the window opened again
+        Assert.Equal(succeeds ? 0 : 4, modal.Parameters![nameof(JoinMapModal.Loadout)]);
     }
 
     [Fact]
