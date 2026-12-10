@@ -132,6 +132,26 @@ public class GameSettingsServiceTests
         Assert.False((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.MinimizeLauncher);
     }
 
+    // #1663: the PC check says why the PC cannot run the Performance renderer (only when it says no); reading the settings never asks it
+    [Fact]
+    public async Task TheRendererCheckSaysWhyThePcCannotRunTheVulkanRenderer()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        Write(Path.Combine(temp.Path, "o.bin"), Opt);
+        const uint V13 = (1u << 22) | (3u << 12) | 215, V14 = (1u << 22) | (4u << 12);
+        Task<RendererProblem?> Ask(Func<VulkanCheck>? check) => new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: check).RendererAsync();
+        Assert.Equal(new RendererProblem("no Vulkan 1.4 GPU (found: Intel HD 1.3.215)", true), await Ask(() => Vulkan.Pick([("Intel HD", V13, 1)])));
+        Assert.Equal(new RendererProblem("no vulkan-1.dll on this PC", false), await Ask(() => new(null, 0, "no vulkan-1.dll on this PC")));
+        Assert.Null(await Ask(() => Vulkan.Pick([("Radeon", V14, 2)])));
+        Assert.Null(await Ask(null));
+        // reading the settings (the dialog, the first-start check, the tutorial) never runs the check: a child process the first time
+        var asked = false;
+        var read = await new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: () => { asked = true; return new(null, 0, "no"); }).ReadAsync();
+        Assert.Null(read.Error);
+        Assert.False(asked);
+    }
+
     // #1637: the Vulkan renderer's box is checked by default and survives a reload; checking it again after the launcher turned it off by itself clears the reason
     [Fact]
     public async Task TheVulkanRendererBoxIsOnByDefaultAndCheckingItAgainClearsTheFallbackReason()

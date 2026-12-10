@@ -69,7 +69,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         return new(new Diagnostics(() => env.Install, settings, env.Version, history.Load, installChecks: () => env.Checks.RunAsync(false).GetAwaiter().GetResult(), launcherLog: LauncherLog.Default.FilePath,
             connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null, clockOffset: () => env.Clock.Offset,
             movedFiles: () => GameFolderMods.Newest(GameFolderMods.RootNextTo(env.PrefsPath), env.Install is { } g ? Path.GetDirectoryName(g.ClientExe) : null), modsAnswer: () => env.Prefs.ModsAnswer,
-            webView2: () => Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString(), clientCopies: exe => ClientCopies.Read(exe, true), renderer: env.Dxvk.Describe), env.Prefs, env.Save, http, cookie);
+            webView2: () => Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString(), clientCopies: exe => ClientCopies.Read(exe, true), renderer: env.Dxvk.Describe, dxvkLogs: env.Dxvk.Logs), env.Prefs, env.Save, http, cookie);
     }
 
     /// <summary>The last game start this watcher saw; null before any.</summary>
@@ -603,7 +603,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             var dxvkOff = false;
             if (held?.Renderer is { On: true } && dxvk is not null && dir is not null && StartUpFailure(windowless, early, cause, code, router, closedByLauncher))
             {
-                dxvk.Fallback(windowless ? $"the game showed no window within {(int)elapsed.TotalSeconds} s and was ended" : $"the game closed {(int)elapsed.TotalSeconds} s after its start (exit code {(uint)code!.Value}, {cause})");
+                await Task.Run(() => dxvk.Fallback(windowless ? $"the game showed no window within {(int)elapsed.TotalSeconds} s and was ended" : $"the game closed {(int)elapsed.TotalSeconds} s after its start (exit code {(uint)code!.Value}, {cause})"));
                 dxvkOff = true;
             }
             return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null && !router ? warned : null, mods is null ? directOutcome : null, router, mods, legacy, dxvkOff);

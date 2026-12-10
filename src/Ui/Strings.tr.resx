@@ -1812,6 +1812,8 @@
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Oyun çalışırken başlatıcıyı simge durumuna küçült</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Performans oluşturucu (beta)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Yaklaşık %20 daha fazla FPS ve bellek yetersizliğinden kaynaklanan daha az çökme. Yaklaşık 1 GB daha fazla video belleği kullanır. Görüntü bozuksa veya video belleğiniz azsa kapatın.</value></data>
+  <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Bu bilgisayar onu çalıştıramıyor, bu yüzden oyun onsuz başlıyor. Denetimin sonucu: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Ekran kartı sürücünüz bu oluşturucu için çok eski (Vulkan 1.4 gerekiyor): güncelleyin. O zamana kadar oyun onsuz başlıyor. Denetimin sonucu: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Değiştir…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Oyun dili</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Oyunun menü ve sayfalarının dili. Bir sonraki başlatmada geçerli olur.</value></data>

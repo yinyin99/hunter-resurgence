@@ -1812,6 +1812,8 @@
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Az indító kis méretűre állítása a játék futása közben</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Teljesítmény-megjelenítő (béta)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Kb. 20%-kal több FPS, és kevesebb memóriahiány miatti összeomlás. Kb. 1 GB-tal több videomemóriát használ. Kapcsold ki, ha a kép hibásnak tűnik, vagy kevés a videomemóriád.</value></data>
+  <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Ez a gép nem tudja futtatni, ezért a játék nélküle indul. Az ellenőrzés eredménye: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>A videókártya-illesztőprogramod túl régi ehhez a teljesítmény-megjelenítőhöz (Vulkan 1.4 kell hozzá): frissítsd. Addig a játék nélküle indul. Az ellenőrzés eredménye: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Módosítás…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>A játék nyelve</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>A játék menüinek és oldalainak nyelve. A következő indításkor lép életbe.</value></data>
