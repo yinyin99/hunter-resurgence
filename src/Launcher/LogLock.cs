@@ -984,34 +984,34 @@ public sealed record EmptyFetch(string ExeSha256, uint Site, uint Back, uint Ski
 
 /// <summary>
 /// In a multiplayer hunt the line that tells the other players that a player fired at an animal names the weapon in the shooter's language, not the reader's (#1631).
-/// The game's message carries only the weapon's position in the shooter's item list; the reader's game builds the line and asks the shooter's item list for that item's name, which the shooter's game sent when it joined, in the shooter's language.
-/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the instructions that make that one call at a routine in a page of the game's memory.
+/// The game's message carries only the weapon's position in the shooter's item list; the reader's game builds the line and takes the weapon's name from the shooter's item list, where it is the name the shooter's game sent when it joined, in the shooter's language.
+/// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the game's request for that name at a routine in a page of the game's memory.
 /// The routine asks the same item list for the item's number, looks that number up in the reader's own item texts (the ones the game reads from the server at the start of a level, in the reader's language) and hands back the name found there. The line then shows the weapon's name as the reader's game names it.
-/// When the number is not in the reader's texts, its name there is empty, or the reader's game has no item texts, the routine makes the game's own call, so the line shows the shooter's name as before. Only the weapon's name is replaced, with no variation text, which the shooter's name did not have either.
-/// The routine keeps every register the game relies on and the stack, and only reads the game's memory. The name it returns lives as long as the item texts, like the one it replaces.
-/// Its one absolute address (the game's item texts holder) and its jump back are computed from the image base and the page, so it is built for any base. Every place is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
+/// When the number is not in the reader's texts, its name there is empty, or the reader's game has no item texts, the routine makes the game's own request, so the line shows the shooter's name as before. Only the weapon's name is replaced, with no variation text, which the shooter's name did not have either.
+/// The routine keeps the registers and the stack the game relies on and only reads the game's memory. The name it returns lives as long as the item texts, like the one it replaces.
+/// Its one absolute address and its jump back are computed from the image base and the page, so it is built for any base. Every place is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
 /// </summary>
 /// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
-/// <param name="Site">Offset from the image base of the ten bytes that are replaced by a jump to the routine and filler: the call that asks the shooter's item list for the weapon's name.</param>
-/// <param name="Back">Offset of the game's code after the replaced bytes, where the routine jumps back: the store of the name for the line.</param>
-/// <param name="ItemTexts">Offset from the image base of the game's pointer to the holder of its item texts, which the routine reads.</param>
-/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex, where <c>@N</c> stands for the 4 bytes of the image base plus <c>N</c>. They pin the line builder with the replaced bytes and the store after them, the only caller and the item number it passes,
-/// the item list both kinds of player return and the two functions of each that the routine and the game call (the item's number and its name), the holder's pointer and the places that show where the holder keeps its table of item texts and how a table entry holds its name, and the table's lookup the routine repeats.</param>
+/// <param name="Site">Offset from the image base of the ten bytes that are replaced by a jump to the routine and filler: the game's request for the weapon's name.</param>
+/// <param name="Back">Offset of the game's code after the replaced bytes, where the routine jumps back.</param>
+/// <param name="ItemTexts">Offset from the image base of the game's pointer to its item texts, which the routine reads.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex, where <c>@N</c> stands for the 4 bytes of the image base plus <c>N</c>. They pin the replaced bytes and the code around them, the only caller and what it passes,
+/// where both kinds of player get their item list and what the item list's number and name functions do, the pointer to the item texts and how the game itself finds an entry in them and where the entry keeps its name.</param>
 public sealed record ShotWeaponName(string ExeSha256, uint Site, uint Back, uint ItemTexts, (uint At, string Expected)[] Checks)
 {
     /// <summary>The same exe as the log lock.</summary>
     public static readonly ShotWeaponName Known = new(LogLock.Known.ExeSha256, Site: 1357366, Back: 1357376, ItemTexts: 16311796, Checks: [
-        // the line builder: the shooter's item list, the item number from the message, its name asked of the list, and the store of the name after the call
+        // the code that builds the line, with the replaced bytes
         (1357336, "8B 4D 00 8B 01 8B 50 14 C7 44 24 40 0F 00 00 00 89 5C 24 3C 88 5C 24 2C FF D2 8B 4C 24 18 8B 10 8B 52 40 51 8B C8 FF D2 89 44 24 18"),
-        // the only caller passes the message's item number
+        // the only caller
         (1331329, "8B 4D 10 53 E8 F6 63 00 00"),
-        // the item list a remote player returns, and the function that returns it
+        // where a remote player gets its item list
         (10883468, "@1319072"),
         (1319072, "8D 81 FC 1B 00 00 85 C0 74 07 8D 81 44 1C 00 00 C3 33 C0 C3"),
-        // the item list the local player returns, and the function that returns it, which holds the pointer to the item texts' holder
+        // where the local player gets its item list, and the pointer to the item texts
         (10882656, "@1861872"),
         (1861872, "A1 @16311796 85 C0 74 04 83 C0 54 C3 33 C0 C3"),
-        // the item number and name functions of both kinds of item list, and their bodies
+        // the number and name functions of both kinds of item list
         (10821148, "@854608"),
         (10821204, "@853808"),
         (10832804, "@863584"),
@@ -1020,12 +1020,12 @@ public sealed record ShotWeaponName(string ExeSha256, uint Site, uint Back, uint
         (853808, "8B 44 24 04 8B 49 18 69 C0 EC 00 00 00 8D 44 08 3C C2 04 00"),
         (863584, "8B 44 24 04 8B 49 54 69 C0 E0 00 00 00 8B 04 08 C2 04 00"),
         (863696, "8B 44 24 04 8B 49 54 69 C0 E0 00 00 00 8B 84 08 AC 00 00 00 83 C0 24 C2 04 00"),
-        // the game's own lookup of an item's full name: the same pointer, where the holder keeps its table and the table's end, and the name inside an entry
+        // how the game's own lookup of an item's name reaches the item texts, their table and an entry's name
         (863855, "8B 3D @16311796 85 FF 75 0D"),
         (863887, "8D 8F C8 00 00 00"),
         (863902, "8B 00 3B 87 CC 00 00 00"),
         (864063, "8D 46 04"),
-        // the table's lookup, whose steps the routine repeats, and how its subscript finds an entry
+        // the table's own search and how it gives an entry
         (1217376, "51 53 8B 5C 24 0C 56 8B F1 8B 56 04 8B 4A 04 80 79 4D 00 75 18 57 8B 3B 39 79 0C 7D 05 8B 49 08 EB 04 8B D1 8B 09 80 79 4D 00 74 EC"),
         (1217326, "8D 47 10"),
         // the replaced bytes again, right before they are written
@@ -1037,13 +1037,13 @@ public sealed record ShotWeaponName(string ExeSha256, uint Site, uint Back, uint
 
     /// <summary>The routine for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>.</summary>
     public byte[] Code(uint image, uint page) => [
-        // keep three registers; the item list and the item index in two of them; ask the list for the item's number
+        // ask the item list for the item's number
         .. H("53 56 57 8BF0 8BF9 57 8BCE 8B06 FF5008"),
-        // the holder of the item texts (none: the game's own call); the table's end, and the lookup of the first entry not below the number
+        // look it up in the reader's item texts; with no texts, go to the game's own request
         .. H("8B0D"), .. D(unchecked(image + ItemTexts)), .. H("85C9 7435 8B99CC000000 8BD3 8B4B04 80794D00 7510 39410C 7D05 8B4908 EBF0 8BD1 8B09 EBEA"),
-        // no entry, another number or an empty name: the game's own call; else the entry's name
+        // no entry, another number or an empty name: the game's own request; else the entry's name
         .. H("3BD3 7410 3B420C 750B 837A2400 7405 8D4214 EB08 57 8BCE 8B06 FF5040"),
-        // give the three registers back and go on with the store of the name
+        // go on in the game's code
         .. H("5F 5E 5B E9"), .. D(unchecked(image + Back - (page + Size))),
     ];
 
