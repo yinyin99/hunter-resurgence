@@ -107,6 +107,8 @@ public class LogLockTests
         public bool Killed { get; private set; }
         /// <summary>The allocated page's bytes (every allocation returns <see cref="Page"/>).</summary>
         public byte[] PageMemory { get; } = new byte[4096];
+        /// <summary>The address every allocation returns (and the page's memory is read and written at); <see cref="Page"/> unless a test places the page elsewhere.</summary>
+        public uint PageAt { get; set; } = Page;
         /// <summary>The index of a write that reports success but does not land, so that reading it back differs; null: every write lands.</summary>
         public int? Lost { get; set; }
         /// <summary>Thrown by every read: a game whose memory cannot be read at all.</summary>
@@ -122,7 +124,7 @@ public class LogLockTests
         {
             Reads.Add((address, count));
             return Throws is { } e ? throw e
-                : address >= Page && address - Page + count <= PageMemory.Length ? PageMemory[(int)(address - Page)..][..count]
+                : address >= PageAt && address - PageAt + count <= PageMemory.Length ? PageMemory[(int)(address - PageAt)..][..count]
                 : image != 0 && address >= image && address - image + count <= memory.Length ? memory[(int)(address - image)..][..count] : null;
         }
 
@@ -131,7 +133,7 @@ public class LogLockTests
             if (Writes.Count >= WritesAllowed) return false;
             Writes.Add((address, bytes));
             if (Writes.Count - 1 == Lost) return true;
-            if (address >= Page && address - Page + bytes.Length <= PageMemory.Length) bytes.CopyTo(PageMemory, address - Page);
+            if (address >= PageAt && address - PageAt + bytes.Length <= PageMemory.Length) bytes.CopyTo(PageMemory, address - PageAt);
             else if (address >= image && address - image + bytes.Length <= memory.Length) bytes.CopyTo(memory, address - image);
             return true;
         }
@@ -143,7 +145,7 @@ public class LogLockTests
         {
             Allocated += size;
             LastWritable = writable;
-            return CanAllocate ? Page : 0;
+            return CanAllocate ? PageAt : 0;
         }
 
         public bool Resume() => Resumed = !ResumeFails;

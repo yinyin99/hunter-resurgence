@@ -35,7 +35,7 @@ public sealed partial class State
     /// <summary>SQL condition on an items row: not a hidden lodge stack (<see cref="HIDDEN"/>).</summary>
     const string Shown = $"NOT (slot = 0 AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL)";
     // Inventory/buy `wallet` → (wallet currency, catalogue price key); em$ pays `price`, gm$ the catalogue's `silver_price`; a sale of the operator may lower either (see Price)
-    static readonly Dictionary<string, (string Currency, string Key)> WALLETS = new() { ["GOLD"] = ("em", "price"), ["SILVER"] = ("gm", "silver_price") };
+    static readonly Dictionary<string, (string Currency, string Key)> WALLETS = new(StringComparer.OrdinalIgnoreCase) { ["GOLD"] = ("em", "price"), ["SILVER"] = ("gm", "silver_price") };
     public static readonly byte[] BUY_FAILED = "{\"success\": false}"u8.ToArray();  // not for sale or over the balance
     const int MaxBuyAmount = 1000;
     // connect keys that differ by launched reserve (locations and locations_descr are the
@@ -1318,7 +1318,7 @@ public sealed partial class State
 
     /// <summary>What a profile page's skills tab shows of an account: `species` [{name, image, spotting, tracking}] (the numbers of
     /// Skill/list, one per species of the connect's list; `image` is the species' define in lower case, null without one; the dog species
-    /// and species 56 are left out, as the original website did) and `weapons` [{id, name, variation, group, value, finishes}], one per weapon type: the representative's id, name, variation name and
+    /// and species 56 are left out, as the original website did, and species 31, the prank creature the catalogue also names Werewolf, which would be a second Werewolf card with no picture) and `weapons` [{id, name, variation, group, value, finishes}], one per weapon type: the representative's id, name, variation name and
     /// sub-category's name (null without one), the type's skill number and the other items of its family as `finishes`, one text each: the finish's name, or its name and finish when the name is not the representative's.</summary>
     public JsonObject PublicSkills(long account)
     {
@@ -1330,7 +1330,7 @@ public sealed partial class State
         var tracking = n["tracking"]!.AsArray();
         return new JsonObject
         {
-            ["species"] = new JsonArray([.. species.OrderBy(s => s.Key).Where(s => s.Key < spotting.Count && s.Key != 56 && !(Py.IsStr(s.Value["define"]) && (string)s.Value["define"]! is "DOG" or "DOG_02" or "DOG_03")).Select(s => (JsonNode?)new JsonObject
+            ["species"] = new JsonArray([.. species.OrderBy(s => s.Key).Where(s => s.Key < spotting.Count && s.Key is not (31 or 56) && !(Py.IsStr(s.Value["define"]) && (string)s.Value["define"]! is "DOG" or "DOG_02" or "DOG_03")).Select(s => (JsonNode?)new JsonObject
                 { ["name"] = C(s.Value["name"]), ["image"] = Py.IsStr(s.Value["define"]) ? ((string)s.Value["define"]!).ToLowerInvariant() : null, ["spotting"] = C(spotting[(int)s.Key]), ["tracking"] = s.Key < tracking.Count ? C(tracking[(int)s.Key]) : null })]),
             ["weapons"] = new JsonArray([.. weapons.Select(w =>
             {
@@ -1529,13 +1529,16 @@ public sealed partial class State
         return RestoredReads.FillMissing(me, baseReply);
     }
 
-    /// <summary>What the website's message calls take for the notice conversation (`handle` of `GET /account/messages/thread`, `POST /account/messages/read`): no handle can be it (a handle starts with a letter or a digit). The handle `Server` still opens the notices while no listed player has that name.</summary>
+    /// <summary>What the website's message calls take for the notice conversation (`handle` of `GET /account/messages/thread`, `POST /account/messages/read`): no handle can be it (a handle starts with a letter or a digit). The handles `Doc` and `Server` (the name before #1608) still open the notices while no listed player has that name.</summary>
     public const string NoticeKey = "@notice";
 
     /// <summary>The notice sender's name: the handle of its conversation, and what launchers before <see cref="NoticeKey"/> still ask for.</summary>
-    const string NoticeHandle = "Server";
+    const string NoticeHandle = "Doc";
 
-    JsonObject Sender() => new() { ["handle"] = "Server", ["user_id"] = SYSTEM_SENDER, ["avatar"] = MediaUrl($"256/{SenderAvatar}.png") };
+    /// <summary>The names the notices were asked for by: `Doc`, and `Server`, the sender's name before #1608 (links and launchers released before keep them).</summary>
+    static bool IsNoticeName(string handle) => string.Equals(handle, NoticeHandle, StringComparison.OrdinalIgnoreCase) || string.Equals(handle, "Server", StringComparison.OrdinalIgnoreCase);
+
+    JsonObject Sender() => new() { ["handle"] = NoticeHandle, ["user_id"] = SYSTEM_SENDER, ["avatar"] = MediaUrl($"256/{SenderAvatar}.png") };
 
     /// <summary>The unread messages of the account: the notice sender's and the private ones (`Me/poll`'s `unread_messages`, the status bar's dot).</summary>
     public long Unread(long account)
@@ -1587,8 +1590,8 @@ public sealed partial class State
     public JsonObject? WebThread(long account, string handle, bool markRead = false)
     {
         Conv? Find(bool notice) => Inbox(account, notice ? -1 : PublicAccount(handle) ?? -1).FirstOrDefault(c => notice ? c.Partner == SYSTEM_SENDER : c.Partner != SYSTEM_SENDER && string.Equals(Plain(c.Game["handle"]), handle, StringComparison.OrdinalIgnoreCase));
-        // released launchers ask for the notices by the handle `Server`: it is the notice thread unless a listed player has that name
-        if ((handle == NoticeKey ? Find(true) : Find(false) ?? (string.Equals(handle, NoticeHandle, StringComparison.OrdinalIgnoreCase) ? Find(true) : null)) is not { } c) return null;
+        // released launchers and old links ask for the notices by the handle `Server` (now `Doc`): it is the notice thread unless a listed player has that name
+        if ((handle == NoticeKey ? Find(true) : Find(false) ?? (IsNoticeName(handle) ? Find(true) : null)) is not { } c) return null;
         var partner = c.Partner.ToString();
         var messages = ThreadOf(account, partner, markRead, c)["messages"] as JsonArray ?? [];
         return new()
@@ -2202,11 +2205,12 @@ public sealed partial class State
         return AllLicenses && IsLicense(item) || IsUnlimitedAmmo(item) || n > Room(con, itemId);
     }
 
-    /// <summary>Inventory/buy item_id, amount, wallet: charge now, see <see cref="Charge"/>.</summary>
+    /// <summary>Inventory/buy item_id, wallet and amount: charge now, see <see cref="Charge"/>. The website sends `GOLD`/`SILVER` and an amount; the game sends `gold`/`silver`, no amount (one)
+    /// and `add_to_backpack` flags, which are ignored.</summary>
     public byte[] BuyReply(long account, byte[] formBody)
     {
-        var form = Py.ParseQs(Encoding.UTF8.GetString(formBody));
-        var (itemId, amount, wallet) = (Form1(form, "item_id"), Form1(form, "amount"), Form1(form, "wallet"));
+        var form = Py.ParseQs(Encoding.UTF8.GetString(formBody), keepBlank: true);
+        var (itemId, amount, wallet) = (Form1(form, "item_id"), form.ContainsKey("amount") ? Form1(form, "amount") : "1", Form1(form, "wallet"));
         var item = Py.IsDigit(itemId) ? items.GetValueOrDefault(long.Parse(itemId)) : null;
         var (currency, key) = WALLETS.TryGetValue(wallet, out var w) ? w : (null!, null!);
         // an item without a gm$ price is not given away: only an em$ price may be 0 (the free ammunition licence)

@@ -4,11 +4,11 @@ namespace Resurgence.Launcher;
 
 /// <summary>
 /// settings.json next to the exe: steam_app_id and client_exe (path of the game client relative to its install folder), and for Game settings
-/// graphics_file, options_file (names relative to %APPDATA%) and options_key_prefix (what precedes each key name in the options file).
+/// graphics_file and options_file (names relative to %APPDATA%).
 /// A missing file, a missing key or a placeholder (&lt;...&gt;) gives null: the feature that needs it says "not configured", the launcher still starts.
 /// server_url: the community server's address (its website gives the pictures and its services the data). game_web_host: the host name the game has built in (lowercase), which a direct start replaces (<see cref="HostPatch"/>).
 /// </summary>
-public sealed record Settings(string? SteamAppId, string? ClientExe, string? GraphicsFile = null, string? OptionsFile = null, string? OptionsKeyPrefix = null, Uri? ServerUrl = null, string? GameWebHost = null)
+public sealed record Settings(string? SteamAppId, string? ClientExe, string? GraphicsFile = null, string? OptionsFile = null, Uri? ServerUrl = null, string? GameWebHost = null)
 {
     // dotnet run has dotnet.exe as process: fall back to the base directory
     public static string FilePath => Path.Combine(Environment.ProcessPath is { } p && !Path.GetFileNameWithoutExtension(p).Equals("dotnet", StringComparison.OrdinalIgnoreCase)
@@ -42,6 +42,6 @@ public sealed record Settings(string? SteamAppId, string? ClientExe, string? Gra
         // http only on this PC: the launcher's page is https, a remote http picture would be blocked as mixed content
         Uri? Server() => Get("server_url") is { } v && Uri.TryCreate(v, UriKind.Absolute, out var u) && (u.Scheme == "https" || u.Scheme == "http" && u.IsLoopback) ? u : null;
         var id = Get("steam_app_id");
-        return new(id is not null && id.All(char.IsAsciiDigit) ? id : null, Relative("client_exe"), Relative("graphics_file"), Relative("options_file"), Get("options_key_prefix"), Server(), Get("game_web_host")?.ToLowerInvariant());
+        return new(id is not null && id.All(char.IsAsciiDigit) ? id : null, Relative("client_exe"), Relative("graphics_file"), Relative("options_file"), Server(), Get("game_web_host")?.ToLowerInvariant());
     }
 }

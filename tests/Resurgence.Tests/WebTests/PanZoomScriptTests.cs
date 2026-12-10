@@ -1,0 +1,83 @@
+using System.Diagnostics;
+
+namespace Resurgence.Tests.WebTests;
+
+/// <summary>shell.js's <c>panZoom</c> runs in the browser, where bUnit does not reach it (a missing declaration there throws on the first drag, wheel or key and breaks every zoomable map): the script runs under Node with a stand-in map and its handlers are called.</summary>
+public sealed class PanZoomScriptTests
+{
+    const string Harness = """
+        const noop = () => { };
+        globalThis.window = { scrollTo: noop, scrollY: 0 };
+        globalThis.history = { pushState: noop, replaceState: noop };
+        globalThis.location = { href: 'http://x/' };
+        globalThis.ResizeObserver = class { observe() { } };
+        globalThis.addEventListener = noop;
+        globalThis.document = { documentElement: {}, addEventListener: noop, activeElement: null };
+        const { panZoom } = await import(process.argv[2]);
+
+        const on = {};
+        const plane = { style: {}, offsetWidth: 800, offsetHeight: 800 };
+        const map = {
+            dataset: { s: '1', x: '0', y: '0', r: '1', w: process.argv[3] },
+            classList: { add: noop, remove: noop },
+            querySelector: () => plane,
+            addEventListener: (type, fn) => { on[type] = fn; },
+            getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 800 }),
+            setPointerCapture: noop,
+        };
+        const calls = [];
+        panZoom(map, { invokeMethodAsync: (name, ...args) => { calls.push([name, ...args]); return Promise.resolve(); } }, 2);
+        const target = { closest: () => null };
+        const out = {};
+
+        // a drag of the picture at x1 stays inside it; at x2 it moves the plane
+        map.dataset.s = '2';
+        on.pointerdown({ isPrimary: true, button: 0, pointerId: 1, clientX: 400, clientY: 400, target });
+        on.pointermove({ pointerId: 1, clientX: 440, clientY: 400 });
+        on.pointerup({ pointerId: 1 });
+        out.drag = plane.style.transform;
+        map.dataset.s = '1'; map.dataset.x = '0'; map.dataset.y = '0';
+
+        on.keydown({ key: '+', preventDefault: noop });
+        out.keyIn = map.dataset.s;
+        on.keydown({ key: '-', preventDefault: noop });
+        on.keydown({ key: '-', preventDefault: noop });
+        out.keyOut = [map.dataset.s, calls.map(c => c.join(':')).join(',')];
+        on.wheel({ preventDefault: noop, deltaY: -200, deltaMode: 0, clientX: 400, clientY: 400 });
+        out.wheelIn = +map.dataset.s > 1;
+        on.click({ stopPropagation: noop, preventDefault: noop });
+        out.calls = calls.map(c => c.join(':')).join(',');
+        console.log(JSON.stringify(out));
+        """;
+
+    static string Run(string world)
+    {
+        var script = Path.Combine(Path.GetTempPath(), $"panzoom-{Guid.NewGuid():N}.mjs");
+        File.WriteAllText(script, Harness);
+        try
+        {
+            var shell = new Uri(Repo.Path("src", "Ui", "wwwroot", "shell.js")).AbsoluteUri;
+            using var node = Process.Start(new ProcessStartInfo("node", [script, shell, world]) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false })!;
+            var output = node.StandardOutput.ReadToEndAsync();
+            var error = node.StandardError.ReadToEndAsync();
+            Assert.True(node.WaitForExit(30_000), "node did not end");
+            Assert.True(node.ExitCode == 0, error.GetAwaiter().GetResult());
+            return output.GetAwaiter().GetResult();
+        }
+        finally { File.Delete(script); }
+    }
+
+    // the drag, the keys, the wheel and a click that ends a drag all run without a throw; at x1 of a map with a world view "−" and the wheel out go on to the world, a map without one stays
+    [Fact]
+    public void TheGesturesRunAndAMapWithAWorldViewGoesOnPastX1()
+    {
+        var plain = Run("");
+        Assert.Contains("\"drag\":\"scale(2) translate(", plain);
+        Assert.Contains("\"keyIn\":1.5", plain);
+        Assert.Contains("\"wheelIn\":true", plain);
+        Assert.DoesNotContain("ShowWorld", plain);
+
+        var world = Run("0");
+        Assert.Contains("\"calls\":\"ShowWorld:true", world);
+    }
+}

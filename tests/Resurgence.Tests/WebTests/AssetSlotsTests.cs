@@ -81,6 +81,7 @@ public partial class AssetSlotsTests
         Assert.Contains("logo-rating-2", keys);
         Assert.Contains("reserve-12", keys);
         Assert.Contains("map-01", keys);
+        Assert.Contains("map-world", keys);
         Assert.Contains("marker-caller", keys);
         Assert.Contains("marker-treestand-active", keys);
         Assert.Contains("avatar-54", keys);

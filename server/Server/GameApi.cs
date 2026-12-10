@@ -858,8 +858,8 @@ public static class GameApi
         string? oauth_access_token);
 
     public sealed record BuyForm(long item_id,
-        [property: Description("Count (usually 1)")] long amount,
-        [property: Description("`GOLD` (em, the store's price) or `SILVER` (gm, catalogue `silver_price`, else 17 × `price`); a `store_sales` sale lowers the price of the currencies it names")] string wallet,
+        [property: Description("Count (usually 1); the game sends none, which is 1")] long? amount,
+        [property: Description("`GOLD` (em, the store's price) or `SILVER` (gm, any case: the game sends `gold`/`silver`; catalogue `silver_price`, else 17 × `price`); a `store_sales` sale lowers the price of the currencies it names")] string wallet,
         string? oauth_access_token);
 
     public sealed record ActivateForm(long item_id, string? oauth_access_token);

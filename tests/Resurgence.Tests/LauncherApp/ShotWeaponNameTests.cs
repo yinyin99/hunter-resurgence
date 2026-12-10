@@ -80,6 +80,7 @@ public class ShotWeaponNameTests
             (nameof(RemoteKill), RemoteKill.Known.Checks), (nameof(JointGuard), JointGuard.Known.Checks), (nameof(HelpHint), HelpHint.Known.Checks), (nameof(ConfirmScore), ConfirmScore.Known.Checks),
             (nameof(PredatorSelf), PredatorSelf.Known.Checks), (nameof(EmptyFetch), EmptyFetch.Known.Checks), (nameof(RackDraw), RackDraw.Known.Checks), (nameof(PelletOrgans), PelletOrgans.Known.Checks),
             (nameof(LodgeFlag), LodgeFlag.Known.Checks), (nameof(LodgeFar), LodgeFar.Known.Checks), (nameof(LodgeVisibility), LodgeVisibility.Known.Checks), (nameof(LodgeRecount), LodgeRecount.Known.Checks),
+            (nameof(SpawnFuel), SpawnFuel.Known.Checks),
         };
         foreach (var (name, list) in checks)
             foreach (var (at, expected) in list)
@@ -94,7 +95,7 @@ public class ShotWeaponNameTests
             (nameof(HelpHint), HelpHint.Known.Site, 7), (nameof(ConfirmScore), ConfirmScore.Known.Site, H(ConfirmScore.Now).Length),
             (nameof(PredatorSelf), PredatorSelf.Known.Site, 9), (nameof(EmptyFetch), EmptyFetch.Known.Site, 9), (nameof(RackDraw), RackDraw.Known.Site, 9),
             (nameof(PelletOrgans), PelletOrgans.Known.Site, 8), (nameof(LodgeFlag), LodgeFlag.Known.Site, H(LodgeFlag.Now).Length),
-            (nameof(LodgeRecount), LodgeRecount.Known.Site, 7), (nameof(CrashRedirect), CrashRedirect.Known.Site, 6), (nameof(Decompression), Decompression.Known.Site, 5),
+            (nameof(LodgeRecount), LodgeRecount.Known.Site, 7), (nameof(SpawnFuel), SpawnFuel.Known.Site, 12), (nameof(CrashRedirect), CrashRedirect.Known.Site, 6), (nameof(Decompression), Decompression.Known.Site, 5),
         };
         writes.AddRange(LodgeFar.Known.Writes.Select(w => (nameof(LodgeFar), w.Site, H(w.Now).Length)));
         writes.AddRange(LodgeVisibility.Known.Writes.Select(w => (nameof(LodgeVisibility), w.Site, H(w.Now).Length)));

@@ -16,6 +16,9 @@ public sealed record GameOptions(DisplayMode Display, bool Vsync, Resolution Res
 /// <param name="Error">Localisation key when the settings cannot be read; the other values are then unusable.</param>
 public sealed record GameSettings(GameOptions Options, IReadOnlyList<Resolution> Resolutions, int VideoMemoryMb, string? Error = null);
 
+/// <summary>The Vulkan check's answer when it is no: <paramref name="Why"/> its text (the devices found, with their API versions), <paramref name="DriverTooOld"/> whether the PC has Vulkan but below 1.4, which a graphics driver update may fix.</summary>
+public sealed record RendererProblem(string Why, bool DriverTooOld);
+
 /// <summary>The 22 languages the game ships (its localization file), by the code of the launch URL's <c>lang</c> segment and the language's own name; the server accepts the same codes (<c>GameTokens.GameLanguages</c>).</summary>
 public static class GameLanguages
 {
@@ -46,6 +49,11 @@ public static class GameLanguages
 public interface IGameSettingsService
 {
     Task<GameSettings> ReadAsync();
+    /// <summary>
+    /// Asks the PC whether the Performance renderer can run (#1663): why not, or null when it can (or no check is made). Slow the first time (a child process, 2 s, 10 s on a driver that hangs) and off the caller's thread; the Game settings dialog asks it
+    /// only while the renderer's box is ticked, and never reads settings through it.
+    /// </summary>
+    Task<RendererProblem?> RendererAsync() => Task.FromResult<RendererProblem?>(null);
     /// <summary>Fails while the game runs: it rewrites its files itself.</summary>
     Task<Result> SaveAsync(GameOptions options);
     /// <summary>True until the settings were saved once: the first game start then asks for them.</summary>

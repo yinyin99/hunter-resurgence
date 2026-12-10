@@ -39,6 +39,13 @@ public interface IServersService
 {
     Task<IReadOnlyList<Reserve>> ReservesAsync();
     Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve);
+    /// <summary>The lodges and tents (the starts a hunt can pick) of every reserve by its id, each at its percent of its own reserve's map picture: what the launch map's world view draws. The player's own tents are in it. The default asks <see cref="MarkersAsync"/> for each reserve.</summary>
+    async Task<IReadOnlyDictionary<int, IReadOnlyList<MapMarker>>> WorldStartsAsync()
+    {
+        Dictionary<int, IReadOnlyList<MapMarker>> all = [];
+        foreach (var r in await ReservesAsync()) all[r.Id] = [.. (await MarkersAsync(r.Id)).Where(m => m.Kind is MarkerKind.Lodge or MarkerKind.Tent)];
+        return all;
+    }
     /// <summary>The join map of a game: the starts of its reserve and the host's placed items there (its tents can be picked as a start, the rest is shown only, <see cref="MapMarker.Only"/>). No markers when the server does not
     /// show the map, with the message key of why (<see cref="JoinMap"/>).</summary>
     Task<JoinMap> JoinMarkersAsync(long server, int reserve, string? password);

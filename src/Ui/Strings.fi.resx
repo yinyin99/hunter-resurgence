@@ -1812,6 +1812,8 @@
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Pienennä käynnistin pelin ollessa käynnissä</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Suorituskykyrenderöijä (beta)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Noin 20 % korkeampi FPS ja vähemmän kaatumisia muistin loppumisen takia. Käyttää noin 1 Gt enemmän näytönohjaimen muistia. Poista käytöstä, jos kuva näyttää virheelliseltä tai näytönohjaimen muisti on vähissä.</value></data>
+  <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Tämä tietokone ei pysty ajamaan sitä, joten peli käynnistyy ilman sitä. Tarkistuksen tulos: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Näytönohjaimen ajuri on liian vanha tälle renderöijälle (se vaatii Vulkan 1.4:n): päivitä se. Siihen asti peli käynnistyy ilman sitä. Tarkistuksen tulos: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Vaihda…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Pelin kieli</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Pelin valikkojen ja sivujen kieli. Tulee voimaan seuraavalla käynnistyksellä.</value></data>

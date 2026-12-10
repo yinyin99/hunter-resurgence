@@ -372,8 +372,11 @@ public sealed partial class State
         }
         if (!Store.AccountExists(account))  // deleted after the check: its record and file go (Uploads.Delete had passed this file already)
         {
+            con.Begin();  // the file first, under the write lock, then the record: a file that cannot be deleted fails the request (the transaction rolls back; the record may stay, for an account that is gone) rather than the file staying with no record
+            if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review' AND id <> ?", sha, row) is null)
+                DeleteKept(sha);
             con.Exec("DELETE FROM local_shots WHERE id = ?", row);
-            DropShotFile(sha);
+            con.Commit();
             return new(404, "invalid", "The account is gone.");
         }
         return new(200, "review", proposal is null ? $"{why} It is kept for the operator: once he has looked at it, it can go to your gallery without a score. It is not shown before." : $"Sent for review. It looks like the picture of your {proposal.Name} kill; it shows once an operator approves it.");
@@ -519,19 +522,37 @@ public sealed partial class State
     /// <summary>Whether the photo is an imported picture: `saved` says so (a gallery picture of no kill).</summary>
     static bool IsImported(Db con, long photo) => con.Scalar("SELECT json_extract(saved, '$.imported') FROM photos WHERE account_id = $a AND id = ?", photo) is 1L;
 
-    /// <summary>The kept file of a picture no review row names any more is deleted.</summary>
+    /// <summary>Tests: runs between the check and the delete of a kept file (a throw is a failed delete), and receives the line a failed cleanup logs.</summary>
+    internal Action? ShotBeforeDelete { get; set; }
+    internal Action<string> ShotLog { get; set; } = Console.Error.WriteLine;
+
+    /// <summary>After an approval or a reject has committed: the kept file of a picture no review row names any more is deleted. The check and the delete are one write transaction (`BEGIN IMMEDIATE`, the database's own lock, which every
+    /// process sharing `state.db` honours: the web server and the review command are separate processes), so an upload of the same file, whose `review` row is inserted before its file is written, either commits first (the check sees it,
+    /// nothing is deleted) or waits until the delete is done (and then writes the file again). An in-process lock could not promise that. The decision is committed already, so a cleanup that fails (the file is open elsewhere on Windows, a permission,
+    /// the write lock not got in time) is logged and goes on: a batch of `review shots` must not stop on it; the file stays behind, named by no row.</summary>
     void DropShotFile(string sha)
     {
-        using var con = Store.Open();
-        if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review'", sha) is null)
-            DeleteKept(sha);
+        try
+        {
+            using var con = Store.Open();
+            con.Begin();
+            if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review'", sha) is null)
+                DeleteKept(sha);
+            con.Commit();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            ShotLog($"local shots: the kept file {sha}.jpg is not cleaned up: {e.Message}");
+        }
     }
 
-    /// <summary>Delete the kept file of a picture; none, or no `shots/` folder yet, is nothing to delete.</summary>
+    /// <summary>Delete the kept file of a picture; none, or no `shots/` folder yet, is nothing to delete. Any other failure throws: the caller decides (the file is deleted, never first looked up with File.Exists, which says false for a file
+    /// it cannot reach).</summary>
     void DeleteKept(string sha)
     {
-        var path = Path.Combine(ShotsDir, sha + ".jpg");
-        if (File.Exists(path)) File.Delete(path);
+        ShotBeforeDelete?.Invoke();
+        try { File.Delete(Path.Combine(ShotsDir, sha + ".jpg")); }
+        catch (DirectoryNotFoundException) { }
     }
 
     /// <summary>A kept file of the operator's for `review shots <id> <file>`: its path; null for none.</summary>
@@ -541,13 +562,19 @@ public sealed partial class State
         return con.Scalar("SELECT sha256 FROM local_shots WHERE id = ? AND state = 'review'", id) is string sha && Path.Combine(ShotsDir, sha + ".jpg") is var path && File.Exists(path) ? path : null;
     }
 
-    /// <summary>With the account (<see cref="Uploads.Delete"/>, before its rows go): the kept files only it had are deleted.</summary>
+    /// <summary>With the account (<see cref="Uploads.Delete"/>, before its rows go): the kept files only it had are deleted. A file that cannot be deleted throws and the account stays, with its records, so the erasure can be tried again:
+    /// a private picture is not left behind with nothing naming it: each file goes in one transaction with the account's `review` rows that name it.</summary>
     internal void DropShotFiles(long account)
     {
         using var con = Store.Open();
         var mine = con.Rows("SELECT sha256 FROM local_shots WHERE account_id = ? AND state = 'review'", account).Select(r => (string)r[0]).ToList();
         foreach (var sha in mine)
+        {
+            con.Begin();  // check and delete under the write lock, as in DropShotFile
             if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review' AND account_id <> ?", sha, account) is null)
                 DeleteKept(sha);
+            con.Exec("DELETE FROM local_shots WHERE account_id = ? AND sha256 = ? AND state = 'review'", account, sha);  // in the same transaction: no other account's decision can leave the file with no row naming it
+            con.Commit();
+        }
     }
 }

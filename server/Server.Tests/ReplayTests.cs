@@ -140,13 +140,13 @@ public class ReplayTests : IAsyncLifetime
         Assert.Contains("client.js?t=page10", page);
     }
 
-    // #1320: the in-game page's texts follow its local storage's `locale` (its configuration is replaced by the page's own script), never the game's language: the served head writes the game's language there, and the loader holds the page's scripts for it
+    // #1320: the in-game page's texts follow its local storage's `locale` (its configuration is replaced by the page's own script), never the game's language: the served head writes the game's language there, and the loader holds the start page's scripts for it
     [Fact]
     public async Task TestTheInGamePageStoresTheGamesLanguageBeforeItsScriptsLoad()
     {
         var page = await ServedInGamePage();
         Assert.True(page.IndexOf("window.hrReady=", StringComparison.Ordinal) < page.IndexOf("</head>", StringComparison.Ordinal));
-        Assert.Contains("Promise.resolve(window.hrReady)", page);  // the scripts wait for it (FirstLoad)
+        Assert.Contains("Promise.resolve(window.hrReady)", page);  // the start page's scripts wait for it (FirstLoad)
         Assert.Contains("data-hr-src=\"/static/app/9.9.9/client.js", page);
     }
 
@@ -170,6 +170,15 @@ public class ReplayTests : IAsyncLifetime
             + (getLocale is null ? "" : "window.hunter={getLocale:function(){" + getLocale + "}};")
             + script + ";var t0=Date.now();window.hrReady.then(function(){var o=JSON.parse(store.jStorage);console.log(JSON.stringify({stored:o,ready:true,ms:Date.now()-t0}))});"
             + "setTimeout(function(){console.log(JSON.stringify({late:store.jStorage}))},2600);";
+        var lines = await Node(js);
+        var result = System.Text.Json.Nodes.JsonNode.Parse(lines[0])!.AsObject();
+        result["late"] = System.Text.Json.Nodes.JsonNode.Parse(lines[1])!["late"]!.GetValue<string>();
+        return result;
+    }
+
+    /// <summary>The lines a script printed in node (it must exit with 0).</summary>
+    static async Task<string[]> Node(string js)
+    {
         var tmp = Path.Combine(Path.GetTempPath(), "seed-" + Guid.NewGuid().ToString("N") + ".js");
         File.WriteAllText(tmp, js);
         try
@@ -178,11 +187,33 @@ public class ReplayTests : IAsyncLifetime
             var lines = (await p.StandardOutput.ReadToEndAsync()).Split('\n', StringSplitOptions.RemoveEmptyEntries);
             await p.WaitForExitAsync();
             Assert.Equal(0, p.ExitCode);
-            var result = System.Text.Json.Nodes.JsonNode.Parse(lines[0])!.AsObject();
-            result["late"] = System.Text.Json.Nodes.JsonNode.Parse(lines[1])!["late"]!.GetValue<string>();
-            return result;
+            return lines;
         }
         finally { File.Delete(tmp); }
+    }
+
+    // #1652: the game shows its browser when the page's load ends, so a menu page's load waits for its style sheets and scripts again (a load that ended on the bare page showed the previous page's last picture
+    // and a black gap); only the start's `#loading` pages, which the game opens twice at once, get them after their load (#476). Runs the served loader in node with a stub page.
+    [Theory]
+    [InlineData("#inventory", "ready")]
+    [InlineData("#missions", "ready")]
+    [InlineData("#pause_menu", "ready")]
+    [InlineData("#lodge_edit", "ready")]
+    [InlineData("", "ready")]
+    [InlineData("#loading", "after load")]
+    [InlineData("#loading/3", "after load")]
+    public async Task TestOnlyTheStartsLoadingPageGetsItsFilesAfterItsLoad(string hash, string when)
+    {
+        Assert.SkipUnless(HasNode(), "node is not installed");
+        var page = await ServedInGamePage();
+        var at = page.IndexOf("querySelectorAll", StringComparison.Ordinal);
+        var from = page.LastIndexOf("<script>", at, StringComparison.Ordinal) + "<script>".Length;
+        var loader = page[from..page.IndexOf("</script>", at, StringComparison.Ordinal)];
+        var js = "var window=globalThis,phase='parse',on={},put=[];window.addEventListener=function(t,f){on['w'+t]=f};var location={hash:" + System.Text.Json.JsonSerializer.Serialize(hash) + "};"
+            + "var document={addEventListener:function(t,f){on['d'+t]=f},createElement:function(t){return{tagName:t}},"
+            + "querySelectorAll:function(){return[{tagName:'SCRIPT',getAttribute:function(){return'/c.js'},parentNode:{replaceChild:function(n){put.push(phase+' '+n.src+' '+n.async)}}}]}};"
+            + loader + ";phase='ready';on.dDOMContentLoaded&&on.dDOMContentLoaded();phase='load';on.wload&&on.wload();phase='after load';setTimeout(function(){console.log(JSON.stringify(put))},50)";
+        Assert.Equal($"[\"{when} /c.js false\"]", Assert.Single(await Node(js)));  // put back once, as an ordered script, at the time named
     }
 
     static bool HasNode()

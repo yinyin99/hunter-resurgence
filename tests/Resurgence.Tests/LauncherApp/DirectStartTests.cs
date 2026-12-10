@@ -327,8 +327,8 @@ public class DirectStartTests
         Assert.Equal(dxvk.Env["DXVK_LOG_PATH"], pc.DxvkLogs[^1]);
         var exit = await b.WhenGameExitsAsync();
         Assert.False(exit!.DxvkOff);
-        Assert.Equal("on, DXVK 3.2.1, Test GPU, Vulkan 1.3.289", pc.History.Load()[^1].Renderer);
-        Assert.Contains(log.Seen, l => l == "Vulkan renderer (DXVK): on, DXVK 3.2.1, Test GPU, Vulkan 1.3.289");
+        Assert.Equal("on, DXVK 3.2.1, Test GPU, Vulkan 1.4.289", pc.History.Load()[^1].Renderer);
+        Assert.Contains(log.Seen, l => l == "Vulkan renderer (DXVK): on, DXVK 3.2.1, Test GPU, Vulkan 1.4.289");
         // the player turns it off: the next start takes the files away and gives the game nothing of DXVK's
         pc.Prefs.Dxvk = false;
         Assert.True(b.StartGame("srv://x").Ok);
@@ -340,18 +340,18 @@ public class DirectStartTests
     }
 
     [Fact]
-    public async Task APcWithoutAVulkan13DeviceStartsTheGameNative()
+    public async Task APcWithoutAVulkan14DeviceStartsTheGameNative()
     {
         using var pc = new Pc();
         var log = new GooseCallTests.Lines();
-        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder, vulkan: () => new(null, 0, "no Vulkan 1.3 GPU (found: Old GPU 1.2.200)"), log: log);
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder, vulkan: () => new(null, 0, "no Vulkan 1.4 GPU (found: Old GPU 1.3.215)"), log: log);
         var b = pc.Bridge(dxvk: dxvk, log: log);
         Assert.True(b.StartGame("srv://x").Ok);
         await b.WhenGameExitsAsync();
         Assert.False(File.Exists(Path.Combine(pc.Folder, "d3d9.dll")));
         Assert.Null(pc.DxvkLogs[^1]);
-        Assert.Equal("native: no Vulkan 1.3 GPU (found: Old GPU 1.2.200)", pc.History.Load()[^1].Renderer);
-        Assert.Contains(log.Seen, l => l == "Vulkan renderer (DXVK): native: no Vulkan 1.3 GPU (found: Old GPU 1.2.200)");
+        Assert.Equal("native: no Vulkan 1.4 GPU (found: Old GPU 1.3.215)", pc.History.Load()[^1].Renderer);
+        Assert.Contains(log.Seen, l => l == "Vulkan renderer (DXVK): native: no Vulkan 1.4 GPU (found: Old GPU 1.3.215)");
         Assert.True(pc.Prefs.Dxvk); // the PC, not the renderer, is why: the setting stays and the next start asks the PC again
     }
 
@@ -1053,8 +1053,28 @@ public class DirectStartTests
             renderer: dxvk.Describe).Build("manual");
         using var z = ZipFile.OpenRead(report.Path);
         string Entry(string name) { using var r = new StreamReader(z.GetEntry(name)!.Open()); return r.ReadToEnd(); }
-        Assert.Contains("Vulkan renderer (DXVK): on, DXVK 3.2.1, Test GPU, Vulkan 1.3.289", Entry("system.txt"));
-        Assert.Contains("\"renderer\": \"on, DXVK 3.2.1, Test GPU, Vulkan 1.3.289\"", Entry("report.json"));
+        Assert.Contains("Vulkan renderer (DXVK): on, DXVK 3.2.1, Test GPU, Vulkan 1.4.289", Entry("system.txt"));
+        Assert.Contains("\"renderer\": \"on, DXVK 3.2.1, Test GPU, Vulkan 1.4.289\"", Entry("report.json"));
+    }
+
+    // #1663: DXVK's log files go into the report (they say why a game died in DXVK), its shader cache does not, and the Windows user name is gone from them
+    [Fact]
+    public void TheReportHoldsDxvksLogsButNotItsShaderCache()
+    {
+        using var pc = new Pc();
+        var logs = Path.Combine(pc.Folder, "dxvk");
+        Directory.CreateDirectory(logs);
+        File.WriteAllText(Path.Combine(logs, "game_d3d9.log"), "info:  Game: game.exe\r\nerr:   cannot open C:\\Users\\Someone\\AppData\\Roaming\\x\r\n");
+        File.WriteAllText(Path.Combine(logs, "game_d3d9.dxvk-cache"), "SHADERCACHE");
+        File.WriteAllText(Path.Combine(logs, "game_d3d9.dxvk-cache.tmp"), "SHADERCACHE");
+        var report = new Diagnostics(() => new(pc.Folder, pc.Exe), [], "1.0.0", () => [], Path.Combine(pc.Folder, "out"), () => [], () => [], () => [], _ => [], dumps: _ => [], popups: _ => [], dxvkLogs: logs).Build("manual");
+        using var z = ZipFile.OpenRead(report.Path);
+        Assert.Equal(["dxvk/game_d3d9.log"], z.Entries.Select(e => e.FullName).Where(n => n.StartsWith("dxvk/")));
+        using var r = new StreamReader(z.GetEntry("dxvk/game_d3d9.log")!.Open());
+        var text = r.ReadToEnd();
+        Assert.Contains("cannot open C:\\Users\\<user>\\AppData", text);
+        Assert.DoesNotContain("Someone", text);
+        Assert.DoesNotContain(report.Missing, m => m.StartsWith("dxvk"));
     }
 
     static Func<string, Task<Preflight>> Probes(params Task<Preflight>[] answers)
