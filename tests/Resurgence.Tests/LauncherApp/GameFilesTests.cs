@@ -155,6 +155,49 @@ public class GameFilesTests
         Assert.Equal(string.Join('\n', lines), Bytes(path));
     }
 
+    // #1648: only the 10th line's number changes; every other byte, the CRLF line ends and a short file stay
+    [Theory]
+    [InlineData("1", 0, "0")]
+    [InlineData("0", 1, "1")]
+    [InlineData("0", 0, "0")]
+    public void WriteGraphicsChangesOnlyTheContextualHelpNumber(string before, int want, string after)
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "g.cfg");
+        const string head = "129\r\n0\r\n1920  1080   60\r\n2\r\n0\r\n0\r\n0\r\n0\r\n0\r\n";
+        Write(path, head + before + "\r\n1\r\nnote  line\r\n");
+        var g = GameFiles.ReadGraphics(path).Value!;
+        Assert.Equal(int.Parse(before), g.ContextualHelp);
+        g.ContextualHelp = want;
+        GameFiles.WriteGraphics(path, g);
+        Assert.Equal(head + after + "\r\n1\r\nnote  line\r\n", Bytes(path));
+    }
+
+    [Fact]
+    public void WriteGraphicsAddsNoContextualHelpLineToAShortFile()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "g.cfg");
+        const string text = "129\r\n0\r\n1920 1080 60\r\n2\r\n0\r\n0\r\n0\r\n0\r\n0\r\n";
+        Write(path, text);
+        var g = GameFiles.ReadGraphics(path).Value!;
+        Assert.Null(g.ContextualHelp);
+        g.ContextualHelp = 1;
+        GameFiles.WriteGraphics(path, g);
+        Assert.Equal(text, Bytes(path));
+    }
+
+    [Fact]
+    public void CreateGraphicsDefaultsTheContextualHelpLineToOn()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var (on, off) = (Path.Combine(temp.Path, "on.cfg"), Path.Combine(temp.Path, "off.cfg"));
+        GameFiles.CreateGraphics(on, new() { Width = 1, Height = 1, Hz = 1 });
+        GameFiles.CreateGraphics(off, new() { Width = 1, Height = 1, Hz = 1, ContextualHelp = 0 });
+        Assert.Equal((1, 0), (GameFiles.ReadGraphics(on).Value!.ContextualHelp, GameFiles.ReadGraphics(off).Value!.ContextualHelp));
+        Assert.Equal("129\r\n0\r\n1 1 1\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n1\r\n0\r\n0\r\n", Bytes(on));
+    }
+
     // the dialog's service on the files written above (root is its %APPDATA%)
     static async Task GameSettingsDialog(string root, Settings s)
     {
@@ -162,11 +205,11 @@ public class GameFilesTests
         var saves = 0;
         var svc = new GameSettingsService(s, prefs, root, () => saves++);
         var read = await svc.ReadAsync();
-        Assert.True(read.Error is null && read.Options is { Scene: 0, Aniso: 0, ContextualHelp: null } && read.Resolutions.Contains(read.Options.Resolution), "dialog: reads the graphics file, adds the current mode to the list");
+        Assert.True(read.Error is null && read.Options is { Scene: 0, Aniso: 0, ContextualHelp: true } && read.Resolutions.Contains(read.Options.Resolution), "dialog: reads the graphics file, adds the current mode to the list");
         Assert.True(await svc.FirstStartAsync(), "dialog: first start until the settings were saved");
         var g = new GraphicsSettings { Aniso = 0, Width = 1, Height = 1, Hz = 1 };
-        Assert.True(GameSettingsService.ToOptions(g, null, DisplayMode.Windowed).Aniso == 0 && GameSettingsService.ToGraphics(g, GameSettingsService.ToOptions(g, null, DisplayMode.Windowed)).Aniso == 0, "dialog: Default anisotropic filtering stays Default when untouched");
-        Assert.True(GameSettingsService.ToGraphics(g, GameSettingsService.ToOptions(g, null, DisplayMode.Windowed) with { Aniso = 2 }).Aniso == 3 && GameSettingsService.ToOptions(g with { Aniso = 5 }, null, DisplayMode.Windowed).Aniso == 4, "dialog: list position and file value differ by one");
+        Assert.True(GameSettingsService.ToOptions(g, DisplayMode.Windowed).Aniso == 0 && GameSettingsService.ToGraphics(g, GameSettingsService.ToOptions(g, DisplayMode.Windowed)).Aniso == 0, "dialog: Default anisotropic filtering stays Default when untouched");
+        Assert.True(GameSettingsService.ToGraphics(g, GameSettingsService.ToOptions(g, DisplayMode.Windowed) with { Aniso = 2 }).Aniso == 3 && GameSettingsService.ToOptions(g with { Aniso = 5 }, DisplayMode.Windowed).Aniso == 4, "dialog: list position and file value differ by one");
         var saved = await svc.SaveAsync(read.Options with { Scene = 3, Display = DisplayMode.Fullscreen });
         var firstStart = await svc.FirstStartAsync();
         Assert.True(saved.Ok && saves == 1 && prefs.GameSettingsSaved && !firstStart, "dialog: save writes the file and remembers it");
