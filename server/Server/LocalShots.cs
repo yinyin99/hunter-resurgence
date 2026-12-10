@@ -372,8 +372,11 @@ public sealed partial class State
         }
         if (!Store.AccountExists(account))  // deleted after the check: its record and file go (Uploads.Delete had passed this file already)
         {
+            con.Begin();  // the file first, under the write lock, then the record: a file that cannot be deleted fails the request (the transaction rolls back) rather than stay behind with no record
+            if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review' AND id <> ?", sha, row) is null)
+                DeleteKept(sha);
             con.Exec("DELETE FROM local_shots WHERE id = ?", row);
-            DropShotFile(sha);
+            con.Commit();
             return new(404, "invalid", "The account is gone.");
         }
         return new(200, "review", proposal is null ? $"{why} It is kept for the operator: once he has looked at it, it can go to your gallery without a score. It is not shown before." : $"Sent for review. It looks like the picture of your {proposal.Name} kill; it shows once an operator approves it.");
