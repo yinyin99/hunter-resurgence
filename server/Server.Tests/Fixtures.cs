@@ -110,7 +110,7 @@ public static class Fixtures
         {
             var app = O("""
                 {"species": [{"id": 0, "name": "Test Dog", "define": "DOG"}, {"id": 58, "name": "Test Dog 2", "define": "DOG_02"}, {"id": 59, "name": "Test Dog 3", "define": "DOG_03"}, {"id": 56, "name": "Test Wolf", "define": "WOLF"}, {"id": 1, "name": "Test Deer (Typical)", "define": "MULE_DEER"},
-                             {"id": 17, "name": "Test Rabbit", "define": "COTTONTAIL_RABBIT"}],
+                             {"id": 17, "name": "Test Rabbit", "define": "COTTONTAIL_RABBIT"}, {"id": 31, "name": "Werewolf", "define": "SASQUATCH"}, {"id": 50, "name": "Werewolf", "define": "WEREWOLF"}],
                  "items": [{"id": 5, "name": "Test Rifle"}, {"id": 2, "name": "Test Scope"},
                            {"id": 10, "name": "Test Bullet", "sponsor_image": "testbrand_logo.jpg"},
                            {"id": 14, "name": "Test Shot A", "fit": {}, "inventory": {"slots": [0, 1, 8], "capacity": 0, "weight": 1}}, {"id": 241, "name": "Test Shot B"},
