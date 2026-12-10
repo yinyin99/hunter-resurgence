@@ -11,9 +11,10 @@ public class BorderlessTests
         public bool Frame = true;
         public bool Front = true; // the game is the foreground window
         public int Unframed, Pid, Backgrounded, Fullscreened;
+        public List<(nint Window, bool Resize)> Unframes = [];
         public nint Find(int pid) { Pid = pid; return Window; }
         public bool Framed(nint window) => window == Window && Frame;
-        public void Unframe(nint window) { Unframed++; Frame = false; }
+        public void Unframe(nint window, bool resize) { Unframed++; Unframes.Add((window, resize)); Frame = false; }
         public bool NoFront; // no foreground window (secure desktop, lock screen)
         public nint Other = 100, Behind; // the window the player went to; the window the game was placed behind
         public bool? Foreground(nint window, out nint front) { front = NoFront ? 0 : Front ? window : Other; return NoFront ? null : window == Window && Front; }
@@ -37,6 +38,24 @@ public class BorderlessTests
             _ => false,
         }, TimeSpan.Zero);
         Assert.Equal((2, 42, 6), (w.Unframed, w.Pid, checks));
+    }
+
+    [Fact]
+    public async Task TheGameIsToldItsWindowWasResizedOnceAndOnlyItsFirstWindow()
+    {
+        // without it the game's picture keeps the framed window's size, stretched (blurred) over the monitor. After the resize the game puts its frame back:
+        // resizing again would reset its graphics device every second. Another window of the game (8) is made borderless but never told, nor is the first one (7) again.
+        var w = new FakeWindow { Window = 7 };
+        var checks = 0;
+        await Borderless.KeepAsync(w, 42, () => ++checks switch
+        {
+            1 => true,
+            2 => w.Frame = true,
+            3 => (w.Window = 8) != 0 && (w.Frame = true),
+            4 => (w.Window = 7) != 0 && (w.Frame = true),
+            _ => false,
+        }, TimeSpan.Zero);
+        Assert.Equal(new (nint, bool)[] { (7, true), (7, false), (8, false), (7, false) }, w.Unframes);
     }
 
     [Fact]

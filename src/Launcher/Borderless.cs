@@ -9,8 +9,10 @@ public interface IGameWindow
     nint Find(int pid);
     /// <summary>True while the window has a title bar or a sizing border or does not cover its monitor exactly; false while it is minimized.</summary>
     bool Framed(nint window);
-    /// <summary>Removes WS_CAPTION and WS_THICKFRAME from the window's style and places it over its whole monitor (SWP_FRAMECHANGED), and tells the shell it is a full-screen window.</summary>
-    void Unframe(nint window);
+    /// <summary>Removes WS_CAPTION and WS_THICKFRAME from the window's style and places it over its whole monitor (SWP_FRAMECHANGED), and tells the shell it is a full-screen window.
+    /// With <paramref name="resize"/> the game is also told that its window was resized (WM_ENTERSIZEMOVE before, WM_EXITSIZEMOVE after, as when the player drags its border): it then resets its
+    /// graphics device at the new size. Without that its picture keeps the size of the framed window it was made for, stretched over the monitor, which DXVK draws blurred.</summary>
+    void Unframe(nint window, bool resize);
     /// <summary>True while the window, or another window of its process (a message box), is the foreground window; null while there is no foreground window (a secure desktop, the lock screen), which changes nothing. <paramref name="front"/> is the foreground window.</summary>
     bool? Foreground(nint window, out nint front);
     /// <summary>The game is in the background: the window is not topmost and placed just behind <paramref name="front"/> (the window the player went to, not above it), and the shell no longer takes it for a full-screen window, so the taskbar shows over it. Its size does not change.</summary>
@@ -35,6 +37,7 @@ public static class Borderless
     public static async Task KeepAsync(IGameWindow windows, int pid, Func<bool> running, TimeSpan step)
     {
         nint seen = 0;
+        var sized = false; // the game was told its window was resized
         var back = false; // the window is in the background and the taskbar shows over it
         while (running())
         {
@@ -43,16 +46,19 @@ public static class Borderless
                 var first = w != seen;
                 if (first) back = false;
                 seen = w;
+                // once per game start, to the first window made borderless: the game's render window, which it opens first and keeps.
+                // After the reset the game puts its frame back, and resizing again would reset its device every second; another window of the game never gets it.
+                void Unframe() { windows.Unframe(w, !sized); sized = true; }
                 if (windows.Foreground(w, out var front) is not bool foreground) { } // no foreground window (secure desktop, lock screen): nothing changes
                 else if (foreground)
                 {
-                    if (windows.Framed(w)) windows.Unframe(w);
+                    if (windows.Framed(w)) Unframe();
                     else if (back) windows.Fullscreen(w);
                     back = false;
                 }
                 else
                 {
-                    if (first && windows.Framed(w)) windows.Unframe(w); // a window that appears behind another one is made borderless too
+                    if (first && windows.Framed(w)) Unframe(); // a window that appears behind another one is made borderless too
                     if (!back) windows.Background(w, front);
                     back = true;
                 }
@@ -64,6 +70,7 @@ public static class Borderless
     sealed class Win32Window : IGameWindow
     {
         const int GwlStyle = -16, GwlExStyle = -20, GwOwner = 4;
+        const uint EnterSizeMove = 0x231, ExitSizeMove = 0x232; // WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE
         const long Frame = 12845056; // WS_CAPTION | WS_THICKFRAME
         const long Topmost = 8; // WS_EX_TOPMOST
         const uint Nearest = 2; // MONITOR_DEFAULTTONEAREST
@@ -92,14 +99,16 @@ public static class Borderless
         public bool Framed(nint window) => PerMonitor(() =>
             Monitor(window) is var m && m != default && !IsIconic(window) && ((GetWindowLongPtr(window, GwlStyle) & Frame) != 0 || !GetWindowRect(window, out var r) || r != m));
 
-        public void Unframe(nint window)
+        public void Unframe(nint window, bool resize)
         {
+            if (resize) SendMessage(window, EnterSizeMove, 0, 0); // waits for the game: it notes its client size now, before the frame goes
             PerMonitor(() =>
             {
                 SetWindowLongPtr(window, GwlStyle, GetWindowLongPtr(window, GwlStyle) & ~Frame);
                 var m = Monitor(window);
                 return SetWindowPos(window, 0, m.Left, m.Top, m.Right - m.Left, m.Bottom - m.Top, Flags);
             });
+            if (resize) PostMessage(window, ExitSizeMove, 0, 0);
             MarkFullscreen(window, true);
         }
 
@@ -183,6 +192,8 @@ public static class Borderless
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern long GetWindowLongPtr(nint window, int index);
         [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] static extern long SetWindowLongPtr(nint window, int index, long value);
         [DllImport("user32.dll")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
+        [DllImport("user32.dll", EntryPoint = "SendMessageW")] static extern nint SendMessage(nint window, uint message, nint wParam, nint lParam);
+        [DllImport("user32.dll", EntryPoint = "PostMessageW")] static extern bool PostMessage(nint window, uint message, nint wParam, nint lParam);
         [DllImport("user32.dll")] static extern nint MonitorFromWindow(nint window, uint flags);
         [DllImport("user32.dll")] static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
         [DllImport("user32.dll")] static extern nint SetThreadDpiAwarenessContext(nint context);
