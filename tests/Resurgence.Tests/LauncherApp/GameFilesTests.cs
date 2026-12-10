@@ -24,15 +24,15 @@ public class GameFilesTests
     }
 
     [Fact]
-    public async Task GraphicsAndOptionsFilesAreEditedInPlaceAndTheDialogServiceUsesThem()
+    public async Task TheGraphicsFileIsEditedInPlaceAndTheDialogServiceUsesIt()
     {
         using var temp = new TempDir("resurgence-test-");
         var root = temp.Path;
         // settings.json with placeholder values
         File.WriteAllText(Path.Combine(root, "bad.json"), """{"steam_app_id":"<steam-app-id>","client_exe":"..\\evil.exe"}""");
-        var s = Settings.Load(Path.Combine(root, "gs.json").Also(p => File.WriteAllText(p, """{"graphics_file":"g.cfg","options_file":"sub\\o.bin","options_key_prefix":"fake_"}""")));
-        Assert.True(s is { GraphicsFile: "g.cfg", OptionsFile: @"sub\o.bin", OptionsKeyPrefix: "fake_" }, "settings.json: graphics file, options file and key prefix");
-        Assert.True(Settings.Load(Path.Combine(root, "bad.json")) is { GraphicsFile: null, OptionsFile: null, OptionsKeyPrefix: null }, "placeholders: those parts are not configured");
+        var s = Settings.Load(Path.Combine(root, "gs.json").Also(p => File.WriteAllText(p, """{"graphics_file":"g.cfg","options_file":"sub\\o.bin"}""")));
+        Assert.True(s is { GraphicsFile: "g.cfg", OptionsFile: @"sub\o.bin" }, "settings.json: graphics file and options file");
+        Assert.True(Settings.Load(Path.Combine(root, "bad.json")) is { GraphicsFile: null, OptionsFile: null }, "placeholders: those parts are not configured");
         Assert.True(Settings.Load(Path.Combine(root, "su.json").Also(p => File.WriteAllText(p, """{"server_url":"https://community.example.test"}"""))).ServerUrl == new Uri("https://community.example.test"), "server_url: an https address");
         foreach (var url in new[] { "http://community.example.test", "ftp://community.example.test", "not a url" })
             Assert.True(Settings.Load(Path.Combine(root, "su.json").Also(p => File.WriteAllText(p, $$"""{"server_url":"{{url}}"}"""))).ServerUrl is null, $"server_url {url}: not configured");
@@ -67,22 +67,7 @@ public class GameFilesTests
         Assert.True(refused && Bytes(bad) == badText && !File.Exists(bad + GameFiles.BackupSuffix), "wrong format marker: write refused, file and folder untouched");
         Assert.True(GameFiles.ReadGraphics(Path.Combine(root, "gfx", "absent.cfg")).Problem == FileProblem.Missing, "missing graphics file");
 
-        // options file: a key map object and a same-named key under another prefix must stay as they are
-        var o = Path.Combine(root, "opt", "o.bin");
-        const string opt = "<value name=\"fake_Version\" type=\"int\">9</value>\n<value name=\"fake_MasterVolume\" type=\"int\">100</value>\n<value name=\"other_Gamma\" type=\"int\">50</value>\n" +
-            "<value name=\"fake_Gamma\" type=\"int\">50</value>\n<value name=\"fake_ShowChat\" type=\"int\">1</value>\n<object name=\"Bindings\">\n  <value name=\"Jump\" type=\"int\">32</value>\n</object>\n";
-        Write(o, opt);
-        var (os, oproblem) = GameFiles.ReadOptions(o, "fake_");
-        Assert.True(oproblem == FileProblem.None && os is { } && os.Get("MasterVolume") == 100 && os.Get("Gamma") == 50 && os.Get("ShowChat") == 1 && !os.Has("LookSpeed") && !os.Has("Version"), "options read: only known keys that exist");
-        os!.Set("MasterVolume", 99); os.Set("ShowChat", 0); os.Set("LookSpeed", 7);
-        GameFiles.WriteOptions(o, "fake_", os);
-        Assert.True(Bytes(o) == opt.Replace("fake_MasterVolume\" type=\"int\">100", "fake_MasterVolume\" type=\"int\">99").Replace("fake_ShowChat\" type=\"int\">1", "fake_ShowChat\" type=\"int\">0"), "options write changes only the targeted value lines, adds none, keeps the key map");
-        Assert.True(Bytes(o + GameFiles.BackupSuffix) == opt, "options: first write made a copy of the original");
-        os.Set("Gamma", 10);
-        GameFiles.WriteOptions(o, "fake_", os);
-        Assert.True(Bytes(o + GameFiles.BackupSuffix) == opt, "options: the copy is not overwritten");
         await GameSettingsDialog(root, s with { GraphicsFile = @"gfx\g.cfg", OptionsFile = null });
-        Assert.True(GameFiles.ReadOptions(o, "zz_").Problem == FileProblem.BadFormat && GameFiles.ReadOptions(Path.Combine(root, "opt", "absent.bin"), "fake_").Problem == FileProblem.Missing, "options: wrong prefix is a bad format, absent file is missing");
     }
 
     // PL3: these values end up in file paths
@@ -137,22 +122,51 @@ public class GameFilesTests
         Assert.False(File.Exists(path + GameFiles.BackupSuffix));
     }
 
-    // PL5
-    [Fact]
-    public void OptionsWriteChangesOnlyTheFirstLineOfAKeyAndReadSkipsWhatIsNotAnInt()
+    // #1648: only the 10th line's number changes; every other byte, the CRLF line ends and a short file stay
+    [Theory]
+    [InlineData("1", 0, "0")]
+    [InlineData("0", 1, "1")]
+    [InlineData("0", 0, "0")]
+    public void WriteGraphicsChangesOnlyTheContextualHelpNumber(string before, int want, string after)
     {
         using var temp = new TempDir("resurgence-test-");
-        var path = Path.Combine(temp.Path, "o.bin");
-        const string text = "<value name=\"p_Gamma\" type=\"int\">abc</value>\n<value name=\"p_MasterVolume\" type=\"int\">1</value>\n<value name=\"p_MasterVolume\" type=\"int\">1</value>\n" +
-            "<value name=\"p_LookSpeed\" type=\"int\">99999999999</value>\n<value name=\"p_ShowChat\" type=\"int\">1</value>\n";
+        var path = Path.Combine(temp.Path, "g.cfg");
+        const string head = "129\r\n0\r\n1920  1080   60\r\n2\r\n0\r\n0\r\n0\r\n0\r\n0\r\n";
+        Write(path, head + before + "\r\n1\r\nnote  line\r\n");
+        var g = GameFiles.ReadGraphics(path).Value!;
+        Assert.Equal(int.Parse(before), g.ContextualHelp);
+        g.ContextualHelp = want;
+        GameFiles.WriteGraphics(path, g);
+        Assert.Equal(head + after + "\r\n1\r\nnote  line\r\n", Bytes(path));
+    }
+
+    [Fact]
+    public void WriteGraphicsAddsNoContextualHelpLineToAShortFile()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "g.cfg");
+        const string text = "129\r\n0\r\n1920 1080 60\r\n2\r\n0\r\n0\r\n0\r\n0\r\n0\r\n";
         Write(path, text);
-        var o = GameFiles.ReadOptions(path, "p_").Value!;
-        Assert.Equal(["MasterVolume", "ShowChat"], o.Values.Keys); // the non-numeric Gamma and the over-int LookSpeed are skipped
-        o.Set("MasterVolume", 7);
-        GameFiles.WriteOptions(path, "p_", o);
-        var lines = text.Split('\n');
-        lines[1] = lines[1].Replace(">1<", ">7<");
-        Assert.Equal(string.Join('\n', lines), Bytes(path));
+        var g = GameFiles.ReadGraphics(path).Value!;
+        Assert.Null(g.ContextualHelp);
+        g.ContextualHelp = 1;
+        GameFiles.WriteGraphics(path, g);
+        Assert.Equal(text, Bytes(path));
+    }
+
+    [Fact]
+    public void CreateGraphicsDefaultsTheContextualHelpLineToOn()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var (on, off) = (Path.Combine(temp.Path, "on.cfg"), Path.Combine(temp.Path, "off.cfg"));
+        GameFiles.CreateGraphics(on, new() { Width = 1, Height = 1, Hz = 1 });
+        GameFiles.CreateGraphics(off, new() { Width = 1, Height = 1, Hz = 1, ContextualHelp = 0 });
+        Assert.Equal((1, 0), (GameFiles.ReadGraphics(on).Value!.ContextualHelp, GameFiles.ReadGraphics(off).Value!.ContextualHelp));
+        Assert.Equal("129\r\n0\r\n1 1 1\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n1\r\n0\r\n0\r\n", Bytes(on));
+        // a value that equals the old line placeholder (-1) is written as itself, never as the resolution
+        var odd = Path.Combine(temp.Path, "odd.cfg");
+        GameFiles.CreateGraphics(odd, new() { Width = 1, Height = 1, Hz = 1, ContextualHelp = -1 });
+        Assert.Equal("-1", Bytes(odd).Split("\r\n")[9]);
     }
 
     // the dialog's service on the files written above (root is its %APPDATA%)
@@ -162,11 +176,11 @@ public class GameFilesTests
         var saves = 0;
         var svc = new GameSettingsService(s, prefs, root, () => saves++);
         var read = await svc.ReadAsync();
-        Assert.True(read.Error is null && read.Options is { Scene: 0, Aniso: 0, ContextualHelp: null } && read.Resolutions.Contains(read.Options.Resolution), "dialog: reads the graphics file, adds the current mode to the list");
+        Assert.True(read.Error is null && read.Options is { Scene: 0, Aniso: 0, ContextualHelp: true } && read.Resolutions.Contains(read.Options.Resolution), "dialog: reads the graphics file, adds the current mode to the list");
         Assert.True(await svc.FirstStartAsync(), "dialog: first start until the settings were saved");
         var g = new GraphicsSettings { Aniso = 0, Width = 1, Height = 1, Hz = 1 };
-        Assert.True(GameSettingsService.ToOptions(g, null, DisplayMode.Windowed).Aniso == 0 && GameSettingsService.ToGraphics(g, GameSettingsService.ToOptions(g, null, DisplayMode.Windowed)).Aniso == 0, "dialog: Default anisotropic filtering stays Default when untouched");
-        Assert.True(GameSettingsService.ToGraphics(g, GameSettingsService.ToOptions(g, null, DisplayMode.Windowed) with { Aniso = 2 }).Aniso == 3 && GameSettingsService.ToOptions(g with { Aniso = 5 }, null, DisplayMode.Windowed).Aniso == 4, "dialog: list position and file value differ by one");
+        Assert.True(GameSettingsService.ToOptions(g, DisplayMode.Windowed).Aniso == 0 && GameSettingsService.ToGraphics(g, GameSettingsService.ToOptions(g, DisplayMode.Windowed)).Aniso == 0, "dialog: Default anisotropic filtering stays Default when untouched");
+        Assert.True(GameSettingsService.ToGraphics(g, GameSettingsService.ToOptions(g, DisplayMode.Windowed) with { Aniso = 2 }).Aniso == 3 && GameSettingsService.ToOptions(g with { Aniso = 5 }, DisplayMode.Windowed).Aniso == 4, "dialog: list position and file value differ by one");
         var saved = await svc.SaveAsync(read.Options with { Scene = 3, Display = DisplayMode.Fullscreen });
         var firstStart = await svc.FirstStartAsync();
         Assert.True(saved.Ok && saves == 1 && prefs.GameSettingsSaved && !firstStart, "dialog: save writes the file and remembers it");

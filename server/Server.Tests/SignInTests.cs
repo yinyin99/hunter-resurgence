@@ -158,6 +158,8 @@ public class HandleTests
     [InlineData("abc\n")]
     [InlineData("Server")]
     [InlineData("sERVER")]
+    [InlineData("Doc")]
+    [InlineData("dOC")]
     public void TestBadHandles(string handle) => Assert.NotNull(Handles.Problem(handle));
 }
 
@@ -527,7 +529,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
             con.Exec("UPDATE accounts SET banned = 1 WHERE handle = 'banned'");
         var third = JsonNode.Parse((await Get("web.test", "/hunters/third/skills")).Body)!;
         Assert.Contains(third["species"]!.AsArray(), s => (double)s!["spotting"]! == 3 && (double)s["tracking"]! > 1);
-        Assert.Equal(["mule_deer", "cottontail_rabbit"], third["species"]!.AsArray().Select(s => (string)s!["image"]!));  // the dog species and species 56 are left out
+        Assert.Equal(["mule_deer", "cottontail_rabbit", "werewolf"], third["species"]!.AsArray().Select(s => (string)s!["image"]!));  // the dog species, species 56 and the sasquatch (31, also named Werewolf) are left out
         Assert.Equal("""[{"id": 5, "name": "Test Rifle", "variation": null, "group": null, "value": 1.14, "finishes": []}, {"id": 99, "name": "#99", "variation": null, "group": null, "value": 1.14, "finishes": []}]""", Py.Dumps(third["weapons"]));  // an owned item the catalogue lacks is named by its id
         Assert.Equal(404, (await Get("web.test", "/hunters/nobody/skills")).Status);
         Assert.Equal(404, (await Get("web.test", "/hunters/banned/skills")).Status);
@@ -674,7 +676,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
                 """));
         }
         var all = JsonNode.Parse((await Get("web.test", "/account/messages", ck)).Body)!["conversations"]!.AsArray();
-        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true]]""",
+        Eq($$"""[["Doc", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true]]""",
             new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone(), c["profile"]!.DeepClone()))]));  // the others are no players of this server: not listed; a profile to link to for every partner
     }
 

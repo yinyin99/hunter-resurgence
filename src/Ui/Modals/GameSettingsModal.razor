@@ -15,7 +15,9 @@
             <label class="row"><span>@L["GameSettings.StartWithSteam"]</span><input class="tick" type="checkbox" id="start_with_steam" @bind="startWithSteam" /></label>
             <label class="row"><span>@L["GameSettings.MinimizeLauncher"]</span><input class="tick" type="checkbox" id="minimize_launcher" @bind="minimizeLauncher" /></label>
             @* #1637: the Vulkan renderer (DXVK), off by default; the launcher turns it off by itself after a start that closed, and checking the box again turns it back on *@
-            <label class="row"><span>@L["GameSettings.Dxvk"]</span><input class="tick" type="checkbox" id="dxvk" @bind="dxvk" /><small>@L["GameSettings.DxvkHelp"]</small></label>
+            <label class="row"><span>@L["GameSettings.Dxvk"]</span><input class="tick" type="checkbox" id="dxvk" @bind="dxvk" @bind:after="CheckRenderer" /><small>@L["GameSettings.DxvkHelp"]</small>
+                @* #1663: the PC check said no (an old graphics driver, no Vulkan): the game starts without it, and this says why *@
+                @if (dxvk && renderer is not null) { <small id="dxvk_why">@L[renderer.DriverTooOld ? "GameSettings.DxvkOldDriver" : "GameSettings.DxvkNo", renderer.Why]</small> }</label>
             @* #1342: the files Play no longer asks about (the dialog's "Don't ask again for these files") *@
             @if (ignoredMods is not null) { <div class="row" id="mods-ignored"><span>@L["Mods.PlayTitle"]</span><button type="button" class="btn btn-inverse" id="mods-ask" @onclick="AskModsAgain">@L["Mods.AskAgain"]</button><small>@L["Mods.Ignored", string.Join(", ", ignoredMods)]</small></div> }
             <label class="row"><span>@L["GameSettings.Language"]</span>
@@ -97,6 +99,8 @@
     DisplayMode display;
     string path => Bridge.GameInstall.Folder ?? L["GameFolder.None"].Value;
     bool vsync, startWithSteam, minimizeLauncher, dxvk;
+    RendererProblem? renderer;
+    bool rendererAsked;
     bool? contextual, audio;
     int resolution, scene, texture, shadow, msaa, aniso;
     string language = GameLanguages.Default, savedLanguage = GameLanguages.Default;
@@ -107,6 +111,15 @@
     IReadOnlyList<string> zones = [];
     string? error;
     IReadOnlyList<string>? ignoredMods;
+
+    /// <summary>#1663: only with the renderer's box ticked (already on when the dialog opens, or when the player ticks it) and not in the first-start dialog, the PC is asked whether it can run it; the answer shows under the box when it comes, the dialog never waits for it.</summary>
+    async Task CheckRenderer()
+    {
+        if (!dxvk || FirstStart || rendererAsked) return;
+        rendererAsked = true;
+        renderer = await Service.RendererAsync();
+        await InvokeAsync(StateHasChanged);
+    }
 
     /// <summary>The zone of the pages' times (the shell's), whose date and time the format labels show.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
@@ -128,6 +141,7 @@
         (display, vsync, resolution, scene, texture, shadow, msaa, aniso, contextual, audio) =
             (o.Display, o.Vsync, Math.Max(0, settings.Resolutions.ToList().IndexOf(o.Resolution)), o.Scene, o.Texture, o.Shadow, o.Msaa, o.Aniso, o.ContextualHelp, o.ExtendedAudio);
         (startWithSteam, minimizeLauncher, dxvk) = (o.StartWithSteam, o.MinimizeLauncher, o.Dxvk);
+        _ = CheckRenderer();
         ignoredMods = Bridge.IgnoredMods;
         language = savedLanguage = await Service.LanguageAsync();
         if (await Sessions.CurrentAsync() is { } session)

@@ -42,8 +42,8 @@ public static class Handles
         : Reserved(handle) ? "This name is reserved."
         : null;
 
-    /// <summary>The notice sender's name (`State.Sender`), in any case: no player may have it. The restore and the claim adopt a backup's name through their own rule (<c>Uploads.AdoptableHandle</c>) and ask this too.</summary>
-    public static bool Reserved(string handle) => string.Equals(handle, "Server", StringComparison.OrdinalIgnoreCase);
+    /// <summary>The notice sender's name `Doc` (`State.Sender`) and `Server`, its name before #1608, in any case: no player may have either. The restore and the claim adopt a backup's name through their own rule (<c>Uploads.AdoptableHandle</c>) and ask this too.</summary>
+    public static bool Reserved(string handle) => string.Equals(handle, "Doc", StringComparison.OrdinalIgnoreCase) || string.Equals(handle, "Server", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>A player's own rename (`POST /account/rename`, #1268), the operator's code path (<see cref="Store.Rename"/>) with the cooldown: `ok` (done, or with <paramref name="apply"/> false, possible), or why not: `invalid` (not a handle as at sign-up),
     /// `banned`, `hunt` (a hunt of his is open), `claim` (his archive claim waits for the operator), `same`, `taken` (any case; also a handle another player left less than `rename_cooldown_days` days ago, so a probe never learns that a name was left lately) or `cooldown`

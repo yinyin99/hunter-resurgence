@@ -1812,6 +1812,8 @@
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Launcher minimieren, solange das Spiel läuft</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Leistungs-Renderer (Beta)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Etwa 20 % mehr FPS und weniger Abstürze wegen Speichermangels. Braucht etwa 1 GB mehr Grafikspeicher. Ausschalten, wenn das Bild fehlerhaft aussieht oder der Grafikspeicher knapp ist.</value></data>
+  <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Dieser PC kann ihn nicht ausführen, das Spiel startet daher ohne ihn. Ergebnis der Prüfung: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Der Grafiktreiber ist für diesen Renderer zu alt (er braucht Vulkan 1.4): Treiber aktualisieren. Bis dahin startet das Spiel ohne ihn. Ergebnis der Prüfung: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändern…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spielsprache</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Sprache der Menüs und Seiten des Spiels. Wirkt beim nächsten Start.</value></data>
