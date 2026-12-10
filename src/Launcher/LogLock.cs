@@ -1241,6 +1241,74 @@ public sealed record LodgeFar(string ExeSha256, (uint Site, string Now)[] Writes
 }
 
 /// <summary>
+/// Each time a player enters or leaves a trophy lodge, every game recomputes which other players it shows, walking the list of players (#1634). A player farther away than the animal spawn distance is hidden, and the walk then stops: every player after him in the list
+/// keeps the visibility he had before, which is "hidden" for anyone who was hidden while the local player was outside. A player still out in the reserve who joined the game first therefore keeps two players who enter the lodge from seeing each other.
+/// A second fault of the same walk: its count leaves out the players who are leaving, but it walks the list from the start, so while someone leaves, the last player of the list is skipped. At each start of the known exe (<see cref="GameProcess.Patch"/>), while the
+/// game is suspended, the launcher replaces the far case's end (32 bytes in place) so that it hides that player and goes on with the next one, and then, in two small steps, makes the walk count every player and skip a leaving one inside the loop instead
+/// (a leaving player is no longer touched at all). Every value is checked before anything is written; on any other exe or any other value nothing is written. The first write alone fixes the early stop, and every later one adds to it, so a refused later write leaves a working game. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Writes">The bytes written, in order: the offset from the image base and the new bytes as hex (each one lies inside a check). Only relative jumps within the exe, so they do not depend on the image base.</param>
+/// <param name="Checks">The places checked before anything is written: the offset from the image base and the expected bytes as hex, covering the replaced code and what the new code relies on (the start of the function, the count, the walk's start, the far case, the end
+/// of the near case and the shared end where the loop goes on).</param>
+public sealed record LodgeVisibility(string ExeSha256, (uint Site, string Now)[] Writes, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly LodgeVisibility Known = new(LogLock.Known.ExeSha256,
+        Writes: [
+            // the far case: the player's object, "hidden" as the argument of the call at the shared end, a jump to that end (where the loop goes on); then, entered from the walk's jump only: skip a leaving player, the read that jump replaced, a jump back
+            (1887936, "8B 3F C7 44 24 18 00 00 00 00 EB C3 80 B9 68 1A 00 00 00 75 DA 8B 91 00 1A 00 00 E9 F1 FE FF FF"),
+            // the walk: the read of the player's id (six bytes) becomes a jump into the routine above, which skips a leaving player, does that read and jumps back (and a nop)
+            (1887691, "E9 FC 00 00 00 90"),
+            // the count: the jump over the step that counts a player becomes two nops, so every player is counted
+            (1887641, "90 90"),
+        ],
+        Checks: [
+            // the start of the function
+            (1887568, "51 A1"),
+            (1887574, "53 55 8B 6C 24 10 56 57 85 C0"),
+            // the count of players that are not leaving, then the end of the count and the start of the walk
+            (1887632, "8B 3A 80 BF 68 1A 00 00 00 75 01 46 8B 78 5C 2B 78 58 41 C1 FF 03 83 C2 08 3B CF 72 E3 89 74 24 10 33 DB 85 F6 0F 84 FD 00 00 00 EB 03"),
+            // the walk: the player at the index, his id (replaced by the jump), the comparison with the local player's
+            (1887680, "E8 3B 0E EB FF 8B 40 58 8B 0C D8 8B 91 00 1A 00 00 8D 3C D8 3B 95 00 1A 00 00 0F 84 CF 00 00 00"),
+            // the jump to the far case, then the near case's start
+            (1887770, "0F 87 A0 00 00 00 8B 3F F6 87 D8 19 00 00 02"),
+            // where the near case stores the argument of the call at the shared end
+            (1887819, "88 44 24 18"),
+            // the shared end: the call that sets the visibility, then the loop's count, increment and jump back
+            (1887887, "8B 8F F4 15 00 00 8B 91 B4 00 00 00 8B 44 24 18 8B 52 14 81 C1 B4 00 00 00 50 FF D2 8B 74 24 10 43 3B DE 0F 82 08 FF FF FF"),
+            // the far case that is replaced (40 bytes, the last 8 stay behind the new jump)
+            (1887936, "8B 07 8B 88 F4 15 00 00 8B 91 B4 00 00 00 5F 5E 81 C1 B4 00 00 00 5D 5B 83 C4 04 C7 44 24 04 00 00 00 00 8B 42 14 FF E0"),
+        ]);
+
+    /// <summary>Checks every place, then writes the bytes in order; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        for (var i = 0; i < Writes.Length; i++)
+            if (!game.Write(image + Writes[i].Site, H(Writes[i].Now)))
+                return i == 0 ? "the bytes could not be written, nothing was changed" : $"the bytes of write {i + 1} could not be written; the {i} before it {(i == 1 ? "is" : "are")} in place";
+        return null;
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public bool ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        var why = Apply(game);
+        if (why is not null) log?.LogWarning("The game's lodge visibility patch is not applied: {Why}", why);
+        else log?.LogInformation("The game's lodge visibility patch is applied");
+        return why is null;
+    }
+}
+
+/// <summary>
 /// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. Every start turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:
