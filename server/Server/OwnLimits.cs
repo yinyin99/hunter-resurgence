@@ -24,12 +24,12 @@ public sealed partial class State
     /// <summary>With `unlimited_fuel`: a vehicle owner whose fuel rows in the lodge (slot 0) hold fewer than 100 units in all gets a Vehicle Fuel 100 there, inside the connect's transaction (<paramref name="rows"/> are the connect's rows, the new row is added to them).
     /// The game adds up a car's fuel from the fuel rows it holds (at most 100) and, with the service, keeps only the LODGE rows full: a car is refilled at a lodge from a lodge row alone, and the store no longer sells one (#1259);
     /// a car starts a hunt with the lodge's units, at most 100 (#1657), so an old 25 or 50 unit row alone would start it part full. A lodge row stays as it is, whatever its units; one elsewhere (backpack, vehicle slot) is not
-    /// refilled, so it does not count. The pack is added once: with it the lodge holds 100 or more. Returns the rows to send.</summary>
+    /// refilled, so it does not count. A pack whose definition has no units is never added (its row would count 0 and be added again at every connect). The pack is added once: with it the lodge holds 100 or more. Returns the rows to send.</summary>
     JsonArray EnsureFuel(Db con, JsonArray rows)
     {
-        if (!UnlimitedFuel || ItemInfo(FuelItems[^1]) is null || !rows.Any(r => IsVehicle(Py.L(r!["item_id"]))))
+        if (!UnlimitedFuel || Box(FuelItems[^1]) is null || !rows.Any(r => IsVehicle(Py.L(r!["item_id"]))))
             return rows;
-        var lodgeUnits = rows.Where(r => FuelItems.Contains(Py.L(r!["item_id"])) && Py.L(r!["slot"]) == 0).Sum(r => r!["units"] is { } units && Py.IsNum(units) ? Py.L(units) : 0);
+        var lodgeUnits = rows.Where(r => FuelItems.Contains(Py.L(r!["item_id"])) && Py.L(r!["slot"]) == 0).Sum(r => r!["units"] is { } units && Py.IsNum(units) ? Math.Max(0, Py.L(units)) : 0);
         if (lodgeUnits >= FullFuel)
             return rows;
         Give(con, [FuelItems[^1]]);

@@ -381,6 +381,22 @@ public class OwnLimitTests : StateTestBase
     }
 
     [Fact]
+    public void AFuelPackWithNoUnitsInTheCatalogueIsNeverAddedAndANegativeRowCountsAsZero()
+    {
+        Make([Item(Jeep, 42, false, 999), Item(Fuel100, 28, true, 40)], fuel: true);  // no `units` on the pack: its row would count 0 and repeat
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Assert.Equal("", FuelInConnect().Rows);
+        Assert.Equal(0, Owned(Fuel100));
+        Make(FuelCatalogue(), fuel: true, name: "negative.db");
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Rows(ME, Fuel100, (1002, 0, "{}"), (1003, 0, "{}"));
+        Units(1002, -50);
+        Units(1003, 100);
+        Assert.Equal("955:0:-50 955:0:100", FuelInConnect().Rows);  // 100 in all, the negative row takes nothing off: no pack added
+        Assert.Equal(2, Owned(Fuel100));
+    }
+
+    [Fact]
     public void FuelOnlyOutsideTheLodgeDoesNotCountSoThePackIsAddedToTheLodgeAndTheOtherRowStays()
     {
         Make(FuelCatalogue(), fuel: true);
