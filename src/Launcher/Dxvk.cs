@@ -301,7 +301,7 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
         {
             if (recorded is null) return null;
             var path = Path.Combine(folder, name);
-            // a file that the game's last process or a scanner still holds (it cannot be read or deleted) lets go within a moment: tried for about 2 s, then left for the next start (#1663)
+            // a file that the game's last process or a scanner still holds (it cannot be read or deleted) lets go within a moment: tried for about 1.6 s, then left for the next start (#1663)
             for (var attempt = 1; ; attempt++)
             {
                 var (hash, gone) = Read(path);

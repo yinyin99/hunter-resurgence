@@ -20,7 +20,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
 
     string? OptionsPath => settings.OptionsFile is { } f && settings.OptionsKeyPrefix is not null ? Path.Combine(appData, f) : null;
 
-    public async Task<GameSettings> ReadAsync()
+    public async Task<GameSettings> ReadAsync(bool withRenderer = false)
     {
         var modes = GameFiles.DisplayModes().Select(m => new Resolution(m.W, m.H, m.Hz)).ToList();
         var paths = GraphicsPaths(prefs.StartWithSteam).ToList();
@@ -41,7 +41,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, MinimizeLauncher = prefs.MinimizeWhileRunning, Dxvk = prefs.Dxvk };
         if (!modes.Contains(options.Resolution)) modes = [.. modes.Append(options.Resolution).OrderBy(m => (m.Width, m.Height, m.Hz))];
         // the PC check is a child process the first time (at most 10 s, then kept): not on the dialog's thread
-        var renderer = vulkan is null ? null : await Task.Run(vulkan) is { Ok: false } check ? new RendererProblem(check.Failure!, check.TooOld) : null;
+        var renderer = !withRenderer || vulkan is null ? null : await Task.Run(vulkan) is { Ok: false } check ? new RendererProblem(check.Failure!, check.TooOld) : null;
         return new GameSettings(options, modes, VideoMemoryMb(), Renderer: renderer);
     }
 

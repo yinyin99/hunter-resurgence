@@ -49,7 +49,8 @@ public static class GameLanguages
 
 public interface IGameSettingsService
 {
-    Task<GameSettings> ReadAsync();
+    /// <summary><paramref name="withRenderer"/>: also ask the PC whether the Performance renderer can run (<see cref="GameSettings.Renderer"/>); the Game settings dialog does, the first-start check and the tutorial do not need it.</summary>
+    Task<GameSettings> ReadAsync(bool withRenderer = false);
     /// <summary>Fails while the game runs: it rewrites its files itself.</summary>
     Task<Result> SaveAsync(GameOptions options);
     /// <summary>True until the settings were saved once: the first game start then asks for them.</summary>

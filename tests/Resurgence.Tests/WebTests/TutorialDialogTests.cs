@@ -12,7 +12,7 @@ public sealed class TutorialDialogTests : UiPageContext
     {
         public GameOptions? Saved;
         public Result Answer = Result.Success;
-        public Task<GameSettings> ReadAsync() => Task.FromResult(read);
+        public Task<GameSettings> ReadAsync(bool withRenderer = false) => Task.FromResult(read);
         public Task<Result> SaveAsync(GameOptions options) { Saved = options; return Task.FromResult(Answer); }
         public Task<bool> FirstStartAsync() => Task.FromResult(false);
         public Task<string> LanguageAsync() => Task.FromResult("en_US");

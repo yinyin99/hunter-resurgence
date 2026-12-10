@@ -547,6 +547,10 @@ public sealed class DxvkTests : IDisposable
         var none = Vulkan.Pick([("Old", V13a, Discrete), ("Software", V14, Cpu)]);
         Assert.False(none.Ok);
         Assert.Equal("no Vulkan 1.4 GPU (found: Old 1.3.215; Software 1.4.289 (not a GPU))", none.Text);
+        // only a software or virtual device: no GPU at all, a newer driver would not help
+        var soft = Vulkan.Pick([("Software", V14, Cpu)]);
+        Assert.Equal("no Vulkan GPU (found: Software 1.4.289 (not a GPU))", soft.Text);
+        Assert.False(soft.TooOld);
     }
 
     [Theory]

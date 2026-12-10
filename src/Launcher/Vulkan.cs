@@ -15,7 +15,7 @@ public sealed record VulkanCheck(string? Device, uint ApiVersion, string? Failur
     /// <summary>For the log and the problem report: the device and its API version, or the failure.</summary>
     public string Text => Failure ?? $"{Device}, Vulkan {Api}";
 
-    /// <summary>The PC has Vulkan but no GPU of API 1.4 or more (<see cref="Vulkan.Pick"/>): a newer graphics driver may fix it, the Game settings say so.</summary>
+    /// <summary>The PC has a GPU but none of API 1.4 or more (<see cref="Vulkan.Pick"/>): a newer graphics driver may fix it, the Game settings say so. Not for a PC whose only devices are software or virtual ones.</summary>
     public bool TooOld => Failure?.StartsWith(Vulkan.NoGpu, StringComparison.Ordinal) == true;
 }
 
@@ -30,7 +30,7 @@ public static class Vulkan
     /// <summary>Vulkan 1.4.0, as the API version is packed. DXVK's wiki lists the extensions and features of 3.x too (maintenance5 and 6, robustness2, ...): the API version stands for them.</summary>
     public const uint Required = (1u << 22) | (4u << 12);
 
-    /// <summary>How the failure of <see cref="Pick"/> starts (<see cref="VulkanCheck.TooOld"/>).</summary>
+    /// <summary>How the failure of <see cref="Pick"/> starts when a GPU was found below 1.4 (<see cref="VulkanCheck.TooOld"/>); with no GPU at all it starts <c>no Vulkan GPU</c>.</summary>
     internal const string NoGpu = "no Vulkan 1.4 GPU";
 
     const uint Integrated = 1, Discrete = 2;
@@ -129,7 +129,7 @@ public static class Vulkan
         var fit = found.Where(d => d.Api >= Required && d.Type is Integrated or Discrete).OrderByDescending(d => d.Type == Discrete).ThenByDescending(d => d.Api).ToList();
         if (fit.Count > 0) return new(fit[0].Name, fit[0].Api);
         var seen = string.Join("; ", found.Select(d => $"{d.Name} {new VulkanCheck(null, d.Api).Api}" + (d.Type is Integrated or Discrete ? "" : " (not a GPU)")));
-        return new(null, 0, $"{NoGpu} (found: {seen})");
+        return new(null, 0, $"{(found.Any(d => d.Type is Integrated or Discrete) ? NoGpu : "no Vulkan GPU")} (found: {seen})");
     }
 
     [StructLayout(LayoutKind.Sequential)]

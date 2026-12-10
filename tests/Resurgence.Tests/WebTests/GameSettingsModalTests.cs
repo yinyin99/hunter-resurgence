@@ -152,7 +152,7 @@ public sealed class GameSettingsModalTests : UiContext
     sealed class LanguageSpy(IGameSettingsService inner) : IGameSettingsService
     {
         public List<string> Saved { get; } = [];
-        public Task<GameSettings> ReadAsync() => inner.ReadAsync();
+        public Task<GameSettings> ReadAsync(bool withRenderer = false) => inner.ReadAsync(withRenderer);
         public Task<Result> SaveAsync(GameOptions options) => inner.SaveAsync(options);
         public Task<bool> FirstStartAsync() => inner.FirstStartAsync();
         public Task<string> LanguageAsync() => inner.LanguageAsync();
@@ -261,7 +261,7 @@ public sealed class GameSettingsModalTests : UiContext
 
     sealed class NoAudio(IGameSettingsService inner, GameSettings read) : IGameSettingsService
     {
-        public Task<GameSettings> ReadAsync() => Task.FromResult(read with { Options = read.Options with { ExtendedAudio = null } });
+        public Task<GameSettings> ReadAsync(bool withRenderer = false) => Task.FromResult(read with { Options = read.Options with { ExtendedAudio = null } });
         public Task<Result> SaveAsync(GameOptions options) => inner.SaveAsync(options);
         public Task<bool> FirstStartAsync() => inner.FirstStartAsync();
         public Task<string> LanguageAsync() => inner.LanguageAsync();

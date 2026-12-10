@@ -140,11 +140,15 @@ public class GameSettingsServiceTests
         Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
         Write(Path.Combine(temp.Path, "o.bin"), Opt);
         const uint V13 = (1u << 22) | (3u << 12) | 215, V14 = (1u << 22) | (4u << 12);
-        Task<GameSettings> Read(Func<VulkanCheck>? check) => new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: check).ReadAsync();
+        Task<GameSettings> Read(Func<VulkanCheck>? check) => new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: check).ReadAsync(withRenderer: true);
         Assert.Equal(new RendererProblem("no Vulkan 1.4 GPU (found: Intel HD 1.3.215)", true), (await Read(() => Vulkan.Pick([("Intel HD", V13, 1)]))).Renderer);
         Assert.Equal(new RendererProblem("no vulkan-1.dll on this PC", false), (await Read(() => new(null, 0, "no vulkan-1.dll on this PC"))).Renderer);
         Assert.Null((await Read(() => Vulkan.Pick([("Radeon", V14, 2)]))).Renderer);
         Assert.Null((await Read(null)).Renderer);
+        // the first-start check and the tutorial read without the PC check (a child process the first time)
+        var asked = false;
+        Assert.Null((await new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: () => { asked = true; return new(null, 0, "no"); }).ReadAsync()).Renderer);
+        Assert.False(asked);
     }
 
     // #1637: the Vulkan renderer's box is checked by default and survives a reload; checking it again after the launcher turned it off by itself clears the reason

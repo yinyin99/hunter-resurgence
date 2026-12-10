@@ -123,7 +123,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        settings = await Service.ReadAsync();
+        settings = await Service.ReadAsync(withRenderer: true);
         // the files cannot be read: tell why and show nothing to edit
         if (settings.Error is { } problem) { Modal.Alert(L[problem]); return; }
         var o = settings.Options;

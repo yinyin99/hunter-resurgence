@@ -603,7 +603,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             var dxvkOff = false;
             if (held?.Renderer is { On: true } && dxvk is not null && dir is not null && StartUpFailure(windowless, early, cause, code, router, closedByLauncher))
             {
-                dxvk.Fallback(windowless ? $"the game showed no window within {(int)elapsed.TotalSeconds} s and was ended" : $"the game closed {(int)elapsed.TotalSeconds} s after its start (exit code {(uint)code!.Value}, {cause})");
+                await Task.Run(() => dxvk.Fallback(windowless ? $"the game showed no window within {(int)elapsed.TotalSeconds} s and was ended" : $"the game closed {(int)elapsed.TotalSeconds} s after its start (exit code {(uint)code!.Value}, {cause})"));
                 dxvkOff = true;
             }
             return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null && !router ? warned : null, mods is null ? directOutcome : null, router, mods, legacy, dxvkOff);

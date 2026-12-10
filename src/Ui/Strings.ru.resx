@@ -1813,7 +1813,7 @@
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Производительный отрисовщик (бета)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Примерно на 20 % больше FPS и меньше вылетов из-за нехватки памяти. Использует примерно на 1 ГБ больше видеопамяти. Отключите, если картинка выглядит неправильно или видеопамяти мало.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Этот ПК не может его запустить, поэтому игра запустится без него. Результат проверки: {0}</value></data>
-  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Драйвер видеокарты слишком старый для этого рендерера (нужен Vulkan 1.4): обновите его. До тех пор игра запускается без него. Результат проверки: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Драйвер видеокарты слишком старый для этого отрисовщика (нужен Vulkan 1.4): обновите его. До тех пор игра запускается без него. Результат проверки: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Изменить…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Язык игры</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Язык меню и страниц игры. Вступит в силу при следующем запуске.</value></data>

@@ -1813,7 +1813,7 @@
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Výkonné vykreslování (beta)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Asi o 20 % více FPS a méně pádů kvůli nedostatku paměti. Využívá asi o 1 GB více paměti grafické karty. Vypněte, pokud obraz vypadá špatně nebo máte málo paměti grafické karty.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Tento počítač ho nespustí, proto hra začne bez něj. Výsledek kontroly: {0}</value></data>
-  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Ovladač grafické karty je pro tento renderer příliš starý (potřebuje Vulkan 1.4): aktualizujte ho. Do té doby hra začne bez něj. Výsledek kontroly: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Ovladač grafické karty je pro toto vykreslování příliš starý (potřebuje Vulkan 1.4): aktualizujte ho. Do té doby hra začne bez něj. Výsledek kontroly: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Změnit…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jazyk hry</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Jazyk nabídek a stránek hry. Projeví se při dalším spuštění.</value></data>
