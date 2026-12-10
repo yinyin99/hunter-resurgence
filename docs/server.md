@@ -1595,9 +1595,9 @@ What the game does with `UNLIMITED_FUEL` (static reading of the client, checked 
 
 With it off, fuel is an item like any other.
 
-The game's own `Inventory/buy` (the salesman's pose packs, the contextual-help offers) sends `item_id` and `wallet` (`gold` or `silver`, any case) and no `amount`: `BuyReply` reads a missing amount as 1 and ignores `add_to_backpack` and `add_to_dog_backpack`; the price, sales and limits are the website's.
-
 ## Buying from the website
+
+The game's own `Inventory/buy` (the salesman's pose packs, the contextual-help offers) sends `item_id` and `wallet` (`gold` or `silver`, any case) and no `amount`: `BuyReply` reads a missing amount as 1 and ignores `add_to_backpack` and `add_to_dog_backpack`; the price, sales and limits are the website's.
 
 `POST /account/buy` on `web_host`, community server only, with the session cookie and the website's `X-Requested-With` (like the other `/account/` calls, [Upload a backup zip](#upload-a-backup-zip)); the website's server and the launcher send it, a browser page never does. The form is `id`, `count` (1 to 1,000, default 1), `wallet` (`GOLD`, the default, pays em$; `SILVER` pays gm$, the names of `Inventory/buy`) and `bundle=1` for a bundle:
 
