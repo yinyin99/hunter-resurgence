@@ -36,7 +36,8 @@ public static class Borderless
     /// </summary>
     public static async Task KeepAsync(IGameWindow windows, int pid, Func<bool> running, TimeSpan step)
     {
-        nint seen = 0, sized = 0; // sized: the window the game was told was resized
+        nint seen = 0;
+        var sized = false; // the game was told its window was resized
         var back = false; // the window is in the background and the taskbar shows over it
         while (running())
         {
@@ -45,8 +46,9 @@ public static class Borderless
                 var first = w != seen;
                 if (first) back = false;
                 seen = w;
-                // only the first time: after the reset the game puts its frame back, and resizing again each time would reset its device every second
-                void Unframe() { windows.Unframe(w, w != sized); sized = w; }
+                // once per game start, to the first window made borderless: the game's render window, which it opens first and keeps.
+                // After the reset the game puts its frame back, and resizing again would reset its device every second; another window of the game never gets it.
+                void Unframe() { windows.Unframe(w, !sized); sized = true; }
                 if (windows.Foreground(w, out var front) is not bool foreground) { } // no foreground window (secure desktop, lock screen): nothing changes
                 else if (foreground)
                 {

@@ -41,10 +41,10 @@ public class BorderlessTests
     }
 
     [Fact]
-    public async Task TheGameIsToldItsWindowWasResizedTheFirstTimeOnlyPerWindow()
+    public async Task TheGameIsToldItsWindowWasResizedOnceAndOnlyItsFirstWindow()
     {
-        // without it the game's picture keeps the framed window's size, stretched (blurred) over the monitor; after the resize the game puts its frame back,
-        // and resizing again then would reset its graphics device every second. A new window (the game made another one) is resized once too.
+        // without it the game's picture keeps the framed window's size, stretched (blurred) over the monitor. After the resize the game puts its frame back:
+        // resizing again would reset its graphics device every second. Another window of the game (8) is made borderless but never told, nor is the first one (7) again.
         var w = new FakeWindow { Window = 7 };
         var checks = 0;
         await Borderless.KeepAsync(w, 42, () => ++checks switch
@@ -52,10 +52,10 @@ public class BorderlessTests
             1 => true,
             2 => w.Frame = true,
             3 => (w.Window = 8) != 0 && (w.Frame = true),
-            4 => w.Frame = true,
+            4 => (w.Window = 7) != 0 && (w.Frame = true),
             _ => false,
         }, TimeSpan.Zero);
-        Assert.Equal(new (nint, bool)[] { (7, true), (7, false), (8, true), (8, false) }, w.Unframes);
+        Assert.Equal(new (nint, bool)[] { (7, true), (7, false), (8, false), (7, false) }, w.Unframes);
     }
 
     [Fact]
