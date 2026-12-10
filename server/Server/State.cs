@@ -1318,7 +1318,7 @@ public sealed partial class State
 
     /// <summary>What a profile page's skills tab shows of an account: `species` [{name, image, spotting, tracking}] (the numbers of
     /// Skill/list, one per species of the connect's list; `image` is the species' define in lower case, null without one; the dog species
-    /// and species 56 are left out, as the original website did) and `weapons` [{id, name, variation, group, value, finishes}], one per weapon type: the representative's id, name, variation name and
+    /// and species 31 and 56 are left out, as the original website did) and `weapons` [{id, name, variation, group, value, finishes}], one per weapon type: the representative's id, name, variation name and
     /// sub-category's name (null without one), the type's skill number and the other items of its family as `finishes`, one text each: the finish's name, or its name and finish when the name is not the representative's.</summary>
     public JsonObject PublicSkills(long account)
     {
@@ -1330,7 +1330,7 @@ public sealed partial class State
         var tracking = n["tracking"]!.AsArray();
         return new JsonObject
         {
-            ["species"] = new JsonArray([.. species.OrderBy(s => s.Key).Where(s => s.Key < spotting.Count && s.Key != 56 && !(Py.IsStr(s.Value["define"]) && (string)s.Value["define"]! is "DOG" or "DOG_02" or "DOG_03")).Select(s => (JsonNode?)new JsonObject
+            ["species"] = new JsonArray([.. species.OrderBy(s => s.Key).Where(s => s.Key < spotting.Count && s.Key is not (31 or 56) && !(Py.IsStr(s.Value["define"]) && (string)s.Value["define"]! is "DOG" or "DOG_02" or "DOG_03")).Select(s => (JsonNode?)new JsonObject
                 { ["name"] = C(s.Value["name"]), ["image"] = Py.IsStr(s.Value["define"]) ? ((string)s.Value["define"]!).ToLowerInvariant() : null, ["spotting"] = C(spotting[(int)s.Key]), ["tracking"] = s.Key < tracking.Count ? C(tracking[(int)s.Key]) : null })]),
             ["weapons"] = new JsonArray([.. weapons.Select(w =>
             {
