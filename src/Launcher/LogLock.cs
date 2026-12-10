@@ -1028,7 +1028,7 @@ public sealed record ShotWeaponName(string ExeSha256, uint Site, uint Back, uint
         // the table's own search and how it gives an entry
         (1217376, "51 53 8B 5C 24 0C 56 8B F1 8B 56 04 8B 4A 04 80 79 4D 00 75 18 57 8B 3B 39 79 0C 7D 05 8B 49 08 EB 04 8B D1 8B 09 80 79 4D 00 74 EC"),
         (1217326, "8D 47 10"),
-        // the replaced bytes again, right before they are written
+        // the replaced bytes once more, as the last place checked (the first check holds them too)
         (1357366, "8B 10 8B 52 40 51 8B C8 FF D2"),
     ]);
 
