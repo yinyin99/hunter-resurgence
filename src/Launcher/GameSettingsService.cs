@@ -90,10 +90,10 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         try
         {
             var paths = GraphicsPaths(options.StartWithSteam).ToList();
-            if (paths.Count == 0) return Result.Fail("GameSettings.NotConfigured"));
+            if (paths.Count == 0) return Result.Fail("GameSettings.NotConfigured");
             // every file the game may start with gets the choices, so they apply either way; each keeps what the dialog does not show
             var read = paths.Select(gp => (gp, GameFiles.ReadGraphics(gp))).ToList();
-            if (read.Any(r => r.Item2.Value is null && r.Item2.Problem != FileProblem.Missing)) return Result.Fail("GameSettings.BadFormat"));
+            if (read.Any(r => r.Item2.Value is null && r.Item2.Problem != FileProblem.Missing)) return Result.Fail("GameSettings.BadFormat");
             foreach (var (gp, (g, _)) in read)
                 if (g is null) GameFiles.CreateGraphics(gp, ToGraphics(GameFiles.DefaultGraphics() with { ExtendedAudio = 0 }, options));
                 else GameFiles.WriteGraphics(gp, ToGraphics(g, options));
@@ -107,7 +107,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
             savePrefs();
             return Result.Success;
         }
-        catch (InvalidDataException) { return Result.Fail("GameSettings.BadFormat")); }
+        catch (InvalidDataException) { return Result.Fail("GameSettings.BadFormat"); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Result.Fail("GameSettings.SaveFailed"); }
     }
 
