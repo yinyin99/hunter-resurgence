@@ -196,6 +196,10 @@ public class GameFilesTests
         GameFiles.CreateGraphics(off, new() { Width = 1, Height = 1, Hz = 1, ContextualHelp = 0 });
         Assert.Equal((1, 0), (GameFiles.ReadGraphics(on).Value!.ContextualHelp, GameFiles.ReadGraphics(off).Value!.ContextualHelp));
         Assert.Equal("129\r\n0\r\n1 1 1\r\n0\r\n0\r\n0\r\n0\r\n0\r\n0\r\n1\r\n0\r\n0\r\n", Bytes(on));
+        // a value that equals the old line placeholder (-1) is written as itself, never as the resolution
+        var odd = Path.Combine(temp.Path, "odd.cfg");
+        GameFiles.CreateGraphics(odd, new() { Width = 1, Height = 1, Hz = 1, ContextualHelp = -1 });
+        Assert.Equal("-1", Bytes(odd).Split("\r\n")[9]);
     }
 
     // the dialog's service on the files written above (root is its %APPDATA%)

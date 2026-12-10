@@ -291,8 +291,8 @@ public static class GameFiles
     /// Never replaces a file: one that appeared in the meantime is an IOException.</summary>
     public static void CreateGraphics(string path, GraphicsSettings g)
     {
-        int[] lines = [Marker, g.Fullscreen ? 1 : 0, -1, g.Scene, g.Texture, g.Shadow, g.Msaa, g.Aniso, g.Vsync ? 1 : 0, g.ContextualHelp ?? 1, g.ExtendedAudio ?? 0, 0];
-        var text = string.Concat(lines.Select(v => (v == -1 ? $"{g.Width} {g.Height} {g.Hz}" : v.ToString()) + "\r\n"));
+        string[] lines = [$"{Marker}", $"{(g.Fullscreen ? 1 : 0)}", $"{g.Width} {g.Height} {g.Hz}", $"{g.Scene}", $"{g.Texture}", $"{g.Shadow}", $"{g.Msaa}", $"{g.Aniso}", $"{(g.Vsync ? 1 : 0)}", $"{g.ContextualHelp ?? 1}", $"{g.ExtendedAudio ?? 0}", "0"];
+        var text = string.Concat(lines.Select(v => v + "\r\n"));
         using var f = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
         f.Write(Latin1.GetBytes(text));
     }
