@@ -138,7 +138,7 @@
     protected override void OnParametersSet()
     {
         if (BgKey is not null && Bg is null) Images.NoteMissing(BgKey, new Uri(Nav.Uri).AbsolutePath);
-        if (World is not null && !CanWorld) Images.NoteMissing(WorldKey, new Uri(Nav.Uri).AbsolutePath);
+        if (World is { Count: > 0 } && Images.Url(WorldKey) is null) Images.NoteMissing(WorldKey, new Uri(Nav.Uri).AbsolutePath);
         if (Reserve != shown) (shown, panX, panY, world) = (Reserve, 0, 0, false);
         if (Centre != centred) SetView(StartScale, 50 - (Centre?.X ?? 50), 50 - (Centre?.Y ?? 50));
         centred = Centre;
@@ -171,13 +171,16 @@
         InvokeAsync(StateHasChanged);
     }
 
-    void ZoomIn() { if (world) world = false; else SetView(scale + Step, panX, panY); }
-    void ZoomOut() { if (scale <= 1) ShowWorld(true); else SetView(scale - Step, panX, panY); }
+    // the button or marker that was clicked goes away (the "−" is off in the world view, the world's markers are replaced): the map takes the focus, so the keys go on working
+    bool refocus;
+
+    void ZoomIn() { if (world) (world, refocus) = (false, true); else SetView(scale + Step, panX, panY); }
+    void ZoomOut() { if (scale <= 1) { ShowWorld(true); refocus = true; } else SetView(scale - Step, panX, panY); }
 
     /// <summary>A lodge or tent of the world view: its reserve becomes the current one, which is the reserve's own view again.</summary>
     Task PickWorld(int reserve, MapMarker start)
     {
-        world = false;
+        (world, refocus) = (false, true);
         return OnWorldPick.InvokeAsync((reserve, start));
     }
 
@@ -191,6 +194,11 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (refocus && Zoom)
+        {
+            refocus = false;
+            await map.FocusAsync();
+        }
         if (!firstRender || !Zoom) return;
         module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
         await module.InvokeVoidAsync("panZoom", map, self = DotNetObjectReference.Create(this), MaxScale);

@@ -100,6 +100,7 @@ public sealed class MapPlaceholderTests : UiContext
         Assert.Equal(4, cut.FindAll("button.marker").Count);  // the reserve's own markers
 
         cut.Find(".zoom button:last-child").Click();
+        JSInterop.VerifyFocusAsyncInvoke();  // the "−" is off now: the map keeps the keys
 
         Assert.Equal("1", cut.Find(".map").GetAttribute("data-w"));
         Assert.Contains("/images/map-world.png", cut.Find(".plane").GetAttribute("style"));
@@ -143,6 +144,7 @@ public sealed class MapPlaceholderTests : UiContext
 
         cut.Find("button.marker[data-world-reserve='5']").Click();
 
+        JSInterop.VerifyInvoke("Blazor._internal.domWrapper.focus", 2);  // once for the "−", once more as the clicked marker is gone: the map keeps the keys
         Assert.Equal((5, World[5][0]), picked);
         Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));
     }

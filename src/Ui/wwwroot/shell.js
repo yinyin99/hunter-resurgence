@@ -185,6 +185,7 @@ export function timeZones() {
 // A map with a world view (w: "0" the reserve's view, "1" the world's) goes one step further than scale 1 on zoom out: ref.ShowWorld(true), and back with zoom in.
 export function panZoom(map, ref, max) {
     const plane = map.querySelector('.plane');
+    let down, moved, wait;
     const toWorld = (on) => ref.invokeMethodAsync('ShowWorld', on).catch(() => { });
     const get = () => ({ s: +map.dataset.s, x: +map.dataset.x, y: +map.dataset.y });
     const ratio = +(map.dataset.r || 1); // the map's height over the plane's: a wide map shows a strip of its square picture
