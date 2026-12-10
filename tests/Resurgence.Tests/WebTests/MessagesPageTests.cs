@@ -165,15 +165,15 @@ public sealed class MessagesPageTests : UiPageContext
         Messages("messages:notice");
         var cut = Render<Messages>();
 
-        Assert.Equal(["Server", "Moss_Walker", "Ranger_Test"], cut.FindAll("aside .who").Select(e => e.TextContent));
+        Assert.Equal(["Doc", "Moss_Walker", "Ranger_Test"], cut.FindAll("aside .who").Select(e => e.TextContent));
         Assert.Equal(T("Msg.NoReply"), cut.Find("section .note").TextContent.Trim());
         Assert.Empty(cut.FindAll("#message, #sendMessage, #block"));  // no composer, nothing to block: the sender is no player
         Assert.NotEmpty(cut.FindAll("a.new"));
         // the notices come from the server: its picture is the website's stock copy, its name is no profile link, in the header or above a message
         Assert.EndsWith("/images/avatars/256/10000000.png", cut.Find("aside li img").GetAttribute("src"));
-        Assert.Equal("Server", cut.Find("section h4").TextContent);
+        Assert.Equal("Doc", cut.Find("section h4").TextContent);
         Assert.Empty(cut.FindAll("section h4 a, .thread a.h"));
-        Assert.Equal(["Server", "Server", "Server"], cut.FindAll(".thread .h").Select(e => e.TextContent));
+        Assert.Equal(["Doc", "Doc", "Doc"], cut.FindAll(".thread .h").Select(e => e.TextContent));
     }
 
     [Fact]
@@ -181,13 +181,13 @@ public sealed class MessagesPageTests : UiPageContext
     {
         Messages();
         spy!.Replace[nameof(IMessagesService.ConversationsAsync)] = _ => Task.FromResult<IReadOnlyList<Conversation>>(
-            [new("Server", "A notice", new DateTime(2026, 1, 4), false, Avatars.Default, Profile: false, Key: "@notice"), new("Server", "A player", new DateTime(2026, 1, 3), false)]);
-        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Server"));
+            [new("Doc", "A notice", new DateTime(2026, 1, 4), false, Avatars.Default, Profile: false, Key: "@notice"), new("Doc", "A player", new DateTime(2026, 1, 3), false)]);
+        var cut = Render<Messages>(p => p.Add(m => m.Handle, "Doc"));
 
-        Assert.Equal(["/messages/@notice", "/messages/Server"], cut.FindAll("aside li a").Select(a => a.GetAttribute("href")!));
-        Assert.Contains("ThreadAsync(Server)", spy.Calls);  // the player's, not the notices'
+        Assert.Equal(["/messages/@notice", "/messages/Doc"], cut.FindAll("aside li a").Select(a => a.GetAttribute("href")!));
+        Assert.Contains("ThreadAsync(Doc)", spy.Calls);  // the player's, not the notices'
         Assert.DoesNotContain("ThreadAsync(@notice)", spy.Calls);
-        Assert.Equal("/profile/Server", cut.Find("section h4 a").GetAttribute("href"));
+        Assert.Equal("/profile/Doc", cut.Find("section h4 a").GetAttribute("href"));
         Assert.Single(cut.FindAll("aside li.on"));
         Assert.NotEmpty(cut.FindAll("#sendMessage"));
     }

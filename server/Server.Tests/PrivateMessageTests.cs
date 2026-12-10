@@ -244,46 +244,54 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
 
     // a player named like the notice sender (an account from before the name was reserved) is no notice thread, and the notices are still opened by their own key
     [Fact]
-    public async Task TestAPlayerNamedServerHasHisOwnThreadAndTheNoticesAreAddressedByTheirKey()
+    public async Task TestAPlayerNamedDocHasHisOwnThreadAndTheNoticesAreAddressedByTheirKey()
     {
-        state.CreateAccount(202, "SERVER");
+        state.CreateAccount(202, "DOC");
         Friends(Me, 202);
-        await Send(Me, "server", "from a player");
+        await Send(Me, "doc", "from a player");
         using (var con = state.Store.Open(Me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'a notice', 1)", State.SYSTEM_SENDER);
 
         var list = await Conversations(Me);
-        Eq("""[["Server", "@notice"], ["SERVER", "SERVER"]]""", new JsonArray([.. list.OrderBy(c => (string)c!["key"]! == "@notice" ? 0 : 1).Select(c => (JsonNode?)T(c!["handle"], c["key"]))]));
+        Eq("""[["Doc", "@notice"], ["DOC", "DOC"]]""", new JsonArray([.. list.OrderBy(c => (string)c!["key"]! == "@notice" ? 0 : 1).Select(c => (JsonNode?)T(c!["handle"], c["key"]))]));
         Eq("""{"messages": [{"mine": false, "content": "a notice", "ts": 1}]}""", Body(await Get(Me, "/account/messages/thread?handle=@notice")));
-        Eq($$"""{"messages": [{"mine": true, "content": "from a player", "ts": 1800000000}]}""", Body(await Get(Me, "/account/messages/thread?handle=server")));
+        Eq($$"""{"messages": [{"mine": true, "content": "from a player", "ts": 1800000000}]}""", Body(await Get(Me, "/account/messages/thread?handle=doc")));
         Assert.Equal(1, state.Unread(Me));
-        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=server")).Status);
+        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=doc")).Status);
         Assert.Equal(1, state.Unread(Me));  // the player's thread does not read the notices
         Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=@notice")).Status);
         Assert.Equal(0, state.Unread(Me));
     }
 
-    // launchers released before the key ask for the notices as `handle=Server`
+    // launchers released before the key ask for the notices as `handle=Doc`
     [Fact]
-    public async Task TestTheHandleServerStillOpensTheNoticesUnlessAListedPlayerHasThatName()
+    public async Task TestTheHandleDocStillOpensTheNoticesUnlessAListedPlayerHasThatName()
     {
         using (var con = state.Store.Open(Me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'a notice', 1)", State.SYSTEM_SENDER);
         const string Notices = """{"messages": [{"mine": false, "content": "a notice", "ts": 1}]}""";
-        foreach (var spelling in new[] { "Server", "server", "SERVER" })
+        foreach (var spelling in new[] { "Doc", "doc", "DOC", "Server", "server" })
             Eq(Notices, Body(await Get(Me, $"/account/messages/thread?handle={spelling}")));
         Assert.Equal(1, state.Unread(Me));
-        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=Server")).Status);
+        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=Doc")).Status);
         Assert.Equal(0, state.Unread(Me));
-        Assert.Equal(404, (await Get(Me, "/account/messages/thread?handle=Servers")).Status);
+        using (var con = state.Store.Open(Me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'another', 2)", State.SYSTEM_SENDER);
+        Assert.Equal(1, state.Unread(Me));
+        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=Server")).Status);  // a link or launcher from before #1608
+        Assert.Equal(0, state.Unread(Me));
+        using (var con = state.Store.Open(Me)) con.Exec("DELETE FROM messages WHERE account_id = $a AND ts = 2");
+        Assert.Equal(404, (await Get(Me, "/account/messages/thread?handle=Docs")).Status);
 
-        // a player named Server, listed (a friend who wrote): the handle is his
-        state.CreateAccount(202, "SERVER");
+        // a player named Doc, listed (a friend who wrote): the handle is his
+        state.CreateAccount(202, "DOC");
         Friends(Me, 202);
         await Send(202, "Me_Hunter", "from a player");
-        Eq("""{"messages": [{"mine": false, "content": "from a player", "ts": 1800000000, "id": 1}]}""", Body(await Get(Me, "/account/messages/thread?handle=Server")));
+        Eq("""{"messages": [{"mine": false, "content": "from a player", "ts": 1800000000, "id": 1}]}""", Body(await Get(Me, "/account/messages/thread?handle=Doc")));
         Eq(Notices, Body(await Get(Me, "/account/messages/thread?handle=@notice")));
     }
 
     [Theory]
+    [InlineData("Doc")]
+    [InlineData("doc")]
+    [InlineData("DOC")]
     [InlineData("Server")]
     [InlineData("server")]
     [InlineData("SERVER")]
@@ -332,10 +340,10 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
     {
         RestoreInbox();
         // the website: the notice thread, the partner who has an account, the one whose profile account 300 holds (by its current name); not the unclaimed one nor DeletedUser_
-        Assert.Equal("Server,Alive,NewName", Handles(await Conversations(Me)));
+        Assert.Equal("Doc,Alive,NewName", Handles(await Conversations(Me)));
         // the game: the same conversations, the claimed one under the account's user id
         var game = Reply(state.ConversationsReply(Me)).AsArray();
-        Eq("""[["Server", 1024], ["Alive", 201], ["NewName", 300]]""", new JsonArray([.. game.Select(c => (JsonNode?)T(c!["handle"], c["user_id"]))]));
+        Eq("""[["Doc", 1024], ["Alive", 201], ["NewName", 300]]""", new JsonArray([.. game.Select(c => (JsonNode?)T(c!["handle"], c["user_id"]))]));
 
         Assert.Equal(200, (await Get(Me, "/account/messages/thread?handle=@notice")).Status);
         Eq("""{"messages": [{"mine": false, "content": "hello from Alive", "ts": 1700000500}]}""", Body(await Get(Me, "/account/messages/thread?handle=alive")));
@@ -356,7 +364,7 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
     public async Task TestAHiddenConversationIsKeptAndShowsAgainOnceItsPartnerClaimsTheProfile()
     {
         RestoreInbox();
-        Assert.Equal("Server,Alive,NewName", Handles(await Conversations(Me)));
+        Assert.Equal("Doc,Alive,NewName", Handles(await Conversations(Me)));
         string Saved1()
         {
             using var con = state.Store.Open(Me);
@@ -366,10 +374,10 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
 
         state.CreateAccount(400, "Latecomer");
         using (var shared = state.Store.Open()) shared.Exec("INSERT INTO claims (account_id, archived_uid, handle, hunterscore, state, ts, note, keep_handle) VALUES (400, 602, 'Unclaimed', 0, 'waiting', 1, '', 0)");
-        Assert.Equal("Server,Alive,NewName", Handles(await Conversations(Me)));  // a claim waiting for the operator is no player yet
+        Assert.Equal("Doc,Alive,NewName", Handles(await Conversations(Me)));  // a claim waiting for the operator is no player yet
         using (var shared = state.Store.Open()) shared.Exec("UPDATE claims SET state = 'restored' WHERE account_id = 400");
 
-        Assert.Equal("Server,Alive,NewName,Latecomer", Handles(await Conversations(Me)));
+        Assert.Equal("Doc,Alive,NewName,Latecomer", Handles(await Conversations(Me)));
         Eq("""{"messages": [{"mine": false, "content": "nobody reads it", "ts": 1700000300}]}""", Body(await Get(Me, "/account/messages/thread?handle=Latecomer")));
         Assert.Equal(404, (await Get(Me, "/account/messages/thread?handle=Unclaimed")).Status);
         Assert.Equal(before, Saved1());  // hidden, never deleted: the saved list is as it was
@@ -383,7 +391,7 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
         Friends(Me, 201);
         await Send(201, "Me_Hunter", "a new one");  // the player who had a restored conversation writes
         var list = await Conversations(Me);
-        Assert.Equal("Server,Alive,NewName", Handles(list));  // Alive is listed once, with the others by their newest message
+        Assert.Equal("Doc,Alive,NewName", Handles(list));  // Alive is listed once, with the others by their newest message
         Eq("""["Alive", "a new one", true]""", T(list[1]!["handle"], list[1]!["preview"], list[1]!["unread"]));
         var thread = Body(await Get(Me, "/account/messages/thread?handle=Alive"))["messages"]!.AsArray();
         Eq("""[[false, "a new one"], [false, "hello from Alive"]]""", new JsonArray([.. thread.Select(m => (JsonNode?)T(m!["mine"], m["content"]))]));
