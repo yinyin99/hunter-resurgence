@@ -47,7 +47,7 @@ public class ServerMessagesServiceTests
     [Fact]
     public async Task ABlockAndAnIdOfAReceivedMessageComeBackWithTheirConversationAndMessage()
     {
-        var service = Make(new Fake(HttpStatusCode.OK, """{"conversations":[{"handle":"Fern","preview":"see you","ts":1700000200,"unread":false,"blocked":true},{"handle":"Server","key":"@notice","preview":"n","ts":1,"unread":false,"profile":false},{"handle":"Moss","preview":"hello","ts":1700000100,"unread":false}],"messages":[{"mine":false,"content":"hi","ts":1700000150,"id":42},{"mine":true,"content":"where?","ts":1700000140}]}"""));
+        var service = Make(new Fake(HttpStatusCode.OK, """{"conversations":[{"handle":"Fern","preview":"see you","ts":1700000200,"unread":false,"blocked":true},{"handle":"Doc","key":"@notice","preview":"n","ts":1,"unread":false,"profile":false},{"handle":"Moss","preview":"hello","ts":1700000100,"unread":false}],"messages":[{"mine":false,"content":"hi","ts":1700000150,"id":42},{"mine":true,"content":"where?","ts":1700000140}]}"""));
         Assert.Equal([true, false, false], (await service.ConversationsAsync()).Select(c => c.Blocked));
         Assert.Equal(["Fern", "@notice", "Moss"], (await service.ConversationsAsync()).Select(c => c.Id));
         Assert.Equal([42L, 0L], (await service.ThreadAsync("Fern")).Select(m => m.Id));
