@@ -1401,6 +1401,75 @@ public sealed record LodgeRecount(string ExeSha256, uint Site, uint Back, uint T
 }
 
 /// <summary>
+/// A vehicle placed away from a lodge or tent started with an empty tank (#1657). The game gives a placed car the fuel byte its vehicle item holds, and sorts a hunt's items by kind while loading them: the vehicle item is created before any fuel row is counted,
+/// so that byte is 0 whatever order the server sends the items in, and the car only filled up when the player walked into a lodge or tent zone, where the game counts the fuel rows itself. At each start of the known exe (<see cref="GameProcess.Patch"/>),
+/// while the game is suspended, the launcher overwrites 12 bytes of the car's start in place so that the car takes the game's own total of fuel units for its owner (the function the lodge refill uses, at most 100) instead of the item's byte.
+/// So a car starts with what the lodge would give it: with unlimited fuel on, 100 for a player with 100 fuel units in the lodge. Nothing else about fuel changes: driving uses the same gauge as before and the lodge refill is untouched.
+/// The new bytes hold no absolute address (the call is relative to the image base), so no page is needed. Every value is checked before anything is written, then the 12 bytes are written at once; on any other exe or any other value nothing is written. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the first of the 12 bytes.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex, where <c>@N</c> stands for the 4 bytes of the image base plus <c>N</c>.
+/// The car's start up to its owner's item search and the search itself, the replaced bytes with the code after them, the rest of the start, the total-fuel function with the constant it clamps to and the sum it calls (with its own callee),
+/// and the lodge refill, which calls the same function on the same item, tests and stores the same field, with the search it uses and the pick-up that writes the field back to the item.</param>
+public sealed record SpawnFuel(string ExeSha256, uint Site, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly SpawnFuel Known = new(LogLock.Known.ExeSha256, Site: 455983, Checks: [
+        // the start of the car's start function (the car is kept in one register for the whole function)
+        (455808, "55 8B EC 83 E4 F8 53 55 56 57 8B F1"),
+        // the owner's guid (offset 5180 of the car) goes to the player lookup; the shared count read after the site comes from there
+        (455878, "8B BE 3C 14 00 00 E8 2F 4A 2C 00 8B 68 04 8B 08 85 ED"),
+        // the search of the owner's character's inventory (offset 5620, then 1092) for the item whose index (offset 272) is the car's (offset 5188); a miss jumps past the site
+        (455910, "85 C9 74 51 8B 89 F4 15 00 00 8B 89 44 04 00 00 8B 81 24 01 00 00 2B 81 20 01 00 00 33 D2 C1 F8 03 85 C0 74 30 8B B9 20 01 00 00 8B 0F 85 C9 74 0E 8B 99 10 01 00 00 3B 9E 44 14 00 00 74 0A 42 83 C7 08 3B D0 72 E4 EB 0C"),
+        // the replaced bytes (the item's fuel byte, at offset 364, into the car's, at offset 4688), then the release of the shared count that follows
+        (455983, "8A 89 6C 01 00 00 88 8E 50 12 00 00 85 ED 74 2C 8D 45 04 83 C9 FF F0 0F C1 08 75 20 8B 55 00 8B 42 04 8B CD FF D0 8D 4D 08 83 CA FF F0 0F C1 11 75 0A 8B 45 00 8B 50 08 8B CD FF D2"),
+        // the rest of the start function: what the call may change is loaded fresh before it is read
+        (456043, "A1 @16311816 85 C0 75 0D 68 @10762532 E8 22 06 42 00 83 C4 04 8B 40 58 8B 08 8B 81 F4 15 00 00 F3 0F 10 86 88 12 00 00 F3 0F 5C 80 14 01 00 00 F3 0F 10 8E 84 12 00 00 F3 0F 5C 88 10 01 00 00 F3 0F 10 96 8C 12 00 00"),
+        // the total-fuel function, whole: the item's owner inventory (offset 152; none gives 0), the fuel units counted, at most 255, then at most 100
+        (1047792, "8B 90 98 00 00 00 83 EC 0C 85 D2 74 3E B9 03 00 00 00 C7 44 24 04 FF 00 00 00 E8 E1 A8 2F 00 89 44 24 08 3D FF 00 00 00 8D 44 24 04 77 04 8D 44 24 08 8A 00 88 44 24 03 3C 64 B8 @10671185 77 04 8D 44 24 03 8A 00 83 C4 0C C3 32 C0 83 C4 0C C3"),
+        // the largest fuel the gauge holds (100)
+        (10671185, "64"),
+        // the sum of fuel units it calls, whole: it keeps the registers the car's start relies on
+        (4171248, "83 EC 08 53 57 8D 79 13 C1 E7 04 8B 4C 17 04 2B 0C 17 03 FA 33 C0 C1 F9 02 33 DB 89 44 24 0C 85 C9 74 65 55 56 E8 26 2E C8 FF 8B 17 8B 0C 9A 8B 90 A8 00 00 00 69 C9 E0 00 00 00 8B 6C 0A 08 8D 74 0A 04 55 FF 15 @9806144 8B 46 09 89 44 24 10 8A 46 08 34 04 30 44 24 10 30 44 24 11 30 44 24 12 30 44 24 13 55 FF 15 @9806160 8B 57 04 2B 17 8B 4C 24 10 01 4C 24 14 43 C1 FA 02 3B DA 72 A3 8B 44 24 14 5E 5D 5F 5B 83 C4 08 C3"),
+        // the item manager lookup the sum calls
+        (513088, "A1 @16311796 85 C0 75 0D 68 @10762532 E8 4D 27 41 00 83 C4 04 C3"),
+        // the lodge refill: the item by the car's index, the same total-fuel function, the result into the same field of the car
+        (468049, "8B BB 44 14 00 00 E8 64 6A 38 00 85 C0 74 0B E8 8B D8 08 00 88 83 50 12 00 00"),
+        // the refill's test of that field (against 100)
+        (468024, "80 BB 50 12 00 00 64 74 2A"),
+        // the item lookup the refill uses, whole: the same search as the car's start
+        (4165312, "8B 88 24 01 00 00 2B 88 20 01 00 00 33 D2 C1 F9 03 56 85 C9 74 20 8B B0 20 01 00 00 8D 64 24 00 8B 06 85 C0 74 08 39 B8 10 01 00 00 74 0A 42 83 C6 08 3B D1 72 EA 33 C0 5E C3"),
+        // the pick-up writes the car's field back to the item's byte (left as it is)
+        (453823, "8A 85 50 12 00 00 88 81 6C 01 00 00"),
+    ]);
+
+    /// <summary>The 12 bytes of the game (the item's fuel byte into the car's field) and what they become (the item and the total-fuel function's result go the same way: the item is moved to the register the function takes, the function is called relative to its place, and its result is stored in the car's field).</summary>
+    public const string Was = "8A 89 6C 01 00 00 88 8E 50 12 00 00", Now = "91 E8 BB 07 09 00 88 86 50 12 00 00";
+
+    /// <summary>Checks every place, then writes the bytes in one write; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = RabbitSound.Expect(Checks[i].Expected, image);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        return game.Write(image + Site, H(Now)) ? null : "the bytes could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's spawn fuel patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's spawn fuel patch is applied");
+    }
+}
+
+/// <summary>
 /// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. Every start turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:
