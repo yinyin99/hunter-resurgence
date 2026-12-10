@@ -46,6 +46,8 @@ public sealed class LaunchMapTests : UiContext
         public List<int> Loadouts = [];
         public IReadOnlyList<Loadout> Saved = [];
         public Result Answer = Result.Success;
+        /// <summary>When set, a start waits for it.</summary>
+        public TaskCompletionSource? Gate;
         public int Minutes;
         /// <summary>The reserves listed; the markers of one with no entry in <see cref="ByReserve"/> are <see cref="Markers"/>.</summary>
         public int[] Listed = [2];
@@ -57,7 +59,7 @@ public sealed class LaunchMapTests : UiContext
         public Task<JoinMap> JoinMarkersAsync(long server, int reserve, string? password) => Task.FromResult<JoinMap>(new(null, "Launch.Failed"));
         public Task<IReadOnlyList<Tutorial>> TutorialsAsync() => Task.FromResult<IReadOnlyList<Tutorial>>([]);
         public Task<IReadOnlyList<Loadout>> LoadoutsAsync() => Task.FromResult(Saved);
-        public Task<Result> StartSingleAsync(int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Minutes = minutes; Loadouts.Add(loadout); return Task.FromResult(Answer); }
+        public async Task<Result> StartSingleAsync(int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Minutes = minutes; Loadouts.Add(loadout); if (Gate is not null) await Gate.Task; return Answer; }
         public Task<Result> CreateAsync(NewGame game, int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Minutes = minutes; Loadouts.Add(loadout); return Task.FromResult(Answer); }
         public Task<Result> JoinAsync(long server, int marker, string? password, int loadout) => Task.FromResult(Result.Fail("Launch.Failed"));
         public Task<Result> StartTutorialAsync(int id) => Task.FromResult(Result.Success);
@@ -200,6 +202,45 @@ public sealed class LaunchMapTests : UiContext
         Assert.Null(await settings.LastStartAsync());
     }
 
+    // the form may change while the start waits: what was sent is what is saved
+    [Fact]
+    public async Task TheSavedStartIsTheOneSentEvenWhenTheFormChangesWhileItWaits()
+    {
+        var service = TwoReserves();
+        service.Gate = new();
+        Services.AddSingleton<IServersService>(service);
+        var settings = Services.GetRequiredService<IGameSettingsService>();
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
+        cut.Find("#start-time ~ .pop button[title='07:00']").Click();
+        cut.Find("button.go").Click();
+        cut.WaitForAssertion(() => Assert.Equal((2, 101), service.Started));
+
+        cut.Find("#start-time ~ .pop button[title='10:00']").Click();  // while the start waits
+        cut.Find("button[data-reserve='4']").Click();
+        service.Gate.SetResult();
+
+        cut.WaitForAssertion(() => Assert.Equal(new LastStart(2, 101, 7), settings.LastStartAsync().Result));
+    }
+
+    // the Hunt now menu links between the two pages: the same component gets another Kind, and the last start comes back instead of the other page's unsaved choices
+    [Fact]
+    public async Task ChangingFromOnePageToTheOtherRestoresTheLastStart()
+    {
+        Services.AddSingleton<IServersService>(TwoReserves());
+        await Services.GetRequiredService<IGameSettingsService>().SetLastStartAsync(new(4, 202, 7));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.Equal("true", cut.Find("button[data-reserve='4']").GetAttribute("aria-pressed")));
+        cut.Find("#start-time ~ .pop button[title='10:00']").Click();  // not started
+        cut.Find("button[data-reserve='2']").Click();
+
+        cut.Render(p => p.Add(m => m.Kind, 2));
+
+        cut.WaitForAssertion(() => Assert.Equal("true", cut.Find("button[data-reserve='4']").GetAttribute("aria-pressed")));
+        Assert.Contains("Far lodge 2", cut.Find(".start-label").TextContent);
+        Assert.Equal("07:00", cut.Find("#start-time .text").TextContent);
+    }
+
     // an event fixes the time of its reserve: the page shows the event's time, and the hour saved is the one the player picked
     [Fact]
     public async Task AnEventsFixedTimeIsShownAndTheSavedHourIsTheOneThePlayerPicked()
@@ -213,9 +254,10 @@ public sealed class LaunchMapTests : UiContext
         cut.WaitForAssertion(() => Assert.Contains("01:15", cut.Find("#start-time").TextContent));
         Assert.Contains("Lodge 2", cut.Find(".start-label").TextContent);
         cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
+        cut.FindAll("a").Single(a => a.TextContent == "Lodge 1").Click();  // another start: the save has to happen, with the hour that was picked before
         cut.Find("button.go").Click();
 
-        cut.WaitForAssertion(() => Assert.Equal(new LastStart(2, 102, 7), settings.LastStartAsync().Result));  // 07:00 comes back when the event ends
+        cut.WaitForAssertion(() => Assert.Equal(new LastStart(2, 101, 7), settings.LastStartAsync().Result));  // 07:00 comes back when the event ends
     }
 
     // #1342: with extra files in the game folder Play opens the dialog first; the hunt starts only after Start anyway (or Move them), and Escape starts nothing

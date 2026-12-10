@@ -152,20 +152,35 @@ else
         member = session?.Membership == true;
         name = L["Launch.GameOf", session?.Handle ?? "Hunter01"];
         reserves = await Service.ReservesAsync();
-        // the last start (#1658): each value is used only while the server still lists it and the time list still has it, else its default
-        var last = await GameSettings.LastStartAsync();
-        if (last is not null && reserves.Any(r => r.Id == last.Reserve)) reserve = last.Reserve;
-        markers = await Service.MarkersAsync(reserve);
-        // the start ids are the server's: begin at the first lodge of the reserve, not at a number of the mock
-        if (markers.FirstOrDefault(m => m.Kind == MarkerKind.Lodge) is { } lodge) marker = lodge.Id;
-        if (last is not null)
-        {
-            if (markers.Any(m => m.Id == last.Start && m.Kind is MarkerKind.Lodge or MarkerKind.Tent)) marker = last.Start;
-            if (hours.Contains($"{last.Hour:00}:00")) hour = last.Hour;
-        }
+        await RestoreLastStart();
+        shownKind = Kind;
         loadouts = await Service.LoadoutsAsync();
         seasonal = await Events.GetAsync();
         language = Languages.ForHosting(await GameSettings.HostLanguageAsync()).Code;
+    }
+
+    /// <summary>The Hunt now menu links between the two pages: the same component then gets another <see cref="Kind"/> without a new start, so the last start comes back too and unsaved choices of the other page do not carry over.</summary>
+    protected override async Task OnParametersSetAsync()
+    {
+        if (shownKind is { } was && was != Kind)
+        {
+            shownKind = Kind;
+            await RestoreLastStart();
+        }
+    }
+
+    int? shownKind;
+
+    /// <summary>Reserve, start and hour: those of the last successful start (#1658), each only while the server still lists it and the time list still has it, else its default.</summary>
+    async Task RestoreLastStart()
+    {
+        var last = await GameSettings.LastStartAsync();
+        (reserve, hour) = (last is not null && reserves.Any(r => r.Id == last.Reserve) ? last.Reserve : 2, last is not null && hours.Contains($"{last.Hour:00}:00") ? last.Hour : 9);
+        hover = null;
+        markers = await Service.MarkersAsync(reserve);
+        // the start ids are the server's: begin at the first lodge of the reserve, not at a number of the mock
+        if (markers.FirstOrDefault(m => m.Kind == MarkerKind.Lodge) is { } lodge) marker = lodge.Id;
+        if (last is not null && markers.Any(m => m.Id == last.Start && m.Kind is MarkerKind.Lodge or MarkerKind.Tent)) marker = last.Start;
     }
 
     /// <summary>The reserve's badge: the event's picture while the event runs on that reserve for a player who plays events and the operator has it, else the normal one (docs/images.md).</summary>
@@ -200,14 +215,15 @@ else
         try
         {
             if (!await Modal.SetUpFirst(GameSettings) || !await Modal.ModsFirst(Bridge) || !await Modal.MaintenanceFirst(Maintenance, L)) return;
+            var sent = new LastStart(reserve, marker, hour);  // the form may change while the start waits (Steam, the mods question): what is sent is what is saved
             var result = single
-                ? await Service.StartSingleAsync(reserve, marker, hour * 60, loadout)
+                ? await Service.StartSingleAsync(sent.Reserve, sent.Start, sent.Hour * 60, loadout)
                 : await Service.CreateAsync(new(name, description, friendsOnly, password.Length > 0 ? password : null, maxPlayers,
-                    limit ? int.Parse(hsMin) : null, limit ? int.Parse(hsMax) : null, language), reserve, marker, hour * 60, loadout);
+                    limit ? int.Parse(hsMin) : null, limit ? int.Parse(hsMax) : null, language), sent.Reserve, sent.Start, sent.Hour * 60, loadout);
             if (!single && result.Ok) await GameSettings.SetHostLanguageAsync(language);  // the next game's form opens with it
             if (result.Ok)
             {
-                await GameSettings.SetLastStartAsync(new(reserve, marker, hour));  // the hour the player picked, also on an event's reserve
+                await GameSettings.SetLastStartAsync(sent);  // the hour the player picked, also on an event's reserve
                 loadout = 0;  // back to Last used equipment: the hunt's own changes are not replaced by the saved loadout (#1628)
                 Modal.GameStarted(Bridge);
             }

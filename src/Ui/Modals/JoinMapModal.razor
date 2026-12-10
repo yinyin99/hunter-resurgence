@@ -36,7 +36,7 @@
         {
             <p class="event">@(Server.Event is null ? L["Join.EventWithout"].Value : L["Join.EventWith"].Value)@if (Server.EventDiffers) { <small>@L["Join.EventHost"]</small> }</p>
         }
-        <LoadoutPicker Loadouts="loadouts" @bind-Value="loadout" Id="join-loadout" />
+        <LoadoutPicker Loadouts="loadouts" Value="loadout" ValueChanged="PickLoadout" Id="join-loadout" />
         <h5 class="players-title">@L["Servers.PlayerList", Server.Players, Server.Max]</h5>
         @foreach (var (p, i) in Server.Roster.Select((p, i) => (p, i)))
         {
@@ -76,8 +76,14 @@
     /// <summary>The loadout picked in the server list's preview.</summary>
     [Parameter] public int Loadout { get; set; }
 
-    /// <summary>Called when a join started the game: the list's preview then shows Last used equipment again (#1628).</summary>
-    [Parameter] public EventCallback Joined { get; set; }
+    /// <summary>Told every loadout this window holds: a pick, and 0 once a join started the game (#1628). A refused join replaces this window, so the list's preview keeps the pick for the next try.</summary>
+    [Parameter] public EventCallback<int> LoadoutChanged { get; set; }
+
+    async Task PickLoadout(int id)
+    {
+        loadout = id;
+        await LoadoutChanged.InvokeAsync(id);
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -116,7 +122,7 @@
             if (!await Modal.SetUpFirst(GameSettings) || !await Modal.ModsFirst(Bridge) || !await Modal.MaintenanceFirst(Maintenance, L)) return;
             var result = await Servers.JoinAsync(Server.Id, marker.Id, pass, loadout);
             // the map stays until the "Done hunting" window replaces it, as in the old app
-            if (result.Ok) { loadout = 0; await Joined.InvokeAsync(); Modal.GameStarted(Bridge); } else Modal.StartFailed(result);
+            if (result.Ok) { await PickLoadout(0); Modal.GameStarted(Bridge); } else Modal.StartFailed(result);
         }
         finally { joining = false; }
     }
