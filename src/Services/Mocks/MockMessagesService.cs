@@ -30,7 +30,7 @@ public sealed class MockMessagesService(string? mock = null) : IMessagesService
         var many = mock is "messages:many" or "messages:notice-many";
         List<Conversation> list =
             [new("Moss_Walker", "Hey there. I heard you had a bit of trouble finding an animal you winged out there...", new(2026, 1, 3), mock == "messages:unread", "avatar-1000003"), new("Ranger_Test", "See you there", new(2026, 1, 1), false, "avatar-1000008", Blocked: mock == "messages:blocked")];
-        if (notice) list.Insert(0, new("Server", "Your backup was restored. Your account now holds the profile of the backup.", DateTime.UtcNow.AddHours(-5), true, SenderPicture, Profile: false, Key: "@notice"));
+        if (notice) list.Insert(0, new("Doc", "Your backup was restored. Your account now holds the profile of the backup.", DateTime.UtcNow.AddHours(-5), true, SenderPicture, Profile: false, Key: "@notice"));
         if (many)
         {
             list.Insert(0, new("Long_Name_Hunter_2026_X", "A very long unbroken preview text that keeps going and going without any ending at all", DateTime.UtcNow.AddDays(-1), false, "avatar-1000011"));

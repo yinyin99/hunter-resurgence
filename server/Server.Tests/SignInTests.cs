@@ -158,6 +158,8 @@ public class HandleTests
     [InlineData("abc\n")]
     [InlineData("Server")]
     [InlineData("sERVER")]
+    [InlineData("Doc")]
+    [InlineData("dOC")]
     public void TestBadHandles(string handle) => Assert.NotNull(Handles.Problem(handle));
 }
 
@@ -674,7 +676,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
                 """));
         }
         var all = JsonNode.Parse((await Get("web.test", "/account/messages", ck)).Body)!["conversations"]!.AsArray();
-        Eq($$"""[["Server", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true]]""",
+        Eq($$"""[["Doc", "https://web.test/images/avatars/256/10000000.png", false], ["Third", "{{PickedSite}}", true]]""",
             new JsonArray([.. all.Select(c => (JsonNode?)new JsonArray(c!["handle"]!.DeepClone(), c["avatar"]?.DeepClone(), c["profile"]!.DeepClone()))]));  // the others are no players of this server: not listed; a profile to link to for every partner
     }
 
