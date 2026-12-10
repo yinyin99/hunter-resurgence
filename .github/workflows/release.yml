@@ -47,7 +47,6 @@ jobs:
           LAUNCHER_CLIENT_EXE: ${{ secrets.LAUNCHER_CLIENT_EXE }}
           GRAPHICS_FILE: ${{ secrets.GRAPHICS_FILE }}
           OPTIONS_FILE: ${{ secrets.OPTIONS_FILE }}
-          OPTIONS_KEY_PREFIX: ${{ secrets.OPTIONS_KEY_PREFIX }}
           LINK_DISCORD: ${{ secrets.LINK_DISCORD }}
           LINK_SOURCE: ${{ secrets.LINK_SOURCE }}
         run: |
@@ -59,7 +58,7 @@ jobs:
           $l = Get-Content src\Launcher\settings.example.json -Raw | ConvertFrom-Json
           $l.server_url = $playUrl
           # the keys the launcher needs to find and start the game, edit its settings and point the game at the community server (game_web_host: the name the game has built in, which a start replaces)
-          foreach ($m in @(@("steam_app_id", "STEAM_APP_ID"), @("client_exe", "LAUNCHER_CLIENT_EXE"), @("graphics_file", "GRAPHICS_FILE"), @("options_file", "OPTIONS_FILE"), @("options_key_prefix", "OPTIONS_KEY_PREFIX"), @("game_web_host", "WEB_HOST"))) {
+          foreach ($m in @(@("steam_app_id", "STEAM_APP_ID"), @("client_exe", "LAUNCHER_CLIENT_EXE"), @("graphics_file", "GRAPHICS_FILE"), @("options_file", "OPTIONS_FILE"), @("game_web_host", "WEB_HOST"))) {
             $v = "$([Environment]::GetEnvironmentVariable($m[1]))".Trim()
             if (-not $v) { throw "repository secret for $($m[1]) is missing or blank" }
             $l.($m[0]) = $v

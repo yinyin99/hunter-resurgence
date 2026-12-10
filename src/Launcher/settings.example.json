@@ -3,7 +3,6 @@
   "client_exe": "<client-dir>\\<client-exe>",
   "graphics_file": "<graphics-file>",
   "options_file": "<options-file>",
-  "options_key_prefix": "<key-prefix>",
   "server_url": "<url>",
   "game_web_host": "<game-web-host>",
   "link_support": "<url>",
