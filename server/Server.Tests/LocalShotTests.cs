@@ -768,4 +768,41 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Single(Gallery(A));
         Assert.Single(Stored(A));
     }
+
+    [Fact]
+    public void TestAnUploadOfTheSameFileBetweenTheCheckAndTheDeleteKeepsTheUploadApprovable()
+    {
+        var (name, data) = (Name(Dog, "Test Dog"), Jpeg(fill: 5));
+        Assert.Equal((200, "review"), Send(A, name, data));
+        var first = LastRow();
+        Task<UploadOutcome>? upload = null;
+        // the other account sends the same picture at the moment the first approval has checked that no row names the file; the check and the delete hold the database's write lock, so the upload waits for them (as a second process would)
+        state.ShotBeforeDelete = _ =>
+        {
+            state.ShotBeforeDelete = null;
+            upload = Task.Run(() => state.AddLocalShot(B, name, data));
+            upload.Wait(TimeSpan.FromMilliseconds(500));
+        };
+        Assert.Null(state.AttachShot(first, null, true));
+        Assert.Equal((200, "review"), (upload!.GetAwaiter().GetResult() is var o ? (o.Status, o.Kind) : default));
+        Assert.True(File.Exists(state.ShotPath(LastRow())), "the upload's kept file is gone");
+        Assert.Null(state.AttachShot(LastRow(), null, true));
+        Assert.Single(Gallery(B));
+    }
+
+    [Fact]
+    public void TestAFailedDeleteAfterAnApprovalIsLoggedAndTheBatchGoesOn()
+    {
+        for (byte fill = 1; fill <= 3; fill++)
+            Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg(fill: fill)));
+        var ids = state.ListShots(null).Select(r => r.Id).ToArray();
+        List<string> log = [];
+        state.ShotLog = log.Add;
+        state.ShotBeforeDelete = sha => throw new IOException("in use");  // every delete fails
+        var report = new List<string>();
+        Assert.Equal(0, state.ReviewShots(ids, approve: true, null, gallery: true, (id, why) => report.Add($"{id}: {why ?? "done"}")));
+        Assert.Equal(ids.Select(id => $"{id}: done").ToArray(), report);
+        Assert.Equal(3, Gallery(A).Count);  // the approvals are saved
+        Assert.Equal(3, log.Count(l => l.Contains("is not deleted: in use")));
+    }
 }

@@ -519,19 +519,36 @@ public sealed partial class State
     /// <summary>Whether the photo is an imported picture: `saved` says so (a gallery picture of no kill).</summary>
     static bool IsImported(Db con, long photo) => con.Scalar("SELECT json_extract(saved, '$.imported') FROM photos WHERE account_id = $a AND id = ?", photo) is 1L;
 
-    /// <summary>The kept file of a picture no review row names any more is deleted.</summary>
+    /// <summary>Tests: runs between the check of <see cref="DropShotFile"/> and its delete (a throw is a failed delete), and receives the line a failed delete logs.</summary>
+    internal Action<string>? ShotBeforeDelete { get; set; }
+    internal Action<string> ShotLog { get; set; } = Console.Error.WriteLine;
+
+    /// <summary>The kept file of a picture no review row names any more is deleted. The check and the delete are one write transaction (`BEGIN IMMEDIATE`, the database's own lock, which every process sharing `state.db` honours: the web server
+    /// and the review command are separate processes), so an upload of the same file, whose `review` row is inserted before its file is written, either commits first (the check sees it, nothing is deleted) or waits until the delete is done
+    /// (and then writes the file again). An in-process lock could not promise that.</summary>
     void DropShotFile(string sha)
     {
         using var con = Store.Open();
+        con.Begin();
         if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review'", sha) is null)
             DeleteKept(sha);
+        con.Commit();
     }
 
-    /// <summary>Delete the kept file of a picture; none, or no `shots/` folder yet, is nothing to delete.</summary>
+    /// <summary>Delete the kept file of a picture; none, or no `shots/` folder yet, is nothing to delete. A delete that fails (a file open elsewhere on Windows, a permission) is logged and goes on: the decision that led here is committed already,
+    /// and a batch of `review shots` must not stop on it. The file is left behind, and no row names it.</summary>
     void DeleteKept(string sha)
     {
         var path = Path.Combine(ShotsDir, sha + ".jpg");
-        if (File.Exists(path)) File.Delete(path);
+        try
+        {
+            ShotBeforeDelete?.Invoke(sha);
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShotLog($"local shots: the kept file {sha}.jpg is not deleted: {e.Message}");
+        }
     }
 
     /// <summary>A kept file of the operator's for `review shots <id> <file>`: its path; null for none.</summary>
@@ -547,7 +564,11 @@ public sealed partial class State
         using var con = Store.Open();
         var mine = con.Rows("SELECT sha256 FROM local_shots WHERE account_id = ? AND state = 'review'", account).Select(r => (string)r[0]).ToList();
         foreach (var sha in mine)
+        {
+            con.Begin();  // check and delete under the write lock, as in DropShotFile
             if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review' AND account_id <> ?", sha, account) is null)
                 DeleteKept(sha);
+            con.Commit();
+        }
     }
 }
