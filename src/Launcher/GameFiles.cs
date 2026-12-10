@@ -38,8 +38,8 @@ public sealed record GraphicsSettings
 }
 
 /// <summary>
-/// Reads and writes the two settings files of the game in %APPDATA%. Only the edited values change; every other byte stays (files are handled as Latin-1,
-/// which maps every byte to one char). The client reads them once at start, so nothing is written while it runs. Before every start <see cref="CarryGraphics"/> also replaces the start mode's graphics file by the newest one.
+/// Reads and writes the game's graphics file in %APPDATA%. Only the edited values change; every other byte stays (the file is handled as Latin-1,
+/// which maps every byte to one char). The client reads it once at start, so nothing is written while it runs. Before every start <see cref="CarryGraphics"/> also replaces the start mode's graphics file by the newest one.
 /// </summary>
 public static class GameFiles
 {

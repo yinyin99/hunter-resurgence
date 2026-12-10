@@ -24,15 +24,15 @@ public class GameFilesTests
     }
 
     [Fact]
-    public async Task GraphicsAndOptionsFilesAreEditedInPlaceAndTheDialogServiceUsesThem()
+    public async Task TheGraphicsFileIsEditedInPlaceAndTheDialogServiceUsesIt()
     {
         using var temp = new TempDir("resurgence-test-");
         var root = temp.Path;
         // settings.json with placeholder values
         File.WriteAllText(Path.Combine(root, "bad.json"), """{"steam_app_id":"<steam-app-id>","client_exe":"..\\evil.exe"}""");
-        var s = Settings.Load(Path.Combine(root, "gs.json").Also(p => File.WriteAllText(p, """{"graphics_file":"g.cfg","options_file":"sub\\o.bin","options_key_prefix":"fake_"}""")));
-        Assert.True(s is { GraphicsFile: "g.cfg", OptionsFile: @"sub\o.bin", OptionsKeyPrefix: "fake_" }, "settings.json: graphics file, options file and key prefix");
-        Assert.True(Settings.Load(Path.Combine(root, "bad.json")) is { GraphicsFile: null, OptionsFile: null, OptionsKeyPrefix: null }, "placeholders: those parts are not configured");
+        var s = Settings.Load(Path.Combine(root, "gs.json").Also(p => File.WriteAllText(p, """{"graphics_file":"g.cfg","options_file":"sub\\o.bin"}""")));
+        Assert.True(s is { GraphicsFile: "g.cfg", OptionsFile: @"sub\o.bin" }, "settings.json: graphics file and options file");
+        Assert.True(Settings.Load(Path.Combine(root, "bad.json")) is { GraphicsFile: null, OptionsFile: null }, "placeholders: those parts are not configured");
         Assert.True(Settings.Load(Path.Combine(root, "su.json").Also(p => File.WriteAllText(p, """{"server_url":"https://community.example.test"}"""))).ServerUrl == new Uri("https://community.example.test"), "server_url: an https address");
         foreach (var url in new[] { "http://community.example.test", "ftp://community.example.test", "not a url" })
             Assert.True(Settings.Load(Path.Combine(root, "su.json").Also(p => File.WriteAllText(p, $$"""{"server_url":"{{url}}"}"""))).ServerUrl is null, $"server_url {url}: not configured");

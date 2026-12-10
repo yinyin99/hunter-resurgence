@@ -62,7 +62,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
     {
         var history = new RunHistory(RunHistory.PathNextTo(env.PrefsPath), env.Log);
-        // the graphics and options files the Game settings dialog edits (GameSettingsService)
+        // the graphics file the Game settings dialog edits (GameSettingsService) and the options file the game writes
         var settings = new[] { env.Settings.GraphicsFile, env.Settings.GraphicsFileNoSteam, env.Settings.OptionsFile }.OfType<string>().Select(f => Path.Combine(GameFiles.AppData, f)).ToList();
         var http = env.Settings.ServerUrl is { } server ? LauncherServices.ServerClient(server, TimeSpan.FromMinutes(2)) : null;
         // Build runs off the UI thread (ProblemReporter.BuildAsync), so waiting for the checks is fine here
