@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Näytön resoluutio</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Maiseman monimutkaisuus</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Maiseman monimutkaisuus määrää kasvillisuuden tiheyden ja piirtoetäisyyden. Piirtoetäisyyden osalta Matala-asetus antaa enintään 220 m vaakasuuntaisen näkyvyyden, Keskitaso 270 m ja Korkea/Erittäin korkea 320 m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Määrää, kuinka kauas näet (Matala 220 m, Keskitaso 270 m, Korkea ja Erittäin korkea 320 m) ja kuinka tiheää kasvillisuus on.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Tekstuurien laatu</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Korkealaatuiset tekstuurit vaativat 512 MB:n näytönohjaimen muistin yksinpelissä ja 768 MB:n moninpelissä.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Korkea vaatii 512 MB näytönohjaimen muistia yksinpelissä ja 768 MB moninpelissä.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Näytönohjaimen muistia: {0} MB</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Varjojen laatu</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample-pehmennys</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotrooppinen suodatus</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Tilannekohtaiset ohjeet</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Laajennettu äänimuisti</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Enemmän äänimuistia (250 Mt 220 Mt:n sijaan): peli käyttää noin 30 Mt enemmän muistia. Tulee voimaan pelin seuraavalla käynnistyksellä.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Käyttää noin 30 Mt enemmän muistia ääniin. Tulee voimaan seuraavalla käynnistyksellä.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Matala</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Keskitaso</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Korkea</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Ei määritetty: settings.json ei sisällä merkintää näille tiedostoille.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Asetustiedoston muotoa ei tunnisteta käynnistäjässä, joten sitä ei muuteta.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Peli on käynnissä. Sulje se ennen tallennusta: peli kirjoittaa nämä tiedostot itse uudelleen.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Käynnistäjä ei tiedä, missä pelin asetustiedostot ovat.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Käynnistäjä ei voi lukea asetustiedostoa, joten sitä ei muutettu.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Sulje peli ennen tallennusta, muuten se ylikirjoittaa muutoksesi.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>Asetuksia ei voitu tallentaa.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Selvä!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Uusi pelipäivitys</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Pelin tarvitsema Windows-osa puuttuu.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Asenna pelin osat</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Peli sulkeutui itsestään ennen kuin metsästys alkoi.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>Peli sulkeutui käynnistyessään Vulkan-renderöijällä (DXVK), joten se poistettiin käytöstä tällä tietokoneella. Voit ottaa sen uudelleen käyttöön Pelin asetuksissa.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Peli sulkeutui käynnistyessään suorituskykyrenderöijällä, joten se poistettiin käytöstä tällä tietokoneella. Voit ottaa sen uudelleen käyttöön Pelin asetuksissa.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Lähetä ongelmaraportti, niin voimme tutkia asiaa.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Tietokoneesi kello on {0} edellä: aseta se päivittymään automaattisesti.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Tietokoneesi kello on {0} jäljessä: aseta se päivittymään automaattisesti.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Lisätietoa näistä tiedostoista</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Käynnistä silti</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Älä kysy näistä tiedostoista uudelleen</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Käynnistyksen yhteydessä ei kysytä enää näistä: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Ei kysytä enää näistä: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Kysy uudelleen</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Peli näyttää sivuillaan ”Error!” tai sulkeutuu käynnistyessä</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modit ja grafiikkatyökalut asettavat tiedostoja pelin viereen (esimerkiksi d3d9.dll, winmm.dll tai .asi-liitännäisiä). Joillakin tietokoneilla ne estävät pelin käynnistymisen tai saavat varusteet, kartan ja Esc-valikon epäonnistumaan virheellä ”Error!” muutaman sekunnin kuluttua. Kun pelin kansiossa on tällaisia tiedostoja, pelin käynnistys nimeää ne ja tarjoaa kohdan ”{2}”: ne siirtyvät omaan varmuuskopiokansioonsa, mitään ei poisteta ja peli käynnistyy. ”{3}” käynnistää pelin niiden kanssa. Palauttaminen: {0}, ”{1}”.</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Valmis</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Pienennä käynnistin pelin ollessa käynnissä</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan-renderöijä (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Suorittaa pelin grafiikan Vulkanin kautta, jotta pelin muisti ei lopu kesken. Se käyttää noin 1 Gt enemmän näytönohjaimen muistia. Poista se käytöstä, jos kuva häiriintyy tai näytönohjaimen muistia on hyvin vähän.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Suorituskykyrenderöijä (beta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Noin 20 % korkeampi FPS ja vähemmän kaatumisia muistin loppumisen takia. Käyttää noin 1 Gt enemmän näytönohjaimen muistia. Poista käytöstä, jos kuva näyttää virheelliseltä.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Vaihda…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Pelin kieli</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Pelin valikot ja sivut. Tulee voimaan pelin seuraavalla käynnistyskerralla.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Kieli seuraavalla käynnistyksellä: {0}. Joitakin pelin omia tekstejä ei ole käännetty kaikille kielille, ja ne pysyvät englanniksi.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Pelin valikkojen ja sivujen kieli. Tulee voimaan seuraavalla käynnistyksellä.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Kieli seuraavalla käynnistyksellä: {0}. Jotkin pelin tekstit ovat vain englanniksi.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Yksiköt</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrinen (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiaalinen (yd, lbs)</value></data>

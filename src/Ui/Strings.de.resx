@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Bildschirmauflösung</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Szenerie-Komplexität</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Die Szenerie-Komplexität steuert Vegetationsdichte und Sichtweite. Bei der Sichtweite gewähren niedrige Einstellungen maximal 220 m horizontale Sicht, mittlere 270 m, hohe und sehr hohe 320 m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Legt fest, wie weit Sie sehen (niedrig 220 m, mittel 270 m, hoch und sehr hoch 320 m) und wie dicht die Pflanzen wachsen.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Texturqualität</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Hochwertige Texturen benötigen 512 MB Grafikspeicher im Einzelspielermodus und 768 MB im Multiplayer.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Hoch braucht 512 MB Grafikspeicher im Einzelspielermodus und 768 MB im Multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Sie haben {0} MB Grafikspeicher</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Schattenqualität</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisampling-Antialiasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotrope Filterung</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Kontextbezogene Hilfe</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Erweiterter Audiospeicher</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Mehr Soundspeicher (250 MB statt 220 MB): Das Spiel belegt etwa 30 MB mehr Arbeitsspeicher. Wirkt beim nächsten Spielstart.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Belegt etwa 30 MB mehr Speicher für den Ton. Wirkt beim nächsten Start.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Niedrig</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Mittel</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Hoch</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Nicht konfiguriert: settings.json enthält keinen Eintrag für diese Dateien.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Eine Einstellungsdatei hat ein Format, das der Launcher nicht kennt, und bleibt daher unverändert.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Das Spiel läuft. Schließen Sie es vor dem Speichern: Es schreibt diese Dateien selbst neu.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Der Launcher weiß nicht, wo die Einstellungsdateien des Spiels liegen.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Der Launcher kann eine Einstellungsdatei nicht lesen und hat sie daher unverändert gelassen.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Schließen Sie das Spiel vor dem Speichern, sonst überschreibt es Ihre Änderungen.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>Die Einstellungen konnten nicht gespeichert werden.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Verstanden!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Neuer Spielpatch</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Eine Windows-Komponente, die das Spiel braucht, fehlt.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Komponenten des Spiels installieren</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Das Spiel wurde von selbst beendet, bevor die Jagd begann.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>Das Spiel wurde beim Start mit dem Vulkan-Renderer (DXVK) beendet, deshalb ist er für diesen PC ausgeschaltet worden. In den Spieleinstellungen lässt er sich wieder einschalten.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Das Spiel wurde beim Start mit dem Leistungs-Renderer beendet, deshalb ist er für diesen PC ausgeschaltet worden. In den Spieleinstellungen lässt er sich wieder einschalten.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Senden Sie einen Problembericht, damit wir es uns ansehen können.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Die Uhr Ihres PCs geht {0} vor: Stellen Sie sie auf automatische Aktualisierung.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Die Uhr Ihres PCs geht {0} nach: Stellen Sie sie auf automatische Aktualisierung.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mehr zu diesen Dateien</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Für diese Dateien nicht mehr fragen</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Vor dem Start wird nicht mehr gefragt zu: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Es wird nicht mehr gefragt zu: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Wieder fragen</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Das Spiel zeigt auf seinen Seiten „Error!“ oder schließt sich beim Start</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods und Grafiktools legen Dateien neben das Spiel (zum Beispiel d3d9.dll, winmm.dll oder .asi-Plug-ins). Auf manchen PCs verhindern sie den Start des Spiels oder lassen Inventar, Karte und Esc-Menü nach einigen Sekunden mit „Error!“ fehlschlagen. Liegen solche Dateien im Spielordner, nennt der Spielstart sie und bietet „{2}“ an: Sie kommen in einen eigenen Sicherungsordner, nichts wird gelöscht, und das Spiel startet. „{3}“ startet es mit diesen Dateien. Zurücklegen: {0}, „{1}“.</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Erledigt</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Launcher minimieren, solange das Spiel läuft</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan-Renderer (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Lässt die Grafik des Spiels über Vulkan laufen, damit dem Spiel nicht der Speicher ausgeht. Das braucht etwa 1 GB mehr Grafikspeicher. Bei Bildfehlern oder sehr wenig Grafikspeicher ausschalten.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Leistungs-Renderer (Beta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Etwa 20 % mehr FPS und weniger Abstürze wegen Speichermangels. Braucht etwa 1 GB mehr Grafikspeicher. Ausschalten, wenn das Bild fehlerhaft aussieht.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändern…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spielsprache</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Menüs und Seiten des Spiels. Gilt ab dem nächsten Spielstart.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Sprache beim nächsten Start: {0}. Einige Texte des Spiels sind nicht in allen Sprachen übersetzt und bleiben Englisch.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Sprache der Menüs und Seiten des Spiels. Wirkt beim nächsten Start.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Sprache beim nächsten Start: {0}. Einige Spieltexte gibt es nur auf Englisch.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Einheiten</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrisch (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>

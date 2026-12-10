@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Schermresolutie</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Omgevingscomplexiteit</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Omgevingscomplexiteit bepaalt de vegetatiedichtheid en de tekenafstand. Bij de tekenafstand geeft Laag een maximaal horizontaal zicht van 220 m. Gemiddeld geeft 270 m. Hoog/Zeer hoog geeft 320 m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Bepaalt hoe ver je kunt zien (Laag 220 m, Gemiddeld 270 m, Hoog en Zeer hoog 320 m) en hoe dicht de begroeiing is.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Kwaliteit textures</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Textures van hoge kwaliteit vereisen 512 MB videogeheugen in singleplayer en 768 MB in multiplayer.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Hoog vraagt 512 MB videogeheugen in singleplayer en 768 MB in multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Je hebt {0} MB videogeheugen</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Kwaliteit schaduwen</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample anti-aliasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotrope filtering</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Contextuele hulp</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Uitgebreid audiogeheugen</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Meer geluidsgeheugen (250 MB in plaats van 220 MB): het spel gebruikt ongeveer 30 MB meer geheugen. Gaat in bij de volgende start van het spel.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Gebruikt ongeveer 30 MB meer geheugen voor geluid. Gaat in bij de volgende start.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Laag</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Gemiddeld</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Hoog</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Niet geconfigureerd: settings.json bevat geen vermelding voor deze bestanden.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Een instellingenbestand heeft een indeling die de launcher niet kent en blijft daarom ongewijzigd.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Het spel is actief. Sluit het voordat je opslaat: het herschrijft deze bestanden zelf.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>De launcher weet niet waar de instellingenbestanden van het spel staan.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>De launcher kan een instellingenbestand niet lezen en heeft het ongewijzigd gelaten.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Sluit het spel voordat je opslaat, anders overschrijft het je wijzigingen.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>De instellingen konden niet worden opgeslagen.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Begrepen!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Nieuwe spelpatch</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Een Windows-onderdeel dat het spel nodig heeft, ontbreekt.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Onderdelen van het spel installeren</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Het spel sloot uit zichzelf af voordat de jacht begon.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>Het spel sloot tijdens het opstarten met de Vulkan-renderer (DXVK), dus die is voor deze pc uitgezet. Je kunt hem weer aanzetten in Spelinstellingen.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Het spel sloot tijdens het opstarten met de prestatie-renderer, dus die is voor deze pc uitgezet. Je kunt hem weer aanzetten in Spelinstellingen.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Stuur een probleemrapport, dan kunnen wij ernaar kijken.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>De klok van uw pc loopt {0} voor: stel hem in op automatisch bijwerken.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>De klok van uw pc loopt {0} achter: stel hem in op automatisch bijwerken.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Meer over deze bestanden</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Toch starten</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Niet meer vragen voor deze bestanden</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Vóór een start wordt niet meer gevraagd over: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Er wordt niet meer gevraagd over: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Opnieuw vragen</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Het spel toont “Error!” op zijn pagina's of sluit bij het starten</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods en grafische hulpprogramma's zetten bestanden naast het spel (bijvoorbeeld d3d9.dll, winmm.dll of .asi-plug-ins). Op sommige pc's voorkomen ze dat het spel start, of laten ze de inventaris, de kaart en het Esc-menu na enkele seconden mislukken met “Error!”. Staan zulke bestanden in de map van het spel, dan noemt het starten van het spel ze en biedt “{2}” aan: ze gaan naar een eigen back-upmap, er wordt niets verwijderd en het spel start. “{3}” start het met die bestanden. Terugzetten: {0}, “{1}”.</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimaliseer de launcher terwijl het spel draait</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan-renderer (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Laat de graphics van het spel via Vulkan lopen, zodat het spel niet zonder geheugen komt te zitten. Dit gebruikt ongeveer 1 GB meer videogeheugen. Zet het uit als het beeld fouten vertoont of je videogeheugen erg laag is.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Prestatie-renderer (beta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Ongeveer 20% meer FPS en minder crashes door geheugentekort. Gebruikt ongeveer 1 GB meer videogeheugen. Zet het uit als het beeld er verkeerd uitziet.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>De menu's en pagina's van het spel. Geldt vanaf de volgende start van het spel.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Taal bij de volgende start: {0}. Sommige teksten van het spel zijn niet in alle talen vertaald en blijven Engels.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Taal van de menu's en pagina's van het spel. Gaat in bij de volgende start.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Taal bij de volgende start: {0}. Sommige teksten van het spel zijn alleen in het Engels.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Eenheden</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrisch (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiaal (yd, lbs)</value></data>

@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Skjermoppløsning</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Landskapskompleksitet</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Landskapskompleksitet styrer vegetasjonstetthet og tegneavstand. For tegneavstand gir Lav maksimalt 220 m horisontal sikt, Middels gir 270 m, og Høy/Svært høy gir 320 m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Bestemmer hvor langt du ser (Lav 220 m, Middels 270 m, Høy og Svært høy 320 m) og hvor tett vegetasjonen er.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Teksturkvalitet</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Teksturer med høy kvalitet krever 512 MB skjermkortminne i enspillermodus og 768 MB i flerspillermodus.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Høy krever 512 MB videominne i enspillermodus og 768 MB i flerspillermodus.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Du har {0} MB skjermkortminne</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Skyggekvalitet</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample-kantutjevning</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotropisk filtrering</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Kontekstuell hjelp</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Utvidet lydminne</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Mer lydminne (250 MB i stedet for 220 MB): spillet bruker omtrent 30 MB mer minne. Trer i kraft ved neste start av spillet.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Bruker omtrent 30 MB mer minne til lyd. Gjelder fra neste start.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Lav</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Middels</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Høy</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Ikke konfigurert: settings.json har ingen oppføring for disse filene.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>En innstillingsfil har et format launcheren ikke kjenner, så den blir ikke endret.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Spillet kjører. Lukk det før du lagrer: det skriver over disse filene selv.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Launcheren vet ikke hvor spillets innstillingsfiler ligger.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Launcheren kan ikke lese en innstillingsfil, så den ble ikke endret.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Lukk spillet før du lagrer, ellers overskriver det endringene dine.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>Innstillingene kunne ikke lagres.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Forstått!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Ny spilloppdatering</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>En Windows-komponent som spillet trenger, mangler.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installer spillets komponenter</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Spillet lukket seg av seg selv før jakten startet.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>Spillet ble lukket under oppstart med Vulkan-gjengiveren (DXVK), så den ble slått av på denne PC-en. Du kan slå den på igjen i Spillinnstillinger.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Spillet ble lukket under oppstart med ytelsesgjengiveren, så den ble slått av på denne PC-en. Du kan slå den på igjen i Spillinnstillinger.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Send en problemrapport så vi kan ta en titt.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Klokken på PC-en er {0} foran: sett den til å oppdateres automatisk.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Klokken på PC-en er {0} bak: sett den til å oppdateres automatisk.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mer om disse filene</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Start likevel</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Ikke spør igjen om disse filene</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Det spørres ikke igjen før start om: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Det spørres ikke mer om: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Spør igjen</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Spillet viser «Error!» på sidene sine, eller lukkes ved start</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modifikasjoner og grafikkverktøy legger filer ved siden av spillet (for eksempel d3d9.dll, winmm.dll eller .asi-programtillegg). På noen PC-er hindrer de spillet i å starte, eller de får inventar, kart og Esc-menyen til å feile med «Error!» etter noen sekunder. Når spillmappen har slike filer, nevner spillstarten dem og tilbyr «{2}»: de havner i en egen sikkerhetsmappe, ingenting slettes, og spillet starter. «{3}» starter det med dem. Slik legger du dem tilbake: {0}, «{1}».</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Fullført</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimer starteren mens spillet kjører</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan-gjengiver (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Kjører spillets grafikk via Vulkan, slik at spillet ikke går tom for minne. Det bruker omtrent 1 GB mer videominne. Slå det av hvis bildet har feil eller videominnet ditt er veldig lavt.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Ytelsesgjengiver (beta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Omtrent 20 % flere FPS og færre krasj på grunn av minnemangel. Bruker omtrent 1 GB mer videominne. Slå det av hvis bildet ser feil ut.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Endre…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spillets språk</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spillets menyer og sider. Gjelder fra neste spillstart.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Språk ved neste start: {0}. Noen av spillets egne tekster er ikke oversatt til alle språk og blir værende på engelsk.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Språk for spillets menyer og sider. Gjelder fra neste start.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Språk ved neste start: {0}. Noen av spillets tekster finnes bare på engelsk.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Enheter</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrisk (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperisk (yd, lbs)</value></data>
