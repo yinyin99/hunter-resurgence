@@ -70,7 +70,7 @@ public class DpiCompatTests
     {
         using var temp = new TempDir("resurgence-test-");
         Write(Path.Combine(temp.Path, "g.cfg"), "129\n0\n1920 1080 60\n2\n0\n0\n0\n0\n0\n");
-        var svc = new GameSettingsService(new("1", "no-such-client.exe", "g.cfg", "o.bin", "fake_"), new Prefs { DisplayMode = mode }, temp.Path, () => { }, monitor: () => (2560, 1440, 144), clientExe: () => Exe, compat: user, machineCompat: machine);
+        var svc = new GameSettingsService(new("1", "no-such-client.exe", "g.cfg", "o.bin"), new Prefs { DisplayMode = mode }, temp.Path, () => { }, monitor: () => (2560, 1440, 144), clientExe: () => Exe, compat: user, machineCompat: machine);
         svc.PrepareStart(true);
         Assert.Equal(set ? "~ HIGHDPIAWARE" : null, Flags(user));
     });

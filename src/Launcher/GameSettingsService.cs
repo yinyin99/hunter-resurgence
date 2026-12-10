@@ -18,29 +18,25 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
     /// <summary>The graphics files the game may start with, the one of <c>/steam</c> first.</summary>
     IEnumerable<string> GraphicsPaths(bool withSteam) => settings.StartGraphicsFiles(withSteam ? plannedMode?.Invoke() : "nosteam").Select(f => Path.Combine(appData, f));
 
-    string? OptionsPath => settings.OptionsFile is { } f && settings.OptionsKeyPrefix is not null ? Path.Combine(appData, f) : null;
-
-    public async Task<GameSettings> ReadAsync()
+    public Task<GameSettings> ReadAsync()
     {
         var modes = GameFiles.DisplayModes().Select(m => new Resolution(m.W, m.H, m.Hz)).ToList();
         var paths = GraphicsPaths(prefs.StartWithSteam).ToList();
-        if (paths.Count == 0) return new GameSettings(None, modes, 0, "GameSettings.NotConfigured");
+        if (paths.Count == 0) return Task.FromResult(new GameSettings(None, modes, 0, "GameSettings.NotConfigured"));
         GraphicsSettings? g = null;
         foreach (var gp in paths)
         {
             // with two files the first that exists is shown (Save writes both)
             var (read, problem) = GameFiles.ReadGraphics(gp);
-            if (read is null && problem != FileProblem.Missing) return new GameSettings(None, modes, 0, "GameSettings.BadFormat");
+            if (read is null && problem != FileProblem.Missing) return Task.FromResult(new GameSettings(None, modes, 0, "GameSettings.BadFormat"));
             if ((g = read) is not null) break;
         }
         // before the player's choice a file that says fullscreen shows Borderless: the exclusive full screen only by choice
         var mode = Mode(g);
         g ??= GameFiles.DefaultGraphics();  // the game never writes this file: Save creates it
-        // the options file is optional: without it the contextual help switch is simply not offered
-        var o = OptionsPath is { } op ? GameFiles.ReadOptions(op, settings.OptionsKeyPrefix!).Value : null;
-        var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, MinimizeLauncher = prefs.MinimizeWhileRunning, Dxvk = prefs.Dxvk };
+        var options = Native(ToOptions(g, mode)) with { StartWithSteam = prefs.StartWithSteam, MinimizeLauncher = prefs.MinimizeWhileRunning, Dxvk = prefs.Dxvk };
         if (!modes.Contains(options.Resolution)) modes = [.. modes.Append(options.Resolution).OrderBy(m => (m.Width, m.Height, m.Hz))];
-        return new GameSettings(options, modes, VideoMemoryMb());
+        return Task.FromResult(new GameSettings(options, modes, VideoMemoryMb()));
     }
 
     /// <summary>The PC check is a child process the first time (at most 10 s, then kept): run off the caller's thread, and only when the player has the renderer on.</summary>
@@ -74,7 +70,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
                 log?.LogWarning("The game could not be marked DPI-aware for the start: {Error}", dpiError);
             if (mode != DisplayMode.Borderless) return (false, null);
             var b = g ?? GameFiles.DefaultGraphics();
-            b = ToGraphics(b, Native(ToOptions(b, null, mode)));
+            b = ToGraphics(b, Native(ToOptions(b, mode)));
             if (problem == FileProblem.Missing) GameFiles.CreateGraphics(path, b);
             else GameFiles.WriteGraphics(path, b);
             return (true, null);
@@ -94,18 +90,13 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         try
         {
             var paths = GraphicsPaths(options.StartWithSteam).ToList();
-            if (paths.Count == 0) return Result.Fail("GameSettings.NotConfigured");
+            if (paths.Count == 0) return Result.Fail("GameSettings.NotConfigured"));
             // every file the game may start with gets the choices, so they apply either way; each keeps what the dialog does not show
             var read = paths.Select(gp => (gp, GameFiles.ReadGraphics(gp))).ToList();
-            if (read.Any(r => r.Item2.Value is null && r.Item2.Problem != FileProblem.Missing)) return Result.Fail("GameSettings.BadFormat");
+            if (read.Any(r => r.Item2.Value is null && r.Item2.Problem != FileProblem.Missing)) return Result.Fail("GameSettings.BadFormat"));
             foreach (var (gp, (g, _)) in read)
                 if (g is null) GameFiles.CreateGraphics(gp, ToGraphics(GameFiles.DefaultGraphics() with { ExtendedAudio = 0 }, options));
                 else GameFiles.WriteGraphics(gp, ToGraphics(g, options));
-            if (OptionsPath is { } op && GameFiles.ReadOptions(op, settings.OptionsKeyPrefix!).Value is { } o && options.ContextualHelp is { } help && o.Has("ContextualHelp"))
-            {
-                o.Set("ContextualHelp", help ? 1 : 0);
-                GameFiles.WriteOptions(op, settings.OptionsKeyPrefix!, o);
-            }
             prefs.GameSettingsSaved = true;
             prefs.DisplayMode = options.Display;
             prefs.StartWithSteam = options.StartWithSteam;
@@ -116,7 +107,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
             savePrefs();
             return Result.Success;
         }
-        catch (InvalidDataException) { return Result.Fail("GameSettings.BadFormat"); }
+        catch (InvalidDataException) { return Result.Fail("GameSettings.BadFormat")); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Result.Fail("GameSettings.SaveFailed"); }
     }
 
@@ -142,8 +133,8 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
     }
 
     // the file's anisotropic filtering has Default before Off: the dialog has no Default, it shows Off. The launcher's two boxes are not in the game's files: ReadAsync sets them from launcher.json
-    public static GameOptions ToOptions(GraphicsSettings g, OptionsSettings? o, DisplayMode display) =>
-        new(display, g.Vsync, new(g.Width, g.Height, g.Hz), g.Scene, g.Texture, g.Shadow, g.Msaa, Math.Max(g.Aniso - 1, 0), o?.Has("ContextualHelp") == true ? o.Get("ContextualHelp") != 0 : null, g.ExtendedAudio is { } a ? a != 0 : null,
+    public static GameOptions ToOptions(GraphicsSettings g, DisplayMode display) =>
+        new(display, g.Vsync, new(g.Width, g.Height, g.Hz), g.Scene, g.Texture, g.Shadow, g.Msaa, Math.Max(g.Aniso - 1, 0), g.ContextualHelp is { } h ? h != 0 : null, g.ExtendedAudio is { } a ? a != 0 : null,
             StartWithSteam: true, MinimizeLauncher: true, Dxvk: false);
 
     /// <summary>Only Fullscreen writes the file's fullscreen flag; Borderless runs windowed. Untouched anisotropic filtering stays as the file has it (Default is not turned into Off).</summary>
@@ -159,7 +150,8 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         Shadow = o.Shadow,
         Msaa = o.Msaa,
         Aniso = o.Aniso == Math.Max(g.Aniso - 1, 0) ? g.Aniso : o.Aniso + 1,
-        // only a real on/off change is written: a file holding 2 keeps 2 while the switch stays on
+        // only a real on/off change is written: a file holding 2 keeps 2 while the switch stays on (both switches)
+        ContextualHelp = o.ContextualHelp is { } help && g.ContextualHelp is { } h && (h != 0) != help ? (help ? 1 : 0) : g.ContextualHelp,
         ExtendedAudio = o.ExtendedAudio is { } on && g.ExtendedAudio is { } a && (a != 0) != on ? (on ? 1 : 0) : g.ExtendedAudio,
     };
 

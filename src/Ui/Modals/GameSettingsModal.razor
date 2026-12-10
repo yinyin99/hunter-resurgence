@@ -17,7 +17,7 @@
             @* #1637: the Vulkan renderer (DXVK), off by default; the launcher turns it off by itself after a start that closed, and checking the box again turns it back on *@
             <label class="row"><span>@L["GameSettings.Dxvk"]</span><input class="tick" type="checkbox" id="dxvk" @bind="dxvk" @bind:after="CheckRenderer" /><small>@L["GameSettings.DxvkHelp"]</small>
                 @* #1663: the PC check said no (an old graphics driver, no Vulkan): the game starts without it, and this says why *@
-                @if (renderer is not null) { <small id="dxvk_why">@L[renderer.DriverTooOld ? "GameSettings.DxvkOldDriver" : "GameSettings.DxvkNo", renderer.Why]</small> }</label>
+                @if (dxvk && renderer is not null) { <small id="dxvk_why">@L[renderer.DriverTooOld ? "GameSettings.DxvkOldDriver" : "GameSettings.DxvkNo", renderer.Why]</small> }</label>
             @* #1342: the files Play no longer asks about (the dialog's "Don't ask again for these files") *@
             @if (ignoredMods is not null) { <div class="row" id="mods-ignored"><span>@L["Mods.PlayTitle"]</span><button type="button" class="btn btn-inverse" id="mods-ask" @onclick="AskModsAgain">@L["Mods.AskAgain"]</button><small>@L["Mods.Ignored", string.Join(", ", ignoredMods)]</small></div> }
             <label class="row"><span>@L["GameSettings.Language"]</span>

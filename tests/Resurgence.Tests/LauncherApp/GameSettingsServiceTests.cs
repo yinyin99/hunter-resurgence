@@ -10,14 +10,14 @@ public class GameSettingsServiceTests
     const string Gfx = "129\n0\n1920 1080 60\n2\n0\n0\n0\n0\n0\n";
     const string Opt = "<value name=\"fake_ContextualHelp\" type=\"int\">0</value>\n";
 
-    static Settings Config(string? client = null) => new("1", client ?? "no-such-client.exe", "g.cfg", "o.bin", "fake_");
+    static Settings Config(string? client = null) => new("1", client ?? "no-such-client.exe", "g.cfg", "o.bin");
 
     static (GameSettingsService Svc, Prefs Prefs, int[] Saves, GameOptions Options) Make(string root, Settings s, Func<string?, bool>? blocks = null)
     {
         var prefs = new Prefs();
         var saves = new int[1];
         var svc = new GameSettingsService(s, prefs, root, () => saves[0]++, clientBlocks: blocks);
-        return (svc, prefs, saves, GameSettingsService.ToOptions(GameFiles.ReadGraphics(Path.Combine(root, "g.cfg")).Value!, GameFiles.ReadOptions(Path.Combine(root, "o.bin"), "fake_").Value, DisplayMode.Windowed));
+        return (svc, prefs, saves, GameSettingsService.ToOptions(GameFiles.ReadGraphics(Path.Combine(root, "g.cfg")).Value!, DisplayMode.Windowed));
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class GameSettingsServiceTests
     public async Task TheFileOfTheComingModeIsWrittenBothWhenItIsUnknown(string? mode, bool steamFile, bool noSteamFile)
     {
         using var temp = new TempDir("resurgence-test-");
-        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg", "o.bin", "fake_");
+        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg", "o.bin");
         Assert.Equal("gSettings_live.cfg", s.GraphicsFileNoSteam);
         Assert.Null(Config().GraphicsFileNoSteam); // a name without "_steam": one file for both modes
         var (steam, noSteam) = (Path.Combine(temp.Path, "gSettings_steam_live.cfg"), Path.Combine(temp.Path, "gSettings_live.cfg"));
@@ -100,7 +100,7 @@ public class GameSettingsServiceTests
     public async Task TheStartWithSteamBoxSurvivesAReloadAndUncheckedWritesOnlyTheNoSteamFile()
     {
         using var temp = new TempDir("resurgence-test-");
-        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg", "o.bin", "fake_");
+        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg", "o.bin");
         var (steam, noSteam, json) = (Path.Combine(temp.Path, "gSettings_steam_live.cfg"), Path.Combine(temp.Path, "gSettings_live.cfg"), Path.Combine(temp.Path, "launcher.json"));
         Write(steam, Gfx);
         Write(noSteam, Gfx);
@@ -182,7 +182,7 @@ public class GameSettingsServiceTests
     public async Task AMissingFileOfTheOtherModeIsCreatedWhenBothAreWritten()
     {
         using var temp = new TempDir("resurgence-test-");
-        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg", "o.bin", "fake_");
+        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg", "o.bin");
         Write(Path.Combine(temp.Path, "gSettings_steam_live.cfg"), Gfx);
         var svc = new GameSettingsService(s, new Prefs(), temp.Path, () => { });
         Assert.True((await svc.SaveAsync((await svc.ReadAsync()).Options with { Scene = 3 })).Ok);
@@ -191,16 +191,82 @@ public class GameSettingsServiceTests
         Assert.Equal("GameSettings.BadFormat", (await svc.SaveAsync((await svc.ReadAsync()).Options)).Error);
     }
 
-    [Fact]
-    public async Task ContextualHelpIsWrittenToTheOptionsFileAndReadBack()
+    // #1648: the 10th line of the graphics file is the contextual help switch (the game applies it over the options file's key): 0 off, any other number on, no number or no line hides it
+    [Theory]
+    [InlineData("0\n", false)]
+    [InlineData("1\n", true)]
+    [InlineData("2\n", true)]
+    [InlineData("x\n", null)]
+    [InlineData("", null)]
+    public void TheContextualHelpLineIsRead(string line, bool? expected)
     {
         using var temp = new TempDir("resurgence-test-");
-        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        var g = Path.Combine(temp.Path, "g.cfg");
+        Write(g, Gfx + line);
+        Assert.Equal(expected, GameSettingsService.ToOptions(GameFiles.ReadGraphics(g).Value!, DisplayMode.Windowed).ContextualHelp);
+    }
+
+    [Theory]
+    [InlineData("0", true, "1")]
+    [InlineData("1", false, "0")]
+    [InlineData("2", true, "2")]
+    [InlineData("2", false, "0")]
+    [InlineData("0", false, "0")]
+    public async Task TheContextualHelpLineIsWrittenOnlyOnARealChangeAndReadBack(string before, bool on, string after)
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = Path.Combine(temp.Path, "g.cfg");
+        Write(g, Gfx + before + "\n0\nrest\n");
         Write(Path.Combine(temp.Path, "o.bin"), Opt);
         var (svc, _, _, o) = Make(temp.Path, Config());
+        Assert.True((await svc.SaveAsync(o with { ContextualHelp = on })).Ok);
+        Assert.Equal(Gfx + after + "\n0\nrest\n", Bytes(g));
+        Assert.Equal(Opt, Bytes(Path.Combine(temp.Path, "o.bin"))); // the options file's key is no longer the switch
+        Assert.Equal(on, (await svc.ReadAsync()).Options.ContextualHelp);
+    }
+
+    [Fact]
+    public async Task TheContextualHelpSwitchIsSavedInBothGraphicsFilesAndOfferedWithoutAnOptionsFile()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg");
+        var (steam, noSteam) = (Path.Combine(temp.Path, "gSettings_steam_live.cfg"), Path.Combine(temp.Path, "gSettings_live.cfg"));
+        Write(steam, Gfx + "0\n");
+        Write(noSteam, Gfx + "0\n");
+        var svc = new GameSettingsService(s, new Prefs(), temp.Path, () => { });
+        var read = await svc.ReadAsync();
+        Assert.False(read.Options.ContextualHelp);
+        Assert.True((await svc.SaveAsync(read.Options with { ContextualHelp = true })).Ok);
+        Assert.Equal((1, 1), (GameFiles.ReadGraphics(steam).Value!.ContextualHelp, GameFiles.ReadGraphics(noSteam).Value!.ContextualHelp));
+    }
+
+    // a graphics file that Save creates has the hints on unless the dialog says otherwise
+    [Theory]
+    [InlineData(null, 1)]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task ACreatedGraphicsFileHasTheContextualHelpSwitchOn(bool? choice, int line)
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var s = new Settings("1", "no-such-client.exe", "g.cfg");
+        var svc = new GameSettingsService(s, new Prefs(), temp.Path, () => { });
+        var read = await svc.ReadAsync();
+        Assert.True(read.Options.ContextualHelp);
+        Assert.True((await svc.SaveAsync(read.Options with { ContextualHelp = choice ?? read.Options.ContextualHelp })).Ok);
+        Assert.Equal(line, GameFiles.ReadGraphics(Path.Combine(temp.Path, "g.cfg")).Value!.ContextualHelp);
+    }
+
+    // the game's file of fewer than 10 lines gets no line
+    [Fact]
+    public async Task AFileWithoutTheContextualHelpLineIsLeftAlone()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = Path.Combine(temp.Path, "g.cfg");
+        Write(g, Gfx);
+        var (svc, _, _, o) = Make(temp.Path, Config());
+        Assert.Null(o.ContextualHelp);
         Assert.True((await svc.SaveAsync(o with { ContextualHelp = true })).Ok);
-        Assert.Equal(Opt.Replace(">0<", ">1<"), Bytes(Path.Combine(temp.Path, "o.bin")));
-        Assert.True((await svc.ReadAsync()).Options.ContextualHelp);
+        Assert.Equal(Gfx, Bytes(g));
     }
 
     [Fact]
@@ -249,7 +315,7 @@ public class GameSettingsServiceTests
         Assert.Null(read.Error);
         Assert.False(File.Exists(g));
         Assert.True((await svc.SaveAsync(read.Options with { Display = DisplayMode.Fullscreen, Resolution = new(1600, 900, 144), Scene = 3 })).Ok);
-        Assert.Equal("129\r\n1\r\n1600 900 144\r\n3\r\n1\r\n1\r\n0\r\n0\r\n1\r\n0\r\n0\r\n0\r\n", Bytes(g));
+        Assert.Equal("129\r\n1\r\n1600 900 144\r\n3\r\n1\r\n1\r\n0\r\n0\r\n1\r\n1\r\n0\r\n0\r\n", Bytes(g));
         Assert.True((await svc.ReadAsync()).Options is { Display: DisplayMode.Fullscreen, Scene: 3, Resolution: { Width: 1600, Height: 900, Hz: 144 } });
     }
 
@@ -320,7 +386,7 @@ public class GameSettingsServiceTests
 
         File.Delete(g);
         Assert.Equal((true, (string?)null), new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, monitor: Monitor).PrepareStart(true));
-        Assert.Equal("129\r\n0\r\n2560 1440 144\r\n1\r\n1\r\n1\r\n0\r\n0\r\n1\r\n0\r\n0\r\n0\r\n", Bytes(g));
+        Assert.Equal("129\r\n0\r\n2560 1440 144\r\n1\r\n1\r\n1\r\n0\r\n0\r\n1\r\n1\r\n0\r\n0\r\n", Bytes(g));
 
         // a file that cannot be written: its error, and the window is left as the game makes it
         Write(g, "not a settings file");
@@ -388,7 +454,7 @@ public class GameSettingsServiceTests
         using var temp = new TempDir("resurgence-test-");
         var g = Path.Combine(temp.Path, "g.cfg");
         Write(g, Gfx + "0\n" + line);
-        Assert.Equal(expected, GameSettingsService.ToOptions(GameFiles.ReadGraphics(g).Value!, null, DisplayMode.Windowed).ExtendedAudio);
+        Assert.Equal(expected, GameSettingsService.ToOptions(GameFiles.ReadGraphics(g).Value!, DisplayMode.Windowed).ExtendedAudio);
     }
 
     [Theory]
@@ -412,7 +478,7 @@ public class GameSettingsServiceTests
     public async Task ACreatedGraphicsFileTakesTheExtendedAudioSwitch()
     {
         using var temp = new TempDir("resurgence-test-");
-        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg", "o.bin", "fake_");
+        var s = new Settings("1", "no-such-client.exe", "gSettings_steam_live.cfg", "o.bin");
         var (steam, noSteam) = (Path.Combine(temp.Path, "gSettings_steam_live.cfg"), Path.Combine(temp.Path, "gSettings_live.cfg"));
         Write(steam, Gfx + "0\n1\n0\n");
         var svc = new GameSettingsService(s, new Prefs(), temp.Path, () => { });

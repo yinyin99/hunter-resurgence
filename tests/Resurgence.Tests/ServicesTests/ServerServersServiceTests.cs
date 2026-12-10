@@ -286,7 +286,7 @@ public class ServerServersServiceTests
         {
             var prefs = new Resurgence.Launcher.Prefs { Language = launcher };
             Assert.Null(prefs.GameLanguage);
-            var settings = new Resurgence.Launcher.GameSettingsService(new Resurgence.Launcher.Settings("1", "no-such-client.exe", "g.cfg", "o.bin", "fake_"), prefs, Path.GetTempPath(), () => { });
+            var settings = new Resurgence.Launcher.GameSettingsService(new Resurgence.Launcher.Settings("1", "no-such-client.exe", "g.cfg", "o.bin"), prefs, Path.GetTempPath(), () => { });
             var fake = new Fake(Answer);
             var servers = Make(fake, new Bridge(), settings: settings);
             Assert.True((await servers.StartSingleAsync(2, 101, 480, 4)).Ok);

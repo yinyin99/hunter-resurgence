@@ -46,6 +46,7 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(1, spy.Asked);
         cut.WaitForAssertion(() => Assert.Contains("graphics driver is too old", cut.Find("#dxvk_why").TextContent));
         cut.Find("#dxvk").Change(false);
+        Assert.Empty(cut.FindAll("#dxvk_why")); // the reason shows only while the box is ticked
         cut.Find("#dxvk").Change(true);
         Assert.Equal(1, spy.Asked);
     }
