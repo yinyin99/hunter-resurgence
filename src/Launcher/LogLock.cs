@@ -1309,6 +1309,98 @@ public sealed record LodgeVisibility(string ExeSha256, (uint Site, string Now)[]
 }
 
 /// <summary>
+/// In a multiplayer game the host's game keeps the count of players in each copy of the trophy lodge. When a player asks to enter a copy that holds 3 players, the host's game counts again: it asks every game of the session which lodge it is in and refuses every
+/// entry, the host's own included, until all of them have answered. The wait had no time limit, a player who left during it was still waited for, and a game still loading never answered: one such game kept the door closed for everyone for the rest of the session,
+/// and the host had to quit the game to use the lodge again (#1632). At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the place where the host's game tests whether it is counting at a routine in a page of the game's memory.
+/// The routine times the wait: the first request the host's game refuses while counting is stamped with the time (<c>GetTickCount</c>), and a request that comes 5 s or more after that stamp ends the count there and then (the game is no longer counting) and is judged
+/// as the game always does after a count: with the answers received so far, the host's own among them. So a count of games that all answer ends as before, and one that does not never keeps the door closed for more than 5 s and the next request. When a game that is in a lodge answers after the wait, the next entry is judged on a count that can forget
+/// the other lodges' counts for that one judgement (rare: the answer of a game that is still loading carries no lodge). Every value is checked before anything is written, the routine's page (the stamp is the page's last word, so it is writable) is read back, the place is written last, and nothing is changed on any other exe or any other value.
+/// The routine holds no absolute address of the game but the import of <c>GetTickCount</c> and its own stamp: both are computed from the image base and the page. It keeps every register and the flags the game's next jump reads. Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Site">Offset from the image base of the 7 bytes that are replaced by a jump to the routine and filler: the test of the "counting" byte of the lodge manager.</param>
+/// <param name="Back">Offset of the game's code after the replaced bytes, where the routine jumps back: a few instructions that do not touch the flags, then the jump that refuses the request when the byte is set.</param>
+/// <param name="Tick">Offset of the exe's import of <c>GetTickCount</c>; <paramref name="TickName"/> the offset of its hint and name, which the import holds until the game runs.</param>
+/// <param name="Checks">The places checked before anything is written, in order: the offset from the image base and the expected bytes as hex. They pin the start of the request handler, the replaced bytes with the instructions up to the refusing jump, the place that sets the byte
+/// when a count starts (and returns refusal), the place that stores the number of answers expected, and the answer handler that counts one in and clears the byte on the last.</param>
+public sealed record LodgeRecount(string ExeSha256, uint Site, uint Back, uint Tick, uint TickName, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly LodgeRecount Known = new(LogLock.Known.ExeSha256, Site: 347291, Back: 347298, Tick: 9806168, TickName: 11835770, Checks: [
+        // the start of the function that answers a request to enter: its frame, and the stack guard
+        (347264, "55 8B EC 83 E4 F8 83 EC 7C A1"),
+        // the manager is kept in esi; the byte is tested (the site); the instructions up to the jump that refuses (they leave the flags as the test set them)
+        (347289, "8B F2 80 BE AA 00 00 00 00 57 89 74 24 14 89 5C 24 1C 89 4C 24 10 0F 85 08 03 00 00"),
+        // a count's start: the number of answers expected is stored
+        (347833, "89 9F B0 00 00 00"),
+        // the byte is set and the answer is a refusal, which the jump above lands on 7 bytes later
+        (348086, "C6 87 AA 00 00 00 01 32 C0 5F 5E 5B"),
+        // the answer handler: one fewer expected, and on the last one the byte is cleared
+        (347056, "83 EC 10 FF 88 B0 00 00 00 53 56 57 8B F9 75 07 C6 80 AA 00 00 00 00"),
+    ]);
+
+    /// <summary>The routine's code, the stamp's place (the page's last word, aligned) and the size of the whole page; the wait in milliseconds.</summary>
+    public const int Cell = 96, Size = 100, Limit = 5000;
+
+    /// <summary>The routine and its stamp for an image loaded at <paramref name="image"/>, written at <paramref name="page"/>. The stamp starts at 0 (no refused request yet).</summary>
+    public byte[] Code(uint image, uint page)
+    {
+        var cell = D(page + Cell);
+        return [
+            // the replaced test; the game is not counting: go to the reset
+            .. H("80BEAA00000000 7446"),
+            // counting: keep eax, ecx, edx; eax = GetTickCount()
+            .. H("505152 FF15"), .. D(image + Tick),
+            // no stamp yet (the first refused request): stamp it and go to the end
+            .. H("833D"), .. cell, .. H("00 7507 A3"), .. cell, .. H("EB1E"),
+            // a stamp: the time since it is under the limit, go to the end
+            .. H("2B05"), .. cell, .. H("3D"), .. D(Limit), .. H("7211"),
+            // the time is up: the stamp back to 0 and the game is no longer counting
+            .. H("C705"), .. cell, .. H("00000000 C686AA00000000"),
+            // the end: the registers back, the test again on the byte as it is now (what the game's next jump reads), and back into the game
+            .. H("5A5958 80BEAA00000000 E9"), .. D(unchecked(image + Back - (page + 79))),
+            // not counting: the stamp back to 0; the flags are those of the first test; back into the game
+            .. H("C705"), .. cell, .. H("00000000 E9"), .. D(unchecked(image + Back - (page + 94))),
+            // filler up to the stamp, then the stamp
+            .. H("CCCC"), .. D(0),
+        ];
+    }
+
+    /// <summary>Checks every place, then writes the page and points the site at it; nothing is written unless every check passed, and until the site is written no code points at the page. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        (uint At, byte[] Expected, string What)[] imports = [(Tick, D(TickName), "the import of GetTickCount"), (TickName + 2, [.. "GetTickCount\0"u8], "the name of GetTickCount")];
+        foreach (var (at, expected, what) in imports)
+        {
+            if (game.Read(image + at, expected.Length) is not { } found) return "the game's memory could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"other values in {what}";
+        }
+        var page = game.Allocate(Size, writable: true);
+        if (page == 0) return "no memory could be allocated in the game";
+        var code = Code(image, page);
+        if (!game.Write(page, code)) return "the routine could not be written";
+        if (game.Read(page, code.Length) is not { } back || !back.AsSpan().SequenceEqual(code)) return "the routine reads back otherwise";
+        // after the routine, in one write: jmp to the page, then two filler bytes
+        return game.Write(image + Site, [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("9090")]) ? null : "the jump to the routine could not be written";
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's lodge recount patch is not applied, the game starts without it: {Why}", why);
+        else log?.LogInformation("The game's lodge recount patch is applied");
+    }
+}
+
+/// <summary>
 /// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. Every start turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:
@@ -1487,8 +1579,8 @@ public interface ISuspendedGame
     byte[]? Read(uint address, int count);
     /// <summary>Writes over any protection, code included (put back afterwards, the instruction cache flushed); false when it fails.</summary>
     bool Write(uint address, byte[] bytes);
-    /// <summary>A new executable page of at least <paramref name="size"/> bytes; 0 when none.</summary>
-    uint Allocate(int size);
+    /// <summary>A new executable page of at least <paramref name="size"/> bytes (also writable when <paramref name="writable"/>: a page with data the routine changes); 0 when none.</summary>
+    uint Allocate(int size, bool writable = false);
     /// <summary>Lets the game run; false when it fails.</summary>
     bool Resume();
     /// <summary>Ends the game without letting it run (a game that is not resumed is never left suspended: a refused host patch, a failed resume or an exception).</summary>
@@ -1539,9 +1631,9 @@ sealed class SuspendedProcess : ISuspendedGame
         return ok;
     }
 
-    public uint Allocate(int size)
+    public uint Allocate(int size, bool writable = false)
     {
-        var a = VirtualAllocEx(process, 0, size, Commit | Reserve, ExecuteRead);
+        var a = VirtualAllocEx(process, 0, size, Commit | Reserve, writable ? ExecuteReadWrite : ExecuteRead);
         // the game is 32-bit: a page it cannot address is no use (the lowest free one is taken, so this does not happen in practice)
         if ((ulong)a + (ulong)size <= uint.MaxValue) return (uint)a;
         if (a != 0) VirtualFreeEx(process, a, 0, Release);
@@ -1567,7 +1659,7 @@ sealed class SuspendedProcess : ISuspendedGame
         CloseHandle(process);
     }
 
-    const uint Suspended = 4, UnicodeEnvironment = 1024, Commit = 4096, Reserve = 8192, Release = 32768, ExecuteRead = 32, ReadWrite = 4, StillActive = 259;
+    const uint Suspended = 4, UnicodeEnvironment = 1024, Commit = 4096, Reserve = 8192, Release = 32768, ExecuteRead = 32, ExecuteReadWrite = 64, ReadWrite = 4, StillActive = 259;
     const int Wow64Information = 26;
 
     [StructLayout(LayoutKind.Sequential)]
