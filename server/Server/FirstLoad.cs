@@ -32,7 +32,7 @@ public static class FirstLoad
             ? new(304, headers, [], reply.Source) : reply with { Headers = headers };
     }
 
-    /// <summary>The page with its style sheets and scripts added after its load; as it was when it has no `</head>` for the loader or nothing to defer.</summary>
+    /// <summary>The page with its style sheets and scripts added back by the loader (after its load on a `#loading` page, before its load ends on the others); as it was when it has no `</head>` for the loader or nothing to defer.</summary>
     static Reply Defer(Reply reply)
     {
         var was = Encoding.Latin1.GetString(reply.Body);  // Latin1 keeps every byte of the rest of the page as it was
