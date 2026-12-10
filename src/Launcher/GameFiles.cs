@@ -37,17 +37,6 @@ public sealed record GraphicsSettings
     public int? ExtendedAudio { get; set; }
 }
 
-/// <summary>The integer options of the options file that exist in it. A key whose line is missing is simply absent: lines are never added.</summary>
-public sealed class OptionsSettings(Dictionary<string, int> values)
-{
-    public IReadOnlyDictionary<string, int> Values => values;
-    public bool Has(string key) => values.ContainsKey(key);
-    public int Get(string key) => values.GetValueOrDefault(key);
-    public void Set(string key, int v) { if (values.ContainsKey(key)) values[key] = v; }
-    public OptionsSettings Clone() => new(new(values));
-    public bool SameAs(OptionsSettings o) => values.Count == o.Values.Count && values.All(kv => o.Values.TryGetValue(kv.Key, out var v) && v == kv.Value);
-}
-
 /// <summary>
 /// Reads and writes the two settings files of the game in %APPDATA%. Only the edited values change; every other byte stays (files are handled as Latin-1,
 /// which maps every byte to one char). The client reads them once at start, so nothing is written while it runs. Before every start <see cref="CarryGraphics"/> also replaces the start mode's graphics file by the newest one.
@@ -56,12 +45,6 @@ public static class GameFiles
 {
     public const string BackupSuffix = ".resurgence-backup";
     const int Marker = 129;
-
-    public static readonly string[] OptionKeys =
-    [
-        "MasterVolume", "Gamma", "LookSpeed", "AimSpeed", "BinocularSpeed", "InvertedMouse", "UseGamepad", "ShowPlayerNames", "ShowStatusBar",
-        "ShowPlayerSpotting", "ShowAnimalSpotting", "ShowChat", "ShowMapPopups", "ContextualHelp", "AutoReload", "ShowGlassesShader", "ScopeQuality",
-    ];
 
     static readonly Encoding Latin1 = Encoding.Latin1;
     static readonly Regex Int = new(@"-?\d+");
@@ -322,29 +305,6 @@ public static class GameFiles
             var i = k++;
             return i < vals.Length && int.Parse(m.Value) != vals[i] ? vals[i].ToString() : m.Value;
         });
-    }
-
-    // ---------- options file ----------
-
-    static Regex ValueLine(string prefix, string key) => new($"""(<value name="{Regex.Escape(prefix + key)}" type="int">)(-?\d+)(</value>)""");
-
-    public static (OptionsSettings? Value, FileProblem Problem) ReadOptions(string path, string prefix)
-    {
-        if (!File.Exists(path)) return (null, FileProblem.Missing);
-        var text = Latin1.GetString(File.ReadAllBytes(path));
-        var d = new Dictionary<string, int>();
-        foreach (var k in OptionKeys)
-            if (ValueLine(prefix, k).Match(text) is { Success: true } m && int.TryParse(m.Groups[2].Value, out var v)) d[k] = v;
-        return d.Count == 0 ? (null, FileProblem.BadFormat) : (new(d), FileProblem.None);
-    }
-
-    public static void WriteOptions(string path, string prefix, OptionsSettings o)
-    {
-        var text = Latin1.GetString(File.ReadAllBytes(path));
-        var result = text;
-        foreach (var (k, v) in o.Values)
-            result = ValueLine(prefix, k).Replace(result, m => int.TryParse(m.Groups[2].Value, out var cur) && cur == v ? m.Value : m.Groups[1].Value + v + m.Groups[3].Value, 1);
-        Save(path, text, result);
     }
 
     // ---------- common ----------

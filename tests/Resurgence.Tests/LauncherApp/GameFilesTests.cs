@@ -67,22 +67,7 @@ public class GameFilesTests
         Assert.True(refused && Bytes(bad) == badText && !File.Exists(bad + GameFiles.BackupSuffix), "wrong format marker: write refused, file and folder untouched");
         Assert.True(GameFiles.ReadGraphics(Path.Combine(root, "gfx", "absent.cfg")).Problem == FileProblem.Missing, "missing graphics file");
 
-        // options file: a key map object and a same-named key under another prefix must stay as they are
-        var o = Path.Combine(root, "opt", "o.bin");
-        const string opt = "<value name=\"fake_Version\" type=\"int\">9</value>\n<value name=\"fake_MasterVolume\" type=\"int\">100</value>\n<value name=\"other_Gamma\" type=\"int\">50</value>\n" +
-            "<value name=\"fake_Gamma\" type=\"int\">50</value>\n<value name=\"fake_ShowChat\" type=\"int\">1</value>\n<object name=\"Bindings\">\n  <value name=\"Jump\" type=\"int\">32</value>\n</object>\n";
-        Write(o, opt);
-        var (os, oproblem) = GameFiles.ReadOptions(o, "fake_");
-        Assert.True(oproblem == FileProblem.None && os is { } && os.Get("MasterVolume") == 100 && os.Get("Gamma") == 50 && os.Get("ShowChat") == 1 && !os.Has("LookSpeed") && !os.Has("Version"), "options read: only known keys that exist");
-        os!.Set("MasterVolume", 99); os.Set("ShowChat", 0); os.Set("LookSpeed", 7);
-        GameFiles.WriteOptions(o, "fake_", os);
-        Assert.True(Bytes(o) == opt.Replace("fake_MasterVolume\" type=\"int\">100", "fake_MasterVolume\" type=\"int\">99").Replace("fake_ShowChat\" type=\"int\">1", "fake_ShowChat\" type=\"int\">0"), "options write changes only the targeted value lines, adds none, keeps the key map");
-        Assert.True(Bytes(o + GameFiles.BackupSuffix) == opt, "options: first write made a copy of the original");
-        os.Set("Gamma", 10);
-        GameFiles.WriteOptions(o, "fake_", os);
-        Assert.True(Bytes(o + GameFiles.BackupSuffix) == opt, "options: the copy is not overwritten");
         await GameSettingsDialog(root, s with { GraphicsFile = @"gfx\g.cfg", OptionsFile = null });
-        Assert.True(GameFiles.ReadOptions(o, "zz_").Problem == FileProblem.BadFormat && GameFiles.ReadOptions(Path.Combine(root, "opt", "absent.bin"), "fake_").Problem == FileProblem.Missing, "options: wrong prefix is a bad format, absent file is missing");
     }
 
     // PL3: these values end up in file paths
@@ -135,24 +120,6 @@ public class GameFilesTests
         GameFiles.WriteGraphics(path, GameFiles.ReadGraphics(path).Value!);
         Assert.Equal(Good, Bytes(path));
         Assert.False(File.Exists(path + GameFiles.BackupSuffix));
-    }
-
-    // PL5
-    [Fact]
-    public void OptionsWriteChangesOnlyTheFirstLineOfAKeyAndReadSkipsWhatIsNotAnInt()
-    {
-        using var temp = new TempDir("resurgence-test-");
-        var path = Path.Combine(temp.Path, "o.bin");
-        const string text = "<value name=\"p_Gamma\" type=\"int\">abc</value>\n<value name=\"p_MasterVolume\" type=\"int\">1</value>\n<value name=\"p_MasterVolume\" type=\"int\">1</value>\n" +
-            "<value name=\"p_LookSpeed\" type=\"int\">99999999999</value>\n<value name=\"p_ShowChat\" type=\"int\">1</value>\n";
-        Write(path, text);
-        var o = GameFiles.ReadOptions(path, "p_").Value!;
-        Assert.Equal(["MasterVolume", "ShowChat"], o.Values.Keys); // the non-numeric Gamma and the over-int LookSpeed are skipped
-        o.Set("MasterVolume", 7);
-        GameFiles.WriteOptions(path, "p_", o);
-        var lines = text.Split('\n');
-        lines[1] = lines[1].Replace(">1<", ">7<");
-        Assert.Equal(string.Join('\n', lines), Bytes(path));
     }
 
     // #1648: only the 10th line's number changes; every other byte, the CRLF line ends and a short file stay

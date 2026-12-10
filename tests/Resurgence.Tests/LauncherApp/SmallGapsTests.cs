@@ -18,24 +18,6 @@ public sealed class SmallGapsTests
     }
 
     [Fact]
-    public void ACopyOfTheOptionsIsIndependentAndTheSameValuesCompareEqual()
-    {
-        var options = new OptionsSettings(new() { ["Gamma"] = 5, ["ShowChat"] = 1 });
-        var copy = options.Clone();
-        Assert.True(options.SameAs(copy));
-
-        copy.Set("Gamma", 7);
-        Assert.Equal(5, options.Get("Gamma")); // the original is not touched
-        Assert.False(options.SameAs(copy));
-        copy.Set("Gamma", 5);
-        Assert.True(options.SameAs(copy));
-
-        copy.Set("NotAKey", 1); // a key the file lacks is never added
-        Assert.False(copy.Has("NotAKey"));
-        Assert.False(options.SameAs(new OptionsSettings(new() { ["Gamma"] = 5 })));
-    }
-
-    [Fact]
     public void TheAvailablePhysicalMemoryIsWhatWindowsReports()
     {
         var available = GameMemory.AvailablePhysical();
