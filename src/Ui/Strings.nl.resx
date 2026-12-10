@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Het spel draait al.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Een kopie van het spel draait nog op de achtergrond zonder venster, waarschijnlijk na een crash. Sluit het af en start opnieuw.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Er is niet genoeg vrij geheugen om het spel te starten. Sluit andere programma's en probeer het opnieuw.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Het bestand van de Vulkan-renderer kon niet worden ingesteld in de spelmap omdat een ander programma het vasthoudt. Het spel is niet gestart: wacht even en probeer het opnieuw.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Spel sluiten</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Het spel is gesloten. Start het opnieuw vanaf hier.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kon het spel niet beëindigen. Start de pc opnieuw op.</value></data>
@@ -1764,6 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Een Windows-onderdeel dat het spel nodig heeft, ontbreekt.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Onderdelen van het spel installeren</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Het spel sloot uit zichzelf af voordat de jacht begon.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Het spel sloot tijdens het opstarten met de Vulkan-renderer (DXVK), dus die is voor deze pc uitgezet. Je kunt hem weer aanzetten in Spelinstellingen.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Stuur een probleemrapport, dan kunnen wij ernaar kijken.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>De klok van uw pc loopt {0} voor: stel hem in op automatisch bijwerken.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>De klok van uw pc loopt {0} achter: stel hem in op automatisch bijwerken.</value></data>
@@ -1808,6 +1810,8 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimaliseer de launcher terwijl het spel draait</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan-renderer (DXVK)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Laat de graphics van het spel via Vulkan lopen, zodat het spel niet zonder geheugen komt te zitten. Dit gebruikt ongeveer 1 GB meer videogeheugen. Zet het uit als het beeld fouten vertoont of je videogeheugen erg laag is.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>De menu's en pagina's van het spel. Geldt vanaf de volgende start van het spel.</value></data>

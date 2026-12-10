@@ -3,6 +3,7 @@
 # by someone else is not ours); with -Timestamp each must also carry a timestamp (a signature without one
 # stops verifying when the certificate expires). The package is extracted to $env:RUNNER_TEMP\package: its lib\app holds
 # the exes as shipped (vpk signs its own copies, the publish folder stays unsigned).
+# DXVK's d3d9.dll (dxvk\d3d9.dll) is left out: it is not signed, check-dxvk.ps1 checks its SHA-256.
 param(
     [Parameter(Mandatory)][string]$Releases,
     [Parameter(Mandatory)][string]$Version,
@@ -15,7 +16,7 @@ $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\s
 $package = "$env:RUNNER_TEMP\package"
 [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path "$Releases\HunterResurgence-$Version-full.nupkg"), $package)
 $folders = @($package) + @($Installed | Where-Object { $_ })
-$files = @(Get-Item "$Releases\HunterResurgence-win-Setup.exe") + @(Get-ChildItem $folders -Recurse -File -Include *.exe, *.dll)
+$files = @(Get-Item "$Releases\HunterResurgence-win-Setup.exe") + @(Get-ChildItem $folders -Recurse -File -Include *.exe, *.dll) | Where-Object { $_.FullName -notmatch '[\\/]dxvk[\\/]d3d9\.dll$' } # DXVK's d3d9.dll is not signed (a signature would change it): check-dxvk.ps1 checks its SHA-256
 $bad = 0
 foreach ($f in $files) {
     $out = & $signtool verify /pa /v $f.FullName 2>&1

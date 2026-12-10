@@ -33,10 +33,12 @@ namespace Resurgence.Launcher;
 /// <param name="modsAnswer">The player's last answer to the "Extra files" dialog at Play (<see cref="Prefs.ModsAnswer"/>, #1342), one line in system.txt. Null, or none: no line.</param>
 /// <param name="webView2">The installed WebView2 Runtime's version (<c>CoreWebView2Environment.GetAvailableBrowserVersionString</c>, which throws when none is installed), one line in system.txt (<c>unknown</c> when it throws, then listed as missing). Null: no line.</param>
 /// <param name="clientCopies">The running copies of the game exe (<see cref="ClientCopies.Read"/> for the exe, with the overlay modules each holds), listed in system.txt: kind (<c>--type=</c> of a browser helper), parent, start, session, window, whether it is already exiting, command line (#1552). Null: no section.</param>
+/// <param name="renderer">The Vulkan renderer (DXVK, #1637) as the launcher decided it for the last start, or what the setting says before one (<see cref="Dxvk.Describe"/>): on, off or native or the fallback with its reason, and the Vulkan device and API version; a line in system.txt and <c>renderer</c> in report.json. Null: no line.</param>
 public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string> settingsFiles, string version, Func<IReadOnlyList<GameRun>> runs, string? outFolder = null,
     Func<IEnumerable<string>>? processes = null, Func<IEnumerable<string>>? antivirus = null, Func<IEnumerable<string>>? gpu = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<InstallCheck>>? installChecks = null,
     Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null,
-    Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null, Func<string, IReadOnlyList<ClientCopy>>? clientCopies = null)
+    Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null, Func<string, IReadOnlyList<ClientCopy>>? clientCopies = null,
+    Func<string?>? renderer = null)
 {
     public const long Limit = 5 * 1024 * 1024;
     const int LogBytes = 2 * 1024 * 1024, NetLogs = 5, EventDays = 7, EventsMax = 20, EventChars = 2000;
@@ -239,7 +241,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             }
             files.Add("report.json");
             // JSON is scrubbed by value, not by line (a replaced line is no longer JSON; a name with a non-ASCII letter next to a word such as jwt is escaped into a boundary by the serializer)
-            Add("report.json", JsonSerializer.Serialize(new { trigger, created = DateTimeOffset.UtcNow, launcher = version, connection = link?.Mode, connection_why = link?.Why, direct_host = link?.Host, exe_sha256 = link?.ExeSha256, files = files.Select(Scrub), missing = missing.Select(Scrub), checks = checks?.Select(c => c with { Args = c.Args?.ToDictionary(a => a.Key, a => Scrub(a.Value)) }) }, RunHistory.Json), Encoding.UTF8, scrub: false);
+            Add("report.json", JsonSerializer.Serialize(new { trigger, created = DateTimeOffset.UtcNow, launcher = version, connection = link?.Mode, connection_why = link?.Why, direct_host = link?.Host, exe_sha256 = link?.ExeSha256, renderer = RendererText(missing) is { } render ? Scrub(render) : null, files = files.Select(Scrub), missing = missing.Select(Scrub), checks = checks?.Select(c => c with { Args = c.Args?.ToDictionary(a => a.Key, a => Scrub(a.Value)) }) }, RunHistory.Json), Encoding.UTF8, scrub: false);
         }
         var folderOut = outFolder ?? Path.Combine(Path.GetTempPath(), "hunter-resurgence");
         try
@@ -298,6 +300,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         return head.Length >= 4 && even + odd >= head.Length / 4 && Math.Min(even, odd) * 8 < Math.Max(even, odd) ? odd >= even ? Encoding.Unicode : Encoding.BigEndianUnicode : null;
     }
 
+    string? RendererText(List<string> missing) => renderer is null ? null : Try(() => renderer()!, missing, "renderer");
     string SystemText(List<string> missing, string? exe, IReadOnlyList<InstallCheck>? checks, Connection? link)
     {
         var sb = new StringBuilder();
@@ -322,6 +325,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             foreach (var c in checks) sb.AppendLine($"  {c.Id}: {c.Level} {c.Text}" + (c.Args is { Count: > 0 } a ? " (" + string.Join(", ", a.Select(kv => $"{kv.Key}={kv.Value}")) + ")" : ""));
         }
         if (link is not null) sb.AppendLine($"Connection of the next start: {link.Mode} ({link.Why}), announced host: {link.Host ?? "none"}");
+        if (RendererText(missing) is { } render) sb.AppendLine("Vulkan renderer (DXVK): " + render);
         if (clockOffset is not null)
             sb.AppendLine("PC clock minus the server's: " + (Try(() => clockOffset() is { } o ? $"{Math.Round(o.TotalSeconds):+0;-0;0} s" : "not measured", missing, "clock offset") ?? "unknown"));
         foreach (var line in DllLines(missing, checks)) sb.AppendLine(line);

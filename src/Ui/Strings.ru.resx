@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Игра уже запущена.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Копия игры всё ещё работает в фоне без окна, вероятно, после сбоя. Закройте её и запустите игру снова.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Недостаточно свободной памяти для запуска игры. Закройте другие программы и повторите попытку.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Не удалось подготовить файл отрисовки через Vulkan в папке игры: его удерживает другая программа. Игра не запущена: подождите немного и попробуйте снова.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Закрыть игру</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Игра закрыта. Запустите её снова отсюда.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows не смог завершить игру. Перезагрузите компьютер.</value></data>
@@ -1764,6 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Не хватает компонента Windows, который нужен игре.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Установить компоненты игры</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Игра закрылась сама до начала охоты.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Игра закрылась при запуске с отрисовкой через Vulkan (DXVK), поэтому на этом ПК она отключена. Включить её снова можно в Настройках игры.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Отправьте отчёт о проблеме, чтобы мы могли разобраться.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Часы вашего ПК спешат на {0}: включите автоматическое обновление времени.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Часы вашего ПК отстают на {0}: включите автоматическое обновление времени.</value></data>
@@ -1808,6 +1810,8 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Сворачивать лаунчер, пока идёт игра</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Отрисовка через Vulkan (DXVK)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Запускает графику игры через Vulkan, чтобы в игре не заканчивалась память. Использует примерно на 1 ГБ больше видеопамяти. Отключите, если картинка искажается или видеопамяти очень мало.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Изменить…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Язык игры</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Меню и страницы игры. Вступает в силу при следующем запуске игры.</value></data>

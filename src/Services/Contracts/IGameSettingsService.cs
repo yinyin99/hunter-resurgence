@@ -7,9 +7,9 @@ public enum DisplayMode { Borderless, Fullscreen, Windowed }
 
 /// <summary>Quality values are the list positions of the dialog: Scene and Shadow 0 Low to 3 Very High, Texture 0 to 2, Msaa 0 Off to 3 8x, Aniso 0 Off to 4 16x. A null switch is not offered by the game's files and is not shown.
 /// In Borderless the resolution is the monitor's size. StartWithSteam is the launcher's box "Start the game using Steam",
-/// MinimizeLauncher its box "Minimize the launcher while the game runs" (on by default).
+/// MinimizeLauncher its box "Minimize the launcher while the game runs" (on by default), Dxvk its box "Vulkan renderer (DXVK)" (on by default; #1637).
 /// Every value is given (no defaults): a dialog that saves the options starts from the ones it read (<c>with</c>), so what it does not show keeps its value.</summary>
-public sealed record GameOptions(DisplayMode Display, bool Vsync, Resolution Resolution, int Scene, int Texture, int Shadow, int Msaa, int Aniso, bool? ContextualHelp, bool? ExtendedAudio, bool StartWithSteam, bool MinimizeLauncher);
+public sealed record GameOptions(DisplayMode Display, bool Vsync, Resolution Resolution, int Scene, int Texture, int Shadow, int Msaa, int Aniso, bool? ContextualHelp, bool? ExtendedAudio, bool StartWithSteam, bool MinimizeLauncher, bool Dxvk);
 
 /// <param name="Resolutions">What the display offers.</param>
 /// <param name="VideoMemoryMb">0 when unknown.</param>

@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Oyun zaten çalışıyor.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Oyunun bir kopyası pencere olmadan arka planda hâlâ çalışıyor, muhtemelen bir çökmeden sonra. Kapatın ve yeniden başlatın.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Oyunu başlatmak için yeterli boş bellek yok. Diğer programları kapatın ve yeniden deneyin.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Vulkan oluşturucunun dosyası, başka bir program tuttuğu için oyun klasöründe hazırlanamadı. Oyun başlatılmadı: biraz bekleyip tekrar deneyin.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Oyunu kapat</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Oyun kapatıldı. Buradan yeniden başlatın.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows oyunu sonlandıramadı. Bilgisayarı yeniden başlatın.</value></data>
@@ -1764,6 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Oyunun ihtiyaç duyduğu bir Windows bileşeni eksik.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Oyunun bileşenlerini yükle</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Oyun, av başlamadan kendiliğinden kapandı.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Oyun, Vulkan oluşturucu (DXVK) ile başlarken kapandı; bu yüzden bu bilgisayarda kapatıldı. Oyun ayarları bölümünden yeniden açabilirsiniz.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Bakabilmemiz için bir sorun raporu gönderin.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Bilgisayarınızın saati {0} ileride: otomatik güncellenecek şekilde ayarlayın.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Bilgisayarınızın saati {0} geride: otomatik güncellenecek şekilde ayarlayın.</value></data>
@@ -1808,6 +1810,8 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Tamamlandı</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Oyunu Steam ile başlat</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Oyun çalışırken başlatıcıyı simge durumuna küçült</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan oluşturucu (DXVK)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Oyunun grafiklerini Vulkan üzerinden çalıştırır; böylece oyunun belleği tükenmez. Yaklaşık 1 GB daha fazla video belleği kullanır. Görüntüde bozulma olursa veya video belleğiniz çok azsa kapatın.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Değiştir…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Oyun dili</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Oyunun menüleri ve sayfaları. Oyun bir sonraki başlatıldığında geçerli olur.</value></data>

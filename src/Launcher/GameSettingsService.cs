@@ -12,7 +12,7 @@ namespace Resurgence.Launcher;
 /// </summary>
 public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Func<string?>? clientExe = null, RegistryKey? compat = null, RegistryKey? machineCompat = null, ILogger? log = null, Func<string?, bool>? clientBlocks = null) : IGameSettingsService
 {
-    static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, true);
+    static readonly GameOptions None = new(DisplayMode.Borderless, false, new(0, 0, 0), 0, 0, 0, 0, 0, null, null, true, true, true);
 
     /// <summary>The graphics files the game may start with, the one of <c>/steam</c> first.</summary>
     IEnumerable<string> GraphicsPaths(bool withSteam) => settings.StartGraphicsFiles(withSteam ? plannedMode?.Invoke() : "nosteam").Select(f => Path.Combine(appData, f));
@@ -37,7 +37,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         g ??= GameFiles.DefaultGraphics();  // the game never writes this file: Save creates it
         // the options file is optional: without it the contextual help switch is simply not offered
         var o = OptionsPath is { } op ? GameFiles.ReadOptions(op, settings.OptionsKeyPrefix!).Value : null;
-        var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, MinimizeLauncher = prefs.MinimizeWhileRunning };
+        var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, MinimizeLauncher = prefs.MinimizeWhileRunning, Dxvk = prefs.Dxvk };
         if (!modes.Contains(options.Resolution)) modes = [.. modes.Append(options.Resolution).OrderBy(m => (m.Width, m.Height, m.Hz))];
         return Task.FromResult(new GameSettings(options, modes, VideoMemoryMb()));
     }
@@ -106,6 +106,9 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
             prefs.DisplayMode = options.Display;
             prefs.StartWithSteam = options.StartWithSteam;
             prefs.MinimizeWhileRunning = options.MinimizeLauncher;
+            // checking the box again clears the reason the launcher gave when it turned the renderer off by itself (#1637)
+            if (options.Dxvk) prefs.DxvkFallback = null;
+            prefs.Dxvk = options.Dxvk;
             savePrefs();
             return Result.Success;
         }
@@ -137,7 +140,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
     // the file's anisotropic filtering has Default before Off: the dialog has no Default, it shows Off. The launcher's two boxes are not in the game's files: ReadAsync sets them from launcher.json
     public static GameOptions ToOptions(GraphicsSettings g, OptionsSettings? o, DisplayMode display) =>
         new(display, g.Vsync, new(g.Width, g.Height, g.Hz), g.Scene, g.Texture, g.Shadow, g.Msaa, Math.Max(g.Aniso - 1, 0), o?.Has("ContextualHelp") == true ? o.Get("ContextualHelp") != 0 : null, g.ExtendedAudio is { } a ? a != 0 : null,
-            StartWithSteam: true, MinimizeLauncher: true);
+            StartWithSteam: true, MinimizeLauncher: true, Dxvk: true);
 
     /// <summary>Only Fullscreen writes the file's fullscreen flag; Borderless runs windowed. Untouched anisotropic filtering stays as the file has it (Default is not turned into Off).</summary>
     public static GraphicsSettings ToGraphics(GraphicsSettings g, GameOptions o) => g with

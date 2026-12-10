@@ -12,6 +12,8 @@
     <section>
         @if (Exit.Early || Exit.Router || Exit.Cause is not null && Exit.Direct is null) { <p class="message">@(Exit.Display is { } warned ? L.Text(warned) : Exit.Mods is { } mods ? L["Exit.Mods", mods.Named].Value : L[message].Value)</p> }
         @if (how is not null) { <p class="how">@how</p> }
+        @* #1637: the Vulkan renderer was on and the game closed while it started: the launcher turned it off for this PC; told once, by this dialog *@
+        @if (Exit.DxvkOff) { <p class="how" id="exit-dxvk" role="status">@L["Exit.DxvkOff"]</p> }
         @if (error is not null) { <p class="how" id="exit-error" role="alert">@error</p> }
         @if (moveLine is not null) { <p class="how" id="exit-moved" role="status">@moveLine</p> }
         @if (sendLine is not null) { <p class="how" id="exit-sent" role="status">@sendLine</p> }

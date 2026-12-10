@@ -49,14 +49,15 @@ public static class CleanDlls
     // ponytail: remembered by path, size and write time (the 214 MB libcef.dll is hashed once, not at every page that shows the game check); a file that changes without either is not noticed until the launcher restarts
     static readonly ConcurrentDictionary<string, string> Hashes = new();
 
-    /// <summary>The <c>.dll</c> and <c>.asi</c> files directly in <paramref name="folder"/> that are not in <paramref name="clean"/> or differ from it in size or SHA-256, by name; a file that vanishes or cannot be read meanwhile is <see cref="State.Unreadable"/>, a folder that cannot be read throws.</summary>
-    public static List<(FileInfo File, State State)> Foreign(string folder, IReadOnlyDictionary<string, (long Size, string Sha256)> clean)
+    /// <summary>The <c>.dll</c> and <c>.asi</c> files directly in <paramref name="folder"/> that are not in <paramref name="clean"/> or differ from it in size or SHA-256, by name; a file that vanishes or cannot be read meanwhile is <see cref="State.Unreadable"/>, a folder that cannot be read throws.
+    /// The one exception is the Vulkan renderer's own <c>d3d9.dll</c>, exactly the official DXVK file (<see cref="Dxvk.IsDll"/>; <paramref name="dxvk"/>: the one that counts, default <see cref="Dxvk.Official"/>): the launcher put it there (#1637), so it is not listed. Any other <c>d3d9.dll</c> still is.</summary>
+    public static List<(FileInfo File, State State)> Foreign(string folder, IReadOnlyDictionary<string, (long Size, string Sha256)> clean, DxvkPin? dxvk = null)
     {
         var found = new List<(FileInfo, State)>();
         foreach (var path in Directory.EnumerateFiles(folder).Where(p => Path.GetExtension(p) is { } e && (e.Equals(".dll", StringComparison.OrdinalIgnoreCase) || e.Equals(".asi", StringComparison.OrdinalIgnoreCase))).Order(StringComparer.OrdinalIgnoreCase))
         {
             var file = new FileInfo(path);
-            try { if (Differs(file, clean) is { } state) found.Add((file, state)); }
+            try { if (Differs(file, clean, dxvk) is { } state) found.Add((file, state)); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { found.Add((file, State.Unreadable)); } // gone or locked since it was listed: the others are still judged
         }
         return found;
@@ -70,8 +71,9 @@ public static class CleanDlls
     }
 
     /// <summary>How <paramref name="file"/> differs from the clean install (<see cref="State.Extra"/> or <see cref="State.Changed"/>), null when it does not; throws when it cannot be read.</summary>
-    static State? Differs(FileInfo file, IReadOnlyDictionary<string, (long Size, string Sha256)> clean)
+    static State? Differs(FileInfo file, IReadOnlyDictionary<string, (long Size, string Sha256)> clean, DxvkPin? dxvk = null)
     {
+        if (file.Name.Equals(Dxvk.Dll, StringComparison.OrdinalIgnoreCase) && Dxvk.IsDll(file, dxvk)) return null;
         if (!clean.TryGetValue(file.Name, out var want)) return State.Extra;
         return file.Length != want.Size || !Hashes.GetOrAdd($"{file.FullName}|{file.Length}|{file.LastWriteTimeUtc.Ticks}", _ => Sha256Of(file.FullName)).Equals(want.Sha256.Replace(" ", ""), StringComparison.OrdinalIgnoreCase) ? State.Changed : null;
     }

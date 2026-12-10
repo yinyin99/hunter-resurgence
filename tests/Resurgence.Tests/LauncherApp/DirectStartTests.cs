@@ -32,6 +32,8 @@ public class DirectStartTests
         public readonly List<string> Starts = [];
         /// <summary>The game's arguments of each start.</summary>
         public readonly List<string> Args = [];
+        /// <summary>The <c>DXVK_LOG_PATH</c> the game of each start was given (#1637); null: none.</summary>
+        public readonly List<string?> DxvkLogs = [];
         /// <summary>A direct start; by default a session that connected (its netlog's connect answered 200) and exited 0.</summary>
         public Func<GameStart> Direct;
         public readonly string Exe;
@@ -92,10 +94,10 @@ public class DirectStartTests
         /// <summary>How often the PC's WinHTTP setup was asked for (#1150); it answers with a fixed text.</summary>
         public int WinHttpCalls;
         public const string WinHttp = "proxy 64-bit none, 32-bit none; DefaultSecureProtocols 64-bit not set, 32-bit 2048";
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<string?, TimeSpan, bool>? legacyDue = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<string?, TimeSpan, bool>? legacyDue = null, Dxvk? dxvk = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
             i => { Starts.Add("plain"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin, legacyDue: legacyDue,
-            startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin, legacyDue: legacyDue, dxvk: dxvk,
+            startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); DxvkLogs.Add(i.Environment.TryGetValue("DXVK_LOG_PATH", out var logPath) ? logPath : null); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
         public ProblemReporter Reports()
@@ -308,6 +310,149 @@ public class DirectStartTests
         using var down = new Pc { Read = () => throw new HttpRequestException("no route") };
         Assert.True(down.Bridge().StartGame("srv://x").Ok);
         Assert.Equal(["direct:" + Host], down.Starts);
+    }
+
+    // #1637: the Vulkan renderer. Its files are put in the game folder before the start (or taken away), the game gets its log folder, the run and the log say which
+    [Fact]
+    public async Task TheVulkanRendererIsPutInBeforeTheStartAndTheRunSaysSo()
+    {
+        using var pc = new Pc();
+        var log = new GooseCallTests.Lines();
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder, log: log);
+        var d3d9 = Path.Combine(pc.Folder, "d3d9.dll");
+        var b = pc.Bridge(dxvk: dxvk, log: log);
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.True(File.Exists(d3d9));
+        Assert.True(File.Exists(Path.Combine(pc.Folder, "dxvk.conf")));
+        Assert.Equal(dxvk.Env["DXVK_LOG_PATH"], pc.DxvkLogs[^1]);
+        var exit = await b.WhenGameExitsAsync();
+        Assert.False(exit!.DxvkOff);
+        Assert.Equal("on, DXVK 3.2.1, Test GPU, Vulkan 1.3.289", pc.History.Load()[^1].Renderer);
+        Assert.Contains(log.Seen, l => l == "Vulkan renderer (DXVK): on, DXVK 3.2.1, Test GPU, Vulkan 1.3.289");
+        // the player turns it off: the next start takes the files away and gives the game nothing of DXVK's
+        pc.Prefs.Dxvk = false;
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.False(File.Exists(d3d9));
+        Assert.False(File.Exists(Path.Combine(pc.Folder, "dxvk.conf")));
+        Assert.Null(pc.DxvkLogs[^1]);
+        Assert.Equal("off, the setting is off", pc.History.Load()[^1].Renderer);
+    }
+
+    [Fact]
+    public async Task APcWithoutAVulkan13DeviceStartsTheGameNative()
+    {
+        using var pc = new Pc();
+        var log = new GooseCallTests.Lines();
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder, vulkan: () => new(null, 0, "no Vulkan 1.3 GPU (found: Old GPU 1.2.200)"), log: log);
+        var b = pc.Bridge(dxvk: dxvk, log: log);
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.WhenGameExitsAsync();
+        Assert.False(File.Exists(Path.Combine(pc.Folder, "d3d9.dll")));
+        Assert.Null(pc.DxvkLogs[^1]);
+        Assert.Equal("native: no Vulkan 1.3 GPU (found: Old GPU 1.2.200)", pc.History.Load()[^1].Renderer);
+        Assert.Contains(log.Seen, l => l == "Vulkan renderer (DXVK): native: no Vulkan 1.3 GPU (found: Old GPU 1.2.200)");
+        Assert.True(pc.Prefs.Dxvk); // the PC, not the renderer, is why: the setting stays and the next start asks the PC again
+    }
+
+    [Theory]
+    [InlineData(-1073741819, true)] // an access violation within the start
+    [InlineData(16009, true)] // the game's own graphics codes
+    [InlineData(16011, true)]
+    [InlineData(0, false)] // the player closed it
+    [InlineData(16002, false)] // it could not connect: the network's, not the renderer's
+    [InlineData(16010, false)] // it wants Steam
+    [InlineData(1, false)] // Task Manager's End task
+    [InlineData(-805306369, false)] // Windows ending a window that does not respond
+    [InlineData(-1073741790, false)] // the loader refused a file (access denied, #1466)
+    public async Task AGameThatClosesWhileItStartsOnVulkanTurnsItOffForThisPc(int code, bool fallback)
+    {
+        using var pc = new Pc { Direct = () => new(Exited(code)) };
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder);
+        var d3d9 = Path.Combine(pc.Folder, "d3d9.dll");
+        var b = pc.Bridge(dxvk: dxvk);
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync())!;
+        Assert.Equal((fallback, !fallback, !fallback), (exit.DxvkOff, pc.Prefs.Dxvk, File.Exists(d3d9)));
+        Assert.StartsWith("on, DXVK", pc.History.Load()[^1].Renderer); // that start did run on it
+        if (!fallback) return;
+        // the reason is kept, and the next start is native and says so
+        Assert.StartsWith($"the game closed 0 s after its start (exit code {(uint)code}, ", pc.Prefs.DxvkFallback);
+        Assert.True(b.StartGame("srv://x").Ok);
+        exit = (await b.WhenGameExitsAsync())!;
+        Assert.False(exit.DxvkOff);
+        Assert.StartsWith("off, fallback: the game closed 0 s after its start", pc.History.Load()[^1].Renderer);
+        Assert.Null(pc.DxvkLogs[^1]);
+    }
+
+    [Fact]
+    public async Task AnExitAfterCloseTheGameIsNoStartUpFailureOfTheRenderer()
+    {
+        using var pc = new Pc { Direct = () => new(Exited(-1073741819)) };
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder);
+        var b = pc.Bridge(dxvk: dxvk, stopClient: (_, _) => Task.FromResult(false));
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.CloseGameAsync();
+        var exit = (await b.WhenGameExitsAsync())!;
+        Assert.False(exit.DxvkOff);
+        Assert.True(pc.Prefs.Dxvk);
+        // the next start is judged anew
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.True((await b.WhenGameExitsAsync())!.DxvkOff);
+    }
+
+    [Theory]
+    [InlineData(false, true, "crash", -1073741819, false, false, true)]
+    [InlineData(false, true, "crash", -1073741819, true, false, false)] // the close in the network start-up (#1217)
+    [InlineData(false, true, "crash", -1073741819, false, true, false)] // the launcher's own close
+    [InlineData(false, true, "mods", -1073741819, false, false, false)] // a cause of its own
+    [InlineData(false, false, "crash", -1073741819, false, false, false)] // after the early window
+    [InlineData(true, false, "nowindow", 1, false, false, true)] // ended by the launcher for showing no window
+    public void OnlyAStartUpExitWithNoOtherCauseCounts(bool windowless, bool early, string? cause, int code, bool router, bool closedByLauncher, bool counts) =>
+        Assert.Equal(counts, LauncherBridge.StartUpFailure(windowless, early, cause, code, router, closedByLauncher));
+
+    [Fact]
+    public void ADllThatCannotBeCheckedOrRemovedStopsTheStartAndTellsThePlayerToTryAgain()
+    {
+        using var pc = new Pc();
+        FileStream? held = null;
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder, afterCopy: path =>
+        {
+            File.WriteAllText(path, "damaged"); // reads back differently, and a scan holds it
+            held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        });
+        var b = pc.Bridge(dxvk: dxvk);
+        var result = b.StartGame("srv://x");
+        held?.Dispose();
+        Assert.Equal((false, "Launch.DxvkRetry"), (result.Ok, result.Error));
+        Assert.Empty(pc.Starts); // the game did not start
+    }
+
+    [Fact]
+    public async Task AGameThatNeverShowsAWindowOnVulkanTurnsItOffToo()
+    {
+        var ended = false;
+        using var pc = new Pc { Direct = () => new(new GameProcess(() => false, () => ended ? 1 : null)) };
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder);
+        var b = pc.Bridge(stopClient: (_, _) => { ended = true; return Task.FromResult(false); }, noWindowWithin: TimeSpan.FromMilliseconds(30), dxvk: dxvk);
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
+        Assert.Equal(("nowindow", true, false), (exit.Cause, exit.DxvkOff, pc.Prefs.Dxvk));
+        Assert.StartsWith("the game showed no window within ", pc.Prefs.DxvkFallback);
+    }
+
+    [Fact]
+    public async Task ACrashAfterTheStartWindowStaysOnVulkan()
+    {
+        // 20 s into a hunt is no start-up failure: the early window is what the fallback is for
+        using var pc = new Pc { Direct = () => new(Exited(-1073741819)) };
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder);
+        var b = pc.Bridge(earlyWithin: TimeSpan.Zero, dxvk: dxvk);
+        Assert.True(b.StartGame("srv://x").Ok);
+        var exit = (await b.WhenGameExitsAsync())!;
+        Assert.False(exit.DxvkOff);
+        Assert.True(pc.Prefs.Dxvk);
+        Assert.True(File.Exists(Path.Combine(pc.Folder, "d3d9.dll")));
     }
 
     [Fact]
@@ -895,6 +1040,21 @@ public class DirectStartTests
         Assert.Contains("\"connection\": \"direct\"", json);
         Assert.Contains($"\"direct_host\": \"{Host}\"", json);
         Assert.Contains($"\"exe_sha256\": \"{LogLock.Known.ExeSha256}\"", json);
+    }
+
+    // #1637: the report says whether the Vulkan renderer is on, native or off by fallback, with the reason and the device
+    [Fact]
+    public void TheReportSaysTheVulkanRendererAndItsDevice()
+    {
+        using var pc = new Pc();
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder);
+        dxvk.Prepare(pc.Folder);
+        var report = new Diagnostics(() => new(pc.Folder, pc.Exe), [], "1.0.0", () => [], Path.Combine(pc.Folder, "out"), () => [], () => [], () => [], _ => [], dumps: _ => [], popups: _ => [],
+            renderer: dxvk.Describe).Build("manual");
+        using var z = ZipFile.OpenRead(report.Path);
+        string Entry(string name) { using var r = new StreamReader(z.GetEntry(name)!.Open()); return r.ReadToEnd(); }
+        Assert.Contains("Vulkan renderer (DXVK): on, DXVK 3.2.1, Test GPU, Vulkan 1.3.289", Entry("system.txt"));
+        Assert.Contains("\"renderer\": \"on, DXVK 3.2.1, Test GPU, Vulkan 1.3.289\"", Entry("report.json"));
     }
 
     static Func<string, Task<Preflight>> Probes(params Task<Preflight>[] answers)

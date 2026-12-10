@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Jocul rulează deja.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>O copie a jocului încă rulează în fundal, fără fereastră, probabil după o blocare. Închideți-o și porniți din nou.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Nu este suficientă memorie liberă pentru a porni jocul. Închideți celelalte programe și încercați din nou.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Fișierul randării Vulkan nu a putut fi pregătit în folderul jocului pentru că îl ține deschis alt program. Jocul nu a fost pornit: așteaptă puțin și încearcă din nou.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Închide jocul</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Jocul este închis. Pornește-l din nou de aici.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows nu a putut încheia jocul. Repornește PC-ul.</value></data>
@@ -1764,6 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Lipsește o componentă Windows de care jocul are nevoie.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Instalează componentele jocului</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Jocul s-a închis de la sine înainte de începerea vânătorii.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Jocul s-a închis la pornire cu randarea Vulkan (DXVK), așa că a fost dezactivată pentru acest PC. O poți activa din nou în Setările de joc.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Trimiteți un raport de problemă ca să putem analiza.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ceasul PC-ului este cu {0} înainte: setați-l să se actualizeze automat.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ceasul PC-ului este cu {0} în urmă: setați-l să se actualizeze automat.</value></data>
@@ -1808,6 +1810,8 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimizează launcherul cât timp rulează jocul</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Randare Vulkan (DXVK)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Rulează grafica jocului prin Vulkan, astfel încât jocul să nu rămână fără memorie. Folosește cu aproximativ 1 GB mai multă memorie video. Dezactivează-l dacă imaginea are probleme sau dacă memoria ta video este foarte mică.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Schimbă…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Limba jocului</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniurile și paginile jocului. Se aplică la următoarea pornire a jocului.</value></data>

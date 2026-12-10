@@ -53,4 +53,24 @@
     <RuntimeHostConfigurationOption Include="Switch.MS.Internal.DoNotUseCulturePreservingDispatcherOperations" Value="true" />
   </ItemGroup>
 
+  <!-- The Vulkan renderer (#1637, docs/launcher.md#vulkan-renderer-dxvk): a publish puts DXVK's 32-bit d3d9.dll and its licence (zlib) in the dxvk folder next to the exe. The file comes from the official release (the first publish
+       downloads it into obj/dxvk/<version>, which every later one reuses) and the publish fails unless its SHA-256 is DxvkSha256: the same value as Dxvk.Sha256 in Dxvk.cs (DxvkTests checks they are equal). The launcher copies the file
+       into the game folder at each start and checks it against that value again. A build that is not a publish has no DLL: the launcher then starts the game native. -->
+  <PropertyGroup>
+    <DxvkVersion>3.2.1</DxvkVersion>
+    <DxvkSha256>A55B3977BE2D0772ACDECAB9C8DD77737CA796482CC9153EBD98E4A915BCFA99</DxvkSha256>
+    <DxvkCache>$(MSBuildProjectDirectory)\obj\dxvk\$(DxvkVersion)\</DxvkCache>
+  </PropertyGroup>
+
+  <Target Name="PublishDxvk" AfterTargets="Publish" Condition="'$(_IsPublishing)' == 'true'">
+    <DownloadFile Condition="!Exists('$(DxvkCache)d3d9.dll')" SourceUrl="https://github.com/doitsujin/dxvk/releases/download/v$(DxvkVersion)/dxvk-$(DxvkVersion).tar.gz" DestinationFolder="$(DxvkCache)" Retries="3" />
+    <!-- tar is Windows' own (bsdtar, in System32 since Windows 10 1803) -->
+    <Exec Condition="!Exists('$(DxvkCache)d3d9.dll')" Command="tar -xzf dxvk-$(DxvkVersion).tar.gz --strip-components=2 dxvk-$(DxvkVersion)/x32/d3d9.dll" WorkingDirectory="$(DxvkCache)" />
+    <GetFileHash Files="$(DxvkCache)d3d9.dll" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Items" ItemName="DxvkHash" />
+    </GetFileHash>
+    <Error Condition="'%(DxvkHash.FileHash)' != '$(DxvkSha256)'" Text="obj/dxvk/$(DxvkVersion)/d3d9.dll is not DXVK $(DxvkVersion)'s x32/d3d9.dll (SHA-256 %(DxvkHash.FileHash), expected $(DxvkSha256)): delete obj/dxvk/$(DxvkVersion) and publish again" />
+    <Copy SourceFiles="$(DxvkCache)d3d9.dll;$(MSBuildProjectDirectory)\dxvk\LICENSE.txt" DestinationFolder="$(PublishDir)dxvk" />
+  </Target>
+
 </Project>

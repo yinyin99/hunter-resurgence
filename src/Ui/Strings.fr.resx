@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Le jeu est déjà en cours d’exécution.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Une copie du jeu tourne encore en arrière-plan sans fenêtre, probablement après un plantage. Fermez-la et recommencez.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Pas assez de mémoire libre pour lancer le jeu. Fermez les autres programmes et réessayez.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Le fichier du moteur de rendu Vulkan n’a pas pu être mis en place dans le dossier du jeu, car un autre programme le retient. Le jeu n’a pas démarré : patientez un instant et réessayez.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Fermer le jeu</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Le jeu est fermé. Relancez-le d'ici.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows n’a pas pu terminer le jeu. Redémarrez le PC.</value></data>
@@ -1764,6 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Un composant Windows dont le jeu a besoin est manquant.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installer les composants du jeu</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Le jeu s'est fermé tout seul avant le début de la chasse.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Le jeu s’est fermé pendant son démarrage avec le moteur de rendu Vulkan (DXVK), il a donc été désactivé pour ce PC. Vous pouvez le réactiver dans Paramètres de jeu.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Envoyez un rapport de problème pour que nous puissions regarder.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>L'horloge de votre PC avance de {0} : réglez-la sur la mise à jour automatique.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>L'horloge de votre PC retarde de {0} : réglez-la sur la mise à jour automatique.</value></data>
@@ -1808,6 +1810,8 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminé</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Réduire le launcher pendant que le jeu tourne</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Moteur de rendu Vulkan (DXVK)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Fait passer les graphismes du jeu par Vulkan, ce qui évite que le jeu manque de mémoire. Cela utilise environ 1 Go de mémoire vidéo en plus. Désactivez-le si l’image présente des défauts ou si votre mémoire vidéo est très faible.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Modifier…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Langue du jeu</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Les menus et les pages du jeu. Pris en compte au prochain lancement du jeu.</value></data>
