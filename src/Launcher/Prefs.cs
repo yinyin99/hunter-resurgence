@@ -24,6 +24,8 @@ public sealed class Prefs
     public bool Dxvk { get; set; } = true;
     /// <summary>Why the launcher turned <see cref="Dxvk"/> off by itself: the exit of the start that closed while DXVK was on. Cleared when the player checks the box again; null: the player's own choice.</summary>
     public string? DxvkFallback { get; set; }
+    /// <summary>The files the launcher wrote into the game folder for DXVK, by SHA-256 (<see cref="Launcher.Dxvk"/>): only a file that still matches is removed. Null: none written.</summary>
+    public DxvkWritten? DxvkWritten { get; set; }
     /// <summary>The extra files of the game folder the player chose "Don't ask again" for at Play (#1342): <see cref="GameFolderMods.Key"/>; the same names with other sizes ask again. Null: none.</summary>
     public string? ModsIgnored { get; set; }
     /// <summary>The player's last answer to the "Extra files" dialog, a line for the problem report: when, what and which files. Null: never asked.</summary>

@@ -11,7 +11,8 @@ set PACKVER=0.0.1-dev
 if not "%~2"=="" set VER=-p:Version=%~2
 if not "%~2"=="" set PACKVER=%~2
 set SIGN=
-if defined SIGN_PARAMS set SIGN=--signParams "%SIGN_PARAMS%"
+rem vpk signs every file through the script (it leaves out DXVK's d3d9.dll, which is checked by its SHA-256: the launcher compares the file with the official release, a signature would change it)
+if defined SIGN_PARAMS set SIGN=--signTemplate "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0..\..\.github\scripts\sign-file.ps1\" {{file}}"
 dotnet publish "%~dp0Resurgence.Launcher.csproj" -p:PublishProfile=win-x64 %VER% || exit /b
 copy /y "%~1" "%OUT%\publish\settings.json" >nul || exit /b
 vpk pack --packId HunterResurgence --packTitle "Hunter Resurgence" --packVersion %PACKVER% --runtime win-x64 --packDir "%OUT%\publish" --mainExe resurgence-launcher.exe --icon "%~dp0wwwroot\favicon.ico" --outputDir "%OUT%\releases" %SIGN% || exit /b

@@ -43,7 +43,7 @@ public sealed class DxvkTests : IDisposable
         Assert.Equal("# written by the launcher for the Vulkan renderer (DXVK); it removes this file when the renderer is off\r\ndxvk.enableDescriptorHeap = False\r\nd3d9.textureMemory = 32\r\n", File.ReadAllText(Conf));
         // its own log and state cache go to the launcher's data folder, not into the game folder
         Assert.Equal(Path.Combine(dir.Path, "data", "dxvk"), dxvk.Env["DXVK_LOG_PATH"]);
-        Assert.Equal(dxvk.Env["DXVK_LOG_PATH"], dxvk.Env["DXVK_STATE_CACHE_PATH"]);
+        Assert.Equal(dxvk.Env["DXVK_LOG_PATH"], dxvk.Env["DXVK_SHADER_CACHE_PATH"]);
         Assert.True(Directory.Exists(dxvk.Env["DXVK_LOG_PATH"]));
         Assert.Equal(plan, dxvk.Last);
     }
@@ -62,23 +62,103 @@ public sealed class DxvkTests : IDisposable
     }
 
     [Fact]
-    public void AFilePutThereByHandIsNeverTouched()
+    public void AnotherD3d9DllIsNeverTouched()
     {
-        // a mod's d3d9.dll and somebody's own dxvk.conf: not removed when off, not overwritten when on (the start is native)
+        // a mod's d3d9.dll: the start is native, and it is not removed when the renderer is off either
         File.WriteAllText(D3d9, "a mod");
-        File.WriteAllText(Conf, "dxvk.logLevel = debug");
         var dxvk = Make();
         var on = dxvk.Prepare(Game);
         Assert.False(on.On);
         Assert.Equal("native: the game folder has another d3d9.dll", on.Text);
-        File.Delete(D3d9);
-        Assert.Equal("native: the game folder has another dxvk.conf", dxvk.Prepare(Game).Text);
         prefs.Dxvk = false;
         dxvk.Prepare(Game);
-        Assert.Equal("dxvk.logLevel = debug", File.ReadAllText(Conf));
-        File.WriteAllText(D3d9, "a mod");
-        dxvk.Prepare(Game);
         Assert.Equal("a mod", File.ReadAllText(D3d9));
+        Assert.False(File.Exists(Conf));
+    }
+
+    [Fact]
+    public void APlayersConfRunsOnDxvkAndStaysWhenTheDllGoes()
+    {
+        // somebody's own dxvk.conf: not overwritten; the game runs on DXVK with it, reported so (never as native), with the log folder set
+        File.WriteAllText(Conf, "dxvk.logLevel = debug");
+        var dxvk = Make();
+        var on = dxvk.Prepare(Game);
+        Assert.True(on.On);
+        Assert.Equal("on, DXVK 3.2.1, player's dxvk.conf, Test GPU, Vulkan 1.3.289", on.Text);
+        Assert.Equal(Bytes, File.ReadAllBytes(D3d9));
+        Assert.Equal("dxvk.logLevel = debug", File.ReadAllText(Conf));
+        Assert.Null(prefs.DxvkWritten!.Conf); // not the launcher's: never removed
+        // the fallback stays active: it removes the launcher's DLL and leaves the player's conf
+        dxvk.Fallback(Game, "the game closed 3 s after its start");
+        Assert.False(File.Exists(D3d9));
+        Assert.Equal("dxvk.logLevel = debug", File.ReadAllText(Conf));
+    }
+
+    [Fact]
+    public void OnlyFilesTheLauncherWroteAreRemoved()
+    {
+        // an identical DLL and conf that the player put there: no record, so they stay (and the report says the game runs on the DLL)
+        File.WriteAllBytes(D3d9, Bytes);
+        File.WriteAllText(Conf, Dxvk.ConfText);
+        var dxvk = Make();
+        prefs.Dxvk = false;
+        var off = dxvk.Prepare(Game);
+        Assert.False(off.On);
+        Assert.Contains("a d3d9.dll identical to DXVK's that the launcher did not write stays", off.Text);
+        Assert.True(File.Exists(D3d9));
+        Assert.True(File.Exists(Conf));
+        // on: nothing is written over them and nothing is recorded; a fallback leaves them too
+        prefs.Dxvk = true;
+        Assert.True(dxvk.Prepare(Game).On);
+        Assert.Null(prefs.DxvkWritten?.Dll);
+        dxvk.Fallback(Game, "x");
+        Assert.True(File.Exists(D3d9));
+        Assert.True(File.Exists(Conf));
+    }
+
+    [Fact]
+    public void AFileTheLauncherWroteAndThePlayerChangedStaysAndIsForgotten()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        Assert.NotNull(prefs.DxvkWritten!.Dll);
+        Assert.NotNull(prefs.DxvkWritten.Conf);
+        File.WriteAllText(Conf, "the player edited it");
+        prefs.Dxvk = false;
+        dxvk.Prepare(Game);
+        Assert.False(File.Exists(D3d9)); // still what the launcher wrote
+        Assert.Equal("the player edited it", File.ReadAllText(Conf));
+        Assert.Null(prefs.DxvkWritten); // both records are gone: the conf is the player's now
+    }
+
+    [Fact]
+    public void TheRecordSurvivesALauncherRestartAndRemovesTheFilesAtUninstall()
+    {
+        Make().Prepare(Game);
+        // a new launcher run (and the uninstall hook) reads the record back from launcher.json
+        var path = Path.Combine(dir.Path, "launcher.json");
+        prefs.Save(path);
+        var later = Prefs.Load(path);
+        new Dxvk(later, () => later.Save(path), "", "").Remove(Game);
+        Assert.False(File.Exists(D3d9));
+        Assert.False(File.Exists(Conf));
+        Assert.Null(Prefs.Load(path).DxvkWritten);
+    }
+
+    [Fact]
+    public void TheProbeProcessAnswersInAFileThatReadsBack()
+    {
+        var ok = new VulkanCheck("Test GPU", Vulkan.Required | 289);
+        var path = Path.Combine(dir.Path, "answer.txt");
+        File.WriteAllText(path, Vulkan.Write(ok));
+        Assert.Equal(ok, Vulkan.Read(path));
+        File.WriteAllText(path, Vulkan.Write(new(null, 0, "no vulkan-1.dll on this PC")));
+        Assert.Equal("no vulkan-1.dll on this PC", Vulkan.Read(path)!.Failure);
+        // a process that died halfway leaves nothing or half a file: no answer
+        File.WriteAllText(path, "ok\n123");
+        Assert.Null(Vulkan.Read(path));
+        File.Delete(path);
+        Assert.Null(Vulkan.Read(path));
     }
 
     [Fact]
@@ -95,7 +175,7 @@ public sealed class DxvkTests : IDisposable
         Assert.False(File.Exists(Conf));
         // not a failure of the renderer: the setting stays on, the next start asks the PC again
         Assert.True(prefs.Dxvk);
-        Assert.Equal(0, saves);
+        Assert.Null(prefs.DxvkFallback);
     }
 
     [Fact]
@@ -129,7 +209,7 @@ public sealed class DxvkTests : IDisposable
         dxvk.Prepare(Game);
         dxvk.Fallback(Game, "the game closed 3 s after its start (exit code 3221225477, crash)");
         Assert.False(prefs.Dxvk);
-        Assert.Equal(1, saves);
+        Assert.True(saves > 0); // launcher.json is written
         Assert.False(File.Exists(D3d9));
         Assert.False(File.Exists(Conf));
         // the next starts are native and say why, in the report too

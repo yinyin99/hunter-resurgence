@@ -18,6 +18,8 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        // the Vulkan check of the renderer (Vulkan.ProbeOnce) runs in this exe as its own short process: nothing of the launcher starts, a driver that crashes or hangs costs only this process
+        if (args is [Vulkan.Argument, var answer]) { Vulkan.Answer(answer); return; }
         // before anything that can fail, so that a failure in the start-up is in launcher.log; not the elevated --hosts off copy, which only removes the old setup's hosts block
         var hostsOff = LegacyCleanup.IsHostsOff(args);
         if (!hostsOff) LauncherLog.Default.WatchProcess();
@@ -32,13 +34,13 @@ static class Program
             .OnRestarted(_ => Restarted = true)
             .OnBeforeUninstallFastCallback(_ =>
             {
-                // the Vulkan renderer's two files (#1637) are the launcher's: they go with it, first, as this takes no time and asks nothing
+                // the files the launcher wrote for the Vulkan renderer (#1637) go with it, first, as this takes no time and asks nothing; whatever fails here must not keep the rest of the uninstall from running
                 try
                 {
                     var saved = Prefs.Load(Prefs.DefaultPath);
-                    if (GameFinder.Search(Settings.Load(), saved.GameFolder, [], Steam.InstallPath()).Install is { } game) new Dxvk(saved, () => { }, "", "").Remove(Path.GetDirectoryName(game.ClientExe)!);
+                    if (GameFinder.Search(Settings.Load(), saved.GameFolder, [], Steam.InstallPath()).Install is { } game) new Dxvk(saved, () => saved.Save(Prefs.DefaultPath), "", "").Remove(Path.GetDirectoryName(game.ClientExe)!);
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                catch (Exception) { }
                 // the hook is stopped after 30 seconds: the old connection setup and the link first, Steam's launch option last (it may wait for the player and for Steam)
                 var steam = SteamOption.Uninstall(Prefs.DefaultPath, Settings.Load(), Steam.Running,
                     () => MessageBox.Show(Texts.S("Steam.UninstallClose"), Texts.S("App.Name"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes

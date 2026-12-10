@@ -111,6 +111,10 @@ jobs:
       - name: Publish and pack the launcher
         shell: cmd
         run: src\Launcher\publish.cmd "%RUNNER_TEMP%\launcher-settings.json" ${{ env.VERSION }}
+      # DXVK's d3d9.dll is not code-signed (a signature would change it, and the launcher checks the file by the SHA-256 of the official release): the package must hold exactly that file, signed or not
+      - name: Check DXVK's DLL in the package
+        shell: pwsh
+        run: .github\scripts\check-dxvk.ps1 -Releases src\Launcher\bin\Release\net10.0-windows10.0.17763.0\win-x64\releases -Version ${{ env.VERSION }}
       # before anything is published: the Setup, the package's exes and, after a silent install on this runner, the installed ones
       - name: Verify the signatures
         if: env.SIGN_PARAMS != ''
@@ -122,6 +126,7 @@ jobs:
           $p = Start-Process "$releases\HunterResurgence-win-Setup.exe" -ArgumentList "--silent", "--nolaunch" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "setup exited with $($p.ExitCode)" }
           .github\scripts\verify-signatures.ps1 -Releases $releases -Version $env:VERSION -Thumbprint $env:SHA1 -Installed "$env:LOCALAPPDATA\HunterResurgence" -Timestamp
+          .github\scripts\check-dxvk.ps1 -Releases $releases -Version $env:VERSION -Installed "$env:LOCALAPPDATA\HunterResurgence"
       # Build provenance (attestations need a public repository on this plan: skipped while private).
       - name: Attest the launcher
         if: ${{ !github.event.repository.private }}

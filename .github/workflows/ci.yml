@@ -108,6 +108,8 @@ jobs:
           $cmd = (Get-ItemProperty "HKCU:\Software\Classes\hunter-resurgence\shell\open\command").'(default)'
           if ($cmd -ne "`"$root\current\resurgence-launcher.exe`" `"%1`"") { throw "link scheme command: $cmd" }
           .github\scripts\verify-signatures.ps1 -Releases (Split-Path $setup) -Version 0.0.1-ci -Thumbprint $env:SIGN_THUMBPRINT -Installed $root
+          # DXVK's d3d9.dll is the one file that is not signed (a signature would change it): its SHA-256 is the official release's, in the package and as installed
+          .github\scripts\check-dxvk.ps1 -Releases (Split-Path $setup) -Version 0.0.1-ci -Installed $root
           $p = Start-Process "$root\Update.exe" -ArgumentList "--uninstall", "--silent" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "uninstall exited with $($p.ExitCode)" }
           if (Test-Path "HKCU:\Software\Classes\hunter-resurgence") { throw "the link scheme is still registered" }

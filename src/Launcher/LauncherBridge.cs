@@ -375,6 +375,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
 
         // #1637: the game folder gets DXVK's files, or loses them, for this start; the decision holds for the whole start (the retry without Steam too)
         dxvkPlan = dxvk?.Prepare(Path.GetDirectoryName(g.ClientExe)!);
+        closedByLauncher = false;
         var game = Go(withSteam);
         if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));
         // the client quit at once because Steam is not there: once more without Steam, and never again
@@ -451,6 +452,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     public async Task<Result> CloseGameAsync()
     {
         if (install() is not { } g) return Result.Success;
+        closedByLauncher = true; // an exit that follows is the player's own: it is no start-up failure of the renderer
         log?.LogInformation("Close the game: asked, the client runs as {Processes}", Describe(processes?.Invoke(g.ClientExe) ?? []));
         var denied = false;
         if (stopClient is not null)
@@ -597,7 +599,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             var legacy = held is not null && verdict?.Connected == true && legacyDue?.Invoke(held.Connection, elapsed) == true;
             // #1637: a game that closed (or never showed a window) within its start while it ran on DXVK: DXVK is turned off for this PC and the player is told once. Not an exit 0, the player's own close, nor one of the other causes (Steam, app control, a missing DLL, the connection)
             var dxvkOff = false;
-            if (held?.Renderer is { On: true } && dxvk is not null && dir is not null && (windowless || early) && code != SteamMissing && cause is "nowindow" or "crash" or "graphics")
+            if (held?.Renderer is { On: true } && dxvk is not null && dir is not null && StartUpFailure(windowless, early, cause, code, router, closedByLauncher))
             {
                 dxvk.Fallback(dir, windowless ? $"the game showed no window within {(int)elapsed.TotalSeconds} s and was ended" : $"the game closed {(int)elapsed.TotalSeconds} s after its start (exit code {(uint)code!.Value}, {cause})");
                 dxvkOff = true;
@@ -641,6 +643,14 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         0 => "closed",
         _ => OwnCause(code) ?? "crash",
     };
+
+    /// <summary>
+    /// Whether a game that ran on the Vulkan renderer failed in its start-up with no other known cause (#1637), so that the renderer is turned off for this PC: the launcher ended a game that showed no window, or the game crashed or gave a graphics code within the early
+    /// window. Not: the player's or the launcher's own close (<paramref name="closedByLauncher"/>, exit 1 of Task Manager's End task, Windows ending a window that does not respond), Steam missing (16010), a refusal of the loader (access denied, #1466) or
+    /// the close in the network start-up (<paramref name="router"/>, #1217); the game's other own codes and the causes of their own (blocked, runtime, dll, mods) are not <c>crash</c> or <c>graphics</c> either.
+    /// </summary>
+    internal static bool StartUpFailure(bool windowless, bool early, string? cause, int? code, bool router, bool closedByLauncher) =>
+        !closedByLauncher && !router && (windowless || early && cause is "crash" or "graphics" && code is not (1 or HungWindow or AccessDenied or SteamMissing));
 
     /// <summary>The cause of one of the game's own start-up exit codes (docs/launcher.md, "The game's own exit codes"), judged whatever the run time; null for any other code (16003 and 16010 included).</summary>
     internal static string? OwnCause(int code) => code switch
@@ -688,6 +698,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     string? preflight;
     /// <summary>What <see cref="Launcher.Dxvk.Prepare"/> decided for the last start, recorded with its run and told to the watch (a game that closes while it started on DXVK).</summary>
     DxvkPlan? dxvkPlan;
+    /// <summary>"Close the game" was pressed since the last start: the game's exit is the launcher's own doing (<see cref="StartUpFailure"/>).</summary>
+    volatile bool closedByLauncher;
     /// <summary>The process of the last start, kept for the watch; the watch takes it.</summary>
     Started? started;
     /// <summary>The <c>display</c> warning of the last start's install check, until the watch takes it.</summary>

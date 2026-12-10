@@ -362,6 +362,9 @@ public class DirectStartTests
     [InlineData(0, false)] // the player closed it
     [InlineData(16002, false)] // it could not connect: the network's, not the renderer's
     [InlineData(16010, false)] // it wants Steam
+    [InlineData(1, false)] // Task Manager's End task
+    [InlineData(-805306369, false)] // Windows ending a window that does not respond
+    [InlineData(-1073741790, false)] // the loader refused a file (access denied, #1466)
     public async Task AGameThatClosesWhileItStartsOnVulkanTurnsItOffForThisPc(int code, bool fallback)
     {
         using var pc = new Pc { Direct = () => new(Exited(code)) };
@@ -381,6 +384,32 @@ public class DirectStartTests
         Assert.StartsWith("off, fallback: the game closed 0 s after its start", pc.History.Load()[^1].Renderer);
         Assert.Null(pc.DxvkLogs[^1]);
     }
+
+    [Fact]
+    public async Task AnExitAfterCloseTheGameIsNoStartUpFailureOfTheRenderer()
+    {
+        using var pc = new Pc { Direct = () => new(Exited(-1073741819)) };
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder);
+        var b = pc.Bridge(dxvk: dxvk, stopClient: (_, _) => Task.FromResult(false));
+        Assert.True(b.StartGame("srv://x").Ok);
+        await b.CloseGameAsync();
+        var exit = (await b.WhenGameExitsAsync())!;
+        Assert.False(exit.DxvkOff);
+        Assert.True(pc.Prefs.Dxvk);
+        // the next start is judged anew
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.True((await b.WhenGameExitsAsync())!.DxvkOff);
+    }
+
+    [Theory]
+    [InlineData(false, true, "crash", -1073741819, false, false, true)]
+    [InlineData(false, true, "crash", -1073741819, true, false, false)] // the close in the network start-up (#1217)
+    [InlineData(false, true, "crash", -1073741819, false, true, false)] // the launcher's own close
+    [InlineData(false, true, "mods", -1073741819, false, false, false)] // a cause of its own
+    [InlineData(false, false, "crash", -1073741819, false, false, false)] // after the early window
+    [InlineData(true, false, "nowindow", 1, false, false, true)] // ended by the launcher for showing no window
+    public void OnlyAStartUpExitWithNoOtherCauseCounts(bool windowless, bool early, string? cause, int code, bool router, bool closedByLauncher, bool counts) =>
+        Assert.Equal(counts, LauncherBridge.StartUpFailure(windowless, early, cause, code, router, closedByLauncher));
 
     [Fact]
     public async Task AGameThatNeverShowsAWindowOnVulkanTurnsItOffToo()
