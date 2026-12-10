@@ -2,31 +2,54 @@
 @inject IJSRuntime JS
 @inject AssetImages Images
 @inject NavigationManager Nav
-<div @ref="map" class="@Classes" tabindex="@(Zoom ? 0 : null)" role="@(Zoom ? "group" : null)" aria-label="@(Zoom ? L["Map.Label"].Value : null)" data-s="@Fmt.Num(scale, "0.####")" data-x="@Pc(panX)" data-y="@Pc(panY)" data-r="@(Wide ? Fmt.Num(WideRatio, "0.####") : "1")" style="@BoxStyle">
+<div @ref="map" class="@Classes" tabindex="@(Zoom ? 0 : null)" role="@(Zoom ? "group" : null)" aria-label="@(Zoom ? L["Map.Label"].Value : null)" data-s="@Fmt.Num(scale, "0.####")" data-x="@Pc(panX)" data-y="@Pc(panY)" data-r="@(Wide ? Fmt.Num(WideRatio, "0.####") : "1")" data-w="@(CanWorld ? (Out ? "1" : "0") : null)" style="@BoxStyle">
     @* the picture sits on the plane, so it zooms and pans with the markers and the layer over the map (the start label) *@
     <div class="plane" style="transform:@Transform;@(Bg is { } u ? $"background:url('{u}') center / 100% 100% no-repeat" : "")">
-        @foreach (var m in Markers)
+        @if (Out)
         {
-            var pickable = !m.Only && m.Kind is MarkerKind.Lodge or MarkerKind.Tent;
-            var slot = SlotOf(m);
-            <button type="button" class="marker k-@Name(m.Kind) @(slot is null ? "" : "pic") @(m.Id == Selected ? "selected" : "") @(m.Id == Hover ? "hover" : "")" style="left:@Pc(m.X)%;top:@Pc(m.Y)%" data-tip="@(HasTip(m) ? null : m.Name)" disabled="@(!pickable)" aria-label="@m.Name" @onmouseenter="() => over = m.Id" @onmouseleave="() => over = null" @onclick="() => OnPick.InvokeAsync(m)">
-                @if (slot is not null) { <AssetSlot Name="@slot" Width="@MarkerSize" Height="@MarkerSize" /> }
-                else { <Icon Name="@IconOf(m.Kind)" /> }
-            </button>
-        }
-        @foreach (var (p, i) in Players.Select((p, i) => (p, i)).Where(t => t.p.X is not null && t.p.Y is not null))
-        {
-            <span class="hunter c@(i % 2)" style="left:@Pc(p.X!.Value)%;top:@Pc(p.Y!.Value)%"></span>
-            @if (p.Handle == HoverPlayer)
+            @* the world view: the current reserve's picture as a box, and every reserve's lodges and tents at their place on the world picture *@
+            @if (WorldMap.Box(Reserve ?? 0) is { } here)
             {
-                <span class="hunter-label c@(i % 2)" style="left:@Pc(p.X!.Value)%;top:@Pc(p.Y!.Value)%"><AssetSlot Name="@p.Avatar" Width="24" Height="24" /> @p.Handle</span>
+                <span class="here" style="left:@Pc(here.X)%;top:@Pc(here.Y)%;width:@Pc(here.Width)%;height:@Pc(here.Height)%"></span>
+            }
+            @foreach (var (reserve, starts) in World!)
+            {
+                @foreach (var m in starts)
+                {
+                    if (WorldMap.At(reserve, m.X, m.Y) is not { } at) continue;
+                    var slot = SlotOf(m, reserve == Reserve && m.Id == Selected);
+                    <button type="button" class="marker k-@Name(m.Kind) @(slot is null ? "" : "pic") @(reserve == Reserve && m.Id == Selected ? "selected" : "")" style="left:@Pc(at.X)%;top:@Pc(at.Y)%" data-tip="@m.Name" data-world-reserve="@reserve" aria-label="@m.Name" @onclick="() => PickWorld(reserve, m)">
+                        @if (slot is not null) { <AssetSlot Name="@slot" Width="@MarkerSize" Height="@MarkerSize" /> }
+                        else { <Icon Name="@IconOf(m.Kind)" /> }
+                    </button>
+                }
             }
         }
-        @if (Markers.FirstOrDefault(m => m.Id == Hover) is { } at && at != HoverTip)
+        else
         {
-            <span class="popup" style="left:@Pc(at.X)%;top:@Pc(at.Y)%">@at.Name</span>
+            @foreach (var m in Markers)
+            {
+                var pickable = !m.Only && m.Kind is MarkerKind.Lodge or MarkerKind.Tent;
+                var slot = SlotOf(m, m.Id == Selected || m.Id == Hover);
+                <button type="button" class="marker k-@Name(m.Kind) @(slot is null ? "" : "pic") @(m.Id == Selected ? "selected" : "") @(m.Id == Hover ? "hover" : "")" style="left:@Pc(m.X)%;top:@Pc(m.Y)%" data-tip="@(HasTip(m) ? null : m.Name)" disabled="@(!pickable)" aria-label="@m.Name" @onmouseenter="() => over = m.Id" @onmouseleave="() => over = null" @onclick="() => OnPick.InvokeAsync(m)">
+                    @if (slot is not null) { <AssetSlot Name="@slot" Width="@MarkerSize" Height="@MarkerSize" /> }
+                    else { <Icon Name="@IconOf(m.Kind)" /> }
+                </button>
+            }
+            @foreach (var (p, i) in Players.Select((p, i) => (p, i)).Where(t => t.p.X is not null && t.p.Y is not null))
+            {
+                <span class="hunter c@(i % 2)" style="left:@Pc(p.X!.Value)%;top:@Pc(p.Y!.Value)%"></span>
+                @if (p.Handle == HoverPlayer)
+                {
+                    <span class="hunter-label c@(i % 2)" style="left:@Pc(p.X!.Value)%;top:@Pc(p.Y!.Value)%"><AssetSlot Name="@p.Avatar" Width="24" Height="24" /> @p.Handle</span>
+                }
+            }
+            @if (Markers.FirstOrDefault(m => m.Id == Hover) is { } at && at != HoverTip)
+            {
+                <span class="popup" style="left:@Pc(at.X)%;top:@Pc(at.Y)%">@at.Name</span>
+            }
+            @ChildContent
         }
-        @ChildContent
     </div>
     @if (HoverTip is { } lodge)
     {
@@ -44,8 +67,8 @@
     @if (Zoom)
     {
     <div class="zoom">
-        <button type="button" data-tip="@L["Launch.ZoomIn"]" aria-label="@L["Launch.ZoomIn"]" disabled="@(scale >= MaxScale)" @onclick="() => SetView(scale + Step, panX, panY)"><Icon Name="plus" /></button>
-        <button type="button" data-tip="@L["Launch.ZoomOut"]" aria-label="@L["Launch.ZoomOut"]" disabled="@(scale <= 1)" @onclick="() => SetView(scale - Step, panX, panY)"><Icon Name="minus" /></button>
+        <button type="button" data-tip="@L["Launch.ZoomIn"]" aria-label="@L["Launch.ZoomIn"]" disabled="@(!Out && scale >= MaxScale)" @onclick="ZoomIn"><Icon Name="plus" /></button>
+        <button type="button" data-tip="@L["Launch.ZoomOut"]" aria-label="@L["Launch.ZoomOut"]" disabled="@(Out || (scale <= 1 && !CanWorld))" @onclick="ZoomOut"><Icon Name="minus" /></button>
     </div>
     }
 </div>
@@ -84,6 +107,16 @@
     /// <summary>A place on the picture, in percent, to bring to the middle of the map, at <see cref="StartScale"/>, when it is given and each time it changes.</summary>
     [Parameter] public (double X, double Y)? Centre { get; set; }
     [Parameter] public double StartScale { get; set; } = 1;
+    /// <summary>The lodges and tents of every reserve by its id, each at its percent of its own reserve's picture (<see cref="IServersService.WorldStartsAsync"/>): with them and the picture <c>map-world</c>, zooming out past the reserve's picture shows the world view, the whole world with all of them on it. Without them or without the picture the map is the reserve's only.</summary>
+    [Parameter] public IReadOnlyDictionary<int, IReadOnlyList<MapMarker>>? World { get; set; }
+    /// <summary>Raised when a lodge or tent is clicked on the world view: the reserve it is in and the start.</summary>
+    [Parameter] public EventCallback<(int Reserve, MapMarker Start)> OnWorldPick { get; set; }
+
+    const string WorldKey = "map-world";
+    bool world;
+    bool CanWorld => World is { Count: > 0 } && Images.Url(WorldKey) is not null;
+    /// <summary>The world view is showing.</summary>
+    bool Out => world && CanWorld;
 
     /// <summary>The height of a wide map over the width of the square picture it shows.</summary>
     const double WideRatio = 9.0 / 16;
@@ -94,18 +127,19 @@
     static bool HasTip(MapMarker m) => m.Kind == MarkerKind.Lodge && !string.IsNullOrEmpty(m.Description);
 
     /// <summary>The lodge whose tooltip shows, in place of its name label: the one under the pointer, else the one <see cref="Hover"/> names (the list beside the map).</summary>
-    MapMarker? HoverTip => Markers.FirstOrDefault(m => HasTip(m) && m.Id == (over ?? Hover));
+    MapMarker? HoverTip => Out ? null : Markers.FirstOrDefault(m => HasTip(m) && m.Id == (over ?? Hover));
 
     string Classes => "map" + (Zoom ? " zoomable" : "") + (Wide ? " wide" : "");
     string? BoxStyle => Wide ? null : $"height:{Height}px";
     string Transform => $"scale({Fmt.Num(scale, "0.####")}) translate({Pc(panX)}%, {Pc(panY)}%)";
-    string? BgKey => Reserve is { } r ? $"map-{r:00}" : null;
+    string? BgKey => Out ? WorldKey : Reserve is { } r ? $"map-{r:00}" : null;
     string? Bg => BgKey is null ? null : Images.Url(BgKey);
 
     protected override void OnParametersSet()
     {
         if (BgKey is not null && Bg is null) Images.NoteMissing(BgKey, new Uri(Nav.Uri).AbsolutePath);
-        if (Reserve != shown) (shown, panX, panY) = (Reserve, 0, 0);
+        if (World is not null && !CanWorld) Images.NoteMissing(WorldKey, new Uri(Nav.Uri).AbsolutePath);
+        if (Reserve != shown) (shown, panX, panY, world) = (Reserve, 0, 0, false);
         if (Centre != centred) SetView(StartScale, 50 - (Centre?.X ?? 50), 50 - (Centre?.Y ?? 50));
         centred = Centre;
     }
@@ -125,6 +159,26 @@
         scale = Math.Clamp(s, 1, MaxScale);
         var (limitX, limitY) = (50 * (scale - 1) / scale, 50 * (1 - (Wide ? WideRatio : 1) / scale));
         (panX, panY) = (Math.Clamp(x, 0 - limitX, limitX), Math.Clamp(y, 0 - limitY, limitY));
+    }
+
+    /// <summary>Called by shell.js (panZoom) where the wheel or a key went past the reserve's picture (<paramref name="on"/>) or back into it: the world view.</summary>
+    [JSInvokable]
+    public void ShowWorld(bool on)
+    {
+        if (on && !CanWorld) return;
+        SetView(1, 0, 0);
+        world = on;
+        InvokeAsync(StateHasChanged);
+    }
+
+    void ZoomIn() { if (world) world = false; else SetView(scale + Step, panX, panY); }
+    void ZoomOut() { if (scale <= 1) ShowWorld(true); else SetView(scale - Step, panX, panY); }
+
+    /// <summary>A lodge or tent of the world view: its reserve becomes the current one, which is the reserve's own view again.</summary>
+    Task PickWorld(int reserve, MapMarker start)
+    {
+        world = false;
+        return OnWorldPick.InvokeAsync((reserve, start));
     }
 
     /// <summary>Called by shell.js (panZoom) where a drag, the wheel or a key left the view: the gestures move the plane themselves, a round trip per pointer move would lag.</summary>
@@ -157,12 +211,12 @@
 
     static string Name(MarkerKind kind) => kind.ToString().ToLowerInvariant();
 
-    /// <summary>The picture slot of a marker on a reserve map, <c>marker-&lt;kind&gt;</c> (<c>-active</c> for the selected or hovered one, when the operator has that picture), or null: the score sheet's map, or no picture of the kind, and the marker is its icon.</summary>
-    string? SlotOf(MapMarker m)
+    /// <summary>The picture slot of a marker on a reserve map, <c>marker-&lt;kind&gt;</c> (<c>-active</c> for an <paramref name="active"/> one, the selected or hovered, when the operator has that picture), or null: the score sheet's map, or no picture of the kind, and the marker is its icon.</summary>
+    string? SlotOf(MapMarker m, bool active)
     {
         if (Reserve is null) return null;
         var slot = "marker-" + Name(m.Kind);
-        if (m.Id == Selected || m.Id == Hover)
+        if (active)
             if (Images.Url(slot + "-active") is not null) return slot + "-active";
         if (Images.Url(slot) is not null) return slot;
         Images.NoteMissing(slot, new Uri(Nav.Uri).AbsolutePath);

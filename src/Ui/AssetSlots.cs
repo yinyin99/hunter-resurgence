@@ -49,6 +49,7 @@ public static class AssetSlots
         .. new[] { 5, 6, 10, 11, 12, 15, 20, 21, 23, 29, 30 }.Select(d => L($"reward-{d}", "rewards", "60x60", "DayMissionHelp")),
         L("dm-resume-streak", "missions", "117x117", "DailyMissions"), L("dm-protection", "missions", "100x111", "DailyMissions"),
         L("em-pack", "bank", "100x80", "BankModal", mockOnly: true),
+        L("map-world", "reserves and maps", "", "LaunchMap"),  // the whole world, one picture; the launch map's world view (docs/images.md)
         L("sheet-logo", "score sheet", "460x64", "SheetTab"), L("sheet-logo-bc", "score sheet", "460x64", "SheetTab"), L("sheet-sponsors", "score sheet", "425x80", "SheetTab"),
         // the running event's banner (the panel names it) and the background of its window
         L("event-halloween_2026-banner", "events", "1220x220", "EventPanel (ShellLayout)"), L("event-halloween_2026-background", "events", "1000x701", "EventModal, EventPanel (preload)"),

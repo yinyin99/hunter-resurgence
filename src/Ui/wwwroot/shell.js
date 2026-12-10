@@ -182,9 +182,10 @@ export function timeZones() {
 // Pan and zoom of a map with the zoom buttons (MapPlaceholder): drag (mouse, pen, one finger), wheel around the cursor, arrow keys and +/- while the map has focus.
 // The view lives in map.dataset (s: scale 1..max, x/y: pan in percent of the map, applied before the scale; the picture's edge can't pass the map's edge)
 // and the plane is moved at once; ref.View(s, x, y) tells the component where a gesture ended (a round trip per pointer move would lag on the website).
+// A map with a world view (w: "0" the reserve's view, "1" the world's) goes one step further than scale 1 on zoom out: ref.ShowWorld(true), and back with zoom in.
 export function panZoom(map, ref, max) {
     const plane = map.querySelector('.plane');
-    let down, moved, wait;
+    const toWorld = (on) => ref.invokeMethodAsync('ShowWorld', on).catch(() => { });
     const get = () => ({ s: +map.dataset.s, x: +map.dataset.x, y: +map.dataset.y });
     const ratio = +(map.dataset.r || 1); // the map's height over the plane's: a wide map shows a strip of its square picture
     const set = (s, x, y) => {
@@ -239,6 +240,8 @@ export function panZoom(map, ref, max) {
         e.preventDefault();
         const r = map.getBoundingClientRect(), v = get();
         const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+        if (map.dataset.w === '1') { if (dy < 0) toWorld(false); return; }
+        if (map.dataset.w === '0' && v.s <= 1 && dy > 0) { toWorld(true); return; }
         const s = Math.min(max, Math.max(1, v.s * Math.exp(-dy * .002)));
         const px = (e.clientX - r.left - r.width / 2) / plane.offsetWidth * 100, py = (e.clientY - r.top - r.height / 2) / plane.offsetHeight * 100;
         // the point under the cursor stays under it: its screen place is 50 + s * (its place on the plane - 50 + pan)
@@ -253,6 +256,8 @@ export function panZoom(map, ref, max) {
         const zoom = { '+': .5, '=': .5, '-': -.5, '_': -.5 }[e.key];
         if (!pan && !zoom) return;
         e.preventDefault();
+        if (map.dataset.w === '1') { if (zoom > 0) toWorld(false); return; }
+        if (map.dataset.w === '0' && zoom < 0 && v.s <= 1) { toWorld(true); return; }
         set(v.s + (zoom ?? 0), v.x + (pan?.[0] ?? 0), v.y + (pan?.[1] ?? 0));
         sync(150);
     });

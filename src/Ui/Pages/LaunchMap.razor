@@ -94,7 +94,7 @@ else
         @if (markers.Any(m => m.Kind == MarkerKind.Tent)) { @Starts(MarkerKind.Tent) }
         else { <p class="no-tents">@L.Html("Launch.NoTents", "<a href=\"/store?category=8&amp;type=30\">", "</a>")</p> }
     </div>
-    <MapPlaceholder @ref="mapView" Markers="markers" Reserve="reserve" Height="750" Selected="marker" Hover="hover" OnPick="m => marker = m.Id">
+    <MapPlaceholder @ref="mapView" Markers="markers" Reserve="reserve" Height="750" Selected="marker" Hover="hover" OnPick="m => marker = m.Id" World="world" OnWorldPick="ChooseStart">
         @if (markers.FirstOrDefault(m => m.Id == marker) is { } at)
         {
             <span class="start-label" style="left:@MapPlaceholder.Pc(at.X)%;top:@MapPlaceholder.Pc(at.Y)%">@L["Launch.StartingAt", at.Name]</span>
@@ -111,6 +111,7 @@ else
 
     IReadOnlyList<Reserve> reserves = [];
     IReadOnlyList<MapMarker> markers = [];
+    IReadOnlyDictionary<int, IReadOnlyList<MapMarker>>? world;  // the lodges and tents of every reserve, for the map's world view
     // the last start is remembered by the old page in a cookie; the defaults are its first values
     int reserve = 2, marker = 1, hour = 9, maxPlayers = 8;
     string name = "", description = "", password = "", hsMin = "0", hsMax = "99999";
@@ -152,6 +153,7 @@ else
         member = session?.Membership == true;
         name = L["Launch.GameOf", session?.Handle ?? "Hunter01"];
         reserves = await Service.ReservesAsync();
+        world = await WorldAsync();
         markers = await Service.MarkersAsync(reserve);
         // the start ids are the server's: begin at the first lodge of the reserve, not at a number of the mock
         if (markers.FirstOrDefault(m => m.Kind == MarkerKind.Lodge) is { } lodge) marker = lodge.Id;
@@ -175,6 +177,17 @@ else
         markers = await Service.MarkersAsync(id);
         if (markers.FirstOrDefault(m => m.Kind == MarkerKind.Lodge) is { } lodge) marker = lodge.Id;
     }
+
+    /// <summary>A lodge or tent clicked on the map's world view: its reserve is chosen like a badge, and the start is the one clicked.</summary>
+    async Task ChooseStart((int Reserve, MapMarker Start) pick)
+    {
+        await Choose(pick.Reserve);
+        marker = pick.Start.Id;
+    }
+
+    /// <summary>The starts of every reserve for the world view, each named with its reserve: "Lodge 1" is in several.</summary>
+    async Task<IReadOnlyDictionary<int, IReadOnlyList<MapMarker>>> WorldAsync() =>
+        (await Service.WorldStartsAsync()).ToDictionary(s => s.Key, s => (IReadOnlyList<MapMarker>)[.. s.Value.Select(m => m with { Name = $"{reserves.FirstOrDefault(r => r.Id == s.Key)?.Name}: {m.Name}" })]);
 
     /// <summary>The old blur handler: only the first run of digits stays, empty falls back.</summary>
     static string Digits(object? value, string fallback)
