@@ -28,10 +28,22 @@ public class PrefsTests
         var path = Path.Combine(temp.Path, "launcher.json");
         new Prefs { Language = "fr", GameFolder = "x", CloseOnGameStart = true, GameSettingsSaved = true }.Save(path);
         var keys = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path)).RootElement.EnumerateObject().Select(p => p.Name);
-        Assert.Equal(["language", "game_folder", "close_on_game_start", "start_with_steam", "minimize_while_running", "dxvk", "dxvk_fallback", "dxvk_written", "mods_ignored", "mods_answer", "direct_host", "compression", "game_settings_saved", "game_language", "host_language", "display_mode", "steam_option_set", "steam_option_before", "steam_option_file", "steam_option_asked", "steam_option_never", "report_consent", "window", "disable_gpu", "old_setup_cleanup"], keys);
+        Assert.Equal(["language", "game_folder", "close_on_game_start", "start_with_steam", "minimize_while_running", "dxvk_opt_in", "dxvk_fallback", "dxvk_written", "mods_ignored", "mods_answer", "direct_host", "compression", "game_settings_saved", "game_language", "host_language", "display_mode", "steam_option_set", "steam_option_before", "steam_option_file", "steam_option_asked", "steam_option_never", "report_consent", "window", "disable_gpu", "old_setup_cleanup"], keys);
         Assert.False(File.Exists(path + ".part"));
         File.WriteAllText(path, "null");
         Assert.Equal("", Prefs.Load(path).Language);
+    }
+
+    // DXVK went back to opt-in: the "dxvk": true every 0.62.0 launcher.json holds must not turn it on
+    [Fact]
+    public void TheOldDxvkKeyDoesNotTurnTheRendererOn()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "launcher.json");
+        File.WriteAllText(path, """{"language":"fr","dxvk":true}""");
+        Assert.False(Prefs.Load(path).Dxvk);
+        File.WriteAllText(path, """{"dxvk_opt_in":true}""");
+        Assert.True(Prefs.Load(path).Dxvk);
     }
 
     // #1143: the Game settings' remote kill box is gone (the patch is always applied): a launcher.json that still has its key loads, the other choices kept, and the next save drops the key

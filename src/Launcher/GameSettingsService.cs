@@ -140,7 +140,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
     // the file's anisotropic filtering has Default before Off: the dialog has no Default, it shows Off. The launcher's two boxes are not in the game's files: ReadAsync sets them from launcher.json
     public static GameOptions ToOptions(GraphicsSettings g, OptionsSettings? o, DisplayMode display) =>
         new(display, g.Vsync, new(g.Width, g.Height, g.Hz), g.Scene, g.Texture, g.Shadow, g.Msaa, Math.Max(g.Aniso - 1, 0), o?.Has("ContextualHelp") == true ? o.Get("ContextualHelp") != 0 : null, g.ExtendedAudio is { } a ? a != 0 : null,
-            StartWithSteam: true, MinimizeLauncher: true, Dxvk: true);
+            StartWithSteam: true, MinimizeLauncher: true, Dxvk: false);
 
     /// <summary>Only Fullscreen writes the file's fullscreen flag; Borderless runs windowed. Untouched anisotropic filtering stays as the file has it (Default is not turned into Off).</summary>
     public static GraphicsSettings ToGraphics(GraphicsSettings g, GameOptions o) => g with

@@ -20,8 +20,10 @@ public sealed class Prefs
     public bool StartWithSteam { get; set; } = true;
     /// <summary>The Game settings' "Minimize the launcher while the game runs" box (#1271): a start that runs minimizes the launcher window and the game's closing brings it back, so the game has the GPU to itself. Unchecked, the window stays as it is.</summary>
     public bool MinimizeWhileRunning { get; set; } = true;
-    /// <summary>The Game settings' "Vulkan renderer (DXVK)" box (#1637): on by default; the game then runs on DXVK when the PC can (<see cref="Launcher.Dxvk"/>). Turned off by the player, or by the launcher after a start that closed (<see cref="DxvkFallback"/>).</summary>
-    public bool Dxvk { get; set; } = true;
+    /// <summary>The Game settings' "Vulkan renderer (DXVK)" box (#1637): off by default (in borderless the picture is blurry with DXVK); checked, the game runs on DXVK when the PC can (<see cref="Launcher.Dxvk"/>). Turned off by the player, or by the launcher after a start that closed (<see cref="DxvkFallback"/>).
+    /// Saved as <c>dxvk_opt_in</c>: 0.62.0 saved <c>dxvk</c> as true for every player who saved a setting, so that old key is ignored.</summary>
+    [JsonPropertyName("dxvk_opt_in")]
+    public bool Dxvk { get; set; }
     /// <summary>Why the launcher turned <see cref="Dxvk"/> off by itself: the exit of the start that closed while DXVK was on. Cleared when the player checks the box again; null: the player's own choice.</summary>
     public string? DxvkFallback { get; set; }
     /// <summary>The files the launcher wrote into the game folder for DXVK, by SHA-256 (<see cref="Launcher.Dxvk"/>): only a file that still matches is removed. Null: none written.</summary>

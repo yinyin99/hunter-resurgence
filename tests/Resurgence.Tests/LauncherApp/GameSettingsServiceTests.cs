@@ -143,9 +143,11 @@ public class GameSettingsServiceTests
         var prefs = new Prefs();
         var svc = new GameSettingsService(Config(), prefs, temp.Path, () => prefs.Save(json));
         var read = await svc.ReadAsync();
-        Assert.True(read.Options.Dxvk);
+        Assert.False(read.Options.Dxvk);
+        Assert.True((await svc.SaveAsync(read.Options with { Dxvk = true })).Ok);
+        Assert.Contains("\"dxvk_opt_in\": true", File.ReadAllText(json));
+        Assert.True((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.Dxvk);
         Assert.True((await svc.SaveAsync(read.Options with { Dxvk = false })).Ok);
-        Assert.Contains("\"dxvk\": false", File.ReadAllText(json));
         Assert.False((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.Dxvk);
         // the launcher turned it off by itself (a start that closed); saving the dialog with the box still unchecked keeps the reason, checking it clears it
         prefs.DxvkFallback = "the game closed 3 s after its start (exit code 3221225477, crash)";
