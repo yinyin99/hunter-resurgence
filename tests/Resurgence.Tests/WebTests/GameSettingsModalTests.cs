@@ -71,6 +71,8 @@ public sealed class GameSettingsModalTests : UiContext
         public Task SetLanguageAsync(string code) => Task.CompletedTask;
         public Task SetHostLanguageAsync(string code) => Task.CompletedTask;
         public Task<string?> HostLanguageAsync() => Task.FromResult<string?>(null);
+        public Task<LastStart?> LastStartAsync() => Task.FromResult<LastStart?>(null);
+        public Task SetLastStartAsync(LastStart start) => Task.CompletedTask;
     }
 
     // #1342: the row that undoes the dialog's "Don't ask again for these files" shows only while a set is ignored
