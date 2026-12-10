@@ -131,6 +131,21 @@ public class ServerServersServiceTests
         Assert.Equal(4, (await Make(new Fake(r => r.RequestUri!.AbsolutePath == ServerAccountApi.Placed ? Json(HttpStatusCode.InternalServerError, "{}") : Answer(r)), new Bridge()).MarkersAsync(2)).Count);
     }
 
+    // the world view: the lodges and the player's tents of every reserve, from one read of the catalogue and one of the placed items, the other starts and items left out
+    [Fact]
+    public async Task TheWorldStartsAreTheLodgesAndTentsOfEveryReserveFromOneRead()
+    {
+        var fake = new Fake(AnswerWithPlaced);
+
+        var all = await Make(fake, new Bridge()).WorldStartsAsync();
+
+        Assert.Equal([1, 2], all.Keys.Order());
+        Assert.Equal(["101 Lodge Lodge 1", "-501 Tent Test Tent"], all[2].Select(m => $"{m.Id} {m.Kind} {m.Name}"));
+        Assert.Equal(["-505 Tent Tent of another reserve"], all[1].Select(m => $"{m.Id} {m.Kind} {m.Name}"));
+        Assert.Single(fake.Seen, s => s.Path == ServerCatalogApi.Reserves);
+        Assert.Single(fake.Seen, s => s.Path == ServerAccountApi.Placed);
+    }
+
     [Fact]
     public async Task TheJoinMapIsTheStartsAndTheHostsItemsShownOnlyAndAPasswordTravelsPercentEncodedInAHeader()
     {
