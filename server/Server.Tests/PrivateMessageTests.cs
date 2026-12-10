@@ -268,10 +268,14 @@ public class PrivateMessageTests : StateTestBase, IAsyncLifetime
     {
         using (var con = state.Store.Open(Me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'a notice', 1)", State.SYSTEM_SENDER);
         const string Notices = """{"messages": [{"mine": false, "content": "a notice", "ts": 1}]}""";
-        foreach (var spelling in new[] { "Doc", "doc", "DOC" })
+        foreach (var spelling in new[] { "Doc", "doc", "DOC", "Server", "server" })
             Eq(Notices, Body(await Get(Me, $"/account/messages/thread?handle={spelling}")));
         Assert.Equal(1, state.Unread(Me));
         Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=Doc")).Status);
+        Assert.Equal(0, state.Unread(Me));
+        using (var con = state.Store.Open(Me)) con.Exec("INSERT INTO messages (account_id, sender, content, ts) VALUES ($a, ?, 'another', 2)", State.SYSTEM_SENDER);
+        Assert.Equal(1, state.Unread(Me));
+        Assert.Equal(200, (await Post(Me, "/account/messages/read", "handle=Server")).Status);  // a link or launcher from before #1608
         Assert.Equal(0, state.Unread(Me));
         Assert.Equal(404, (await Get(Me, "/account/messages/thread?handle=Docs")).Status);
 
