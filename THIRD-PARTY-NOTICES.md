@@ -20,6 +20,7 @@ Bundled in the launcher (`src/Launcher`):
 | What | Version | Licence |
 |---|---|---|
 | [Velopack](https://github.com/velopack/velopack) (NuGet `Velopack`; the Setup and Update programs inside the release packages are Velopack's too) | 1.2.161 | MIT, copyright 2021 Caelan Sayler, 2024 Velopack Ltd. |
+| [DXVK](https://github.com/doitsujin/dxvk) (the 32-bit `d3d9.dll` of the official release, `dxvk-3.2.1.tar.gz`, downloaded and checked by SHA-256 when the launcher is published, not kept in this repository; `src/Launcher/dxvk/LICENSE.txt`, shipped next to it) | 3.2.1 | zlib/libpng, copyright 2017 Philip Rebohle, 2019 Joshua Ashton, 2019 Robin Kertels, 2023 Jeffrey Ellison |
 
 Bundled in the website and the launcher (`src/Ui`, the Donate page's QR codes):
 

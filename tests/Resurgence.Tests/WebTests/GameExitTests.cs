@@ -297,6 +297,17 @@ public sealed class GameExitTests : UiContext
         Assert.Contains("open steam://validate/{steam_app_id}", log.Seen);
     }
 
+    // #1637: the launcher turned the Vulkan renderer off after this exit: the dialog says so, once (the cause's own text and actions stay)
+    [Fact]
+    public void AFallbackFromTheVulkanRendererIsToldInTheExitDialog()
+    {
+        Use(null);
+        var off = Render<GameExitDialog>(p => p.Add(x => x.Exit, Early("crash") with { DxvkOff = true }));
+        Assert.Equal("The game closed while it started with the Vulkan renderer (DXVK), so it was turned off for this PC. You can turn it on again in Game settings.", off.Find("#exit-dxvk").TextContent);
+        Assert.NotEmpty(off.FindAll(".message"));
+        Assert.Empty(Render<GameExitDialog>(p => p.Add(x => x.Exit, Early("crash"))).FindAll("#exit-dxvk"));
+    }
+
     // #1253: an abort with a mod's files in the game folder names them (d3d9.dll first, at most 5), offers to move them aside and to put them back, and Steam's verify
     static GameExit Mods(bool early, string[] extra, params string[] changed) => new(unchecked((int)3221226505), early ? 11 : 35, "steam", early, "mods", Mods: new(extra, changed));
     static readonly string[] ModPack = ["d3d9.dll", "winmm.dll", "thlocal.asi", "thnetlog.asi", "thpatch.asi"];

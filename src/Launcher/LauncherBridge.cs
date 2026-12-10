@@ -38,13 +38,14 @@ namespace Resurgence.Launcher;
 /// <param name="prefs">The launcher's choices: the answer to the "Extra files" dialog and the files it is not asked again for (<see cref="Prefs.ModsAnswer"/>, <see cref="Prefs.ModsIgnored"/>); null: the mock's.</param>
 /// <param name="savePrefs">Writes <paramref name="prefs"/> to launcher.json.</param>
 /// <param name="legacyDue">After a session of a game this launcher started (its connection, how long it ran): whether the removal of the old connection setup runs now (<see cref="LegacyCleanup.Due"/>, <see cref="GameExit.LegacyCleanup"/>); null: never.</param>
+/// <param name="dxvk">The Vulkan renderer (docs/launcher.md#vulkan-renderer-dxvk, <see cref="Launcher.Dxvk"/>): decided and put in the game folder before each start; a game that closes while it starts on DXVK turns it off for this PC (<see cref="GameExit.DxvkOff"/>). Null: never.</param>
 public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge rest, Func<string, bool> isRunning, Func<ProcessStartInfo, GameProcess?> start, SteamProbes steam, string? steamAppId, Func<bool>? restart = null, TimeSpan? poll = null, TimeSpan? appearWithin = null,
     Func<string, GameProcess?>? find = null, RunHistory? history = null, ProblemReporter? reports = null, Action<string>? openFolder = null, Action<string>? showFile = null, string? appData = null, string? pictures = null, Func<Task>? clearBrowser = null,
     Func<GameInstallInfo>? gameInstall = null, Func<Result>? chooseFolder = null, Action? useAutomatic = null, InstallChecks? checks = null, TimeSpan? steamWait = null, TimeSpan? quitWithin = null,
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
     DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null,
-    string? movedFiles = null, TimeSpan? modsWithin = null, Func<string, bool>? blocks = null, Prefs? prefs = null, Action? savePrefs = null, Func<string?, TimeSpan, bool>? legacyDue = null) : ILauncherBridge
+    string? movedFiles = null, TimeSpan? modsWithin = null, Func<string, bool>? blocks = null, Prefs? prefs = null, Action? savePrefs = null, Func<string?, TimeSpan, bool>? legacyDue = null, Dxvk? dxvk = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -55,7 +56,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
         display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save, clientExe: () => env.Install?.ClientExe, compat: Microsoft.Win32.Registry.CurrentUser, machineCompat: Microsoft.Win32.Registry.LocalMachine, log: bridgeLog).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.Compression, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
-        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), blocks: exe => GameFiles.ClientBlocks(exe, bridgeLog), prefs: env.Prefs, savePrefs: env.Save, legacyDue: env.Legacy.Due)
+        movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), blocks: exe => GameFiles.ClientBlocks(exe, bridgeLog), prefs: env.Prefs, savePrefs: env.Save, legacyDue: env.Legacy.Due, dxvk: env.Dxvk)
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -68,7 +69,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         return new(new Diagnostics(() => env.Install, settings, env.Version, history.Load, installChecks: () => env.Checks.RunAsync(false).GetAwaiter().GetResult(), launcherLog: LauncherLog.Default.FilePath,
             connection: () => env.Install is { } g ? env.Direct.Describe(g.ClientExe) : null, clockOffset: () => env.Clock.Offset,
             movedFiles: () => GameFolderMods.Newest(GameFolderMods.RootNextTo(env.PrefsPath), env.Install is { } g ? Path.GetDirectoryName(g.ClientExe) : null), modsAnswer: () => env.Prefs.ModsAnswer,
-            webView2: () => Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString(), clientCopies: exe => ClientCopies.Read(exe, true)), env.Prefs, env.Save, http, cookie);
+            webView2: () => Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString(), clientCopies: exe => ClientCopies.Read(exe, true), renderer: env.Dxvk.Describe), env.Prefs, env.Save, http, cookie);
     }
 
     /// <summary>The last game start this watcher saw; null before any.</summary>
@@ -372,6 +373,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             return null;
         }
 
+        // #1637: the game folder gets DXVK's files, or loses them, for this start; the decision holds for the whole start (the retry without Steam too)
+        dxvkPlan = dxvk?.Prepare(Path.GetDirectoryName(g.ClientExe)!);
         var game = Go(withSteam);
         if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));
         // the client quit at once because Steam is not there: once more without Steam, and never again
@@ -557,7 +560,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             var verdict = held?.Connection == "direct" && !skipVerdict ? DirectMode.Verdict(dir is null ? null : GameLog.Connect(dir, at), code, elapsed, read, dir is not null && GameLog.ReplyCut(dir, at)) : null;
             // what decides between the usual causes, once, for a direct session that did not connect: never a proxy's name
             var setup = verdict?.Connected == false ? winHttp?.Invoke() : null;
-            var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected);
+            var run = LastRun = new GameRun(at, elapsed, code, window, mode, quit, held?.Connection, held?.Patch, verdict?.Text, verdict?.Evidence, held?.Preflight, read?.Status, read?.ErrorText, setup, held?.CrashRedirected, held?.Renderer?.Text);
             history?.Add(run);
             log?.LogInformation("Game exited: code {Code}, {Seconds} s, window seen {Window}", code?.ToString() ?? "unknown", (int)elapsed.TotalSeconds, window);
             if (verdict is not null) log?.LogInformation("The direct session connected: {Connected} ({Evidence})", verdict.Text, verdict.Evidence);
@@ -592,7 +595,14 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             var warned = Interlocked.Exchange(ref displayWarning, null);
             // a direct session that connected and lasted proves the direct connection on this PC: the old connection setup goes now (docs/launcher.md#removing-the-old-connection-setup)
             var legacy = held is not null && verdict?.Connected == true && legacyDue?.Invoke(held.Connection, elapsed) == true;
-            return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null && !router ? warned : null, mods is null ? directOutcome : null, router, mods, legacy);
+            // #1637: a game that closed (or never showed a window) within its start while it ran on DXVK: DXVK is turned off for this PC and the player is told once. Not an exit 0, the player's own close, nor one of the other causes (Steam, app control, a missing DLL, the connection)
+            var dxvkOff = false;
+            if (held?.Renderer is { On: true } && dxvk is not null && dir is not null && (windowless || early) && code != SteamMissing && cause is "nowindow" or "crash" or "graphics")
+            {
+                dxvk.Fallback(dir, windowless ? $"the game showed no window within {(int)elapsed.TotalSeconds} s and was ended" : $"the game closed {(int)elapsed.TotalSeconds} s after its start (exit code {(uint)code!.Value}, {cause})");
+                dxvkOff = true;
+            }
+            return new GameExit(code ?? 0, (int)elapsed.TotalSeconds, mode ?? "", early, cause, ahead, early && cause is "closed" or "crash" or "graphics" && ahead is null && !router ? warned : null, mods is null ? directOutcome : null, router, mods, legacy, dxvkOff);
         }
         finally { game?.Dispose(); }
     }
@@ -676,6 +686,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     string? lastStartMode;
     /// <summary>The pre-flight of the last start (<see cref="DirectPlan.Preflight"/>), recorded with its runs.</summary>
     string? preflight;
+    /// <summary>What <see cref="Launcher.Dxvk.Prepare"/> decided for the last start, recorded with its run and told to the watch (a game that closes while it started on DXVK).</summary>
+    DxvkPlan? dxvkPlan;
     /// <summary>The process of the last start, kept for the watch; the watch takes it.</summary>
     Started? started;
     /// <summary>The <c>display</c> warning of the last start's install check, until the watch takes it.</summary>
@@ -690,7 +702,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     /// <param name="CrashRedirected">the crash reporter was off on the command line: whether the patch retargeted its call at the launcher's routine (written and read back; <see cref="GameRun.CrashRedirected"/>); null when it was not off</param>
     /// <param name="Connect">a direct start: the read of the game's connect result (<see cref="GameConnect"/>), which ends at the latest when the game exits</param>
     sealed record Started(GameProcess Game, string Mode, DateTimeOffset At, Stopwatch Ran, bool Retried = false, string? Connection = null, string? Patch = null, string Url = "", int Param = 0,
-        string? Preflight = null, Task<ConnectResult?>? Connect = null, bool? CrashRedirected = null);
+        string? Preflight = null, Task<ConnectResult?>? Connect = null, bool? CrashRedirected = null, DxvkPlan? Renderer = null);
 
     public bool WaitingForSteam => waitingForSteam;
     public string? LastStartMode => lastStartMode;
@@ -759,6 +771,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         var info = new ProcessStartInfo(g.ClientExe, Arguments(url, param, withSteam)) { WorkingDirectory = Path.GetDirectoryName(g.ClientExe) };
         // with the app id set the client does not ask Steam to start it again (that would run Steam's launch option), in either mode
         if (steamAppId is not null) info.Environment["SteamAppId"] = info.Environment["SteamGameId"] = steamAppId;
+        // DXVK writes its log and its state cache to the launcher's data folder, not into the game folder
+        if (dxvkPlan is { On: true } && dxvk is not null) foreach (var (name, value) in dxvk.Env) info.Environment[name] = value;
         var mode = withSteam ? "steam" : "nosteam";
         var connection = host is null ? null : "direct";
         string? patch = null;
@@ -780,7 +794,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         if (game is null) log?.LogWarning("The game did not start, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection ?? "none", why, patch ?? "none", reporter);
         else log?.LogInformation("Game process started, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection ?? "none", why, patch ?? "none", reporter);
         lodges = game is not null && GameProcess.LodgePatches;
-        return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew(), Connection: connection, Patch: patch, Url: url, Param: param, Preflight: preflight,
+        return game is null ? null : new(game, mode, DateTimeOffset.Now, Stopwatch.StartNew(), Connection: connection, Patch: patch, Url: url, Param: param, Preflight: preflight, Renderer: dxvkPlan,
             Connect: host is null ? null : ReadConnect(game), CrashRedirected: redirected);
     }
 

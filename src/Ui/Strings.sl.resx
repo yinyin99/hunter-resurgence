@@ -1764,6 +1764,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Manjka komponenta sistema Windows, ki jo igra potrebuje.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Namesti komponente igre</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Igra se je zaprla sama, preden se je lov začel.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Igra se je zaprla med zagonom z upodabljanjem Vulkan (DXVK), zato je bilo na tem računalniku izklopljeno. Znova ga lahko vklopite v Nastavitvah igre.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Pošljite poročilo o težavi, da si lahko ogledamo.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ura vašega računalnika prehiteva za {0}: nastavite jo na samodejno posodabljanje.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ura vašega računalnika zaostaja za {0}: nastavite jo na samodejno posodabljanje.</value></data>
@@ -1808,6 +1809,8 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Končano</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimiziraj zaganjalnik, medtem ko igra teče</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Upodabljanje Vulkan (DXVK)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Grafiko igre izvaja prek Vulkana, tako da igri ne zmanjka pomnilnika. Porabi približno 1 GB več video pomnilnika. Izklopite, če je slika popačena ali imate zelo malo video pomnilnika.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Spremeni…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jezik igre</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniji in strani igre. Velja ob naslednjem zagonu igre.</value></data>

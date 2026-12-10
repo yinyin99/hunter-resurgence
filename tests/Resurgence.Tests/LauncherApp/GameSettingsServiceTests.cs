@@ -132,6 +132,30 @@ public class GameSettingsServiceTests
         Assert.False((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.MinimizeLauncher);
     }
 
+    // #1637: the Vulkan renderer's box is checked by default and survives a reload; checking it again after the launcher turned it off by itself clears the reason
+    [Fact]
+    public async Task TheVulkanRendererBoxIsOnByDefaultAndCheckingItAgainClearsTheFallbackReason()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
+        Write(Path.Combine(temp.Path, "o.bin"), Opt);
+        var json = Path.Combine(temp.Path, "launcher.json");
+        var prefs = new Prefs();
+        var svc = new GameSettingsService(Config(), prefs, temp.Path, () => prefs.Save(json));
+        var read = await svc.ReadAsync();
+        Assert.True(read.Options.Dxvk);
+        Assert.True((await svc.SaveAsync(read.Options with { Dxvk = false })).Ok);
+        Assert.Contains("\"dxvk\": false", File.ReadAllText(json));
+        Assert.False((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.Dxvk);
+        // the launcher turned it off by itself (a start that closed); saving the dialog with the box still unchecked keeps the reason, checking it clears it
+        prefs.DxvkFallback = "the game closed 3 s after its start (exit code 3221225477, crash)";
+        Assert.True((await svc.SaveAsync(read.Options with { Dxvk = false })).Ok);
+        Assert.NotNull(prefs.DxvkFallback);
+        Assert.True((await svc.SaveAsync(read.Options with { Dxvk = true })).Ok);
+        Assert.Null(prefs.DxvkFallback);
+        Assert.True(Prefs.Load(json).Dxvk);
+    }
+
     [Fact]
     public async Task AMissingFileOfTheOtherModeIsCreatedWhenBothAreWritten()
     {

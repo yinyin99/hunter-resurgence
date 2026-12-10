@@ -61,6 +61,18 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.False((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.MinimizeLauncher);
     }
 
+    // #1637: the Vulkan renderer's box is checked by default, explains itself and is saved with the other settings
+    [Fact]
+    public async Task TheVulkanRendererBoxIsCheckedByDefaultAndSaved()
+    {
+        var cut = Render<GameSettingsModal>();
+        Assert.True(cut.Find("#dxvk").HasAttribute("checked"));
+        Assert.Contains("1 GB more video memory", cut.Find("#dxvk").ParentElement!.TextContent);
+        cut.Find("#dxvk").Change(false);
+        cut.Find(".btn-primary").Click();
+        Assert.False((await Services.GetRequiredService<IGameSettingsService>().ReadAsync()).Options.Dxvk);
+    }
+
     // the tutorial's graphics dialog saves the same options: what it does not show (the launcher's boxes) stays as it was
     [Fact]
     public async Task ATutorialSaveKeepsTheLauncherBoxes()

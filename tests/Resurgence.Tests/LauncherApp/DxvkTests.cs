@@ -1,0 +1,200 @@
+using System.Security.Cryptography;
+using Resurgence.Launcher;
+
+namespace Resurgence.Tests.LauncherApp;
+
+/// <summary>The Vulkan renderer (docs/launcher.md#vulkan-renderer-dxvk, #1637): its files in the game folder, the PC check, the fallback and the foreign-file check's view of its DLL. The test DLL is a few bytes with a pin of its own: no file has the official hash but the release's.</summary>
+public sealed class DxvkTests : IDisposable
+{
+    static readonly byte[] Bytes = "pretend this is DXVK's d3d9.dll"u8.ToArray();
+    static readonly DxvkPin Pin = new(Bytes.Length, Convert.ToHexString(SHA256.HashData(Bytes)));
+    static readonly VulkanCheck Gpu = new("Test GPU", Vulkan.Required | 289);
+
+    readonly TempDir dir = new("dxvk-");
+    readonly Prefs prefs = new();
+    int saves;
+
+    public DxvkTests() => Directory.CreateDirectory(Game);
+
+    string Game => Path.Combine(dir.Path, "game");
+    string D3d9 => Path.Combine(Game, "d3d9.dll");
+    string Conf => Path.Combine(Game, "dxvk.conf");
+
+    /// <summary>A launcher that ships <see cref="Bytes"/> as its DXVK, with the given PC check (a 1.3 GPU by default).</summary>
+    internal static Dxvk Make(Prefs prefs, string root, Action? saved = null, Func<VulkanCheck>? vulkan = null, TimeSpan? within = null, bool ships = true, Microsoft.Extensions.Logging.ILogger? log = null)
+    {
+        var source = Path.Combine(root, "launcher", "dxvk");
+        Directory.CreateDirectory(source);
+        if (ships) File.WriteAllBytes(Path.Combine(source, "d3d9.dll"), Bytes);
+        Directory.CreateDirectory(Path.Combine(root, "game"));
+        return new(prefs, saved ?? (() => { }), source, Path.Combine(root, "data"), vulkan ?? (() => Gpu), log, Pin, within);
+    }
+
+    Dxvk Make(Func<VulkanCheck>? vulkan = null, TimeSpan? within = null, bool ships = true) => Make(prefs, dir.Path, () => saves++, vulkan, within, ships);
+
+    [Fact]
+    public void OnPutsItsTwoFilesInTheGameFolderAndGivesTheGameItsLogFolder()
+    {
+        var dxvk = Make();
+        var plan = dxvk.Prepare(Game);
+        Assert.True(plan.On);
+        Assert.Equal($"on, DXVK {Dxvk.Version}, Test GPU, Vulkan 1.3.289", plan.Text);
+        Assert.Equal(Bytes, File.ReadAllBytes(D3d9));
+        Assert.Equal("# written by the launcher for the Vulkan renderer (DXVK); it removes this file when the renderer is off\r\ndxvk.enableDescriptorHeap = False\r\nd3d9.textureMemory = 32\r\n", File.ReadAllText(Conf));
+        // its own log and state cache go to the launcher's data folder, not into the game folder
+        Assert.Equal(Path.Combine(dir.Path, "data", "dxvk"), dxvk.Env["DXVK_LOG_PATH"]);
+        Assert.Equal(dxvk.Env["DXVK_LOG_PATH"], dxvk.Env["DXVK_STATE_CACHE_PATH"]);
+        Assert.True(Directory.Exists(dxvk.Env["DXVK_LOG_PATH"]));
+        Assert.Equal(plan, dxvk.Last);
+    }
+
+    [Fact]
+    public void OffTakesTheFilesAwayAndSaysWhy()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        prefs.Dxvk = false;
+        var plan = dxvk.Prepare(Game);
+        Assert.False(plan.On);
+        Assert.Equal("off, the setting is off", plan.Text);
+        Assert.False(File.Exists(D3d9));
+        Assert.False(File.Exists(Conf));
+    }
+
+    [Fact]
+    public void AFilePutThereByHandIsNeverTouched()
+    {
+        // a mod's d3d9.dll and somebody's own dxvk.conf: not removed when off, not overwritten when on (the start is native)
+        File.WriteAllText(D3d9, "a mod");
+        File.WriteAllText(Conf, "dxvk.logLevel = debug");
+        var dxvk = Make();
+        var on = dxvk.Prepare(Game);
+        Assert.False(on.On);
+        Assert.Equal("native: the game folder has another d3d9.dll", on.Text);
+        File.Delete(D3d9);
+        Assert.Equal("native: the game folder has another dxvk.conf", dxvk.Prepare(Game).Text);
+        prefs.Dxvk = false;
+        dxvk.Prepare(Game);
+        Assert.Equal("dxvk.logLevel = debug", File.ReadAllText(Conf));
+        File.WriteAllText(D3d9, "a mod");
+        dxvk.Prepare(Game);
+        Assert.Equal("a mod", File.ReadAllText(D3d9));
+    }
+
+    [Fact]
+    public void ThePcCheckThatFailsStartsNativeAndTakesTheOldFilesAway()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        Assert.True(File.Exists(D3d9));
+        // the graphics card was changed for an old one: native, the reason from the check, and the files of the last start go
+        var plan = Make(() => new(null, 0, "no vulkan-1.dll on this PC")).Prepare(Game);
+        Assert.False(plan.On);
+        Assert.Equal("native: no vulkan-1.dll on this PC", plan.Text);
+        Assert.False(File.Exists(D3d9));
+        Assert.False(File.Exists(Conf));
+        // not a failure of the renderer: the setting stays on, the next start asks the PC again
+        Assert.True(prefs.Dxvk);
+        Assert.Equal(0, saves);
+    }
+
+    [Fact]
+    public void ACheckThatThrowsOrHangsStartsNative()
+    {
+        Assert.Equal("native: the Vulkan check failed (InvalidOperationException)", Make(() => throw new InvalidOperationException("driver")).Prepare(Game).Text);
+        using var never = new ManualResetEventSlim();
+        var hung = Make(() => { never.Wait(TimeSpan.FromSeconds(30)); return Gpu; }, TimeSpan.FromMilliseconds(50)).Prepare(Game);
+        never.Set();
+        Assert.False(hung.On);
+        Assert.StartsWith("native: the Vulkan check did not finish within ", hung.Text);
+        Assert.False(File.Exists(D3d9));
+    }
+
+    [Fact]
+    public void ADllThatIsNotTheOfficialOneIsNeverInstalled()
+    {
+        // the launcher's own d3d9.dll was damaged or replaced: it is checked against the pin at each start
+        var dxvk = Make();
+        File.WriteAllText(Path.Combine(dir.Path, "launcher", "dxvk", "d3d9.dll"), "damaged, and another length");
+        Assert.Equal("native: the d3d9.dll shipped with this launcher is not the expected one", dxvk.Prepare(Game).Text);
+        Assert.False(File.Exists(D3d9));
+        // a build without it (a dev build is not a publish)
+        Assert.Equal("native: this launcher has no DXVK to install", Make(new Prefs(), Path.Combine(dir.Path, "bare"), ships: false).Prepare(Game).Text);
+    }
+
+    [Fact]
+    public void AFallbackTurnsItOffForThisPcUntilThePlayerTurnsItOnAgain()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        dxvk.Fallback(Game, "the game closed 3 s after its start (exit code 3221225477, crash)");
+        Assert.False(prefs.Dxvk);
+        Assert.Equal(1, saves);
+        Assert.False(File.Exists(D3d9));
+        Assert.False(File.Exists(Conf));
+        // the next starts are native and say why, in the report too
+        var plan = dxvk.Prepare(Game);
+        Assert.False(plan.On);
+        Assert.Equal("off, fallback: the game closed 3 s after its start (exit code 3221225477, crash)", plan.Text);
+        Assert.Equal(plan.Text, dxvk.Describe());
+        Assert.False(File.Exists(D3d9));
+        // the player checks the box again (GameSettingsService clears the reason): DXVK is back at the next start
+        (prefs.Dxvk, prefs.DxvkFallback) = (true, null);
+        Assert.True(dxvk.Prepare(Game).On);
+        Assert.True(File.Exists(D3d9));
+    }
+
+    [Fact]
+    public void ADllThatIsThereAlreadyIsNotWrittenAgain()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        var written = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(D3d9, written);
+        Assert.True(dxvk.Prepare(Game).On);
+        Assert.Equal(written, File.GetLastWriteTimeUtc(D3d9));
+    }
+
+    [Fact]
+    public void TheFileCheckIgnoresTheDxvkDllAndFlagsAnyOther()
+    {
+        File.WriteAllBytes(D3d9, Bytes);
+        File.WriteAllText(Path.Combine(Game, "mod.asi"), "x");
+        // the pinned DLL is not listed; the other file still is
+        Assert.Equal(["mod.asi"], CleanDlls.Foreign(Game, new Dictionary<string, (long, string)>(), Pin).Select(f => f.File.Name));
+        // the same name with other bytes of the same length is a mod's d3d9.dll: Extra, as before
+        File.WriteAllBytes(D3d9, [.. Bytes.Select(b => (byte)(b ^ 1))]);
+        File.SetLastWriteTimeUtc(D3d9, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc)); // the hash is remembered by write time: another content is another time
+        Assert.Contains((D3d9, CleanDlls.State.Extra), CleanDlls.Foreign(Game, new Dictionary<string, (long, string)>(), Pin).Select(f => (f.File.FullName, f.State)));
+        // and with the real pin nothing but the official release's file passes: the test DLL is flagged
+        File.WriteAllBytes(D3d9, Bytes);
+        Assert.Contains(D3d9, CleanDlls.Foreign(Game, CleanDlls.Files).Select(f => f.File.FullName));
+    }
+
+    [Fact]
+    public void TheOfficialDllsHashIsTheOneThePublishChecks()
+    {
+        var csproj = File.ReadAllText(Repo.Path("src", "Launcher", "Resurgence.Launcher.csproj"));
+        Assert.Contains($"<DxvkSha256>{Dxvk.Sha256}</DxvkSha256>", csproj);
+        Assert.Contains($"<DxvkVersion>{Dxvk.Version}</DxvkVersion>", csproj);
+        Assert.Equal(Dxvk.Sha256, Dxvk.Official.Sha256);
+        // the licence the launcher ships with it
+        Assert.Contains("zlib/libpng license", File.ReadAllText(Repo.Path("src", "Launcher", "dxvk", "LICENSE.txt")));
+    }
+
+    [Fact]
+    public void TheVulkanCheckWantsAVulkan13Gpu()
+    {
+        const uint V12 = (1u << 22) | (2u << 12) | 200, V13 = Vulkan.Required | 289, Integrated = 1, Discrete = 2, Cpu = 4;
+        // the discrete GPU of the two that qualify; a CPU device or a 1.2 GPU never does
+        var pick = Vulkan.Pick([("Software", V13, Cpu), ("Old", V12, Discrete), ("Intel", V13, Integrated), ("Nvidia", V13, Discrete)]);
+        Assert.True(pick.Ok);
+        Assert.Equal(("Nvidia", "1.3.289"), (pick.Device, pick.Api));
+        Assert.Equal("Intel, Vulkan 1.3.289", Vulkan.Pick([("Software", V13, Cpu), ("Intel", V13, Integrated)]).Text);
+        var none = Vulkan.Pick([("Old", V12, Discrete), ("Software", V13, Cpu)]);
+        Assert.False(none.Ok);
+        Assert.Equal("no Vulkan 1.3 GPU (found: Old 1.2.200; Software 1.3.289 (not a GPU))", none.Text);
+    }
+
+    public void Dispose() => dir.Dispose();
+}

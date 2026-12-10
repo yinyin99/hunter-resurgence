@@ -1764,6 +1764,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Eine Windows-Komponente, die das Spiel braucht, fehlt.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Komponenten des Spiels installieren</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Das Spiel wurde von selbst beendet, bevor die Jagd begann.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Das Spiel wurde beim Start mit dem Vulkan-Renderer (DXVK) beendet, deshalb ist er für diesen PC ausgeschaltet worden. In den Spieleinstellungen lässt er sich wieder einschalten.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Senden Sie einen Problembericht, damit wir es uns ansehen können.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Die Uhr Ihres PCs geht {0} vor: Stellen Sie sie auf automatische Aktualisierung.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Die Uhr Ihres PCs geht {0} nach: Stellen Sie sie auf automatische Aktualisierung.</value></data>
@@ -1808,6 +1809,8 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Erledigt</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Launcher minimieren, solange das Spiel läuft</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan-Renderer (DXVK)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Lässt die Grafik des Spiels über Vulkan laufen, damit dem Spiel nicht der Speicher ausgeht. Das braucht etwa 1 GB mehr Grafikspeicher. Bei Bildfehlern oder sehr wenig Grafikspeicher ausschalten.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändern…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spielsprache</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Menüs und Seiten des Spiels. Gilt ab dem nächsten Spielstart.</value></data>

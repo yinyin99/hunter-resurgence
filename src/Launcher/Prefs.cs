@@ -20,6 +20,10 @@ public sealed class Prefs
     public bool StartWithSteam { get; set; } = true;
     /// <summary>The Game settings' "Minimize the launcher while the game runs" box (#1271): a start that runs minimizes the launcher window and the game's closing brings it back, so the game has the GPU to itself. Unchecked, the window stays as it is.</summary>
     public bool MinimizeWhileRunning { get; set; } = true;
+    /// <summary>The Game settings' "Vulkan renderer (DXVK)" box (#1637): on by default; the game then runs on DXVK when the PC can (<see cref="Launcher.Dxvk"/>). Turned off by the player, or by the launcher after a start that closed (<see cref="DxvkFallback"/>).</summary>
+    public bool Dxvk { get; set; } = true;
+    /// <summary>Why the launcher turned <see cref="Dxvk"/> off by itself: the exit of the start that closed while DXVK was on. Cleared when the player checks the box again; null: the player's own choice.</summary>
+    public string? DxvkFallback { get; set; }
     /// <summary>The extra files of the game folder the player chose "Don't ask again" for at Play (#1342): <see cref="GameFolderMods.Key"/>; the same names with other sizes ask again. Null: none.</summary>
     public string? ModsIgnored { get; set; }
     /// <summary>The player's last answer to the "Extra files" dialog, a line for the problem report: when, what and which files. Null: never asked.</summary>
