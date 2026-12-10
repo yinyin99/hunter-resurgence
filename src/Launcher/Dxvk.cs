@@ -8,7 +8,7 @@ public sealed record DxvkPlan(bool On, string Text, bool Blocked = false);
 
 /// <summary>
 /// The Vulkan renderer (docs/launcher.md#vulkan-renderer-dxvk, #1637): DXVK's 32-bit <c>d3d9.dll</c> next to the game's exe replaces the game's Direct3D 9, which keeps a system-memory copy of every texture inside the 4 GB of the 32-bit game.
-/// On by default (<see cref="Prefs.Dxvk"/>), when the PC can run it: before each start the PC is asked for a Vulkan 1.3 device (<see cref="Vulkan.ProbeOnce"/>), the DLL shipped with the launcher is the pinned one (<see cref="Sha256"/>, the official
+/// On by default (<see cref="Prefs.Dxvk"/>), when the PC can run it: before each start the PC is asked for a Vulkan 1.4 device (<see cref="Vulkan.ProbeOnce"/>), the DLL shipped with the launcher is the pinned one (<see cref="Sha256"/>, the official
 /// release's) and the game folder has no other <c>d3d9.dll</c>. Then the two files are put there (a <c>dxvk.conf</c> of the player's stays and DXVK runs with it); in any other case the files this launcher wrote are taken away again, and the game starts on its own Direct3D 9.
 /// A game that closes while it starts with DXVK on turns it off for this PC (<see cref="Fallback"/>); the player turns it on again in the Game settings.
 /// </summary>
@@ -68,11 +68,11 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
     /// <summary>Whether the bytes of the file at <paramref name="path"/>, read now, are the pinned DLL's (size and SHA-256).</summary>
     bool Matches(string path) => IsPinned(path, pin ?? Official);
 
-    /// <summary>Deletes the file, once more after a moment when it is held; false with the reason when it is still there.</summary>
-    static bool TryDelete(string path, out string why)
+    /// <summary>Deletes the file, again after 200 ms while it is held, up to <paramref name="attempts"/> times; false with the reason when it is still there.</summary>
+    static bool TryDelete(string path, out string why, int attempts = 2)
     {
         why = "";
-        for (var attempt = 0; attempt < 2; attempt++)
+        for (var attempt = 0; attempt < attempts; attempt++)
         {
             try
             {
@@ -82,7 +82,7 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
                 why = e.Message;
-                if (attempt == 0) Thread.Sleep(200);
+                if (attempt < attempts - 1) Thread.Sleep(200);
             }
         }
         return false;
@@ -120,8 +120,19 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
 
     static bool SameFolder(string? a, string? b) => a is not null && b is not null && string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The environment DXVK runs with: its log and its shader cache go to the launcher's data folder (<c>dxvk</c>), not into the game folder.</summary>
-    public IReadOnlyDictionary<string, string> Env => new Dictionary<string, string> { ["DXVK_LOG_PATH"] = Logs, ["DXVK_SHADER_CACHE_PATH"] = Logs };
+    /// <summary>The device the PC check picked at the last <see cref="Prepare"/>; null when none was asked (DXVK's files were already there) or none fits.</summary>
+    string? device;
+
+    /// <summary>The environment DXVK runs with: its log and its shader cache go to the launcher's data folder (<c>dxvk</c>), not into the game folder; it runs on the device the PC check picked, not on the one it lists first (a hybrid laptop's old discrete GPU, #1663).</summary>
+    public IReadOnlyDictionary<string, string> Env
+    {
+        get
+        {
+            var env = new Dictionary<string, string> { ["DXVK_LOG_PATH"] = Logs, ["DXVK_SHADER_CACHE_PATH"] = Logs };
+            if (device is not null) env["DXVK_FILTER_DEVICE_NAME"] = device;
+            return env;
+        }
+    }
 
     /// <summary>DXVK's log folder; created by <see cref="Prepare"/> when DXVK is on.</summary>
     public string Logs => Path.Combine(data, "dxvk");
@@ -145,6 +156,7 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
 
     DxvkPlan Decide(string folder)
     {
+        device = null;
         var dll = Path.Combine(folder, Dll);
         var conf = Path.Combine(folder, Conf);
         var from = Path.Combine(source, Dll);
@@ -185,6 +197,7 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
         }
         var check = Probe();
         if (!check.Ok) return Native("native: " + check.Text);
+        device = check.Device;
         var written = prefs.DxvkWritten is { } known ? known with { Folder = folder } : new() { Folder = folder };
         // what was written so far is recorded (a record with no file in it is none), then the start is native: the files go with it
         DxvkPlan Abort(string text)
@@ -276,6 +289,7 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
     /// </summary>
     public void Remove()
     {
+        const int RemoveTries = 5, RemoveWaitMs = 400;
         if (prefs.DxvkWritten is not { } written) return;
         if (written.Folder is not { } folder || Norm(written) is null)
         {
@@ -287,24 +301,26 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
         {
             if (recorded is null) return null;
             var path = Path.Combine(folder, name);
-            var (hash, gone) = Read(path);
-            if (gone) return null;
-            if (hash is null)
+            // a file that the game's last process or a scanner still holds (it cannot be read or deleted) lets go within a moment: tried for about 2 s, then left for the next start (#1663)
+            for (var attempt = 1; ; attempt++)
             {
-                log?.LogWarning("{File} could not be read to remove it from the game folder, it stays and is tried again at the next start", name);
-                return recorded;
-            }
-            if (hash != recorded) return null; // changed: not ours any more
-            try
-            {
-                File.Delete(path);
-                log?.LogInformation("Removed {File} from the game folder", name);
-                return null;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                log?.LogWarning("{File} could not be removed from the game folder, it is tried again at the next start: {Message}", name, e.Message);
-                return recorded;
+                var (hash, gone) = Read(path);
+                if (gone || hash is not null && hash != recorded) return null; // gone, or changed: not ours any more
+                var why = "it could not be read";
+                if (hash is not null)
+                {
+                    if (TryDelete(path, out why, 1))
+                    {
+                        log?.LogInformation("Removed {File} from the game folder", name);
+                        return null;
+                    }
+                }
+                if (attempt == RemoveTries)
+                {
+                    log?.LogWarning("{File} could not be removed from the game folder, it is tried again at the next start: {Message}", name, why);
+                    return recorded;
+                }
+                Thread.Sleep(RemoveWaitMs);
             }
         }
         var dllLeft = Take(Dll, written.Dll);
@@ -325,6 +341,25 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
         Remove();
         Last = new(false, $"off, fallback: {reason}");
         log?.LogWarning("Vulkan renderer (DXVK) turned off for this PC, the game closed while it started: {Reason}", reason);
+        // what DXVK itself said before the game ended: the last lines of its newest log (the report holds the files, but a player who read launcher.log first needs no zip)
+        if (LogTail(LogLines) is { } tail) log?.LogWarning("DXVK's own log, last lines:\n{Log}", tail);
+    }
+
+    const int LogLines = 30;
+
+    /// <summary>The last <paramref name="lines"/> lines of the newest <c>*.log</c> in <see cref="Logs"/> (never the shader cache); null when there is none or it cannot be read. Read although the game may still hold it.</summary>
+    string? LogTail(int lines)
+    {
+        try
+        {
+            var file = new DirectoryInfo(Logs).EnumerateFiles("*.log").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault();
+            if (file is null) return null;
+            using var s = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            s.Seek(Math.Max(0, s.Length - 64 * 1024), SeekOrigin.Begin); // lines are short: the last 64 KB hold 30 of them
+            var text = new StreamReader(s).ReadToEnd().TrimEnd().Split('\n');
+            return string.Join('\n', text.TakeLast(lines).Select(l => l.TrimEnd('\r')));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 }
 

@@ -1812,6 +1812,8 @@
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimer launcheren, mens spillet kører</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Ydelsesrenderer (beta)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Omkring 20 % flere FPS og færre nedbrud på grund af manglende hukommelse. Bruger omkring 1 GB mere videohukommelse. Slå det fra, hvis billedet ser forkert ud, eller hvis din videohukommelse er lav.</value></data>
+  <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Denne pc kan ikke køre den, så spillet starter uden den. Resultat af kontrollen: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Din grafikdriver er for gammel til denne renderer (den kræver Vulkan 1.4): opdater den. Indtil da starter spillet uden den. Resultat af kontrollen: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Skift…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spillets sprog</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Sprog til spillets menuer og sider. Træder i kraft ved næste start.</value></data>

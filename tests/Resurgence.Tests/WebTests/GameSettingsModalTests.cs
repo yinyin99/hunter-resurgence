@@ -19,6 +19,20 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal(warning ? 1 : 0, cut.FindAll("#highQualityTextureWarning").Count);
     }
 
+    // #1663: a PC whose driver has Vulkan 1.3 only is told, under the box, that its graphics driver is too old and which devices were found
+    [Fact]
+    public void TheRendererBoxSaysNothingWhenThePcCanRunIt() => Assert.Empty(Render<GameSettingsModal>().FindAll("#dxvk_why"));
+
+    [Fact]
+    public void TheRendererBoxSaysWhyAnOldDriverCannotRunIt()
+    {
+        Services.AddSingleton<IGameSettingsService>(new Resurgence.Services.Mocks.MockGameSettingsService(Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.Mocks.MockGameSettingsService>.Instance, "settings:vulkan13"));
+        var why = Render<GameSettingsModal>().Find("#dxvk_why");
+        Assert.Contains("graphics driver is too old", why.TextContent);
+        Assert.Contains("Example Graphics 630 1.3.215", why.TextContent);
+        Assert.Equal("dxvk", why.ParentElement!.QuerySelector("input")!.Id);
+    }
+
     // #1342: the row that undoes the dialog's "Don't ask again for these files" shows only while a set is ignored
     [Fact]
     public void TheAskAgainRowIsNotThereWithoutIgnoredFiles() => Assert.Empty(Render<GameSettingsModal>().FindAll("#mods-ignored"));

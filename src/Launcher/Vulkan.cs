@@ -14,18 +14,24 @@ public sealed record VulkanCheck(string? Device, uint ApiVersion, string? Failur
 
     /// <summary>For the log and the problem report: the device and its API version, or the failure.</summary>
     public string Text => Failure ?? $"{Device}, Vulkan {Api}";
+
+    /// <summary>The PC has Vulkan but no GPU of API 1.4 or more (<see cref="Vulkan.Pick"/>): a newer graphics driver may fix it, the Game settings say so.</summary>
+    public bool TooOld => Failure?.StartsWith(Vulkan.NoGpu, StringComparison.Ordinal) == true;
 }
 
 /// <summary>
-/// The pre-flight of the Vulkan renderer (docs/launcher.md#vulkan-renderer-dxvk): DXVK 2 and later needs a Vulkan 1.3 device. The question is asked in a child process of the launcher's own exe (<see cref="ProbeOnce"/>, once per launcher
+/// The pre-flight of the Vulkan renderer (docs/launcher.md#vulkan-renderer-dxvk): DXVK 3.x needs a Vulkan 1.4 device (its 3.0 release notes: "a driver recent enough to support Vulkan 1.4 is now also needed"; on a 1.3 driver the game dies a few seconds after its start, #1663). The question is asked in a child process of the launcher's own exe (<see cref="ProbeOnce"/>, once per launcher
 /// run): a driver that crashes or hangs in it costs that process, never the launcher, and the start is native with the reason logged. The child (<see cref="Answer"/>) loads the PC's Vulkan loader (<c>vulkan-1.dll</c> of the system folder), creates
-/// an instance, lists the physical devices and wants one that is a discrete or integrated GPU with an API version of 1.3 or more; the 32-bit loader the game uses (<c>vulkan-1.dll</c> of the 32-bit system folder) must exist too. ponytail: the
+/// an instance, lists the physical devices and wants one that is a discrete or integrated GPU with an API version of 1.4 or more (every device the loader lists is named, with its API version, in the failure text of <see cref="Pick"/>); the 32-bit loader the game uses (<c>vulkan-1.dll</c> of the 32-bit system folder) must exist too. ponytail: the
 /// 32-bit driver itself is not asked, a PC that lacks it shows only when the game fails to start (the fallback of <see cref="Dxvk.Fallback"/> then turns the renderer off).
 /// </summary>
 public static class Vulkan
 {
-    /// <summary>Vulkan 1.3.0, as the API version is packed.</summary>
-    public const uint Required = (1u << 22) | (3u << 12);
+    /// <summary>Vulkan 1.4.0, as the API version is packed. DXVK's wiki lists the extensions and features of 3.x too (maintenance5 and 6, robustness2, ...): the API version stands for them.</summary>
+    public const uint Required = (1u << 22) | (4u << 12);
+
+    /// <summary>How the failure of <see cref="Pick"/> starts (<see cref="VulkanCheck.TooOld"/>).</summary>
+    internal const string NoGpu = "no Vulkan 1.4 GPU";
 
     const uint Integrated = 1, Discrete = 2;
 
@@ -117,13 +123,13 @@ public static class Vulkan
         finally { Export<DestroyInstance>("vkDestroyInstance")(instance, 0); }
     }
 
-    /// <summary>The device DXVK is run on: of the discrete and integrated GPUs with Vulkan 1.3 or more, the discrete one first; none: the failure names what was found.</summary>
+    /// <summary>The device DXVK is run on: of the discrete and integrated GPUs with Vulkan 1.4 or more, the discrete one first; none: the failure names every device found with its API version.</summary>
     internal static VulkanCheck Pick(IReadOnlyList<(string Name, uint Api, uint Type)> found)
     {
         var fit = found.Where(d => d.Api >= Required && d.Type is Integrated or Discrete).OrderByDescending(d => d.Type == Discrete).ThenByDescending(d => d.Api).ToList();
         if (fit.Count > 0) return new(fit[0].Name, fit[0].Api);
         var seen = string.Join("; ", found.Select(d => $"{d.Name} {new VulkanCheck(null, d.Api).Api}" + (d.Type is Integrated or Discrete ? "" : " (not a GPU)")));
-        return new(null, 0, $"no Vulkan 1.3 GPU (found: {seen})");
+        return new(null, 0, $"{NoGpu} (found: {seen})");
     }
 
     [StructLayout(LayoutKind.Sequential)]

@@ -14,7 +14,11 @@ public sealed record GameOptions(DisplayMode Display, bool Vsync, Resolution Res
 /// <param name="Resolutions">What the display offers.</param>
 /// <param name="VideoMemoryMb">0 when unknown.</param>
 /// <param name="Error">Localisation key when the settings cannot be read; the other values are then unusable.</param>
-public sealed record GameSettings(GameOptions Options, IReadOnlyList<Resolution> Resolutions, int VideoMemoryMb, string? Error = null);
+/// <param name="Renderer">Why the Performance renderer cannot run on this PC (the launcher's Vulkan check said no, #1663), shown under its box; null when it can, or when no check was asked.</param>
+public sealed record GameSettings(GameOptions Options, IReadOnlyList<Resolution> Resolutions, int VideoMemoryMb, string? Error = null, RendererProblem? Renderer = null);
+
+/// <summary>The Vulkan check's answer when it is no: <paramref name="Why"/> its text (the devices found, with their API versions), <paramref name="DriverTooOld"/> whether the PC has Vulkan but below 1.4, which a graphics driver update may fix.</summary>
+public sealed record RendererProblem(string Why, bool DriverTooOld);
 
 /// <summary>The 22 languages the game ships (its localization file), by the code of the launch URL's <c>lang</c> segment and the language's own name; the server accepts the same codes (<c>GameTokens.GameLanguages</c>).</summary>
 public static class GameLanguages

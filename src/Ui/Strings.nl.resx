@@ -1812,6 +1812,8 @@
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimaliseer de launcher terwijl het spel draait</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Prestatie-renderer (beta)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Ongeveer 20% meer FPS en minder crashes door geheugentekort. Gebruikt ongeveer 1 GB meer videogeheugen. Zet het uit als het beeld er verkeerd uitziet of je videogeheugen laag is.</value></data>
+  <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Deze pc kan het niet uitvoeren, dus het spel start zonder. Uitkomst van de controle: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Je grafische stuurprogramma is te oud voor deze renderer (die vraagt Vulkan 1.4): werk het bij. Tot dan start het spel zonder. Uitkomst van de controle: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Taal van de menu's en pagina's van het spel. Gaat in bij de volgende start.</value></data>

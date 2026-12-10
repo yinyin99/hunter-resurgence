@@ -20,7 +20,7 @@ public sealed class DxvkTests : IDisposable
     string D3d9 => Path.Combine(Game, "d3d9.dll");
     string Conf => Path.Combine(Game, "dxvk.conf");
 
-    /// <summary>A launcher that ships <see cref="Bytes"/> as its DXVK, with the given PC check (a 1.3 GPU by default).</summary>
+    /// <summary>A launcher that ships <see cref="Bytes"/> as its DXVK, with the given PC check (a 1.4 GPU by default).</summary>
     internal static Dxvk Make(Prefs prefs, string root, Action? saved = null, Func<VulkanCheck>? vulkan = null, TimeSpan? within = null, bool ships = true, Microsoft.Extensions.Logging.ILogger? log = null, Action<string>? afterCopy = null)
     {
         var source = Path.Combine(root, "launcher", "dxvk");
@@ -38,7 +38,7 @@ public sealed class DxvkTests : IDisposable
         var dxvk = Make();
         var plan = dxvk.Prepare(Game);
         Assert.True(plan.On);
-        Assert.Equal($"on, DXVK {Dxvk.Version}, Test GPU, Vulkan 1.3.289", plan.Text);
+        Assert.Equal($"on, DXVK {Dxvk.Version}, Test GPU, Vulkan 1.4.289", plan.Text);
         Assert.Equal(Bytes, File.ReadAllBytes(D3d9));
         Assert.Equal("# written by the launcher for the Vulkan renderer (DXVK); it removes this file when the renderer is off\r\ndxvk.enableDescriptorHeap = False\r\nd3d9.textureMemory = 32\r\n", File.ReadAllText(Conf));
         // its own log and state cache go to the launcher's data folder, not into the game folder
@@ -84,7 +84,7 @@ public sealed class DxvkTests : IDisposable
         var dxvk = Make();
         var on = dxvk.Prepare(Game);
         Assert.True(on.On);
-        Assert.Equal("on, DXVK 3.2.1, player's dxvk.conf, Test GPU, Vulkan 1.3.289", on.Text);
+        Assert.Equal("on, DXVK 3.2.1, player's dxvk.conf, Test GPU, Vulkan 1.4.289", on.Text);
         Assert.Equal(Bytes, File.ReadAllBytes(D3d9));
         Assert.Equal("dxvk.logLevel = debug", File.ReadAllText(Conf));
         Assert.Null(prefs.DxvkWritten!.Conf); // not the launcher's: never removed
@@ -532,18 +532,90 @@ public sealed class DxvkTests : IDisposable
         Assert.Contains("zlib/libpng license", File.ReadAllText(Repo.Path("src", "Launcher", "dxvk", "LICENSE.txt")));
     }
 
+    const uint V11 = (1u << 22) | (1u << 12) | 126, V13a = (1u << 22) | (3u << 12) | 215, V13b = (1u << 22) | (3u << 12) | 260, V14 = Vulkan.Required | 289, Integrated = 1, Discrete = 2, Cpu = 4;
+
     [Fact]
-    public void TheVulkanCheckWantsAVulkan13Gpu()
+    public void TheVulkanCheckWantsAVulkan14Gpu()
     {
-        const uint V12 = (1u << 22) | (2u << 12) | 200, V13 = Vulkan.Required | 289, Integrated = 1, Discrete = 2, Cpu = 4;
-        // the discrete GPU of the two that qualify; a CPU device or a 1.2 GPU never does
-        var pick = Vulkan.Pick([("Software", V13, Cpu), ("Old", V12, Discrete), ("Intel", V13, Integrated), ("Nvidia", V13, Discrete)]);
+        // #1663: DXVK 3.x does not run on a 1.3 driver. The discrete GPU of the two that qualify; a CPU device or a 1.3 GPU never does
+        var pick = Vulkan.Pick([("Software", V14, Cpu), ("Old", V13b, Discrete), ("Intel", V14, Integrated), ("Nvidia", V14, Discrete)]);
         Assert.True(pick.Ok);
-        Assert.Equal(("Nvidia", "1.3.289"), (pick.Device, pick.Api));
-        Assert.Equal("Intel, Vulkan 1.3.289", Vulkan.Pick([("Software", V13, Cpu), ("Intel", V13, Integrated)]).Text);
-        var none = Vulkan.Pick([("Old", V12, Discrete), ("Software", V13, Cpu)]);
+        Assert.Equal(("Nvidia", "1.4.289"), (pick.Device, pick.Api));
+        Assert.Equal("Intel, Vulkan 1.4.289", Vulkan.Pick([("Software", V14, Cpu), ("Intel", V14, Integrated)]).Text);
+        // a 1.4 discrete GPU next to a 1.3 integrated one: the 1.4 one
+        Assert.Equal("Radeon, Vulkan 1.4.289", Vulkan.Pick([("Intel", V13a, Integrated), ("Radeon", V14, Discrete)]).Text);
+        var none = Vulkan.Pick([("Old", V13a, Discrete), ("Software", V14, Cpu)]);
         Assert.False(none.Ok);
-        Assert.Equal("no Vulkan 1.3 GPU (found: Old 1.2.200; Software 1.3.289 (not a GPU))", none.Text);
+        Assert.Equal("no Vulkan 1.4 GPU (found: Old 1.3.215; Software 1.4.289 (not a GPU))", none.Text);
+    }
+
+    [Theory]
+    [InlineData(V13a, Integrated, "no Vulkan 1.4 GPU (found: Intel HD 1.3.215)")]
+    [InlineData(V13b, Discrete, "no Vulkan 1.4 GPU (found: Intel HD 1.3.260)")]
+    public void AVulkan13PcIsToldItsDeviceAndItsApiVersion(uint api, uint type, string text)
+    {
+        var check = Vulkan.Pick([("Intel HD", api, type)]);
+        Assert.Equal(text, check.Text);
+        Assert.True(check.TooOld);
+    }
+
+    [Fact]
+    public void AHybridLaptopWithAnOldNvidiaNamesEveryDevice()
+    {
+        var check = Vulkan.Pick([("Intel HD Graphics 630", V13a, Integrated), ("NVIDIA GeForce GTX 1050", V11, Discrete)]);
+        Assert.Equal("no Vulkan 1.4 GPU (found: Intel HD Graphics 630 1.3.215; NVIDIA GeForce GTX 1050 1.1.126)", check.Text);
+        Assert.True(check.TooOld);
+        // the other failures are no driver age
+        Assert.False(new VulkanCheck(null, 0, "no vulkan-1.dll on this PC").TooOld);
+        Assert.False(Gpu.TooOld);
+    }
+
+    [Fact]
+    public void TheGameRunsOnTheDeviceTheCheckPicked()
+    {
+        var dxvk = Make(vulkan: () => new("Intel(R) HD Graphics 630", Vulkan.Required));
+        Assert.False(dxvk.Env.ContainsKey("DXVK_FILTER_DEVICE_NAME")); // before a start there is no pick
+        Assert.True(dxvk.Prepare(Game).On);
+        Assert.Equal("Intel(R) HD Graphics 630", dxvk.Env["DXVK_FILTER_DEVICE_NAME"]);
+        // a start where the PC cannot run it carries no device
+        prefs.Dxvk = false;
+        dxvk.Prepare(Game);
+        Assert.False(dxvk.Env.ContainsKey("DXVK_FILTER_DEVICE_NAME"));
+    }
+
+    [Fact]
+    public void ALockedFileLetsGoWithinTheRetryTimeAndIsRemoved()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        prefs.Dxvk = false;
+        // the crashed game's last process or a scan holds the DLL for 300 ms: the removal waits for it (#1663)
+        var held = new FileStream(D3d9, FileMode.Open, FileAccess.Read, FileShare.None);
+        _ = Task.Run(() => { Thread.Sleep(300); held.Dispose(); });
+        dxvk.Remove();
+        Assert.False(File.Exists(D3d9));
+        Assert.False(File.Exists(Conf));
+        Assert.Null(prefs.DxvkWritten);
+    }
+
+    [Fact]
+    public void TheFallbackLogsTheLastThirtyLinesOfDxvksOwnLog()
+    {
+        var log = new GooseCallTests.Lines();
+        var dxvk = Make(prefs, dir.Path, () => saves++, log: log);
+        dxvk.Prepare(Game);
+        // the shader cache is no log; the older log is not the newest
+        File.WriteAllText(Path.Combine(dxvk.Logs, "game_d3d9.dxvk-cache"), "binary cache");
+        File.WriteAllText(Path.Combine(dxvk.Logs, "old_d3d9.log"), "OLD LOG");
+        File.SetLastWriteTimeUtc(Path.Combine(dxvk.Logs, "old_d3d9.log"), DateTime.UtcNow.AddHours(-1));
+        File.WriteAllText(Path.Combine(dxvk.Logs, "game_d3d9.log"), string.Join("\r\n", Enumerable.Range(1, 40).Select(i => $"line {i}")) + "\r\n");
+        dxvk.Fallback("the game closed 3 s after its start");
+        var tail = log.Seen.Single(l => l.StartsWith("DXVK's own log, last lines:"));
+        Assert.DoesNotContain("line 10", tail);
+        Assert.Contains("line 11", tail);
+        Assert.EndsWith("line 40", tail);
+        Assert.DoesNotContain("OLD LOG", tail);
+        Assert.DoesNotContain("binary cache", tail);
     }
 
     public void Dispose() => dir.Dispose();

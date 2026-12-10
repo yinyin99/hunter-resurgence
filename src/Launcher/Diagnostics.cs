@@ -34,11 +34,12 @@ namespace Resurgence.Launcher;
 /// <param name="webView2">The installed WebView2 Runtime's version (<c>CoreWebView2Environment.GetAvailableBrowserVersionString</c>, which throws when none is installed), one line in system.txt (<c>unknown</c> when it throws, then listed as missing). Null: no line.</param>
 /// <param name="clientCopies">The running copies of the game exe (<see cref="ClientCopies.Read"/> for the exe, with the overlay modules each holds), listed in system.txt: kind (<c>--type=</c> of a browser helper), parent, start, session, window, whether it is already exiting, command line (#1552). Null: no section.</param>
 /// <param name="renderer">The Vulkan renderer (DXVK, #1637) as the launcher decided it for the last start, or what the setting says before one (<see cref="Dxvk.Describe"/>): on, off or native or the fallback with its reason, and the Vulkan device and API version; a line in system.txt and <c>renderer</c> in report.json. Null: no line.</param>
+/// <param name="dxvkLogs">DXVK's log folder (<see cref="Dxvk.Logs"/>): its <c>*.log</c> files go into the zip as <c>dxvk/</c> (a game that dies in DXVK leaves its reason there, #1663); the shader cache next to them never does. Null: none.</param>
 public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string> settingsFiles, string version, Func<IReadOnlyList<GameRun>> runs, string? outFolder = null,
     Func<IEnumerable<string>>? processes = null, Func<IEnumerable<string>>? antivirus = null, Func<IEnumerable<string>>? gpu = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<InstallCheck>>? installChecks = null,
     Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null,
     Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null, Func<string, IReadOnlyList<ClientCopy>>? clientCopies = null,
-    Func<string?>? renderer = null)
+    Func<string?>? renderer = null, string? dxvkLogs = null)
 {
     public const long Limit = 5 * 1024 * 1024;
     const int LogBytes = 2 * 1024 * 1024, NetLogs = 5, EventDays = 7, EventsMax = 20, EventChars = 2000;
@@ -224,6 +225,10 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
                 foreach (var f in logs) AddFile("game/" + Path.GetFileName(f), f);
             }
             else missing.Add("game folder");
+            // the player's own text, through the line scrub (a path holds the Windows user name); the shader cache in the same folder is binary and large: only *.log
+            if (dxvkLogs is not null && Directory.Exists(dxvkLogs))
+                foreach (var f in Try(() => Directory.EnumerateFiles(dxvkLogs, "*.log").OrderByDescending(File.GetLastWriteTimeUtc).Take(NetLogs).ToList(), missing, "dxvk/*.log") ?? [])
+                    AddFile("dxvk/" + Path.GetFileName(f), f);
             foreach (var f in settingsFiles) AddFile("settings/" + Path.GetFileName(f), f);
             if (dump is not null)
             {

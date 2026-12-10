@@ -1812,6 +1812,8 @@
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimera startprogrammet medan spelet körs</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Prestandarenderare (beta)</value></data>
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Cirka 20 % fler FPS och färre krascher på grund av minnesbrist. Använder cirka 1 GB mer videominne. Stäng av det om bilden ser fel ut eller ditt videominne är lågt.</value></data>
+  <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Den här datorn kan inte köra den, så spelet startar utan den. Kontrollens resultat: {0}</value></data>
+  <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Din grafikdrivrutin är för gammal för den här renderaren (den kräver Vulkan 1.4): uppdatera den. Tills dess startar spelet utan den. Kontrollens resultat: {0}</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändra…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spelets språk</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Språk för spelets menyer och sidor. Gäller vid nästa start.</value></data>
