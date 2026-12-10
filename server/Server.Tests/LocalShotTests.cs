@@ -768,4 +768,65 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Single(Gallery(A));
         Assert.Single(Stored(A));
     }
+
+    [Fact]
+    public void TestAnUploadOfTheSameFileBetweenTheCheckAndTheDeleteKeepsTheUploadApprovable()
+    {
+        var (name, data) = (Name(Dog, "Test Dog"), Jpeg(fill: 5));
+        Assert.Equal((200, "review"), Send(A, name, data));
+        var sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(data));
+        var blocked = false;
+        // at the moment between the check and the delete another connection (as the other process's) tries to take the write lock without waiting, to insert the row of an upload of the same picture and write its file:
+        // it must be refused. Were the lock not held it would get in, and the delete that follows would remove the file that upload relies on.
+        state.ShotBeforeDelete = () =>
+        {
+            state.ShotBeforeDelete = null;
+            using var other = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Db};Pooling=False;Default Timeout=1");  // waits a second at most for the lock (0 would wait for ever)
+            other.Open();
+            using var cmd = other.CreateCommand();
+            try
+            {
+                cmd.CommandText = "BEGIN IMMEDIATE; INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES (" + B + ", 1, '" + sha + "', 'x', 'review', 1); COMMIT";
+                cmd.ExecuteNonQuery();
+                File.WriteAllBytes(Path.Combine(tmp, "shots", sha + ".jpg"), data);
+            }
+            catch (Microsoft.Data.Sqlite.SqliteException e) when (e.SqliteErrorCode == 5) { blocked = true; }  // SQLITE_BUSY
+        };
+        Assert.Null(state.AttachShot(LastRow(), null, true));
+        Assert.True(blocked, "the upload got in between the check and the delete");
+        Assert.Equal((200, "review"), Send(B, name, data));  // it comes once the delete is done, and writes its file again
+        var second = LastRow();
+        Assert.True(File.Exists(state.ShotPath(second)), "the upload's kept file is gone");
+        Assert.Null(state.AttachShot(second, null, true));
+        Assert.Single(Gallery(B));
+    }
+
+    [Fact]
+    public void TestAFailedDeleteAfterAnApprovalIsLoggedAndTheBatchGoesOn()
+    {
+        for (byte fill = 1; fill <= 3; fill++)
+            Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg(fill: fill)));
+        var ids = state.ListShots(null).Select(r => r.Id).ToArray();
+        List<string> log = [];
+        state.ShotLog = log.Add;
+        state.ShotBeforeDelete = () => throw new IOException("in use");  // every delete fails
+        var report = new List<string>();
+        Assert.Equal(0, state.ReviewShots(ids, approve: true, null, gallery: true, (id, why) => report.Add($"{id}: {why ?? "done"}")));
+        Assert.Equal(ids.Select(id => $"{id}: done").ToArray(), report);
+        Assert.Equal(3, Gallery(A).Count);  // the approvals are saved
+        Assert.Equal(3, log.Count(l => l.Contains("is not cleaned up: in use")));
+    }
+
+    [Fact]
+    public void TestAnAccountErasureThatCannotDeleteAKeptFileFailsAndCanBeTriedAgain()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog"), Jpeg(fill: 6)));
+        state.ShotBeforeDelete = () => throw new IOException("in use");
+        Assert.Throws<IOException>(() => state.DropShotFiles(A));
+        state.ShotBeforeDelete = null;
+        var path = state.ShotPath(LastRow())!;
+        Assert.True(File.Exists(path));  // the file and its record stay
+        state.DropShotFiles(A);
+        Assert.False(File.Exists(path));
+    }
 }
