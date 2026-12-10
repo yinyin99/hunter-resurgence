@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Spelet körs redan.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>En kopia av spelet körs fortfarande i bakgrunden utan fönster, troligen efter en krasch. Stäng den och starta igen.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Det finns inte tillräckligt med ledigt minne för att starta spelet. Stäng andra program och försök igen.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Vulkan-renderarens fil kunde inte ställas in i spelmappen eftersom ett annat program håller den. Spelet startades inte: vänta en stund och försök igen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Stäng spelet</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Spelet är stängt. Starta det igen härifrån.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kunde inte avsluta spelet. Starta om datorn.</value></data>

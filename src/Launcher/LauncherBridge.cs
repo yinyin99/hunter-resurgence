@@ -375,6 +375,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
 
         // #1637: the game folder gets DXVK's files, or loses them, for this start; the decision holds for the whole start (the retry without Steam too)
         dxvkPlan = dxvk?.Prepare(Path.GetDirectoryName(g.ClientExe)!);
+        // a DLL of the launcher's that nobody checked and that cannot be removed: the game does not start on it, the player tries again
+        if (dxvkPlan is { Blocked: true }) return Result.Fail("Launch.DxvkRetry");
         closedByLauncher = false;
         var game = Go(withSteam);
         if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));

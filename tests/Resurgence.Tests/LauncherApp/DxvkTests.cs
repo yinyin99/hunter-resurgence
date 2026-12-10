@@ -351,13 +351,15 @@ public sealed class DxvkTests : IDisposable
             held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read); // a scan holds it: it cannot be deleted
         });
         var plan = dxvk.Prepare(Game);
-        Assert.True(plan.On); // it really runs on whatever is there: not reported as native
+        Assert.True(plan.Blocked); // the game does not start on a DLL nobody checked
+        Assert.False(plan.On);
         Assert.Contains("could not be removed", plan.Text);
         Assert.Equal(Convert.ToHexString(SHA256.HashData(broken)), prefs.DxvkWritten!.Dll); // ownership is kept
         Assert.NotNull(prefs.DxvkWritten.Conf);
         held!.Dispose();
         // the next start removes the launcher's broken file and installs the DLL again
-        Assert.True(dxvk.Prepare(Game).On);
+        var again = dxvk.Prepare(Game);
+        Assert.True(again.On && !again.Blocked);
         Assert.Equal(Bytes, File.ReadAllBytes(D3d9));
     }
 
@@ -376,6 +378,40 @@ public sealed class DxvkTests : IDisposable
         Assert.False(File.Exists(Conf));
         Assert.False(File.Exists(D3d9));
         Assert.Null(prefs.DxvkWritten);
+    }
+
+    [Fact]
+    public void AStagingFileIsNeverAnExistingFile()
+    {
+        // a file of the player's that has the old staging name: kept, untouched, and nothing of the install is left beside it
+        var staged = Path.Combine(Game, "d3d9.dll.part");
+        File.WriteAllText(staged, "the player's own file");
+        Assert.True(Make().Prepare(Game).On);
+        Assert.Equal("the player's own file", File.ReadAllText(staged));
+        Assert.Equal(["d3d9.dll", "d3d9.dll.part", "dxvk.conf"], Directory.GetFiles(Game).Select(Path.GetFileName).Order().ToArray());
+    }
+
+    [Fact]
+    public void ANewFolderWithTheOfficialDllIsJudgedOnItsOwnWhileTheOldOnesCleanupWaits()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        Directory.CreateDirectory(Game2);
+        var theirs = Path.Combine(Game2, "d3d9.dll");
+        File.WriteAllBytes(theirs, Bytes);
+        File.WriteAllText(Path.Combine(Game2, "dxvk.conf"), "the player's conf");
+        using (new FileStream(D3d9, FileMode.Open, FileAccess.Read, FileShare.None)) // A's DLL is held: A cannot be cleaned yet
+        {
+            var plan = dxvk.Prepare(Game2);
+            Assert.True(plan.On); // B runs on DXVK: told so
+            Assert.Contains("does not own", plan.Text);
+            Assert.Equal(Game, prefs.DxvkWritten!.Folder); // nothing of B became the launcher's
+            Assert.Equal(Bytes, File.ReadAllBytes(theirs));
+            Assert.Equal("the player's conf", File.ReadAllText(Path.Combine(Game2, "dxvk.conf")));
+            // a B without the DLL is native while A's cleanup waits
+            Directory.CreateDirectory(Path.Combine(dir.Path, "game3"));
+            Assert.StartsWith("native: files this launcher wrote in the earlier game folder", dxvk.Prepare(Path.Combine(dir.Path, "game3")).Text);
+        }
     }
 
     [Fact]

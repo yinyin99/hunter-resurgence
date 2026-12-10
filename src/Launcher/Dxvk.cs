@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Resurgence.Launcher;
 
-/// <summary>What <see cref="Dxvk.Prepare"/> decided for one start: <paramref name="On"/> the game runs on DXVK, <paramref name="Text"/> the state and why, for launcher.log, runs.json and the problem report.</summary>
-public sealed record DxvkPlan(bool On, string Text);
+/// <summary>What <see cref="Dxvk.Prepare"/> decided for one start: <paramref name="On"/> the game runs on DXVK, <paramref name="Text"/> the state and why, for launcher.log, runs.json and the problem report; <paramref name="Blocked"/> the game must not start (the player is told to try again).</summary>
+public sealed record DxvkPlan(bool On, string Text, bool Blocked = false);
 
 /// <summary>
 /// The Vulkan renderer (docs/launcher.md#vulkan-renderer-dxvk, #1637): DXVK's 32-bit <c>d3d9.dll</c> next to the game's exe replaces the game's Direct3D 9, which keeps a system-memory copy of every texture inside the 4 GB of the 32-bit game.
@@ -68,22 +68,46 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
     /// <summary>Whether the bytes of the file at <paramref name="path"/>, read now, are the pinned DLL's (size and SHA-256).</summary>
     bool Matches(string path) => IsPinned(path, pin ?? Official);
 
+    /// <summary>Deletes the file, once more after a moment when it is held; false with the reason when it is still there.</summary>
+    static bool TryDelete(string path, out string why)
+    {
+        why = "";
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            try
+            {
+                File.Delete(path);
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                why = e.Message;
+                if (attempt == 0) Thread.Sleep(200);
+            }
+        }
+        return false;
+    }
+
     static DxvkWritten? Norm(DxvkWritten w) => w.Dll is null && w.Conf is null ? null : w;
 
-    /// <summary>Puts <paramref name="bytes"/> at <paramref name="path"/> without overwriting: the file is written next to it and moved into place. False when a file appeared there meanwhile (it is left alone).</summary>
+    /// <summary>Puts <paramref name="bytes"/> at <paramref name="path"/> without overwriting: the file is written to a staging file of its own next to it (created new, never over a file that is there) and moved into place. False when a file appeared there meanwhile (it is left alone).</summary>
     static bool Publish(string path, byte[] bytes)
     {
-        var tmp = path + ".part";
-        File.WriteAllBytes(tmp, bytes);
+        var tmp = $"{path}.{Guid.NewGuid():N}.part";
         try
         {
+            using (var f = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None)) f.Write(bytes);
             File.Move(tmp, path, false);
             return true;
         }
         catch (IOException) when (File.Exists(path))
         {
-            File.Delete(tmp);
             return false;
+        }
+        finally
+        {
+            try { File.Delete(tmp); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
     }
 
@@ -128,7 +152,15 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
         if (prefs.DxvkWritten is { } old && !SameFolder(old.Folder, folder))
         {
             Remove();
-            if (prefs.DxvkWritten is not null) return new(false, "native: files this launcher wrote in the earlier game folder could not be removed yet, it tries again at the next start");
+            if (prefs.DxvkWritten is not null)
+            {
+                // this game folder is judged on its own, and nothing in it becomes the launcher's: a DXVK DLL that is there (the player's) is what the game runs on
+                const string pending = "files this launcher wrote in the earlier game folder could not be removed yet, it tries again at the next start";
+                if (!Matches(dll)) return new(false, "native: " + pending);
+                try { Directory.CreateDirectory(Logs); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                return new(true, $"on, DXVK {Version} (this game folder has a d3d9.dll identical to DXVK's that the launcher did not write and does not own; {pending})");
+            }
         }
         // not on DXVK: the launcher's files go (the DLL first, the conf only once the DLL is gone: the two are a pair). When the DLL it wrote cannot be removed (locked) both stay and this start really runs on DXVK: it is told so,
         // with DXVK's log folder set and the fallback active. A DXVK DLL of the player's own stays too, and the game then runs on it: the text says so
@@ -199,13 +231,13 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
                     if (!Matches(dll))
                     {
                         var actual = HashOf(dll);
-                        try { File.Delete(dll); }
-                        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                        // removed again after a moment (a scan that holds a new file lets go); when it still cannot be removed the game must not start on a DLL nobody checked: the record stays (with what it holds now, when
+                        // that can be read), the player is told to try again, and the next start removes it
+                        if (!TryDelete(dll, out var why))
                         {
-                            // it cannot be removed now: the record stays (with what it holds now, when that can be read) and the next start tries again; this start runs on whatever is there
-                            log?.LogWarning("The d3d9.dll written to the game folder reads back differently and could not be removed: {Message}", e.Message);
+                            log?.LogWarning("The d3d9.dll written to the game folder reads back differently and could not be removed, the start is stopped: {Message}", why);
                             if (actual is not null) { written.Dll = actual; prefs.DxvkWritten = written; save(); }
-                            return new(true, $"on, DXVK {Version} (the d3d9.dll written to the game folder reads back differently and could not be removed, this start runs on it)");
+                            return new(false, "the d3d9.dll written to the game folder reads back differently and could not be removed, the game does not start; the launcher tries again at the next start", true);
                         }
                         written.Dll = null;
                         return Abort("native: d3d9.dll read back from the game folder differs from what was written, it was removed");

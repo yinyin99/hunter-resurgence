@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>O jogo já está em execução.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Uma cópia do jogo ainda está em execução em segundo plano, sem janela, provavelmente após uma falha. Feche-a e inicie de novo.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Não há memória livre suficiente para iniciar o jogo. Feche outros programas e tente novamente.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Não foi possível preparar o ficheiro do renderizador Vulkan na pasta do jogo porque outro programa o mantém aberto. O jogo não foi iniciado: aguarde um momento e tente novamente.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Fechar o jogo</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>O jogo foi fechado. Inicie-o novamente a partir daqui.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>O Windows não conseguiu terminar o jogo. Reinicie o PC.</value></data>

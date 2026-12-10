@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Spillet kjører allerede.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>En kopi av spillet kjører fortsatt i bakgrunnen uten vindu, sannsynligvis etter et krasj. Lukk den og start på nytt.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Ikke nok ledig minne til å starte spillet. Lukk andre programmer og prøv igjen.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Filen til Vulkan-gjengiveren kunne ikke settes opp i spillmappen fordi et annet program holder den. Spillet ble ikke startet: vent litt og prøv igjen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Lukk spillet</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Spillet er lukket. Start det på nytt herfra.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kunne ikke avslutte spillet. Start PC-en på nytt.</value></data>

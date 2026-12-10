@@ -412,6 +412,23 @@ public class DirectStartTests
         Assert.Equal(counts, LauncherBridge.StartUpFailure(windowless, early, cause, code, router, closedByLauncher));
 
     [Fact]
+    public void ADllThatCannotBeCheckedOrRemovedStopsTheStartAndTellsThePlayerToTryAgain()
+    {
+        using var pc = new Pc();
+        FileStream? held = null;
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder, afterCopy: path =>
+        {
+            File.WriteAllText(path, "damaged"); // reads back differently, and a scan holds it
+            held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        });
+        var b = pc.Bridge(dxvk: dxvk);
+        var result = b.StartGame("srv://x");
+        held?.Dispose();
+        Assert.Equal((false, "Launch.DxvkRetry"), (result.Ok, result.Error));
+        Assert.Empty(pc.Starts); // the game did not start
+    }
+
+    [Fact]
     public async Task AGameThatNeverShowsAWindowOnVulkanTurnsItOffToo()
     {
         var ended = false;

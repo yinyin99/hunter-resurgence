@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Le jeu est déjà en cours d’exécution.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Une copie du jeu tourne encore en arrière-plan sans fenêtre, probablement après un plantage. Fermez-la et recommencez.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Pas assez de mémoire libre pour lancer le jeu. Fermez les autres programmes et réessayez.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Le fichier du moteur de rendu Vulkan n’a pas pu être mis en place dans le dossier du jeu, car un autre programme le retient. Le jeu n’a pas démarré : patientez un instant et réessayez.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Fermer le jeu</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Le jeu est fermé. Relancez-le d'ici.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows n’a pas pu terminer le jeu. Redémarrez le PC.</value></data>

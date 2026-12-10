@@ -246,6 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Hra už běží.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Kopie hry stále běží na pozadí bez okna, pravděpodobně po pádu. Zavřete ji a spusťte hru znovu.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Pro spuštění hry není dost volné paměti. Zavřete ostatní programy a zkuste to znovu.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Soubor vykreslování přes Vulkan se nepodařilo připravit ve složce hry, protože ho drží jiný program. Hra nebyla spuštěna: chvíli počkejte a zkuste to znovu.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Zavřít hru</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Hra je zavřená. Spusťte ji znovu odtud.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows hru nemohl ukončit. Restartujte počítač.</value></data>
