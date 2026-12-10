@@ -245,6 +245,140 @@ public sealed class DxvkTests : IDisposable
     }
 
     [Fact]
+    public void AnOptOutWithTheLaunchersDllLockedKeepsBothFilesAndStartsAsItReallyRuns()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        prefs.Dxvk = false;
+        // the DLL is open for shared reading but not for deleting (a scan): it cannot go, so the conf must not go either
+        using (new FileStream(D3d9, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var plan = dxvk.Prepare(Game);
+            Assert.True(plan.On); // the game would load DXVK: told so, with its log folder set and the fallback active
+            Assert.Contains("the d3d9.dll the launcher wrote could not be removed, this start runs on DXVK", plan.Text);
+            Assert.True(File.Exists(D3d9));
+            Assert.True(File.Exists(Conf));
+            Assert.NotNull(prefs.DxvkWritten!.Conf);
+        }
+        // the lock is gone: the DLL first, then the conf; the start is native
+        var later = dxvk.Prepare(Game);
+        Assert.False(later.On);
+        Assert.False(File.Exists(D3d9));
+        Assert.False(File.Exists(Conf));
+    }
+
+    [Fact]
+    public void AHandInstalledPairLeavesNoRecordThatBlocksTheNextFolder()
+    {
+        // A has a pinned DLL and a conf the player put there: nothing is written, so nothing is recorded
+        File.WriteAllBytes(D3d9, Bytes);
+        File.WriteAllText(Conf, Dxvk.ConfText);
+        var dxvk = Make();
+        Assert.True(dxvk.Prepare(Game).On);
+        Assert.Null(prefs.DxvkWritten);
+        // the player chooses B, a clean folder: DXVK is installed there, A is untouched
+        Directory.CreateDirectory(Game2);
+        Assert.True(dxvk.Prepare(Game2).On);
+        Assert.Equal(Game2, prefs.DxvkWritten!.Folder);
+        Assert.True(File.Exists(Path.Combine(Game2, "d3d9.dll")));
+        Assert.Equal(Bytes, File.ReadAllBytes(D3d9));
+        Assert.True(File.Exists(Conf));
+        // and a record that holds no hash (an older launcher.json) is dropped by the cleanup
+        prefs.DxvkWritten = new() { Folder = Game2 };
+        prefs.Dxvk = false;
+        Assert.True(dxvk.Prepare(Game).Text.StartsWith("off", StringComparison.Ordinal));
+        Assert.Null(prefs.DxvkWritten);
+    }
+
+    [Fact]
+    public void AccessDeniedOnTheRecordedFileKeepsItsRecord()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        var recorded = prefs.DxvkWritten!.Dll;
+        prefs.Dxvk = false;
+        var info = new FileInfo(D3d9);
+        var user = System.Security.Principal.WindowsIdentity.GetCurrent().User!;
+        var deny = new System.Security.AccessControl.FileSystemAccessRule(user, System.Security.AccessControl.FileSystemRights.ReadData, System.Security.AccessControl.AccessControlType.Deny);
+        var acl = info.GetAccessControl();
+        acl.AddAccessRule(deny);
+        info.SetAccessControl(acl);
+        try
+        {
+            var plan = dxvk.Prepare(Game);
+            Assert.True(plan.On); // it could not be taken away: this start really runs on it
+            Assert.Equal(recorded, prefs.DxvkWritten!.Dll);
+            Assert.True(File.Exists(Conf)); // the pair stays
+        }
+        finally
+        {
+            acl = info.GetAccessControl();
+            acl.RemoveAccessRule(deny);
+            info.SetAccessControl(acl);
+        }
+        Assert.False(dxvk.Prepare(Game).On);
+        Assert.False(File.Exists(D3d9));
+        Assert.Null(prefs.DxvkWritten);
+    }
+
+    [Fact]
+    public void ADllThatAppearsWhileThePcIsCheckedIsNeverOverwritten()
+    {
+        // another installer puts its d3d9.dll in the game folder during the Vulkan check (after the foreign-file check)
+        var dxvk = Make(() =>
+        {
+            File.WriteAllText(D3d9, "a mod");
+            return Gpu;
+        });
+        var plan = dxvk.Prepare(Game);
+        Assert.False(plan.On);
+        Assert.Equal("native: the game folder has another d3d9.dll", plan.Text);
+        Assert.Equal("a mod", File.ReadAllText(D3d9));
+        Assert.False(File.Exists(Conf)); // the conf written first was rolled back
+        Assert.False(File.Exists(D3d9 + ".part"));
+        Assert.Null(prefs.DxvkWritten);
+    }
+
+    [Fact]
+    public void ADllThatReadsBackDifferentlyAndCannotBeRemovedStaysTheLaunchersToRemoveLater()
+    {
+        FileStream? held = null;
+        byte[] broken = [.. Bytes.Select(b => (byte)(b ^ 1))];
+        var dxvk = Make(prefs, dir.Path, afterCopy: path =>
+        {
+            if (held is not null) return;
+            File.WriteAllBytes(path, broken);
+            held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read); // a scan holds it: it cannot be deleted
+        });
+        var plan = dxvk.Prepare(Game);
+        Assert.True(plan.On); // it really runs on whatever is there: not reported as native
+        Assert.Contains("could not be removed", plan.Text);
+        Assert.Equal(Convert.ToHexString(SHA256.HashData(broken)), prefs.DxvkWritten!.Dll); // ownership is kept
+        Assert.NotNull(prefs.DxvkWritten.Conf);
+        held!.Dispose();
+        // the next start removes the launcher's broken file and installs the DLL again
+        Assert.True(dxvk.Prepare(Game).On);
+        Assert.Equal(Bytes, File.ReadAllBytes(D3d9));
+    }
+
+    [Fact]
+    public void AShippedDllThatFailsThePinRollsBackTheConfJustWritten()
+    {
+        var shipped = Path.Combine(dir.Path, "launcher", "dxvk", "d3d9.dll");
+        // the file passes the first look and fails when its bytes are read for the install (it changed in between)
+        var plan = Make(prefs, dir.Path, vulkan: () =>
+        {
+            File.WriteAllBytes(shipped, [.. Bytes.Select(b => (byte)(b ^ 1))]);
+            return Gpu;
+        }).Prepare(Game);
+        Assert.False(plan.On);
+        Assert.Equal("native: the d3d9.dll shipped with this launcher is not the expected one", plan.Text);
+        Assert.False(File.Exists(Conf));
+        Assert.False(File.Exists(D3d9));
+        Assert.Null(prefs.DxvkWritten);
+    }
+
+    [Fact]
     public void TheProbeProcessAnswersInAFileThatReadsBack()
     {
         var ok = new VulkanCheck("Test GPU", Vulkan.Required | 289);
@@ -341,9 +475,10 @@ public sealed class DxvkTests : IDisposable
         File.WriteAllText(Path.Combine(Game, "mod.asi"), "x");
         // the pinned DLL is not listed; the other file still is
         Assert.Equal(["mod.asi"], CleanDlls.Foreign(Game, new Dictionary<string, (long, string)>(), Pin).Select(f => f.File.Name));
-        // the same name with other bytes of the same length is a mod's d3d9.dll: Extra, as before
+        // the same name with other bytes of the same length and the same write time is a mod's d3d9.dll: Extra (the exemption is not inherited by path, size and time)
+        var stamp = File.GetLastWriteTimeUtc(D3d9);
         File.WriteAllBytes(D3d9, [.. Bytes.Select(b => (byte)(b ^ 1))]);
-        File.SetLastWriteTimeUtc(D3d9, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc)); // the hash is remembered by write time: another content is another time
+        File.SetLastWriteTimeUtc(D3d9, stamp);
         Assert.Contains((D3d9, CleanDlls.State.Extra), CleanDlls.Foreign(Game, new Dictionary<string, (long, string)>(), Pin).Select(f => (f.File.FullName, f.State)));
         // and with the real pin nothing but the official release's file passes: the test DLL is flagged
         File.WriteAllBytes(D3d9, Bytes);

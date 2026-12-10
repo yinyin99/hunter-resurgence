@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 
@@ -39,44 +38,53 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
     /// <summary>How long the Vulkan check may take: a driver that hangs must not hold the start.</summary>
     public static readonly TimeSpan ProbeWithin = TimeSpan.FromSeconds(15);
 
-    // ponytail: remembered by path, size and write time, like CleanDlls: the 8 MB file is hashed once per change, not at every page that shows the game check. Only for that display-only check (CleanDlls):
-    // every decision of the launcher about its own files (what to install, what is installed, what to remove) reads the bytes (Matches, Read)
-    static readonly ConcurrentDictionary<string, string> Hashes = new();
+    /// <summary>
+    /// Whether <paramref name="file"/> is exactly DXVK's <c>d3d9.dll</c> (<paramref name="pin"/>: its size and SHA-256, default <see cref="Official"/>); one that cannot be read is not. Any other <c>d3d9.dll</c> is a mod's. The bytes are read
+    /// at each call, never judged by path, size and write time: a different file of the same size and time must not inherit the exemption of the file check (<see cref="CleanDlls.Foreign"/>, the extra-files prompt).
+    /// </summary>
+    public static bool IsDll(FileInfo file, DxvkPin? pin = null) => IsPinned(file.FullName, pin ?? Official);
 
-    /// <summary>Whether <paramref name="file"/> is exactly DXVK's <c>d3d9.dll</c> (<paramref name="pin"/>: its size and SHA-256, default <see cref="Official"/>); one that cannot be read is not. Any other <c>d3d9.dll</c> is a mod's. Display-only: it may reuse a hash by path, size and write time.</summary>
-    public static bool IsDll(FileInfo file, DxvkPin? pin = null)
+    static bool IsPinned(string path, DxvkPin pin)
     {
-        pin ??= Official;
-        try
-        {
-            if (!file.Exists || file.Length != pin.Size) return false;
-            return Hashes.GetOrAdd($"{file.FullName}|{file.Length}|{file.LastWriteTimeUtc.Ticks}", _ =>
-            {
-                using var s = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                return Convert.ToHexString(SHA256.HashData(s));
-            }).Equals(pin.Sha256, StringComparison.OrdinalIgnoreCase);
-        }
+        try { if (!File.Exists(path) || new FileInfo(path).Length != pin.Size) return false; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        return HashOf(path)?.Equals(pin.Sha256, StringComparison.OrdinalIgnoreCase) == true;
     }
 
-    /// <summary>The SHA-256 (upper-case hex) of the bytes of the file at <paramref name="path"/>, read now; null when it cannot be read (it may be missing, or locked).</summary>
-    static string? HashOf(string path)
+    /// <summary>The SHA-256 (upper-case hex) of the bytes of the file at <paramref name="path"/>, read now, and whether the file is confirmed gone (not found, or its folder). A hash of null with Gone false: it cannot be read now (locked, access denied), which says nothing of whether it is there.</summary>
+    static (string? Hash, bool Gone) Read(string path)
     {
         try
         {
             using var s = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            return Convert.ToHexString(SHA256.HashData(s));
+            return (Convert.ToHexString(SHA256.HashData(s)), false);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return (null, true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (null, false); }
     }
 
+    static string? HashOf(string path) => Read(path).Hash;
+
     /// <summary>Whether the bytes of the file at <paramref name="path"/>, read now, are the pinned DLL's (size and SHA-256).</summary>
-    bool Matches(string path)
+    bool Matches(string path) => IsPinned(path, pin ?? Official);
+
+    static DxvkWritten? Norm(DxvkWritten w) => w.Dll is null && w.Conf is null ? null : w;
+
+    /// <summary>Puts <paramref name="bytes"/> at <paramref name="path"/> without overwriting: the file is written next to it and moved into place. False when a file appeared there meanwhile (it is left alone).</summary>
+    static bool Publish(string path, byte[] bytes)
     {
-        var want = pin ?? Official;
-        try { if (!File.Exists(path) || new FileInfo(path).Length != want.Size) return false; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
-        return HashOf(path)?.Equals(want.Sha256, StringComparison.OrdinalIgnoreCase) == true;
+        var tmp = path + ".part";
+        File.WriteAllBytes(tmp, bytes);
+        try
+        {
+            File.Move(tmp, path, false);
+            return true;
+        }
+        catch (IOException) when (File.Exists(path))
+        {
+            File.Delete(tmp);
+            return false;
+        }
     }
 
     /// <summary>Whether the file at <paramref name="path"/> is the <c>dxvk.conf</c> this launcher writes, byte for byte.</summary>
@@ -122,60 +130,100 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
             Remove();
             if (prefs.DxvkWritten is not null) return new(false, "native: files this launcher wrote in the earlier game folder could not be removed yet, it tries again at the next start");
         }
-        // not on DXVK: the launcher's files go; a DXVK DLL of the player's own stays, and the game then runs on it: the text says so
+        // not on DXVK: the launcher's files go (the DLL first, the conf only once the DLL is gone: the two are a pair). When the DLL it wrote cannot be removed (locked) both stay and this start really runs on DXVK: it is told so,
+        // with DXVK's log folder set and the fallback active. A DXVK DLL of the player's own stays too, and the game then runs on it: the text says so
         DxvkPlan Native(string text)
         {
             Remove();
+            if (prefs.DxvkWritten?.Dll is not null)
+            {
+                try { Directory.CreateDirectory(Logs); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                return new(true, $"on, DXVK {Version} ({text}; the d3d9.dll the launcher wrote could not be removed, this start runs on DXVK)");
+            }
             return new(false, Matches(dll) ? $"{text}; a d3d9.dll identical to DXVK's that the launcher did not write stays in the game folder, the game runs on it" : text);
         }
         if (!prefs.Dxvk) return Native(prefs.DxvkFallback is { } r ? $"off, fallback: {r}" : "off, the setting is off");
         if (!Matches(from)) return Native(File.Exists(from) ? "native: the d3d9.dll shipped with this launcher is not the expected one" : "native: this launcher has no DXVK to install");
-        if (File.Exists(dll) && !Matches(dll)) return new(false, "native: the game folder has another d3d9.dll");
+        if (File.Exists(dll) && !Matches(dll))
+        {
+            // a d3d9.dll that is not DXVK's: if it is the launcher's own (a write that read back differently and could not be removed then) it goes now, any other is a mod's and stays
+            Remove();
+            if (File.Exists(dll)) return new(false, "native: the game folder has another d3d9.dll");
+        }
         var check = Probe();
         if (!check.Ok) return Native("native: " + check.Text);
         var written = prefs.DxvkWritten is { } known ? known with { Folder = folder } : new() { Folder = folder };
+        // what was written so far is recorded (a record with no file in it is none), then the start is native: the files go with it
+        DxvkPlan Abort(string text)
+        {
+            prefs.DxvkWritten = Norm(written);
+            save();
+            return Native(text);
+        }
         try
         {
             Directory.CreateDirectory(Logs);
-            // the conf first: a DXVK without it crashes, a conf without DXVK does nothing. A conf that is there is the player's (or an older one's): it stays
+            // the conf first: a DXVK without it crashes, a conf without DXVK does nothing. A conf that is there is the player's (or an older one's): it stays. Never over a file that appeared meanwhile
             if (!File.Exists(conf))
             {
-                File.WriteAllText(conf, ConfText);
-                if (!IsConf(conf)) return Fail(conf, "dxvk.conf");
-                written.Conf = HashOf(conf);
+                var text = System.Text.Encoding.UTF8.GetBytes(ConfText);
+                if (Publish(conf, text))
+                {
+                    if (!IsConf(conf))
+                    {
+                        try { File.Delete(conf); }
+                        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                        return Abort("native: dxvk.conf read back from the game folder differs from what was written, it was removed");
+                    }
+                    written.Conf = Convert.ToHexString(SHA256.HashData(text));
+                }
             }
             if (!Matches(dll))
             {
-                // the bytes that are installed are the bytes that were checked against the pin, and they are read back from the game folder before anything is recorded or started
+                // the bytes that are installed are the bytes that were checked against the pin, published without overwriting a file that appeared since the check above, and read back from the game folder before the game starts on them
                 var bytes = FileSwap.ReadAll(from);
-                if (!(pin ?? Official).Matches(bytes)) return Native("native: the d3d9.dll shipped with this launcher is not the expected one");
-                FileSwap.Replace(dll, bytes);
-                afterCopy?.Invoke(dll);
-                if (!Matches(dll)) return Fail(dll, Dll);
-                written.Dll = HashOf(dll);
+                if (!(pin ?? Official).Matches(bytes)) return Abort("native: the d3d9.dll shipped with this launcher is not the expected one");
+                if (!Publish(dll, bytes))
+                {
+                    // another program put a d3d9.dll there meanwhile: it is kept and judged as before (a DXVK DLL of the player's, or another: native)
+                    if (!Matches(dll)) return Abort("native: the game folder has another d3d9.dll");
+                }
+                else
+                {
+                    // ownership is recorded from the digest of the bytes just checked, before the read-back, so that a file that cannot be rolled back is still the launcher's to remove
+                    written.Dll = Convert.ToHexString(SHA256.HashData(bytes));
+                    prefs.DxvkWritten = written;
+                    save();
+                    afterCopy?.Invoke(dll);
+                    if (!Matches(dll))
+                    {
+                        var actual = HashOf(dll);
+                        try { File.Delete(dll); }
+                        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                        {
+                            // it cannot be removed now: the record stays (with what it holds now, when that can be read) and the next start tries again; this start runs on whatever is there
+                            log?.LogWarning("The d3d9.dll written to the game folder reads back differently and could not be removed: {Message}", e.Message);
+                            if (actual is not null) { written.Dll = actual; prefs.DxvkWritten = written; save(); }
+                            return new(true, $"on, DXVK {Version} (the d3d9.dll written to the game folder reads back differently and could not be removed, this start runs on it)");
+                        }
+                        written.Dll = null;
+                        return Abort("native: d3d9.dll read back from the game folder differs from what was written, it was removed");
+                    }
+                }
             }
-            if (!written.Equals(prefs.DxvkWritten))
+            var recorded = Norm(written);
+            if (!Equals(recorded, prefs.DxvkWritten))
             {
-                prefs.DxvkWritten = written;
+                prefs.DxvkWritten = recorded;
                 save();
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            prefs.DxvkWritten = written;
-            return Native($"native: DXVK's files could not be put in the game folder ({e.GetType().Name} {e.HResult})");
+            return Abort($"native: DXVK's files could not be put in the game folder ({e.GetType().Name} {e.HResult})");
         }
         return new(true, $"on, DXVK {Version}, {(IsConf(conf) ? "" : "player's dxvk.conf, ")}{check.Text}");
-
-        // a file just written reads back differently: it is removed (it is ours, written a moment ago) and the start is native
-        DxvkPlan Fail(string path, string name)
-        {
-            try { File.Delete(path); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log?.LogWarning("{File} could not be removed from the game folder: {Message}", name, e.Message); }
-            prefs.DxvkWritten = written; // what was written before this failed is recorded, so that it goes with it
-            Remove();
-            return new(false, $"native: {name} read back from the game folder differs from what was written, it was removed");
-        }
     }
 
     VulkanCheck Probe()
@@ -191,13 +239,13 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
 
     /// <summary>
     /// Takes the files this launcher wrote out of the folder it wrote them to (<see cref="DxvkWritten.Folder"/>, whatever the current game folder is): each only while its SHA-256 is the one recorded in <see cref="Prefs.DxvkWritten"/> (a
-    /// <c>d3d9.dll</c> or <c>dxvk.conf</c> that is identical but was never recorded, or that the player changed, stays). A record is dropped when its file is confirmed gone or changed; one whose file cannot be read now, or cannot be deleted
-    /// (locked), stays, and the next start tries again.
+    /// <c>d3d9.dll</c> or <c>dxvk.conf</c> that is identical but was never recorded, or that the player changed, stays). The two files are a pair: the DLL goes first and the conf only once the DLL is gone, so the launcher's DLL is never
+    /// left without its conf. A record is dropped only when its file is confirmed gone (not found) or changed; one whose file cannot be read now (locked, access denied), or cannot be deleted, stays, and the next start tries again.
     /// </summary>
     public void Remove()
     {
         if (prefs.DxvkWritten is not { } written) return;
-        if (written.Folder is not { } folder)
+        if (written.Folder is not { } folder || Norm(written) is null)
         {
             prefs.DxvkWritten = null;
             save();
@@ -207,8 +255,9 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
         {
             if (recorded is null) return null;
             var path = Path.Combine(folder, name);
-            if (!File.Exists(path)) return null; // gone
-            if (HashOf(path) is not { } hash)
+            var (hash, gone) = Read(path);
+            if (gone) return null;
+            if (hash is null)
             {
                 log?.LogWarning("{File} could not be read to remove it from the game folder, it stays and is tried again at the next start", name);
                 return recorded;
@@ -226,9 +275,10 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
                 return recorded;
             }
         }
-        var left = new DxvkWritten { Folder = folder, Dll = Take(Dll, written.Dll), Conf = Take(Conf, written.Conf) };
+        var dllLeft = Take(Dll, written.Dll);
+        var left = new DxvkWritten { Folder = folder, Dll = dllLeft, Conf = dllLeft is null ? Take(Conf, written.Conf) : written.Conf };
         if (left.Equals(written)) return;
-        prefs.DxvkWritten = left.Dll is null && left.Conf is null ? null : left;
+        prefs.DxvkWritten = Norm(left);
         save();
     }
 
