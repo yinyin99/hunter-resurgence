@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>The game is already running.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>A copy of the game is still running in the background without a window, probably after a crash. Close it and start again.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Not enough free memory to start the game. Close other programs and try again.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>The Vulkan renderer's file could not be set up in the game folder because another program holds it. The game was not started: wait a moment and try again.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>The Performance renderer's file could not be set up in the game folder because another program holds it. The game was not started: wait a moment and try again.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Close the game</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>The game is closed. Start it again from here.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows could not end the game; restart the PC.</value></data>
@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Screen Resolution</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Scene Complexity</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Scene complexity handles vegetation density and render distance. For render distance, Low settings will grant 220m maximum horizontal vision. Medium settings will grant 270m. High/Very High will grant 320m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Sets how far you can see (Low 220 m, Medium 270 m, High and Very High 320 m) and how dense the plants are.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Texture Quality</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>High quality textures require 512 MB video card memory in single player and 768 MB in multiplayer.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>High needs 512 MB of video memory in single player and 768 MB in multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>You have {0} MB of video memory</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Shadow Quality</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample Anti-Aliasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotropic Filtering</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Contextual Help</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Extended Audio Memory</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>More sound memory (250 MB instead of 220 MB): the game uses about 30 MB more memory. Takes effect at the next game start.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Uses about 30 MB more memory for sound. Applies at the next start.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Low</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>High</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Not configured: settings.json has no entry for these files.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>A settings file has a format the launcher does not know, so it is left untouched.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>The game is running. Close it before saving: it rewrites these files itself.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>The launcher does not know where the game's settings files are.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>The launcher can't read a settings file, so it left it unchanged.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Close the game before saving, or it will overwrite your changes.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>The settings could not be saved.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Got it!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>New game patch</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>A Windows component the game needs is missing.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Install the game's components</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>The game closed by itself before the hunt started.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>The game closed while it started with the Vulkan renderer (DXVK), so it was turned off for this PC. You can turn it on again in Game settings.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>The game closed while starting with the Performance renderer, so it was turned off for this PC. You can turn it on again in Game settings.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Send a problem report so we can look.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Your PC's clock is {0} ahead: set it to update automatically.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Your PC's clock is {0} behind: set it to update automatically.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>More about these files</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Start anyway</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Don't ask again for these files</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Not asked again before a start about: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Won't ask again about: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Ask again</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>The game shows “Error!” on its pages, or closes at the start</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods and graphics tools put files next to the game (for example d3d9.dll, winmm.dll or .asi plug-ins). On some PCs they stop the game as it starts, or make the inventory, map and Esc menu fail with “Error!” after a few seconds. When the game folder has such files, starting the game names them and offers “{2}”: they go to a backup folder of their own, nothing is deleted, and the game starts. “{3}” starts it with them. To put them back: {0}, “{1}”.</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Done</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start the game using Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimize the launcher while the game runs</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan renderer (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Runs the game's graphics through Vulkan, which keeps the game from running out of memory. It uses about 1 GB more video memory. Turn it off if the picture glitches or your video memory is very low.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Performance renderer (beta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>About 20% more FPS and fewer out-of-memory crashes. Uses about 1 GB more video memory. Turn it off if the picture looks wrong or your video memory is low.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Change…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Game language</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>The game's menus and pages. Takes effect at the next game start.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Language at the next start: {0}. Some of the game's own texts are not translated in every language and stay in English.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Language of the game's menus and pages. Applies at the next start.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Language at the next start: {0}. Some game texts are English only.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Units</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metric (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperial (yd, lbs)</value></data>

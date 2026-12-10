@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Игра уже запущена.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Копия игры всё ещё работает в фоне без окна, вероятно, после сбоя. Закройте её и запустите игру снова.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Недостаточно свободной памяти для запуска игры. Закройте другие программы и повторите попытку.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Не удалось подготовить файл отрисовки через Vulkan в папке игры: его удерживает другая программа. Игра не запущена: подождите немного и попробуйте снова.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Не удалось подготовить файл производительного отрисовщика в папке игры: его удерживает другая программа. Игра не запущена: подождите немного и попробуйте снова.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Закрыть игру</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Игра закрыта. Запустите её снова отсюда.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows не смог завершить игру. Перезагрузите компьютер.</value></data>
@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Разрешение экрана</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Гц)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Сложность ландшафта</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Сложность ландшафта определяет плотность растительности и дальность прорисовки. При низких настройках максимальная дальность видимости по горизонтали составит 220 м, при средних — 270 м, при высоких и очень высоких — 320 м.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Определяет, как далеко видно (низкая — 220 м, средняя — 270 м, высокая и очень высокая — 320 м), и насколько густая растительность.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Качество текстур</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Для текстур высокого качества нужно 512 МБ видеопамяти в одиночной игре и 768 МБ в мультиплеере.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Для высокого качества нужно 512 МБ видеопамяти в одиночной игре и 768 МБ в мультиплеере.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Объём вашей видеопамяти: {0} МБ</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Качество теней</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Множественное сглаживание</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Анизотропная фильтрация</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Контекстные подсказки</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Расширенная аудиопамять</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Больше памяти для звука (250 МБ вместо 220 МБ): игра использует примерно на 30 МБ больше памяти. Вступит в силу при следующем запуске игры.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Использует примерно на 30 МБ больше памяти для звука. Вступит в силу при следующем запуске.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Низкое</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Среднее</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Высокое</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Не настроено: в settings.json нет записей для этих файлов.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Формат файла настроек лаунчеру неизвестен, поэтому файл оставлен без изменений.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Игра запущена. Закройте её перед сохранением: она сама перезаписывает эти файлы.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Лаунчер не знает, где находятся файлы настроек игры.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Лаунчер не может прочитать файл настроек и оставил его без изменений.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Закройте игру перед сохранением, иначе она перезапишет ваши изменения.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>Не удалось сохранить настройки.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Понятно!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Новое обновление игры</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Не хватает компонента Windows, который нужен игре.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Установить компоненты игры</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Игра закрылась сама до начала охоты.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>Игра закрылась при запуске с отрисовкой через Vulkan (DXVK), поэтому на этом ПК она отключена. Включить её снова можно в Настройках игры.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Игра закрылась при запуске с производительным отрисовщиком, поэтому он отключён на этом ПК. Включить его снова можно в Настройках игры.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Отправьте отчёт о проблеме, чтобы мы могли разобраться.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Часы вашего ПК спешат на {0}: включите автоматическое обновление времени.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Часы вашего ПК отстают на {0}: включите автоматическое обновление времени.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Подробнее об этих файлах</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Всё равно запустить</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Больше не спрашивать об этих файлах</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Перед запуском больше не спрашивать о: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Больше не спрашивать о: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Спрашивать снова</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Игра показывает «Error!» на своих страницах или закрывается при запуске</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Моды и графические утилиты кладут файлы рядом с игрой (например, d3d9.dll, winmm.dll или плагины .asi). На некоторых ПК они мешают запуску игры или через несколько секунд приводят к ошибке «Error!» в инвентаре, на карте и в меню Esc. Если в папке игры есть такие файлы, при запуске игры они перечисляются и предлагается «{2}»: файлы уходят в отдельную папку резервной копии, ничего не удаляется, и игра запускается. «{3}» запускает игру с ними. Чтобы вернуть их: {0}, «{1}».</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Сворачивать лаунчер, пока идёт игра</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Отрисовка через Vulkan (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Запускает графику игры через Vulkan, чтобы в игре не заканчивалась память. Использует примерно на 1 ГБ больше видеопамяти. Отключите, если картинка искажается или видеопамяти очень мало.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Производительный отрисовщик (бета)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Примерно на 20 % больше FPS и меньше вылетов из-за нехватки памяти. Использует примерно на 1 ГБ больше видеопамяти. Отключите, если картинка выглядит неправильно или видеопамяти мало.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Изменить…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Язык игры</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Меню и страницы игры. Вступает в силу при следующем запуске игры.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Язык при следующем запуске: {0}. Некоторые тексты игры переведены не на все языки и остаются на английском.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Язык меню и страниц игры. Вступит в силу при следующем запуске.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Язык при следующем запуске: {0}. Некоторые тексты игры есть только на английском.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Единицы измерения</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Метрические (м, кг)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Имперские (ярды, фунты)</value></data>

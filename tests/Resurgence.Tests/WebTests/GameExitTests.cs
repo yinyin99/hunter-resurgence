@@ -303,7 +303,7 @@ public sealed class GameExitTests : UiContext
     {
         Use(null);
         var off = Render<GameExitDialog>(p => p.Add(x => x.Exit, Early("crash") with { DxvkOff = true }));
-        Assert.Equal("The game closed while it started with the Vulkan renderer (DXVK), so it was turned off for this PC. You can turn it on again in Game settings.", off.Find("#exit-dxvk").TextContent);
+        Assert.Equal("The game closed while starting with the Performance renderer, so it was turned off for this PC. You can turn it on again in Game settings.", off.Find("#exit-dxvk").TextContent);
         Assert.NotEmpty(off.FindAll(".message"));
         Assert.Empty(Render<GameExitDialog>(p => p.Add(x => x.Exit, Early("crash"))).FindAll("#exit-dxvk"));
     }

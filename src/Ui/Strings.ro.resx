@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Jocul rulează deja.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>O copie a jocului încă rulează în fundal, fără fereastră, probabil după o blocare. Închideți-o și porniți din nou.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Nu este suficientă memorie liberă pentru a porni jocul. Închideți celelalte programe și încercați din nou.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Fișierul randării Vulkan nu a putut fi pregătit în folderul jocului pentru că îl ține deschis alt program. Jocul nu a fost pornit: așteaptă puțin și încearcă din nou.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Fișierul randării pentru performanță nu a putut fi pregătit în folderul jocului pentru că îl ține deschis alt program. Jocul nu a fost pornit: așteaptă puțin și încearcă din nou.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Închide jocul</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Jocul este închis. Pornește-l din nou de aici.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows nu a putut încheia jocul. Repornește PC-ul.</value></data>
@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Rezoluția ecranului</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Complexitatea scenei</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Complexitatea scenei controlează densitatea vegetației și distanța de randare. Pentru distanța de randare, setarea Redusă oferă o vizibilitate orizontală maximă de 220 m, setarea Medie de 270 m, iar setările Ridicată/Foarte ridicată de 320 m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Stabilește cât de departe vezi (Redusă 220 m, Medie 270 m, Ridicată și Foarte ridicată 320 m) și cât de deasă este vegetația.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Calitatea texturilor</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Texturile de calitate ridicată necesită 512 MB de memorie video în modul single-player și 768 MB în multiplayer.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Ridicată necesită 512 MB de memorie video în single-player și 768 MB în multiplayer.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Aveți {0} MB de memorie video</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Calitatea umbrelor</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Anti-aliasing multisample</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Filtrare anisotropică</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Ajutor contextual</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Memorie audio extinsă</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Mai multă memorie audio (250 MB în loc de 220 MB): jocul folosește cu aproximativ 30 MB mai multă memorie. Se aplică la următoarea pornire a jocului.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Folosește cu aproximativ 30 MB mai multă memorie pentru sunet. Se aplică la următoarea pornire.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Redusă</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Medie</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Ridicată</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Neconfigurat: settings.json nu conține nicio intrare pentru aceste fișiere.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Un fișier de setări are un format necunoscut launcherului, așa că a fost lăsat neatins.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Jocul rulează. Închideți-l înainte de salvare: el rescrie singur aceste fișiere.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Launcherul nu știe unde sunt fișierele de setări ale jocului.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Launcherul nu poate citi un fișier de setări și l-a lăsat neschimbat.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Închide jocul înainte de salvare, altfel îți va suprascrie modificările.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>Setările nu au putut fi salvate.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Am înțeles!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Patch nou pentru joc</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Lipsește o componentă Windows de care jocul are nevoie.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Instalează componentele jocului</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Jocul s-a închis de la sine înainte de începerea vânătorii.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>Jocul s-a închis la pornire cu randarea Vulkan (DXVK), așa că a fost dezactivată pentru acest PC. O poți activa din nou în Setările de joc.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Jocul s-a închis la pornire cu randarea pentru performanță, așa că a fost dezactivată pentru acest PC. O poți activa din nou în Setările de joc.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Trimiteți un raport de problemă ca să putem analiza.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Ceasul PC-ului este cu {0} înainte: setați-l să se actualizeze automat.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Ceasul PC-ului este cu {0} în urmă: setați-l să se actualizeze automat.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mai multe despre aceste fișiere</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Pornește oricum</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Nu mai întreba pentru aceste fișiere</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Înainte de pornire nu se mai întreabă despre: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Nu se mai întreabă despre: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Întreabă din nou</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Jocul afișează „Error!” pe paginile sale sau se închide la pornire</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modurile și instrumentele grafice pun fișiere lângă joc (de exemplu d3d9.dll, winmm.dll sau pluginuri .asi). Pe unele PC-uri împiedică pornirea jocului sau fac ca inventarul, harta și meniul Esc să eșueze cu „Error!” după câteva secunde. Când folderul jocului are astfel de fișiere, pornirea jocului le numește și oferă „{2}”: ajung într-un folder de copie de siguranță separat, nu se șterge nimic și jocul pornește. „{3}” îl pornește cu ele. Pentru a le pune înapoi: {0}, „{1}”.</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Terminat</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimizează launcherul cât timp rulează jocul</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Randare Vulkan (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Rulează grafica jocului prin Vulkan, astfel încât jocul să nu rămână fără memorie. Folosește cu aproximativ 1 GB mai multă memorie video. Dezactivează-l dacă imaginea are probleme sau dacă memoria ta video este foarte mică.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Randare pentru performanță (beta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Aproximativ 20% mai multe FPS și mai puține blocări din lipsă de memorie. Folosește cu aproximativ 1 GB mai multă memorie video. Dezactivează-l dacă imaginea arată greșit sau memoria ta video este redusă.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Schimbă…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Limba jocului</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Meniurile și paginile jocului. Se aplică la următoarea pornire a jocului.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Limba la următoarea pornire: {0}. Unele texte ale jocului nu sunt traduse în toate limbile și rămân în engleză.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Limba meniurilor și a paginilor jocului. Se aplică la următoarea pornire.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Limba la următoarea pornire: {0}. Unele texte ale jocului există doar în engleză.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Unități de măsură</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrice (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiale (yd, lbs)</value></data>

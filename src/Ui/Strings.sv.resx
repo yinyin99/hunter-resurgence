@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Spelet körs redan.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>En kopia av spelet körs fortfarande i bakgrunden utan fönster, troligen efter en krasch. Stäng den och starta igen.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Det finns inte tillräckligt med ledigt minne för att starta spelet. Stäng andra program och försök igen.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Vulkan-renderarens fil kunde inte ställas in i spelmappen eftersom ett annat program håller den. Spelet startades inte: vänta en stund och försök igen.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Prestandarenderarens fil kunde inte ställas in i spelmappen eftersom ett annat program håller den. Spelet startades inte: vänta en stund och försök igen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Stäng spelet</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Spelet är stängt. Starta det igen härifrån.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kunde inte avsluta spelet. Starta om datorn.</value></data>
@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Skärmupplösning</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Scenkomplexitet</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Scenkomplexiteten styr vegetationstäthet och siktavstånd. För siktavståndet ger låga inställningar högst 220 m horisontell sikt, medelhöga 270 m och höga/mycket höga 320 m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Styr hur långt du ser (Låg 220 m, Medel 270 m, Hög och Mycket hög 320 m) och hur tät vegetationen är.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Texturkvalitet</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Högkvalitativa texturer kräver 512 MB grafikminne i enspelarläge och 768 MB i flerspelarläge.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Hög kräver 512 MB videominne i enspelarläge och 768 MB i flerspelarläge.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Du har {0} MB grafikminne</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Skuggkvalitet</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample-kantutjämning</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotropisk filtrering</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Sammanhangsberoende hjälp</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Utökat ljudminne</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Mer ljudminne (250 MB i stället för 220 MB): spelet använder cirka 30 MB mer minne. Gäller vid nästa start av spelet.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Använder cirka 30 MB mer minne till ljud. Gäller vid nästa start.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Låg</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Medel</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Hög</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Inte konfigurerat: settings.json saknar post för de här filerna.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>En inställningsfil har ett format som launchern inte känner igen, så den lämnas orörd.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Spelet körs. Stäng det innan du sparar: det skriver över de här filerna själv.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Launchern vet inte var spelets inställningsfiler finns.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Launchern kan inte läsa en inställningsfil och lämnade den orörd.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Stäng spelet innan du sparar, annars skriver det över dina ändringar.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>Inställningarna kunde inte sparas.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Uppfattat!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Ny spelpatch</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>En Windows-komponent som spelet behöver saknas.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Installera spelets komponenter</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Spelet stängdes av sig självt innan jakten började.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>Spelet stängdes under start med Vulkan-renderaren (DXVK), så den stängdes av på den här datorn. Du kan slå på den igen i Spelinställningar.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Spelet stängdes under start med prestandarenderaren, så den stängdes av på den här datorn. Du kan slå på den igen i Spelinställningar.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Skicka en problemrapport så att vi kan titta på det.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Datorns klocka går {0} före: ställ in den på automatisk uppdatering.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Datorns klocka går {0} efter: ställ in den på automatisk uppdatering.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Mer om de här filerna</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Starta ändå</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Fråga inte igen om de här filerna</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Det frågas inte längre före start om: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Det frågas inte längre om: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Fråga igen</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Spelet visar ”Error!” på sina sidor eller stängs vid start</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Moddar och grafikverktyg lägger filer bredvid spelet (till exempel d3d9.dll, winmm.dll eller .asi-insticksmoduler). På vissa datorer hindrar de spelet från att starta, eller får inventarie, karta och Esc-menyn att misslyckas med ”Error!” efter några sekunder. När spelets mapp har sådana filer nämner spelstarten dem och erbjuder ”{2}”: de hamnar i en egen säkerhetsmapp, inget raderas och spelet startar. ”{3}” startar det med dem. Så lägger du tillbaka dem: {0}, ”{1}”.</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Klart</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Starta spelet via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimera startprogrammet medan spelet körs</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan-renderare (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Kör spelets grafik via Vulkan så att spelet inte får slut på minne. Det använder cirka 1 GB mer videominne. Stäng av det om bilden har fel eller om ditt videominne är mycket litet.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Prestandarenderare (beta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Cirka 20 % fler FPS och färre krascher på grund av minnesbrist. Använder cirka 1 GB mer videominne. Stäng av det om bilden ser fel ut eller ditt videominne är lågt.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändra…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spelets språk</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Spelets menyer och sidor. Gäller vid nästa spelstart.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Språk vid nästa start: {0}. Vissa av spelets egna texter är inte översatta till alla språk och förblir på engelska.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Språk för spelets menyer och sidor. Gäller vid nästa start.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Språk vid nästa start: {0}. Vissa av spelets texter finns bara på engelska.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Enheter</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metriska (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiska (yd, lbs)</value></data>

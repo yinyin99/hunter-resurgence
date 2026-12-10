@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Hra už běží.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Kopie hry stále běží na pozadí bez okna, pravděpodobně po pádu. Zavřete ji a spusťte hru znovu.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Pro spuštění hry není dost volné paměti. Zavřete ostatní programy a zkuste to znovu.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Soubor vykreslování přes Vulkan se nepodařilo připravit ve složce hry, protože ho drží jiný program. Hra nebyla spuštěna: chvíli počkejte a zkuste to znovu.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Soubor výkonného vykreslování se nepodařilo připravit ve složce hry, protože ho drží jiný program. Hra nebyla spuštěna: chvíli počkejte a zkuste to znovu.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Zavřít hru</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Hra je zavřená. Spusťte ji znovu odtud.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows hru nemohl ukončit. Restartujte počítač.</value></data>
@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Rozlišení obrazovky</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Složitost scény</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Složitost scény určuje hustotu vegetace a vykreslovací vzdálenost. Při nízkém nastavení je maximální vodorovný dohled 220 m, při středním 270 m a při vysokém či velmi vysokém 320 m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Určuje, jak daleko dohlédnete (nízká 220 m, střední 270 m, vysoká a velmi vysoká 320 m) a jak husté je rostlinstvo.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Kvalita textur</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Textury ve vysoké kvalitě vyžadují 512 MB paměti grafické karty ve hře pro jednoho a 768 MB ve hře s ostatními.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>Vysoká kvalita potřebuje 512 MB paměti grafické karty ve hře pro jednoho hráče a 768 MB v multiplayeru.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Paměť grafické karty: {0} MB</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Kvalita stínů</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Multisample Anti-Aliasing</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anizotropní filtrování</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Tipy a triky</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Rozšířená paměť zvuku</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Více paměti pro zvuk (250 MB místo 220 MB): hra využije asi o 30 MB více paměti. Projeví se při příštím spuštění hry.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Pro zvuk se využije asi o 30 MB více paměti. Projeví se při dalším spuštění.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Nízká</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Střední</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Vysoká</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Nenastaveno: soubor settings.json neobsahuje záznam pro tyto soubory.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Soubor s nastavením má formát, který launcher nezná, proto zůstal beze změny.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Hra běží. Před uložením ji zavřete: tyto soubory si přepisuje sama.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Launcher neví, kde jsou soubory s nastavením hry.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Launcher nedokáže přečíst soubor s nastavením, proto ho nechal beze změny.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Před uložením hru zavřete, jinak vaše změny přepíše.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>Nastavení se nepodařilo uložit.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Rozumím!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Nová aktualizace hry</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Chybí součást Windows, kterou hra potřebuje.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Nainstalovat součásti hry</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Hra se sama zavřela dříve, než lov začal.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>Hra se při startu s vykreslováním přes Vulkan (DXVK) zavřela, proto bylo pro tento počítač vypnuto. Znovu ho můžete zapnout v Nastavení hry.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>Hra se při startu s výkonným vykreslováním zavřela, proto bylo pro tento počítač vypnuto. Znovu ho můžete zapnout v Nastavení hry.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Odešlete hlášení o problému, abychom se na to mohli podívat.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Hodiny vašeho počítače předcházejí o {0}: nastavte jim automatickou aktualizaci.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Hodiny vašeho počítače se zpožďují o {0}: nastavte jim automatickou aktualizaci.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Více o těchto souborech</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Přesto spustit</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>U těchto souborů se už neptat</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Před spuštěním hry se už neptáme na: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Už se neptáme na: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Zeptat se znovu</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Hra na svých stránkách hlásí „Error!“ nebo se hned po spuštění zavře</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modifikace a grafické nástroje umisťují soubory vedle hry (například d3d9.dll, winmm.dll nebo moduly .asi). Na některých počítačích zabrání spuštění hry nebo po několika sekundách způsobí, že inventář, mapa a nabídka Esc skončí chybou „Error!“. Pokud složka hry takové soubory obsahuje, spuštění hry je vypíše a nabídne „{2}“: přesunou se do vlastní záložní složky, nic se nemaže a hra se spustí. „{3}“ ji spustí s nimi. Vrácení: {0}, „{1}“.</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Hotovo</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spouštět hru přes Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimalizovat launcher, dokud hra běží</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vykreslování přes Vulkan (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Spouští grafiku hry přes Vulkan, díky čemuž hře nedochází paměť. Využívá asi o 1 GB více paměti grafické karty. Vypněte to, pokud se obraz zobrazuje chybně nebo máte velmi málo paměti grafické karty.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Výkonné vykreslování (beta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Asi o 20 % více FPS a méně pádů kvůli nedostatku paměti. Využívá asi o 1 GB více paměti grafické karty. Vypněte, pokud obraz vypadá špatně nebo máte málo paměti grafické karty.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Změnit…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jazyk hry</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Nabídky a stránky hry. Projeví se při příštím spuštění hry.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Jazyk při příštím spuštění: {0}. Některé texty hry nejsou přeloženy do všech jazyků a zůstávají anglicky.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Jazyk nabídek a stránek hry. Projeví se při dalším spuštění.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Jazyk při dalším spuštění: {0}. Některé texty hry jsou jen anglicky.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Jednotky</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrické (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Imperiální (yd, lbs)</value></data>

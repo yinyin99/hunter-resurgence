@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>A játék már fut.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>A játék egy példánya még fut a háttérben ablak nélkül, valószínűleg összeomlás után. Zárd be, és indítsd újra.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Nincs elég szabad memória a játék indításához. Zárd be a többi programot, és próbáld újra.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>A Vulkan megjelenítő fájlját nem sikerült beállítani a játék mappájában, mert egy másik program használja. A játék nem indult el: várjon egy kicsit, és próbálja újra.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>A teljesítmény-megjelenítő fájlját nem sikerült beállítani a játék mappájában, mert egy másik program használja. A játék nem indult el: várjon egy kicsit, és próbálja újra.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Játék bezárása</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>A játék bezárult. Indítsd újra innen.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>A Windows nem tudta befejezni a játékot. Indítsd újra a gépet.</value></data>
@@ -340,16 +340,16 @@
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Képernyőfelbontás</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
   <data name="GameSettings.Scene" xml:space="preserve"><value>Táj összetettsége</value></data>
-  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>A táj összetettsége a növényzet sűrűségét és a látótávolságot szabályozza. Alacsony beállításnál a vízszintes látótávolság legfeljebb 220 m, közepesnél 270 m, magas/nagyon magas beállításnál 320 m.</value></data>
+  <data name="GameSettings.SceneHelp" xml:space="preserve"><value>Meghatározza, milyen messzire látsz (alacsony 220 m, közepes 270 m, magas és nagyon magas 320 m), és milyen sűrű a növényzet.</value></data>
   <data name="GameSettings.Texture" xml:space="preserve"><value>Textúra minősége</value></data>
-  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>A magas minőségű textúrákhoz egyjátékos módban 512 MB, többjátékos módban 768 MB videokártya-memória szükséges.</value></data>
+  <data name="GameSettings.TextureHelp" xml:space="preserve"><value>A magas beállításhoz egyjátékos módban 512 MB, többjátékos módban 768 MB videomemória kell.</value></data>
   <data name="GameSettings.TextureMemory" xml:space="preserve"><value>Videomemória: {0} MB</value></data>
   <data name="GameSettings.Shadow" xml:space="preserve"><value>Árnyékok minősége</value></data>
   <data name="GameSettings.Msaa" xml:space="preserve"><value>Többmintás élsimítás (MSAA)</value></data>
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anizotrop szűrés</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Környezetfüggő súgó</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Bővített hangmemória</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Több hangmemória (250 MB a 220 MB helyett): a játék nagyjából 30 MB-tal több memóriát használ. A játék következő indításakor lép életbe.</value></data>
+  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Nagyjából 30 MB-tal több memóriát használ a hanghoz. A következő indításkor lép életbe.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Alacsony</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Közepes</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Magas</value></data>
@@ -359,9 +359,9 @@
   <data name="GameSettings.X4" xml:space="preserve"><value>4x</value></data>
   <data name="GameSettings.X8" xml:space="preserve"><value>8x</value></data>
   <data name="GameSettings.X16" xml:space="preserve"><value>16x</value></data>
-  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>Nincs beállítva: a settings.json nem tartalmaz bejegyzést ezekhez a fájlokhoz.</value></data>
-  <data name="GameSettings.BadFormat" xml:space="preserve"><value>Az egyik beállításfájl olyan formátumú, amelyet a launcher nem ismer, ezért érintetlenül maradt.</value></data>
-  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>A játék fut. Mentés előtt zárd be: ezeket a fájlokat a játék maga írja felül.</value></data>
+  <data name="GameSettings.NotConfigured" xml:space="preserve"><value>A launcher nem tudja, hol vannak a játék beállításfájljai.</value></data>
+  <data name="GameSettings.BadFormat" xml:space="preserve"><value>A launcher nem tudja olvasni az egyik beállításfájlt, ezért változatlanul hagyta.</value></data>
+  <data name="GameSettings.ClientRunning" xml:space="preserve"><value>Mentés előtt zárd be a játékot, különben felülírja a módosításaidat.</value></data>
   <data name="GameSettings.SaveFailed" xml:space="preserve"><value>A beállításokat nem sikerült menteni.</value></data>
   <data name="Patch.GotIt" xml:space="preserve"><value>Értem!</value></data>
   <data name="Patch.NewTitle" xml:space="preserve"><value>Új játékfrissítés</value></data>
@@ -1765,7 +1765,7 @@
   <data name="Exit.Runtime" xml:space="preserve"><value>Hiányzik egy Windows-összetevő, amelyre a játéknak szüksége van.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>A játék összetevőinek telepítése</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>A játék magától bezárult, mielőtt a vadászat elkezdődött.</value></data>
-  <data name="Exit.DxvkOff" xml:space="preserve"><value>A játék bezárult, amikor a Vulkan megjelenítővel (DXVK) indult, ezért ezen a gépen kikapcsoltuk. A Játékbeállításokban újra bekapcsolhatod.</value></data>
+  <data name="Exit.DxvkOff" xml:space="preserve"><value>A játék bezárult, amikor a teljesítmény-megjelenítővel indult, ezért ezen a gépen kikapcsoltuk. A Játékbeállításokban újra bekapcsolhatod.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Küldjön hibajelentést, hogy megnézhessük.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>A számítógép órája siet (eltérés: {0}): állítsa automatikus frissítésre.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>A számítógép órája késik (eltérés: {0}): állítsa automatikus frissítésre.</value></data>
@@ -1802,7 +1802,7 @@
   <data name="Mods.PlayHelp" xml:space="preserve"><value>Továbbiak ezekről a fájlokról</value></data>
   <data name="Mods.PlayAnyway" xml:space="preserve"><value>Indítás így is</value></data>
   <data name="Mods.PlayNever" xml:space="preserve"><value>Ezekről a fájlokról ne kérdezzen újra</value></data>
-  <data name="Mods.Ignored" xml:space="preserve"><value>Indítás előtt már nem kérdez erről: {0}.</value></data>
+  <data name="Mods.Ignored" xml:space="preserve"><value>Erről többé nem kérdez: {0}.</value></data>
   <data name="Mods.AskAgain" xml:space="preserve"><value>Kérdezzen újra</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>A játék oldalain „Error!” jelenik meg, vagy induláskor bezárul</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>A modok és grafikai eszközök fájlokat tesznek a játék mellé (például d3d9.dll, winmm.dll vagy .asi bővítmények). Egyes gépeken megakadályozzák a játék indulását, vagy pár másodperc után „Error!” hibával leállítják a készletet, a térképet és az Esc menüt. Ha a játék mappájában ilyen fájlok vannak, a játék indítása felsorolja őket, és felkínálja: „{2}”: saját biztonsági mappába kerülnek, semmi sem törlődik, és a játék elindul. A „{3}” velük együtt indítja. Visszatétel: {0}, „{1}”.</value></data>
@@ -1810,12 +1810,12 @@
   <data name="Prof.AchDone" xml:space="preserve"><value>Kész</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>A játék indítása Steamen keresztül</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Az indító kis méretűre állítása a játék futása közben</value></data>
-  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Vulkan megjelenítő (DXVK)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>A játék grafikáját a Vulkanon keresztül futtatja, így a játéknak nem fogy el a memóriája. Körülbelül 1 GB-tal több videomemóriát használ. Kapcsold ki, ha hibás a kép, vagy nagyon kevés a videomemóriád.</value></data>
+  <data name="GameSettings.Dxvk" xml:space="preserve"><value>Teljesítmény-megjelenítő (béta)</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Kb. 20%-kal több FPS, és kevesebb memóriahiány miatti összeomlás. Kb. 1 GB-tal több videomemóriát használ. Kapcsold ki, ha a kép hibásnak tűnik, vagy kevés a videomemóriád.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Módosítás…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>A játék nyelve</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>A játék menüi és oldalai. A játék következő indításakor lép érvénybe.</value></data>
-  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Nyelv a következő indításkor: {0}. A játék egyes szövegei nincsenek lefordítva minden nyelvre, ezek angolul maradnak.</value></data>
+  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>A játék menüinek és oldalainak nyelve. A következő indításkor lép életbe.</value></data>
+  <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Nyelv a következő indításkor: {0}. A játék egyes szövegei csak angolul érhetők el.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Mértékegységek</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrikus (m, kg)</value></data>
   <data name="GameSettings.Imperial" xml:space="preserve"><value>Angolszász (yd, lbs)</value></data>
