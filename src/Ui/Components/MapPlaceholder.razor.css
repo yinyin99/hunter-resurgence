@@ -11,6 +11,8 @@
 .marker.pic, .marker.pic:not(:disabled):hover, .marker.pic.selected, .marker.pic.hover { width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 0; background: none; }
 .marker.pic.k-lodge, .marker.pic.k-tent { z-index: 3; }
 .marker.pic.k-campsite { z-index: 2; }
+/* the world view: the current reserve's picture as a box; the markers, drawn after it, stay clickable */
+.here { position: absolute; box-sizing: border-box; z-index: 1; border: 2px solid #fff; background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); pointer-events: none; }
 .zoom { position: absolute; left: 10px; top: 10px; z-index: 5; display: flex; flex-direction: column; border-radius: var(--r-2); box-shadow: 0 1px 5px rgba(0, 0, 0, .65); }
 .zoom button { width: 26px; height: 26px; padding: 0; border: 0; border-bottom: 1px solid #ccc; background: #fff; color: #000; font-size: 14px; cursor: pointer; }
 .zoom button:first-child { border-radius: 4px 4px 0 0; }

@@ -130,7 +130,7 @@ The folder where the game is installed.
 _Avoid_: install folder
 
 **Game settings**:
-The game's graphics and options files, which the launcher can edit.
+The game's graphics file, which the launcher edits (the options file is only read into problem reports).
 
 **Settings copy**:
 The copy of a game settings file the launcher makes before its first write.

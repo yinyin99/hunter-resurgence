@@ -49,11 +49,11 @@ public sealed class LaunchMapTests : UiContext
         /// <summary>When set, a start waits for it.</summary>
         public TaskCompletionSource? Gate;
         public int Minutes;
-        /// <summary>The reserves listed; the markers of one with no entry in <see cref="ByReserve"/> are <see cref="Markers"/>.</summary>
-        public int[] Listed = [2];
+        /// <summary>The markers of a reserve with no entry here are <see cref="Markers"/>.</summary>
         public Dictionary<int, IReadOnlyList<MapMarker>> ByReserve = [];
         public IReadOnlyList<MapMarker> Markers = [new(300, MarkerKind.Tower, "Tower 1", 50, 20), new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(102, MarkerKind.Lodge, "Lodge 2", 90, 20)];
-        public Task<IReadOnlyList<Reserve>> ReservesAsync() => Task.FromResult<IReadOnlyList<Reserve>>([.. Listed.Select(id => new Reserve(id, "Test Reserve " + id))]);
+        public IReadOnlyList<Reserve> Reserves = [new(2, "Test Reserve")];
+        public Task<IReadOnlyList<Reserve>> ReservesAsync() => Task.FromResult(Reserves);
         public Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) => Task.FromResult(ByReserve.GetValueOrDefault(reserve) ?? Markers);
         public Task<IReadOnlyList<GameServer>> ServersAsync() => Task.FromResult<IReadOnlyList<GameServer>>([]);
         public Task<JoinMap> JoinMarkersAsync(long server, int reserve, string? password) => Task.FromResult<JoinMap>(new(null, "Launch.Failed"));
@@ -107,7 +107,7 @@ public sealed class LaunchMapTests : UiContext
     // #1658: the launch map (single and multiplayer) opens on the reserve, start and time of the last hunt started
     static Recording TwoReserves() => new()
     {
-        Listed = [2, 4],
+        Reserves = [new(2, "Test Reserve"), new(4, "Other Reserve")],
         ByReserve = new() { [4] = [new(201, MarkerKind.Lodge, "Far lodge 1", 10, 80), new(202, MarkerKind.Lodge, "Far lodge 2", 90, 20), new(-501, MarkerKind.Tent, "Far tent", 50, 50), new(300, MarkerKind.Tower, "Far tower", 50, 20)] },
     };
 
@@ -425,5 +425,100 @@ public sealed class LaunchMapTests : UiContext
 
         cut.WaitForAssertion(() => Assert.False(events.Play));
         Assert.False(cut.Find("#play-events-inline").HasAttribute("checked"));
+    }
+
+    static readonly Dictionary<string, string> WorldPictures = new() { ["map-world.png"] = "1", ["map-02.png"] = "1", ["map-05.png"] = "1" };
+
+    // #1645: a lodge or tent clicked on the world view makes its reserve the current one like a badge (the title, the map picture) and is the start the hunt opens at
+    [Theory]
+    [InlineData("Lodge 2", 102)]
+    [InlineData("Test Tent", -501)]
+    public void AStartClickedOnTheWorldViewSwitchesToItsReserveAndIsTheStart(string start, int id)
+    {
+        var service = new Recording
+        {
+            Reserves = [new(2, "Test Reserve"), new(5, "Other Reserve")],
+            Markers = [new(300, MarkerKind.Tower, "Tower 1", 50, 20), new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(102, MarkerKind.Lodge, "Lodge 2", 90, 20), new(-501, MarkerKind.Tent, "Test Tent", 50, 50)],
+        };
+        Services.AddSingleton<IServersService>(service);
+        Services.AddSingleton(new AssetImages(WorldPictures));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
+        Assert.Equal("true", cut.Find("button[data-reserve='2']").GetAttribute("aria-pressed"));
+
+        Click(cut, ".zoom button:last-child");
+        Assert.Equal("1", cut.Find(".map").GetAttribute("data-w"));
+        Assert.Equal(["Other Reserve: Lodge 1", "Other Reserve: Lodge 2", "Other Reserve: Test Tent"], cut.FindAll("button.marker[data-world-reserve='5']").Select(b => b.GetAttribute("aria-label")));
+        Click(cut, $"button.marker[data-world-reserve='5'][aria-label$='{start}']");
+
+        cut.WaitForAssertion(() => Assert.Equal("true", cut.Find("button[data-reserve='5']").GetAttribute("aria-pressed")));
+        Assert.Equal("false", cut.Find("button[data-reserve='2']").GetAttribute("aria-pressed"));
+        Assert.Equal("Other Reserve", cut.Find(".pane h3").TextContent);
+        Assert.Contains("/images/map-05.png", cut.Find(".plane").GetAttribute("style"));
+        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));  // back in the reserve's own view
+        Assert.Equal($"Starting at {start}", cut.Find(".start-label").TextContent);
+        cut.Find("button.go").Click();
+        cut.WaitForAssertion(() => Assert.Equal((5, id), service.Started));
+        cut.WaitForAssertion(() => Assert.Equal(new LastStart(5, id, 9), Services.GetRequiredService<IGameSettingsService>().LastStartAsync().Result));  // the start that was clicked is the one remembered
+    }
+
+    // the map opens on the remembered reserve's own picture, not on the world view, and the world view's current reserve is that one
+    [Fact]
+    public async Task TheMapOpensOnTheRememberedReserveNotOnTheWorld()
+    {
+        Services.AddSingleton<IServersService>(new Recording { Reserves = [new(2, "Test Reserve"), new(5, "Other Reserve")] });
+        Services.AddSingleton(new AssetImages(WorldPictures));
+        await Services.GetRequiredService<IGameSettingsService>().SetLastStartAsync(new(5, 102, 7));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+
+        cut.WaitForAssertion(() => Assert.Equal("Other Reserve", cut.Find(".pane h3").TextContent));
+        Assert.Contains("/images/map-05.png", cut.Find(".plane").GetAttribute("style"));
+        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));
+        Assert.Equal("Starting at Lodge 2", cut.Find(".start-label").TextContent);
+    }
+
+    // a badge still works on the world view, and leaves it for the reserve
+    [Fact]
+    public void AReserveBadgeClickedOnTheWorldViewLeavesIt()
+    {
+        Services.AddSingleton<IServersService>(new Recording { Reserves = [new(2, "Test Reserve"), new(5, "Other Reserve")] });
+        Services.AddSingleton(new AssetImages(WorldPictures));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button[data-reserve]")));
+        Click(cut, ".zoom button:last-child");
+        Assert.Equal("1", cut.Find(".map").GetAttribute("data-w"));
+
+        Click(cut, "button[data-reserve='5']");
+
+        cut.WaitForAssertion(() => Assert.Equal("true", cut.Find("button[data-reserve='5']").GetAttribute("aria-pressed")));
+        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));
+    }
+
+    // an event's reserve is picked from the world view like from the badges: its fixed start time shows and the box that switches the events stays
+    [Fact]
+    public void AnEventReserveChosenOnTheWorldViewKeepsItsFixedTimeAndTheSwitch()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(new Resurgence.Services.Mocks.MockSeasonalEventsService("events:running"));
+        Services.AddSingleton(new AssetImages(WorldPictures));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button[data-reserve]")));
+        Click(cut, ".zoom button:last-child");
+
+        Click(cut, "button.marker[data-world-reserve='9']");
+
+        cut.WaitForAssertion(() => Assert.Contains("04:42", cut.Find("#start-time").TextContent));
+        Assert.Equal("true", cut.Find("button[data-reserve='9']").GetAttribute("aria-pressed"));
+        Assert.NotEmpty(cut.FindAll(".event-switch"));
+    }
+
+    // without the operator's world picture the page is as it was: "−" stays off at the reserve's picture
+    [Fact]
+    public void WithoutTheWorldPictureTheZoomOutStaysOff()
+    {
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button.marker")));
+
+        Assert.True(cut.Find(".zoom button:last-child").HasAttribute("disabled"));
+        Assert.Null(cut.Find(".map").GetAttribute("data-w"));
     }
 }

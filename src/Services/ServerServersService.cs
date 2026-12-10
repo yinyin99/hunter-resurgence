@@ -16,7 +16,14 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
 
     public async Task<IReadOnlyList<Reserve>> ReservesAsync() => [.. (await LoadAsync()).Reserves.Select(r => new Reserve(r.Id, r.Name))];
 
-    public async Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) => [.. await StartsAsync(reserve), .. await PlacedAsync(reserve)];
+    public async Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) => [.. await StartsAsync(reserve), .. (await PlacedAsync()).Where(p => p.Reserve == reserve).Select(p => p.Marker)];
+
+    /// <summary>The catalogue is read once and the player's placed items are asked once for all the reserves, not once for each.</summary>
+    public async Task<IReadOnlyDictionary<int, IReadOnlyList<MapMarker>>> WorldStartsAsync()
+    {
+        var placed = await PlacedAsync();
+        return (await LoadAsync()).Reserves.ToDictionary(r => r.Id, r => (IReadOnlyList<MapMarker>)[.. r.Starts.Select(s => Marker(s)).Concat(placed.Where(p => p.Reserve == r.Id).Select(p => p.Marker)).OfType<MapMarker>().Where(m => m.Kind is MarkerKind.Lodge or MarkerKind.Tent)]);
+    }
 
     async Task<IEnumerable<MapMarker>> StartsAsync(int reserve) =>
         (await LoadAsync()).Reserves.Where(r => r.Id == reserve).SelectMany(r => r.Starts).Select(s => Marker(s)).OfType<MapMarker>();
@@ -100,8 +107,8 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
         return [];
     }
 
-    /// <summary>The player's own placed items in a reserve (<see cref="ServerAccountApi.Placed"/>); none when signed out or when the server does not answer.</summary>
-    async Task<MapMarker[]> PlacedAsync(int reserve)
+    /// <summary>The player's own placed items (<see cref="ServerAccountApi.Placed"/>) with the reserve of each; none when signed out or when the server does not answer.</summary>
+    async Task<(int Reserve, MapMarker Marker)[]> PlacedAsync()
     {
         if (cookie.Value is null) return [];
         try
@@ -109,7 +116,7 @@ public sealed class ServerServersService(HttpClient http, ServerCookie cookie, S
             using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Placed);
             using var response = await http.SendAsync(request);
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerPlaced>() is { Items: not null } placed)
-                return [.. placed.Items.Where(i => i.Reserve == reserve && i.Id is > 0 and <= int.MaxValue).Select(Placed).OfType<MapMarker>()];
+                return [.. placed.Items.Where(i => i.Id is > 0 and <= int.MaxValue).Select(i => (i.Reserve, Marker: Placed(i))).Where(p => p.Marker is not null).Select(p => (p.Reserve, p.Marker!))];
             log.LogWarning("The server answered {Path} with {Status}: no placed items", ServerAccountApi.Placed, (int)response.StatusCode);
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)

@@ -10,6 +10,9 @@ public sealed partial class State
     /// <summary>Vehicle Fuel 25, 50 and 100 units: not sold while <see cref="UnlimitedFuel"/> is on.</summary>
     static readonly long[] FuelItems = [953, 954, 955];
 
+    /// <summary>The units of a full car: the game counts at most this many from the fuel rows (item 955 is a pack of this many).</summary>
+    const long FullFuel = 100;
+
     /// <summary>settings.json `unlimited_fuel`: the connect carries the game's unlimited-fuel service (a jeep never uses up its fuel) and <see cref="FuelItems"/> are not sold. Off: fuel is an item like any other.</summary>
     public bool UnlimitedFuel { get; init; }
 
@@ -18,12 +21,16 @@ public sealed partial class State
     /// <summary>The catalogue's vehicles: the items of client type 42 (the Park Ranger variants, 949 to 952 and 1152), the type the ownership limits give one copy of each.</summary>
     bool IsVehicle(long itemId) => (items.GetValueOrDefault(itemId) ?? installItems.GetValueOrDefault(itemId))?["client_type"] is { } type && Py.IsNum(type) && Py.L(type) == 42;
 
-    /// <summary>With `unlimited_fuel`: a vehicle owner with no fuel row in the lodge (slot 0) gets a Vehicle Fuel 100 there, inside the connect's transaction (<paramref name="rows"/> are the connect's rows, the new row is added to them).
-    /// The game adds up a car's fuel from the fuel rows it holds (at most 100) and, with the service, keeps only the LODGE rows full: a car is refilled at a lodge from a lodge row alone, and the store no longer sells one (#1259).
-    /// A fuel row in the lodge stays as it is, whatever its units; one elsewhere (backpack, vehicle slot) is not refilled, so it does not count. Returns the rows to send.</summary>
+    /// <summary>With `unlimited_fuel`: a vehicle owner whose fuel rows in the lodge (slot 0) hold fewer than 100 units in all gets a Vehicle Fuel 100 there, inside the connect's transaction (<paramref name="rows"/> are the connect's rows, the new row is added to them).
+    /// The game adds up a car's fuel from the fuel rows it holds (at most 100) and, with the service, keeps only the LODGE rows full: a car is refilled at a lodge from a lodge row alone, and the store no longer sells one (#1259);
+    /// a car starts a hunt with the lodge's units, at most 100 (#1657), so an old 25 or 50 unit row alone would start it part full. A lodge row stays as it is, whatever its units; one elsewhere (backpack, vehicle slot) is not
+    /// refilled, so it does not count. A pack whose definition has no units is never added (its row would count 0 and be added again at every connect). The pack is added once: with it the lodge holds 100 or more. Returns the rows to send.</summary>
     JsonArray EnsureFuel(Db con, JsonArray rows)
     {
-        if (!UnlimitedFuel || ItemInfo(FuelItems[^1]) is null || !rows.Any(r => IsVehicle(Py.L(r!["item_id"]))) || rows.Any(r => FuelItems.Contains(Py.L(r!["item_id"])) && Py.L(r!["slot"]) == 0))
+        if (!UnlimitedFuel || Box(FuelItems[^1]) is null || !rows.Any(r => IsVehicle(Py.L(r!["item_id"]))))
+            return rows;
+        var lodgeUnits = rows.Where(r => FuelItems.Contains(Py.L(r!["item_id"])) && Py.L(r!["slot"]) == 0).Sum(r => r!["units"] is { } units && Py.IsNum(units) ? Math.Max(0, Py.L(units)) : 0);
+        if (lodgeUnits >= FullFuel)
             return rows;
         Give(con, [FuelItems[^1]]);
         return Items(con, Clock());
