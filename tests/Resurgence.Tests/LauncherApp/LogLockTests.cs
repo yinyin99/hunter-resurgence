@@ -136,9 +136,13 @@ public class LogLockTests
             return true;
         }
 
-        public uint Allocate(int size)
+        /// <summary>Whether the last allocation asked for a writable page.</summary>
+        public bool LastWritable { get; private set; }
+
+        public uint Allocate(int size, bool writable = false)
         {
             Allocated += size;
+            LastWritable = writable;
             return CanAllocate ? Page : 0;
         }
 
