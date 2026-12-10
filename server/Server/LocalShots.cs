@@ -372,7 +372,7 @@ public sealed partial class State
         }
         if (!Store.AccountExists(account))  // deleted after the check: its record and file go (Uploads.Delete had passed this file already)
         {
-            con.Begin();  // the file first, under the write lock, then the record: a file that cannot be deleted fails the request (the transaction rolls back) rather than stay behind with no record
+            con.Begin();  // the file first, under the write lock, then the record: a file that cannot be deleted fails the request (the transaction rolls back; the record may stay, for an account that is gone) rather than the file staying with no record
             if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review' AND id <> ?", sha, row) is null)
                 DeleteKept(sha);
             con.Exec("DELETE FROM local_shots WHERE id = ?", row);
@@ -563,7 +563,7 @@ public sealed partial class State
     }
 
     /// <summary>With the account (<see cref="Uploads.Delete"/>, before its rows go): the kept files only it had are deleted. A file that cannot be deleted throws and the account stays, with its records, so the erasure can be tried again:
-    /// a private picture is never left behind with nothing naming it.</summary>
+    /// a private picture is not left behind with nothing naming it: each file goes in one transaction with the account's `review` rows that name it.</summary>
     internal void DropShotFiles(long account)
     {
         using var con = Store.Open();
@@ -573,6 +573,7 @@ public sealed partial class State
             con.Begin();  // check and delete under the write lock, as in DropShotFile
             if (con.Scalar("SELECT 1 FROM local_shots WHERE sha256 = ? AND state = 'review' AND account_id <> ?", sha, account) is null)
                 DeleteKept(sha);
+            con.Exec("DELETE FROM local_shots WHERE account_id = ? AND sha256 = ? AND state = 'review'", account, sha);  // in the same transaction: no other account's decision can leave the file with no row naming it
             con.Commit();
         }
     }

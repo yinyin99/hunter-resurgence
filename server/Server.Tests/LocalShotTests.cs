@@ -790,7 +790,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
                 cmd.ExecuteNonQuery();
                 File.WriteAllBytes(Path.Combine(tmp, "shots", sha + ".jpg"), data);
             }
-            catch (Microsoft.Data.Sqlite.SqliteException) { blocked = true; }
+            catch (Microsoft.Data.Sqlite.SqliteException e) when (e.SqliteErrorCode == 5) { blocked = true; }  // SQLITE_BUSY
         };
         Assert.Null(state.AttachShot(LastRow(), null, true));
         Assert.True(blocked, "the upload got in between the check and the delete");
