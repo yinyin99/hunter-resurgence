@@ -329,18 +329,71 @@ public class OwnLimitTests : StateTestBase
     }
 
     [Fact]
-    public void NoFuelRowIsAddedWithoutAVehicleWhenFuelIsSoldOrWhenTheLodgeHasFuel()
+    public void NoFuelRowIsAddedWithoutAVehicleWhenFuelIsSoldOrWhenTheLodgeHoldsAFullCar()
     {
         Make(FuelCatalogue(), fuel: true, name: "novehicle.db");
         Assert.Equal("", FuelInConnect().Rows);  // no vehicle
         Make(FuelCatalogue(), fuel: false, name: "sold.db");
         Rows(ME, Jeep, (1001, 44, "{}"));
-        Assert.Equal("", FuelInConnect().Rows);  // fuel is sold: the player buys it
+        Rows(ME, Fuel25, (1002, 0, "{}"), (1003, 0, "{}"));
+        Assert.Equal("953:0: 953:0:", FuelInConnect().Rows);  // fuel is sold: the player buys it
         Make(FuelCatalogue(), fuel: true, name: "has.db");
         Rows(ME, Jeep, (1001, 44, "{}"));
-        Rows(ME, Fuel25, (1002, 0, "{}"));
-        Assert.Equal("953:0:", FuelInConnect().Rows);  // a lodge fuel row stays as it is, whatever its units: the game refills it
+        Rows(ME, Fuel50, (1002, 0, "{}"), (1003, 0, "{}"));
+        Units(1002, 50);
+        Units(1003, 50);
+        Assert.Equal("954:0:50 954:0:50", FuelInConnect().Rows);  // 100 units in the lodge, in whatever rows: untouched
         Assert.Equal(0, Owned(Fuel100));
+        Make(FuelCatalogue(), fuel: true, name: "more.db");
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Rows(ME, Fuel100, (1002, 0, "{}"));
+        Units(1002, 100);
+        Assert.Equal("955:0:100", FuelInConnect().Rows);
+        Assert.Equal(1, Owned(Fuel100));
+    }
+
+    [Fact]
+    public void AnOldPartFuelRowInTheLodgeIsToppedUpToAFullCarOnceAndTheRowStays()
+    {
+        Make(FuelCatalogue(), fuel: true);
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Rows(ME, Fuel25, (1002, 0, "{}"));
+        Units(1002, 25);
+        Rows(ME, Fuel50, (1003, 1, "{}"));  // the backpack's does not count
+        Units(1003, 50);
+        Assert.Equal("953:0:25 954:1:50 955:0:100", FuelInConnect().Rows);
+        Assert.Contains(Fuel100, Reply(state.ConnectReply(ME))["inventory"]!["infos"]!.AsArray().Select(i => (long)i!["item_id"]!));
+        Assert.Equal(1, Owned(Fuel100));
+        Assert.Equal("953:0:25 954:1:50 955:0:100", FuelInConnect().Rows);  // the next connect adds none
+        Assert.Equal(1, Owned(Fuel100));
+    }
+
+    [Fact]
+    public void ARowAddedByAnEarlierTopUpOrAPartPackCountsByItsUnits()
+    {
+        Make(FuelCatalogue(), fuel: true);
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Rows(ME, Fuel100, (1002, 0, "{}"));
+        Units(1002, 40);  // a pack used up to 40 before the service
+        Assert.Equal("955:0:40 955:0:100", FuelInConnect().Rows);
+        Assert.Equal(2, Owned(Fuel100));
+        Assert.Equal("955:0:40 955:0:100", FuelInConnect().Rows);
+    }
+
+    [Fact]
+    public void AFuelPackWithNoUnitsInTheCatalogueIsNeverAddedAndANegativeRowCountsAsZero()
+    {
+        Make([Item(Jeep, 42, false, 999), Item(Fuel100, 28, true, 40)], fuel: true);  // no `units` on the pack: its row would count 0 and repeat
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Assert.Equal("", FuelInConnect().Rows);
+        Assert.Equal(0, Owned(Fuel100));
+        Make(FuelCatalogue(), fuel: true, name: "negative.db");
+        Rows(ME, Jeep, (1001, 44, "{}"));
+        Rows(ME, Fuel100, (1002, 0, "{}"), (1003, 0, "{}"));
+        Units(1002, -50);
+        Units(1003, 100);
+        Assert.Equal("955:0:-50 955:0:100", FuelInConnect().Rows);  // 100 in all, the negative row takes nothing off: no pack added
+        Assert.Equal(2, Owned(Fuel100));
     }
 
     [Fact]
@@ -368,6 +421,12 @@ public class OwnLimitTests : StateTestBase
         using var con = state.Store.Open(account);
         foreach (var (guid, slot, metadata) in copies)
             con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, ?, NULL)", guid, item, slot, metadata);
+    }
+
+    void Units(long guid, long units)
+    {
+        using var con = state.Store.Open(ME);
+        con.Exec("UPDATE items SET units = ? WHERE account_id = $a AND guid = ?", units, guid);
     }
 
     long[] Guids(long item, long account = ME)
