@@ -442,6 +442,24 @@ public class GameSettingsServiceTests
         Assert.Null(await svc.HostLanguageAsync());
     }
 
+    // #1658: the reserve, start and start time of the last hunt are none until one started, then saved in launcher.json and read back at the next start; a launcher.json written before has no last start
+    [Fact]
+    public async Task TheLastStartIsNoneUntilAHuntStartedThenSavedAndKeptInLauncherJson()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "launcher.json");
+        File.WriteAllText(path, """{ "language": "fr", "host_language": "de" }""");  // an install of before
+        var prefs = Prefs.Load(path);
+        var saves = 0;
+        var svc = new GameSettingsService(Config(), prefs, temp.Path, () => { saves++; prefs.Save(path); });
+        Assert.Null(await svc.LastStartAsync());
+        await svc.SetLastStartAsync(new(4, 102, 7));
+        Assert.Equal((new LastStart(4, 102, 7), 1), (await svc.LastStartAsync(), saves));
+        Assert.Contains("\"last_start\": {", File.ReadAllText(path));
+        Assert.Equal(new LastStart(4, 102, 7), await new GameSettingsService(Config(), Prefs.Load(path), temp.Path, () => { }).LastStartAsync());  // read back at the next start
+        Assert.Equal(("fr", "de"), (Prefs.Load(path).Language, Prefs.Load(path).HostLanguage));  // the rest of the file is kept
+    }
+
     // #934: the 11th line of the graphics file is the extended audio memory switch: 0 off, any other number on, no number or no line hides it
     [Theory]
     [InlineData("0\n", false)]

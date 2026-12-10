@@ -199,6 +199,8 @@ public sealed class GameSettingsModalTests : UiContext
         public Task SetLanguageAsync(string code) { Saved.Add(code); return inner.SetLanguageAsync(code); }
         public Task<string?> HostLanguageAsync() => inner.HostLanguageAsync();
         public Task SetHostLanguageAsync(string code) => inner.SetHostLanguageAsync(code);
+        public Task<LastStart?> LastStartAsync() => inner.LastStartAsync();
+        public Task SetLastStartAsync(LastStart start) => inner.SetLastStartAsync(start);
     }
 
     [Fact]
@@ -308,5 +310,7 @@ public sealed class GameSettingsModalTests : UiContext
         public Task SetLanguageAsync(string code) => inner.SetLanguageAsync(code);
         public Task<string?> HostLanguageAsync() => inner.HostLanguageAsync();
         public Task SetHostLanguageAsync(string code) => inner.SetHostLanguageAsync(code);
+        public Task<LastStart?> LastStartAsync() => inner.LastStartAsync();
+        public Task SetLastStartAsync(LastStart start) => inner.SetLastStartAsync(start);
     }
 }

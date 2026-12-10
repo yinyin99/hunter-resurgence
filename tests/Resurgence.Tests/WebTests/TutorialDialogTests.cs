@@ -19,6 +19,8 @@ public sealed class TutorialDialogTests : UiPageContext
         public Task SetLanguageAsync(string code) => Task.CompletedTask;
         public Task<string?> HostLanguageAsync() => Task.FromResult<string?>(null);
         public Task SetHostLanguageAsync(string code) => Task.CompletedTask;
+        public Task<LastStart?> LastStartAsync() => Task.FromResult<LastStart?>(null);
+        public Task SetLastStartAsync(LastStart start) => Task.CompletedTask;
     }
 
     static readonly Resolution[] Modes = [new(1280, 720, 60), new(1920, 1080, 60), new(1920, 1080, 144)];
