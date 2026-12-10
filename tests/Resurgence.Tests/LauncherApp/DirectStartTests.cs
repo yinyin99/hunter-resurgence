@@ -19,7 +19,7 @@ public class DirectStartTests
     sealed class Pc : IDisposable
     {
         readonly TempDir dir = new("direct-");
-        public readonly Prefs Prefs = new() { DirectHost = Host };
+        public readonly Prefs Prefs = new() { DirectHost = Host, Dxvk = true };
         public string? Sha = LogLock.Known.ExeSha256;
         public bool Steam;
         /// <summary>The fresh read of the server's switch at each start; null: none.</summary>

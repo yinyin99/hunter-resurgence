@@ -14,7 +14,7 @@
             <div class="row"><span>@L["Settings.GameFolder"]</span>@if (!FirstStart) { <button type="button" class="btn btn-inverse" id="game-folder" @onclick="() => Modal.Show<GameFolderModal>()">@L["GameFolder.Change"]</button> }<span id="game-folder-path" class="path" title="@path">@path</span></div>
             <label class="row"><span>@L["GameSettings.StartWithSteam"]</span><input class="tick" type="checkbox" id="start_with_steam" @bind="startWithSteam" /></label>
             <label class="row"><span>@L["GameSettings.MinimizeLauncher"]</span><input class="tick" type="checkbox" id="minimize_launcher" @bind="minimizeLauncher" /></label>
-            @* #1637: the Vulkan renderer (DXVK), on by default; the launcher turns it off by itself after a start that closed, and checking the box again turns it back on *@
+            @* #1637: the Vulkan renderer (DXVK), off by default (blurry in borderless); the launcher turns it off by itself after a start that closed, and checking the box again turns it back on *@
             <label class="row"><span>@L["GameSettings.Dxvk"]</span><input class="tick" type="checkbox" id="dxvk" @bind="dxvk" /><small>@L["GameSettings.DxvkHelp"]</small></label>
             @* #1342: the files Play no longer asks about (the dialog's "Don't ask again for these files") *@
             @if (ignoredMods is not null) { <div class="row" id="mods-ignored"><span>@L["Mods.PlayTitle"]</span><button type="button" class="btn btn-inverse" id="mods-ask" @onclick="AskModsAgain">@L["Mods.AskAgain"]</button><small>@L["Mods.Ignored", string.Join(", ", ignoredMods)]</small></div> }

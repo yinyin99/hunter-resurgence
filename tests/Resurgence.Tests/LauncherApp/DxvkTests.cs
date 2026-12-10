@@ -11,7 +11,7 @@ public sealed class DxvkTests : IDisposable
     static readonly VulkanCheck Gpu = new("Test GPU", Vulkan.Required | 289);
 
     readonly TempDir dir = new("dxvk-");
-    readonly Prefs prefs = new();
+    readonly Prefs prefs = new() { Dxvk = true };
     int saves;
 
     public DxvkTests() => Directory.CreateDirectory(Game);
@@ -468,7 +468,7 @@ public sealed class DxvkTests : IDisposable
         Assert.Equal("native: the d3d9.dll shipped with this launcher is not the expected one", dxvk.Prepare(Game).Text);
         Assert.False(File.Exists(D3d9));
         // a build without it (a dev build is not a publish)
-        Assert.Equal("native: this launcher has no DXVK to install", Make(new Prefs(), Path.Combine(dir.Path, "bare"), ships: false).Prepare(Game).Text);
+        Assert.Equal("native: this launcher has no DXVK to install", Make(new Prefs { Dxvk = true }, Path.Combine(dir.Path, "bare"), ships: false).Prepare(Game).Text);
     }
 
     [Fact]
