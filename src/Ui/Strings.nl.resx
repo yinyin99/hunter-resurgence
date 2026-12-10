@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Het spel draait al.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Een kopie van het spel draait nog op de achtergrond zonder venster, waarschijnlijk na een crash. Sluit het af en start opnieuw.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Er is niet genoeg vrij geheugen om het spel te starten. Sluit andere programma's en probeer het opnieuw.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Het bestand van de Vulkan-renderer kon niet worden ingesteld in de spelmap omdat een ander programma het vasthoudt. Het spel is niet gestart: wacht even en probeer het opnieuw.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Het bestand van de prestatie-renderer kon niet worden ingesteld in de spelmap omdat een ander programma het vasthoudt. Het spel is niet gestart: wacht even en probeer het opnieuw.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Spel sluiten</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Het spel is gesloten. Start het opnieuw vanaf hier.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kon het spel niet beëindigen. Start de pc opnieuw op.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimaliseer de launcher terwijl het spel draait</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Prestatie-renderer (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Ongeveer 20% meer FPS en minder crashes door geheugentekort. Gebruikt ongeveer 1 GB meer videogeheugen. Zet het uit als het beeld er verkeerd uitziet.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Ongeveer 20% meer FPS en minder crashes door geheugentekort. Gebruikt ongeveer 1 GB meer videogeheugen. Zet het uit als het beeld er verkeerd uitziet of je videogeheugen laag is.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Taal van de menu's en pagina's van het spel. Gaat in bij de volgende start.</value></data>

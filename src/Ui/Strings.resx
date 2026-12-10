@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>The game is already running.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>A copy of the game is still running in the background without a window, probably after a crash. Close it and start again.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Not enough free memory to start the game. Close other programs and try again.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>The Vulkan renderer's file could not be set up in the game folder because another program holds it. The game was not started: wait a moment and try again.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>The Performance renderer's file could not be set up in the game folder because another program holds it. The game was not started: wait a moment and try again.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Close the game</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>The game is closed. Start it again from here.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows could not end the game; restart the PC.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start the game using Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimize the launcher while the game runs</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Performance renderer (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>About 20% more FPS and fewer out-of-memory crashes. Uses about 1 GB more video memory. Turn it off if the picture looks wrong.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>About 20% more FPS and fewer out-of-memory crashes. Uses about 1 GB more video memory. Turn it off if the picture looks wrong or your video memory is low.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Change…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Game language</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Language of the game's menus and pages. Applies at the next start.</value></data>

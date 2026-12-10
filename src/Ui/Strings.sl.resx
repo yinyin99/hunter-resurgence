@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Igra že teče.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Kopija igre še vedno teče v ozadju brez okna, verjetno po sesutju. Zaprite jo in zaženite znova.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Za zagon igre ni dovolj prostega pomnilnika. Zaprite druge programe in poskusite znova.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Datoteke upodabljanja Vulkan ni bilo mogoče pripraviti v mapi igre, ker jo drži drug program. Igra ni bila zagnana: počakajte trenutek in poskusite znova.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Datoteke upodabljanja za boljšo zmogljivost ni bilo mogoče pripraviti v mapi igre, ker jo drži drug program. Igra ni bila zagnana: počakajte trenutek in poskusite znova.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Zapri igro</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Igra je zaprta. Znova jo zaženite od tu.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows igre ni mogel končati. Znova zaženite računalnik.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Zaženi igro prek Steama</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimiziraj zaganjalnik, medtem ko igra teče</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Upodabljanje za boljšo zmogljivost (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Približno 20 % več FPS in manj sesutij zaradi pomanjkanja pomnilnika. Porabi približno 1 GB več video pomnilnika. Izklopite, če je slika videti napačna.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Približno 20 % več FPS in manj sesutij zaradi pomanjkanja pomnilnika. Porabi približno 1 GB več video pomnilnika. Izklopite, če je slika videti napačna ali imate malo video pomnilnika.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Spremeni…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jezik igre</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Jezik menijev in strani igre. Velja ob naslednjem zagonu.</value></data>

@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Spillet kjører allerede.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>En kopi av spillet kjører fortsatt i bakgrunnen uten vindu, sannsynligvis etter et krasj. Lukk den og start på nytt.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Ikke nok ledig minne til å starte spillet. Lukk andre programmer og prøv igjen.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Filen til Vulkan-gjengiveren kunne ikke settes opp i spillmappen fordi et annet program holder den. Spillet ble ikke startet: vent litt og prøv igjen.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Filen til ytelsesgjengiveren kunne ikke settes opp i spillmappen fordi et annet program holder den. Spillet ble ikke startet: vent litt og prøv igjen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Lukk spillet</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Spillet er lukket. Start det på nytt herfra.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kunne ikke avslutte spillet. Start PC-en på nytt.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimer starteren mens spillet kjører</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Ytelsesgjengiver (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Omtrent 20 % flere FPS og færre krasj på grunn av minnemangel. Bruker omtrent 1 GB mer videominne. Slå det av hvis bildet ser feil ut.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Omtrent 20 % flere FPS og færre krasj på grunn av minnemangel. Bruker omtrent 1 GB mer videominne. Slå det av hvis bildet ser feil ut eller videominnet ditt er lavt.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Endre…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spillets språk</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Språk for spillets menyer og sider. Gjelder fra neste start.</value></data>

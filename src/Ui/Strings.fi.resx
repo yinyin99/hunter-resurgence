@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Peli on jo käynnissä.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Kopio pelistä on yhä käynnissä taustalla ilman ikkunaa, todennäköisesti kaatumisen jälkeen. Sulje se ja aloita uudelleen.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Vapaata muistia ei ole tarpeeksi pelin käynnistämiseen. Sulje muut ohjelmat ja yritä uudelleen.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Vulkan-renderöijän tiedostoa ei voitu asettaa pelin kansioon, koska toinen ohjelma pitää sitä hallussaan. Peliä ei käynnistetty: odota hetki ja yritä uudelleen.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Suorituskykyrenderöijän tiedostoa ei voitu asettaa pelin kansioon, koska toinen ohjelma pitää sitä hallussaan. Peliä ei käynnistetty: odota hetki ja yritä uudelleen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Sulje peli</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Peli on suljettu. Käynnistä se uudelleen täältä.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows ei voinut lopettaa peliä. Käynnistä tietokone uudelleen.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Pienennä käynnistin pelin ollessa käynnissä</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Suorituskykyrenderöijä (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Noin 20 % korkeampi FPS ja vähemmän kaatumisia muistin loppumisen takia. Käyttää noin 1 Gt enemmän näytönohjaimen muistia. Poista käytöstä, jos kuva näyttää virheelliseltä.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Noin 20 % korkeampi FPS ja vähemmän kaatumisia muistin loppumisen takia. Käyttää noin 1 Gt enemmän näytönohjaimen muistia. Poista käytöstä, jos kuva näyttää virheelliseltä tai näytönohjaimen muisti on vähissä.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Vaihda…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Pelin kieli</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Pelin valikkojen ja sivujen kieli. Tulee voimaan seuraavalla käynnistyksellä.</value></data>

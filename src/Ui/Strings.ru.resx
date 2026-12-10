@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Игра уже запущена.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Копия игры всё ещё работает в фоне без окна, вероятно, после сбоя. Закройте её и запустите игру снова.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Недостаточно свободной памяти для запуска игры. Закройте другие программы и повторите попытку.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Не удалось подготовить файл отрисовки через Vulkan в папке игры: его удерживает другая программа. Игра не запущена: подождите немного и попробуйте снова.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Не удалось подготовить файл производительного отрисовщика в папке игры: его удерживает другая программа. Игра не запущена: подождите немного и попробуйте снова.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Закрыть игру</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Игра закрыта. Запустите её снова отсюда.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows не смог завершить игру. Перезагрузите компьютер.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Сворачивать лаунчер, пока идёт игра</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Производительный отрисовщик (бета)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Примерно на 20 % больше FPS и меньше вылетов из-за нехватки памяти. Использует примерно на 1 ГБ больше видеопамяти. Отключите, если картинка выглядит неправильно.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Примерно на 20 % больше FPS и меньше вылетов из-за нехватки памяти. Использует примерно на 1 ГБ больше видеопамяти. Отключите, если картинка выглядит неправильно или видеопамяти мало.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Изменить…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Язык игры</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Язык меню и страниц игры. Вступит в силу при следующем запуске.</value></data>

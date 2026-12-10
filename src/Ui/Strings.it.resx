@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Il gioco è già in esecuzione.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Una copia del gioco è ancora in esecuzione in background senza finestra, probabilmente dopo un arresto anomalo. Chiudila e riavvia.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Memoria libera insufficiente per avviare il gioco. Chiudi gli altri programmi e riprova.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Non è stato possibile preparare il file del renderer Vulkan nella cartella del gioco perché un altro programma lo tiene bloccato. Il gioco non è stato avviato: attendi un momento e riprova.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Non è stato possibile preparare il file del renderer per le prestazioni nella cartella del gioco perché un altro programma lo tiene bloccato. Il gioco non è stato avviato: attendi un momento e riprova.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Chiudi il gioco</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Il gioco è chiuso. Avvialo di nuovo da qui.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows non è riuscito a terminare il gioco. Riavvia il PC.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Avvia il gioco con Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Riduci a icona il launcher mentre il gioco è in esecuzione</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Renderer per le prestazioni (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Circa il 20% di FPS in più e meno arresti anomali per mancanza di memoria. Usa circa 1 GB in più di memoria video. Disattivalo se l’immagine sembra sbagliata.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Circa il 20% di FPS in più e meno arresti anomali per mancanza di memoria. Usa circa 1 GB in più di memoria video. Disattivalo se l’immagine sembra sbagliata o la tua memoria video è poca.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Cambia…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Lingua del gioco</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Lingua dei menu e delle pagine del gioco. Ha effetto al prossimo avvio.</value></data>

@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Jocul rulează deja.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>O copie a jocului încă rulează în fundal, fără fereastră, probabil după o blocare. Închideți-o și porniți din nou.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Nu este suficientă memorie liberă pentru a porni jocul. Închideți celelalte programe și încercați din nou.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Fișierul randării Vulkan nu a putut fi pregătit în folderul jocului pentru că îl ține deschis alt program. Jocul nu a fost pornit: așteaptă puțin și încearcă din nou.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Fișierul randării pentru performanță nu a putut fi pregătit în folderul jocului pentru că îl ține deschis alt program. Jocul nu a fost pornit: așteaptă puțin și încearcă din nou.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Închide jocul</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Jocul este închis. Pornește-l din nou de aici.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows nu a putut încheia jocul. Repornește PC-ul.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Pornește jocul folosind Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimizează launcherul cât timp rulează jocul</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Randare pentru performanță (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Aproximativ 20% mai multe FPS și mai puține blocări din lipsă de memorie. Folosește cu aproximativ 1 GB mai multă memorie video. Dezactivează-l dacă imaginea arată greșit.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Aproximativ 20% mai multe FPS și mai puține blocări din lipsă de memorie. Folosește cu aproximativ 1 GB mai multă memorie video. Dezactivează-l dacă imaginea arată greșit sau memoria ta video este redusă.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Schimbă…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Limba jocului</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Limba meniurilor și a paginilor jocului. Se aplică la următoarea pornire.</value></data>

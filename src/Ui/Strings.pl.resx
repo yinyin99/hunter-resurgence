@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Gra jest już uruchomiona.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Kopia gry nadal działa w tle bez okna, prawdopodobnie po awarii. Zamknij ją i uruchom grę ponownie.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Za mało wolnej pamięci, aby uruchomić grę. Zamknij inne programy i spróbuj ponownie.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Nie udało się przygotować pliku renderera Vulkan w folderze gry, ponieważ przytrzymuje go inny program. Gra nie została uruchomiona: poczekaj chwilę i spróbuj ponownie.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Nie udało się przygotować pliku renderera wydajnościowego w folderze gry, ponieważ przytrzymuje go inny program. Gra nie została uruchomiona: poczekaj chwilę i spróbuj ponownie.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Zamknij grę</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Gra jest zamknięta. Uruchom ją ponownie stąd.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>System Windows nie mógł zakończyć gry. Uruchom komputer ponownie.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Uruchamiaj grę przez Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Zminimalizuj launcher, gdy gra jest uruchomiona</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Renderer wydajnościowy (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Około 20% więcej FPS i mniej awarii z powodu braku pamięci. Zużywa około 1 GB więcej pamięci wideo. Wyłącz, jeśli obraz wygląda źle.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Około 20% więcej FPS i mniej awarii z powodu braku pamięci. Zużywa około 1 GB więcej pamięci wideo. Wyłącz, jeśli obraz wygląda źle lub masz mało pamięci wideo.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Zmień…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Język gry</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Język menu i stron gry. Zmiana zadziała przy następnym uruchomieniu.</value></data>

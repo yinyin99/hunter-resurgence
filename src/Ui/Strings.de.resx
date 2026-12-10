@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Das Spiel läuft bereits.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Eine Kopie des Spiels läuft noch ohne Fenster im Hintergrund, wahrscheinlich nach einem Absturz. Schließen Sie sie und starten Sie erneut.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Nicht genug freier Arbeitsspeicher, um das Spiel zu starten. Schließen Sie andere Programme und versuchen Sie es erneut.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Die Datei des Vulkan-Renderers konnte im Spielordner nicht eingerichtet werden, weil ein anderes Programm sie festhält. Das Spiel wurde nicht gestartet: Warten Sie einen Moment und versuchen Sie es erneut.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Die Datei des Leistungs-Renderers konnte im Spielordner nicht eingerichtet werden, weil ein anderes Programm sie festhält. Das Spiel wurde nicht gestartet: Warten Sie einen Moment und versuchen Sie es erneut.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Spiel schließen</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Das Spiel ist geschlossen. Starten Sie es von hier aus neu.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows konnte das Spiel nicht beenden. Starten Sie den PC neu.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Spiel über Steam starten</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Launcher minimieren, solange das Spiel läuft</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Leistungs-Renderer (Beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Etwa 20 % mehr FPS und weniger Abstürze wegen Speichermangels. Braucht etwa 1 GB mehr Grafikspeicher. Ausschalten, wenn das Bild fehlerhaft aussieht.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Etwa 20 % mehr FPS und weniger Abstürze wegen Speichermangels. Braucht etwa 1 GB mehr Grafikspeicher. Ausschalten, wenn das Bild fehlerhaft aussieht oder der Grafikspeicher knapp ist.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Ändern…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spielsprache</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Sprache der Menüs und Seiten des Spiels. Wirkt beim nächsten Start.</value></data>

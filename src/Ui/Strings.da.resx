@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Spillet kører allerede.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>En kopi af spillet kører stadig i baggrunden uden vindue, sandsynligvis efter et nedbrud. Luk den, og start igen.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Der er ikke nok ledig hukommelse til at starte spillet. Luk andre programmer, og prøv igen.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Vulkan-rendererens fil kunne ikke sættes op i spilmappen, fordi et andet program holder den. Spillet blev ikke startet: vent lidt og prøv igen.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Ydelsesrendererens fil kunne ikke sættes op i spilmappen, fordi et andet program holder den. Spillet blev ikke startet: vent lidt og prøv igen.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Luk spillet</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Spillet er lukket. Start det igen herfra.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows kunne ikke afslutte spillet. Genstart pc'en.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start spillet via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimer launcheren, mens spillet kører</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Ydelsesrenderer (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Omkring 20 % flere FPS og færre nedbrud på grund af manglende hukommelse. Bruger omkring 1 GB mere videohukommelse. Slå det fra, hvis billedet ser forkert ud.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Omkring 20 % flere FPS og færre nedbrud på grund af manglende hukommelse. Bruger omkring 1 GB mere videohukommelse. Slå det fra, hvis billedet ser forkert ud, eller hvis din videohukommelse er lav.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Skift…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Spillets sprog</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Sprog til spillets menuer og sider. Træder i kraft ved næste start.</value></data>

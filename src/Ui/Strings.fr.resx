@@ -246,7 +246,7 @@
   <data name="Launch.AlreadyRunning" xml:space="preserve"><value>Le jeu est déjà en cours d’exécution.</value></data>
   <data name="Launch.LeftOver" xml:space="preserve"><value>Une copie du jeu tourne encore en arrière-plan sans fenêtre, probablement après un plantage. Fermez-la et recommencez.</value></data>
   <data name="Launch.LowMemory" xml:space="preserve"><value>Pas assez de mémoire libre pour lancer le jeu. Fermez les autres programmes et réessayez.</value></data>
-  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Le fichier du moteur de rendu Vulkan n’a pas pu être mis en place dans le dossier du jeu, car un autre programme le retient. Le jeu n’a pas démarré : patientez un instant et réessayez.</value></data>
+  <data name="Launch.DxvkRetry" xml:space="preserve"><value>Le fichier du moteur de rendu performant n’a pas pu être mis en place dans le dossier du jeu, car un autre programme le retient. Le jeu n’a pas démarré : patientez un instant et réessayez.</value></data>
   <data name="Launch.CloseGame" xml:space="preserve"><value>Fermer le jeu</value></data>
   <data name="Launch.Closed" xml:space="preserve"><value>Le jeu est fermé. Relancez-le d'ici.</value></data>
   <data name="Launch.CloseFailed" xml:space="preserve"><value>Windows n’a pas pu terminer le jeu. Redémarrez le PC.</value></data>
@@ -1811,7 +1811,7 @@
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Lancer le jeu avec Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Réduire le launcher pendant que le jeu tourne</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Moteur de rendu performant (bêta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Environ 20 % de FPS en plus et moins de plantages par manque de mémoire. Utilise environ 1 Go de mémoire vidéo en plus. Désactivez-le si l’image est anormale.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Environ 20 % de FPS en plus et moins de plantages par manque de mémoire. Utilise environ 1 Go de mémoire vidéo en plus. Désactivez-le si l’image est anormale ou si votre mémoire vidéo est faible.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Modifier…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Langue du jeu</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Langue des menus et des pages du jeu. Pris en compte au prochain démarrage.</value></data>
