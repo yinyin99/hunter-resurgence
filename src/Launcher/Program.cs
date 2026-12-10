@@ -38,7 +38,7 @@ static class Program
                 try
                 {
                     var saved = Prefs.Load(Prefs.DefaultPath);
-                    if (GameFinder.Search(Settings.Load(), saved.GameFolder, [], Steam.InstallPath()).Install is { } game) new Dxvk(saved, () => saved.Save(Prefs.DefaultPath), "", "").Remove(Path.GetDirectoryName(game.ClientExe)!);
+                    new Dxvk(saved, () => saved.Save(Prefs.DefaultPath), "", "").Remove(); // the folder it wrote them to, whatever game folder is detected now
                 }
                 catch (Exception) { }
                 // the hook is stopped after 30 seconds: the old connection setup and the link first, Steam's launch option last (it may wait for the player and for Steam)

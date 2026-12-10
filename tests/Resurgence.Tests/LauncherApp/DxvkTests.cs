@@ -21,13 +21,13 @@ public sealed class DxvkTests : IDisposable
     string Conf => Path.Combine(Game, "dxvk.conf");
 
     /// <summary>A launcher that ships <see cref="Bytes"/> as its DXVK, with the given PC check (a 1.3 GPU by default).</summary>
-    internal static Dxvk Make(Prefs prefs, string root, Action? saved = null, Func<VulkanCheck>? vulkan = null, TimeSpan? within = null, bool ships = true, Microsoft.Extensions.Logging.ILogger? log = null)
+    internal static Dxvk Make(Prefs prefs, string root, Action? saved = null, Func<VulkanCheck>? vulkan = null, TimeSpan? within = null, bool ships = true, Microsoft.Extensions.Logging.ILogger? log = null, Action<string>? afterCopy = null)
     {
         var source = Path.Combine(root, "launcher", "dxvk");
         Directory.CreateDirectory(source);
         if (ships) File.WriteAllBytes(Path.Combine(source, "d3d9.dll"), Bytes);
         Directory.CreateDirectory(Path.Combine(root, "game"));
-        return new(prefs, saved ?? (() => { }), source, Path.Combine(root, "data"), vulkan ?? (() => Gpu), log, Pin, within);
+        return new(prefs, saved ?? (() => { }), source, Path.Combine(root, "data"), vulkan ?? (() => Gpu), log, Pin, within, afterCopy);
     }
 
     Dxvk Make(Func<VulkanCheck>? vulkan = null, TimeSpan? within = null, bool ships = true) => Make(prefs, dir.Path, () => saves++, vulkan, within, ships);
@@ -89,7 +89,7 @@ public sealed class DxvkTests : IDisposable
         Assert.Equal("dxvk.logLevel = debug", File.ReadAllText(Conf));
         Assert.Null(prefs.DxvkWritten!.Conf); // not the launcher's: never removed
         // the fallback stays active: it removes the launcher's DLL and leaves the player's conf
-        dxvk.Fallback(Game, "the game closed 3 s after its start");
+        dxvk.Fallback("the game closed 3 s after its start");
         Assert.False(File.Exists(D3d9));
         Assert.Equal("dxvk.logLevel = debug", File.ReadAllText(Conf));
     }
@@ -111,7 +111,7 @@ public sealed class DxvkTests : IDisposable
         prefs.Dxvk = true;
         Assert.True(dxvk.Prepare(Game).On);
         Assert.Null(prefs.DxvkWritten?.Dll);
-        dxvk.Fallback(Game, "x");
+        dxvk.Fallback("x");
         Assert.True(File.Exists(D3d9));
         Assert.True(File.Exists(Conf));
     }
@@ -139,10 +139,109 @@ public sealed class DxvkTests : IDisposable
         var path = Path.Combine(dir.Path, "launcher.json");
         prefs.Save(path);
         var later = Prefs.Load(path);
-        new Dxvk(later, () => later.Save(path), "", "").Remove(Game);
+        new Dxvk(later, () => later.Save(path), "", "").Remove();
         Assert.False(File.Exists(D3d9));
         Assert.False(File.Exists(Conf));
         Assert.Null(Prefs.Load(path).DxvkWritten);
+    }
+
+    string Game2 => Path.Combine(dir.Path, "game2");
+
+    [Fact]
+    public void SwitchingTheGameFolderCleansTheOldOneAndNeverTouchesTheNewOnesDll()
+    {
+        // the launcher installs in A; B, the folder chosen next, already has a copy of the same official DLL that the player put there
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        Directory.CreateDirectory(Game2);
+        File.WriteAllBytes(Path.Combine(Game2, "d3d9.dll"), Bytes);
+        Assert.Equal(Game, prefs.DxvkWritten!.Folder);
+        // off, with B as the game folder: A's files go (they still match), B's DLL stays
+        prefs.Dxvk = false;
+        dxvk.Prepare(Game2);
+        Assert.False(File.Exists(D3d9));
+        Assert.False(File.Exists(Conf));
+        Assert.True(File.Exists(Path.Combine(Game2, "d3d9.dll")));
+        Assert.Null(prefs.DxvkWritten);
+        // on in B: the DLL is the player's (never recorded), the conf is written and recorded in B
+        prefs.Dxvk = true;
+        Assert.True(dxvk.Prepare(Game2).On);
+        Assert.Equal(Game2, prefs.DxvkWritten!.Folder);
+        Assert.Null(prefs.DxvkWritten.Dll);
+        prefs.Dxvk = false;
+        dxvk.Prepare(Game2);
+        Assert.True(File.Exists(Path.Combine(Game2, "d3d9.dll")));
+        Assert.False(File.Exists(Path.Combine(Game2, "dxvk.conf")));
+    }
+
+    [Fact]
+    public void ALockedFileKeepsItsRecordSoTheNextStartTriesAgain()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        var dllHash = prefs.DxvkWritten!.Dll;
+        prefs.Dxvk = false;
+        // the DLL is held open without sharing (an antivirus scan): it can be neither read nor deleted
+        using (new FileStream(D3d9, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            dxvk.Prepare(Game);
+            Assert.True(File.Exists(D3d9));
+            Assert.Equal(dllHash, prefs.DxvkWritten?.Dll); // ownership is kept
+        }
+        // a read-only share that blocks the delete: the record stays too
+        using (new FileStream(D3d9, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            dxvk.Prepare(Game);
+            Assert.Equal(dllHash, prefs.DxvkWritten?.Dll);
+        }
+        // unlocked: the next start removes it and forgets the record
+        dxvk.Prepare(Game);
+        Assert.False(File.Exists(D3d9));
+        Assert.Null(prefs.DxvkWritten);
+    }
+
+    [Fact]
+    public void ALockedFileInTheOldFolderHoldsBackTheNewFolderUntilItIsCleaned()
+    {
+        var dxvk = Make();
+        dxvk.Prepare(Game);
+        Directory.CreateDirectory(Game2);
+        using (new FileStream(D3d9, FileMode.Open, FileAccess.Read, FileShare.None))
+            Assert.StartsWith("native: files this launcher wrote in the earlier game folder could not be removed yet", dxvk.Prepare(Game2).Text);
+        Assert.False(File.Exists(Path.Combine(Game2, "d3d9.dll")));
+        Assert.Equal(Game, prefs.DxvkWritten!.Folder);
+        Assert.True(dxvk.Prepare(Game2).On);
+        Assert.False(File.Exists(D3d9));
+        Assert.Equal(Game2, prefs.DxvkWritten!.Folder);
+    }
+
+    [Fact]
+    public void ADllThatReadsBackDifferentlyIsRemovedAndTheStartIsNative()
+    {
+        var dxvk = Make(prefs, dir.Path, afterCopy: path => File.WriteAllBytes(path, [.. Bytes.Select(b => (byte)(b ^ 1))]));
+        var plan = dxvk.Prepare(Game);
+        Assert.False(plan.On);
+        Assert.Equal("native: d3d9.dll read back from the game folder differs from what was written, it was removed", plan.Text);
+        Assert.False(File.Exists(D3d9));
+        Assert.False(File.Exists(Conf)); // the conf written first goes with it
+        Assert.Null(prefs.DxvkWritten);
+    }
+
+    [Fact]
+    public void TheBytesInstalledAreCheckedNotAMetadataGuess()
+    {
+        var dxvk = Make();
+        var shipped = Path.Combine(dir.Path, "launcher", "dxvk", "d3d9.dll");
+        Assert.True(dxvk.Prepare(Game).On);
+        // the shipped file is replaced by other bytes of the same size with the same write time: the pin still decides
+        var stamp = File.GetLastWriteTimeUtc(shipped);
+        File.Delete(D3d9);
+        File.WriteAllBytes(shipped, [.. Bytes.Select(b => (byte)(b ^ 1))]);
+        File.SetLastWriteTimeUtc(shipped, stamp);
+        var plan = dxvk.Prepare(Game);
+        Assert.False(plan.On);
+        Assert.Equal("native: the d3d9.dll shipped with this launcher is not the expected one", plan.Text);
+        Assert.False(File.Exists(D3d9));
     }
 
     [Fact]
@@ -207,7 +306,7 @@ public sealed class DxvkTests : IDisposable
     {
         var dxvk = Make();
         dxvk.Prepare(Game);
-        dxvk.Fallback(Game, "the game closed 3 s after its start (exit code 3221225477, crash)");
+        dxvk.Fallback("the game closed 3 s after its start (exit code 3221225477, crash)");
         Assert.False(prefs.Dxvk);
         Assert.True(saves > 0); // launcher.json is written
         Assert.False(File.Exists(D3d9));
