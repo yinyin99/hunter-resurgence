@@ -35,7 +35,7 @@ public sealed partial class State
     /// <summary>SQL condition on an items row: not a hidden lodge stack (<see cref="HIDDEN"/>).</summary>
     const string Shown = $"NOT (slot = 0 AND json_extract(metadata, '$.{HIDDEN}') IS NOT NULL)";
     // Inventory/buy `wallet` → (wallet currency, catalogue price key); em$ pays `price`, gm$ the catalogue's `silver_price`; a sale of the operator may lower either (see Price)
-    static readonly Dictionary<string, (string Currency, string Key)> WALLETS = new() { ["GOLD"] = ("em", "price"), ["SILVER"] = ("gm", "silver_price") };
+    static readonly Dictionary<string, (string Currency, string Key)> WALLETS = new(StringComparer.OrdinalIgnoreCase) { ["GOLD"] = ("em", "price"), ["SILVER"] = ("gm", "silver_price") };
     public static readonly byte[] BUY_FAILED = "{\"success\": false}"u8.ToArray();  // not for sale or over the balance
     const int MaxBuyAmount = 1000;
     // connect keys that differ by launched reserve (locations and locations_descr are the
@@ -2205,11 +2205,12 @@ public sealed partial class State
         return AllLicenses && IsLicense(item) || IsUnlimitedAmmo(item) || n > Room(con, itemId);
     }
 
-    /// <summary>Inventory/buy item_id, amount, wallet: charge now, see <see cref="Charge"/>.</summary>
+    /// <summary>Inventory/buy item_id, wallet and amount: charge now, see <see cref="Charge"/>. The website sends `GOLD`/`SILVER` and an amount; the game sends `gold`/`silver`, no amount (one)
+    /// and `add_to_backpack` flags, which are ignored.</summary>
     public byte[] BuyReply(long account, byte[] formBody)
     {
-        var form = Py.ParseQs(Encoding.UTF8.GetString(formBody));
-        var (itemId, amount, wallet) = (Form1(form, "item_id"), Form1(form, "amount"), Form1(form, "wallet"));
+        var form = Py.ParseQs(Encoding.UTF8.GetString(formBody), keepBlank: true);
+        var (itemId, amount, wallet) = (Form1(form, "item_id"), form.ContainsKey("amount") ? Form1(form, "amount") : "1", Form1(form, "wallet"));
         var item = Py.IsDigit(itemId) ? items.GetValueOrDefault(long.Parse(itemId)) : null;
         var (currency, key) = WALLETS.TryGetValue(wallet, out var w) ? w : (null!, null!);
         // an item without a gm$ price is not given away: only an em$ price may be 0 (the free ammunition licence)

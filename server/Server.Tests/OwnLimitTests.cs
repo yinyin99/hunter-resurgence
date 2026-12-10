@@ -47,6 +47,46 @@ public class OwnLimitTests : StateTestBase
 
     bool Web(long id) => state.WebBuy(ME, id, false, 1) is not null;
 
+    byte[] GameBuy(long id, string wallet) => System.Text.Encoding.ASCII.GetBytes($"item_id={id}&wallet={wallet}&add_to_backpack=false&add_to_dog_backpack=false");
+
+    [Fact]
+    public void TestTheGamesBuyRequestHasNoAmountAndALowerCaseWallet()
+    {
+        Make([Item(2000, 0, false)]);
+        using (var con = state.Store.Open(ME))
+            State.AddCurrency(con, "gm", 5000, "test");
+        var (before, gm0) = (state.Inventory(ME).Count, (double)state.Wallet(ME)["gm"]!);
+        Eq("""{"price": 100.0, "success": true}""", Reply(state.BuyReply(ME, GameBuy(2000, "silver"))));
+        Assert.Equal(gm0 - 100, (double)state.Wallet(ME)["gm"]!);
+        Assert.Equal(before + 1, state.Inventory(ME).Count);
+        Assert.Equal(1, Owned(2000));
+        Make([Item(2000, 0, false)], name: "state2.db");
+        var em0 = Em();
+        Eq("""{"price": 10.0, "success": true}""", Reply(state.BuyReply(ME, GameBuy(2000, "gold"))));
+        Assert.Equal(em0 - 10, Em());
+        Assert.Equal(1, Owned(2000));
+    }
+
+    [Fact]
+    public void TestTheGamesBuyRequestIsRefusedLikeTheWebsites()
+    {
+        Make([Item(2000, 0, false), Item(2001, 0, false, price: 2_000_000)]);
+        var (em0, gm0) = (Em(), (double)state.Wallet(ME)["gm"]!);
+        Assert.Equal(State.BUY_FAILED, state.BuyReply(ME, GameBuy(2001, "gold")));      // balance too low
+        Assert.Equal(State.BUY_FAILED, state.BuyReply(ME, GameBuy(2000, "silver")));    // no gm$
+        Assert.Equal(State.BUY_FAILED, state.BuyReply(ME, GameBuy(2000, "bronze")));    // unknown wallet
+        Assert.Equal(State.BUY_FAILED, state.BuyReply(ME, GameBuy(999999, "gold")));    // unknown item
+        Assert.Equal((em0, gm0), (Em(), (double)state.Wallet(ME)["gm"]!));
+        Assert.Equal((0, 0), (Owned(2000), Owned(2001)));
+        Assert.NotEqual(State.BUY_FAILED, state.BuyReply(ME, GameBuy(2000, "gold")));
+        Assert.Equal(State.BUY_FAILED, state.BuyReply(ME, GameBuy(2000, "gold")));      // own limit
+        using (var con = state.Store.Open(ME))
+            State.AddCurrency(con, "gm", 5000, "test");
+        gm0 = (double)state.Wallet(ME)["gm"]!;
+        Assert.Equal(State.BUY_FAILED, state.BuyReply(ME, GameBuy(2000, "silver")));    // own limit, with the gm$ to pay
+        Assert.Equal((em0 - 10, gm0, 1), (Em(), (double)state.Wallet(ME)["gm"]!, Owned(2000)));
+    }
+
     bool Game(long id) => !state.BuyReply(ME, System.Text.Encoding.ASCII.GetBytes($"item_id={id}&amount=1&wallet=GOLD")).SequenceEqual(State.BUY_FAILED);
 
     double Em() => (double)state.Wallet(ME)["em"]!;

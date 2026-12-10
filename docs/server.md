@@ -1598,6 +1598,8 @@ With it off, fuel is an item like any other.
 
 ## Buying from the website
 
+The game's own `Inventory/buy` (the salesman's pose packs, the contextual-help offers) sends `item_id` and `wallet` (`gold` or `silver`, any case) and no `amount`: `BuyReply` reads a missing amount as 1 and ignores `add_to_backpack` and `add_to_dog_backpack`; the price, sales and limits are the website's.
+
 `POST /account/buy` on `web_host`, community server only, with the session cookie and the website's `X-Requested-With` (like the other `/account/` calls, [Upload a backup zip](#upload-a-backup-zip)); the website's server and the launcher send it, a browser page never does. The form is `id`, `count` (1 to 1,000, default 1), `wallet` (`GOLD`, the default, pays em$; `SILVER` pays gm$, the names of `Inventory/buy`) and `bundle=1` for a bundle:
 
 - **An item** the store lists as buyable ([The store catalogue](#the-store-catalogue)) costs `count` times today's em$ price (`GOLD`), or `count` times its gm$ price (`SILVER`, the catalogue's `silver_price`, else 17 × the em$ price), each the sale price while a [sale](#store-sales) lowers it. An item with no gm$ price of at least 1 is not sold for gm$, so it is never free.
