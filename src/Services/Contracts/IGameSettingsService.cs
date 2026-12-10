@@ -56,4 +56,10 @@ public interface IGameSettingsService
     /// <summary>The language the host chose last for its games, a code of the launcher's interface languages; null until the host has chosen one (the host form then preselects the launcher's language).</summary>
     Task<string?> HostLanguageAsync();
     Task SetHostLanguageAsync(string code);
+    /// <summary>The reserve, start and start time of the last hunt started on this PC (#1658); null until one was started. The launch map opens on them.</summary>
+    Task<LastStart?> LastStartAsync();
+    Task SetLastStartAsync(LastStart start);
 }
+
+/// <summary>The launch map's choices when a hunt started: the reserve's id, the start's id (a lodge or a tent) and the hour the player picked (0 to 23; the list offers 5 to 18). Not checked here: the page ignores what it no longer offers.</summary>
+public sealed record LastStart(int Reserve, int Start, int Hour);

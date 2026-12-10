@@ -111,7 +111,7 @@ else
 
     IReadOnlyList<Reserve> reserves = [];
     IReadOnlyList<MapMarker> markers = [];
-    // the last start is remembered by the old page in a cookie; the defaults are its first values
+    // the defaults of a first visit; the last start (GameSettings.LastStartAsync) replaces them
     int reserve = 2, marker = 1, hour = 9, maxPlayers = 8;
     string name = "", description = "", password = "", hsMin = "0", hsMax = "99999";
     string language = "en";  // a code of Languages.Host: the host's last choice, else the launcher's language
@@ -152,9 +152,17 @@ else
         member = session?.Membership == true;
         name = L["Launch.GameOf", session?.Handle ?? "Hunter01"];
         reserves = await Service.ReservesAsync();
+        // the last start (#1658): each value is used only while the server still lists it and the time list still has it, else its default
+        var last = await GameSettings.LastStartAsync();
+        if (last is not null && reserves.Any(r => r.Id == last.Reserve)) reserve = last.Reserve;
         markers = await Service.MarkersAsync(reserve);
         // the start ids are the server's: begin at the first lodge of the reserve, not at a number of the mock
         if (markers.FirstOrDefault(m => m.Kind == MarkerKind.Lodge) is { } lodge) marker = lodge.Id;
+        if (last is not null)
+        {
+            if (markers.Any(m => m.Id == last.Start && m.Kind is MarkerKind.Lodge or MarkerKind.Tent)) marker = last.Start;
+            if (hours.Contains($"{last.Hour:00}:00")) hour = last.Hour;
+        }
         loadouts = await Service.LoadoutsAsync();
         seasonal = await Events.GetAsync();
         language = Languages.ForHosting(await GameSettings.HostLanguageAsync()).Code;
@@ -199,6 +207,7 @@ else
             if (!single && result.Ok) await GameSettings.SetHostLanguageAsync(language);  // the next game's form opens with it
             if (result.Ok)
             {
+                await GameSettings.SetLastStartAsync(new(reserve, marker, hour));  // the hour the player picked, also on an event's reserve
                 loadout = 0;  // back to Last used equipment: the hunt's own changes are not replaced by the saved loadout (#1628)
                 Modal.GameStarted(Bridge);
             }

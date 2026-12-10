@@ -46,15 +46,19 @@ public sealed class LaunchMapTests : UiContext
         public List<int> Loadouts = [];
         public IReadOnlyList<Loadout> Saved = [];
         public Result Answer = Result.Success;
+        public int Minutes;
+        /// <summary>The reserves listed; the markers of one with no entry in <see cref="ByReserve"/> are <see cref="Markers"/>.</summary>
+        public int[] Listed = [2];
+        public Dictionary<int, IReadOnlyList<MapMarker>> ByReserve = [];
         public IReadOnlyList<MapMarker> Markers = [new(300, MarkerKind.Tower, "Tower 1", 50, 20), new(101, MarkerKind.Lodge, "Lodge 1", 10, 80), new(102, MarkerKind.Lodge, "Lodge 2", 90, 20)];
-        public Task<IReadOnlyList<Reserve>> ReservesAsync() => Task.FromResult<IReadOnlyList<Reserve>>([new(2, "Test Reserve")]);
-        public Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) => Task.FromResult(Markers);
+        public Task<IReadOnlyList<Reserve>> ReservesAsync() => Task.FromResult<IReadOnlyList<Reserve>>([.. Listed.Select(id => new Reserve(id, "Test Reserve " + id))]);
+        public Task<IReadOnlyList<MapMarker>> MarkersAsync(int reserve) => Task.FromResult(ByReserve.GetValueOrDefault(reserve) ?? Markers);
         public Task<IReadOnlyList<GameServer>> ServersAsync() => Task.FromResult<IReadOnlyList<GameServer>>([]);
         public Task<JoinMap> JoinMarkersAsync(long server, int reserve, string? password) => Task.FromResult<JoinMap>(new(null, "Launch.Failed"));
         public Task<IReadOnlyList<Tutorial>> TutorialsAsync() => Task.FromResult<IReadOnlyList<Tutorial>>([]);
         public Task<IReadOnlyList<Loadout>> LoadoutsAsync() => Task.FromResult(Saved);
-        public Task<Result> StartSingleAsync(int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Loadouts.Add(loadout); return Task.FromResult(Answer); }
-        public Task<Result> CreateAsync(NewGame game, int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Loadouts.Add(loadout); return Task.FromResult(Answer); }
+        public Task<Result> StartSingleAsync(int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Minutes = minutes; Loadouts.Add(loadout); return Task.FromResult(Answer); }
+        public Task<Result> CreateAsync(NewGame game, int reserve, int marker, int minutes, int loadout) { Started = (reserve, marker); Minutes = minutes; Loadouts.Add(loadout); return Task.FromResult(Answer); }
         public Task<Result> JoinAsync(long server, int marker, string? password, int loadout) => Task.FromResult(Result.Fail("Launch.Failed"));
         public Task<Result> StartTutorialAsync(int id) => Task.FromResult(Result.Success);
     }
@@ -96,6 +100,122 @@ public sealed class LaunchMapTests : UiContext
         cut.WaitForAssertion(() => Assert.Null(cut.Find(Go()).GetAttribute("disabled")));
         cut.Find(Go()).Click();
         cut.WaitForAssertion(() => Assert.Equal([4, succeeds ? 0 : 4], service.Loadouts));
+    }
+
+    // #1658: the launch map (single and multiplayer) opens on the reserve, start and time of the last hunt started
+    static Recording TwoReserves() => new()
+    {
+        Listed = [2, 4],
+        ByReserve = new() { [4] = [new(201, MarkerKind.Lodge, "Far lodge 1", 10, 80), new(202, MarkerKind.Lodge, "Far lodge 2", 90, 20), new(-501, MarkerKind.Tent, "Far tent", 50, 50), new(300, MarkerKind.Tower, "Far tower", 50, 20)] },
+    };
+
+    static string Go(int kind) => kind == 1 ? "button.go" : ".start button.btn-primary";
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task TheMapOpensOnTheLastStart(int kind)
+    {
+        Services.AddSingleton<IServersService>(TwoReserves());
+        await Services.GetRequiredService<IGameSettingsService>().SetLastStartAsync(new(4, 202, 7));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, kind));
+
+        cut.WaitForAssertion(() => Assert.Equal("true", cut.Find("button[data-reserve='4']").GetAttribute("aria-pressed")));
+        Assert.Equal("false", cut.Find("button[data-reserve='2']").GetAttribute("aria-pressed"));
+        Assert.Contains("Far lodge 2", cut.Find(".start-label").TextContent);
+        Assert.Equal("07:00", cut.Find("#start-time .text").TextContent);
+    }
+
+    // a tent is a start too
+    [Fact]
+    public async Task ALastStartAtATentIsKept()
+    {
+        Services.AddSingleton<IServersService>(TwoReserves());
+        await Services.GetRequiredService<IGameSettingsService>().SetLastStartAsync(new(4, -501, 18));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+
+        cut.WaitForAssertion(() => Assert.Contains("Far tent", cut.Find(".start-label").TextContent));
+        Assert.Equal("18:00", cut.Find("#start-time .text").TextContent);
+    }
+
+    // a saved value the server or the time list no longer has is ignored, the others stay: the page opens without an error
+    [Theory]
+    [InlineData(9, 202, 7, 2, "Lodge 1", "07:00")]      // a reserve that is not listed; its start is not one of the default reserve's
+    [InlineData(4, 999, 7, 4, "Far lodge 1", "07:00")]  // a start the reserve does not list
+    [InlineData(4, 300, 7, 4, "Far lodge 1", "07:00")]  // a place that is not a start
+    [InlineData(4, 202, 3, 4, "Far lodge 2", "09:00")]  // an hour before the list
+    [InlineData(4, 202, 20, 4, "Far lodge 2", "09:00")] // an hour after the list
+    public async Task ASavedValueThatNoLongerFitsIsIgnored(int reserve, int start, int hour, int shown, string label, string time)
+    {
+        Services.AddSingleton<IServersService>(TwoReserves());
+        await Services.GetRequiredService<IGameSettingsService>().SetLastStartAsync(new(reserve, start, hour));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+
+        cut.WaitForAssertion(() => Assert.Equal("true", cut.Find($"button[data-reserve='{shown}']").GetAttribute("aria-pressed")));
+        Assert.Contains(label, cut.Find(".start-label").TextContent);
+        Assert.Equal(time, cut.Find("#start-time .text").TextContent);
+    }
+
+    // saved when the start succeeds, as picked: the reserve, the start and the hour (and the time sent says the same)
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task ASuccessfulStartSavesTheReserveStartAndHour(int kind)
+    {
+        var service = TwoReserves();
+        Services.AddSingleton<IServersService>(service);
+        var settings = Services.GetRequiredService<IGameSettingsService>();
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, kind));
+        cut.WaitForAssertion(() => Assert.Null(cut.Find(Go(kind)).GetAttribute("disabled")));
+
+        cut.Find("button[data-reserve='4']").Click();
+        cut.WaitForAssertion(() => Assert.Contains("Far lodge 1", cut.Find(".start-label").TextContent));
+        cut.FindAll("a").Single(a => a.TextContent == "Far lodge 2").Click();
+        cut.Find("#start-time ~ .pop button[title='07:00']").Click();
+        Assert.Null(await settings.LastStartAsync());  // not at the click
+        cut.Find(Go(kind)).Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(new LastStart(4, 202, 7), settings.LastStartAsync().Result));
+        Assert.Equal((4, 202, 420), (service.Started!.Value.Reserve, service.Started.Value.Marker, service.Minutes));
+    }
+
+    // a refused or failed start saves nothing
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task ARefusedStartSavesNothing(int kind)
+    {
+        var service = TwoReserves();
+        service.Answer = Result.Fail("Launch.Failed");
+        Services.AddSingleton<IServersService>(service);
+        var settings = Services.GetRequiredService<IGameSettingsService>();
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, kind));
+        cut.WaitForAssertion(() => Assert.Null(cut.Find(Go(kind)).GetAttribute("disabled")));
+
+        cut.Find("button[data-reserve='4']").Click();
+        cut.Find(Go(kind)).Click();
+
+        cut.WaitForAssertion(() => Assert.NotNull(service.Started));
+        cut.WaitForAssertion(() => Assert.Null(cut.Find(Go(kind)).GetAttribute("disabled")));
+        Assert.Null(await settings.LastStartAsync());
+    }
+
+    // an event fixes the time of its reserve: the page shows the event's time, and the hour saved is the one the player picked
+    [Fact]
+    public async Task AnEventsFixedTimeIsShownAndTheSavedHourIsTheOneThePlayerPicked()
+    {
+        Services.AddSingleton<IServersService>(new Recording());
+        Services.AddSingleton<ISeasonalEventsService>(new Resurgence.Services.Mocks.MockSeasonalEventsService("events:running"));
+        var settings = Services.GetRequiredService<IGameSettingsService>();
+        await settings.SetLastStartAsync(new(2, 102, 7));
+        var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
+
+        cut.WaitForAssertion(() => Assert.Contains("01:15", cut.Find("#start-time").TextContent));
+        Assert.Contains("Lodge 2", cut.Find(".start-label").TextContent);
+        cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
+        cut.Find("button.go").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(new LastStart(2, 102, 7), settings.LastStartAsync().Result));  // 07:00 comes back when the event ends
     }
 
     // #1342: with extra files in the game folder Play opens the dialog first; the hunt starts only after Start anyway (or Move them), and Escape starts nothing

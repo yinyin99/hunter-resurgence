@@ -127,5 +127,7 @@ public class ModalServiceTests
         public Task SetLanguageAsync(string code) => Task.CompletedTask;
         public Task<string?> HostLanguageAsync() => Task.FromResult<string?>(null);
         public Task SetHostLanguageAsync(string code) => Task.CompletedTask;
+        public Task<LastStart?> LastStartAsync() => Task.FromResult<LastStart?>(null);
+        public Task SetLastStartAsync(LastStart start) => Task.CompletedTask;
     }
 }

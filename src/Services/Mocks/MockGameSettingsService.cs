@@ -32,4 +32,10 @@ public sealed class MockGameSettingsService(ILogger<MockGameSettingsService> log
     public Task<string?> HostLanguageAsync() => Task.FromResult(hostLanguage);
 
     public Task SetHostLanguageAsync(string code) { hostLanguage = code; return Task.CompletedTask; }
+
+    LastStart? lastStart;
+
+    public Task<LastStart?> LastStartAsync() => Task.FromResult(lastStart);
+
+    public Task SetLastStartAsync(LastStart start) { lastStart = start; return Task.CompletedTask; }
 }
