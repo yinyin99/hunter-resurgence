@@ -9,7 +9,7 @@ namespace Resurgence.Launcher;
 /// (<see cref="Settings.GraphicsFileNoSteam"/>): the file of the mode the game starts in is read and written, both when <paramref name="plannedMode"/> cannot tell
 /// (<see cref="SteamProbes.PlannedMode"/>: "nosteam" or null). With <see cref="Prefs.StartWithSteam"/> off only the no-Steam file counts. The display mode is <see cref="Prefs.DisplayMode"/>: the file only knows fullscreen on or off, and Borderless writes it windowed at the size of
 /// <paramref name="monitor"/> (the primary display's mode, where the game starts). <paramref name="clientExe"/> and <paramref name="compat"/> and <paramref name="machineCompat"/> (HKCU and HKLM in the launcher) say whose compatibility flags <see cref="DpiCompat"/> sets.
-/// <paramref name="vulkan"/> is the PC's Vulkan check (<see cref="Vulkan.ProbeOnce"/> in the launcher): when it says no, <see cref="GameSettings.Renderer"/> carries why. Null: the dialog says nothing of it (a test needs no child process).
+/// <paramref name="vulkan"/> is the PC's Vulkan check (<see cref="Vulkan.ProbeOnce"/> in the launcher): when it says no, <see cref="RendererAsync"/> says why. Null: the dialog says nothing of it (a test needs no child process).
 /// </summary>
 public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Func<string?>? clientExe = null, RegistryKey? compat = null, RegistryKey? machineCompat = null, ILogger? log = null, Func<string?, bool>? clientBlocks = null, Func<VulkanCheck>? vulkan = null) : IGameSettingsService
 {
@@ -20,7 +20,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
 
     string? OptionsPath => settings.OptionsFile is { } f && settings.OptionsKeyPrefix is not null ? Path.Combine(appData, f) : null;
 
-    public async Task<GameSettings> ReadAsync(bool withRenderer = false)
+    public async Task<GameSettings> ReadAsync()
     {
         var modes = GameFiles.DisplayModes().Select(m => new Resolution(m.W, m.H, m.Hz)).ToList();
         var paths = GraphicsPaths(prefs.StartWithSteam).ToList();
@@ -40,10 +40,11 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         var o = OptionsPath is { } op ? GameFiles.ReadOptions(op, settings.OptionsKeyPrefix!).Value : null;
         var options = Native(ToOptions(g, o, mode)) with { StartWithSteam = prefs.StartWithSteam, MinimizeLauncher = prefs.MinimizeWhileRunning, Dxvk = prefs.Dxvk };
         if (!modes.Contains(options.Resolution)) modes = [.. modes.Append(options.Resolution).OrderBy(m => (m.Width, m.Height, m.Hz))];
-        // the PC check is a child process the first time (at most 10 s, then kept): not on the dialog's thread
-        var renderer = !withRenderer || vulkan is null ? null : await Task.Run(vulkan) is { Ok: false } check ? new RendererProblem(check.Failure!, check.TooOld) : null;
-        return new GameSettings(options, modes, VideoMemoryMb(), Renderer: renderer);
+        return new GameSettings(options, modes, VideoMemoryMb());
     }
+
+    /// <summary>The PC check is a child process the first time (at most 10 s, then kept): run off the caller's thread, and only when the player has the renderer on.</summary>
+    public async Task<RendererProblem?> RendererAsync() => vulkan is null ? null : await Task.Run(vulkan) is { Ok: false } check ? new RendererProblem(check.Failure!, check.TooOld) : null;
 
     /// <summary>The player's choice; before one, Windowed for a file that says windowed, else Borderless (no file yet, or a file that says fullscreen).</summary>
     internal DisplayMode Mode(GraphicsSettings? g) => prefs.DisplayMode ?? (g is { Fullscreen: false } ? DisplayMode.Windowed : DisplayMode.Borderless);

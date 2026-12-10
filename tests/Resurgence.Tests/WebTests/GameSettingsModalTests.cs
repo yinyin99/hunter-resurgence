@@ -33,6 +33,45 @@ public sealed class GameSettingsModalTests : UiContext
         Assert.Equal("dxvk", why.ParentElement!.QuerySelector("input")!.Id);
     }
 
+    // #1663: the PC check is asked while the box is ticked, not for a box that is off until the player ticks it, and never in the first-start dialog
+    [Fact]
+    public void ThePcIsAskedWhetherItCanRunTheRendererOnlyWhileTheBoxIsTicked()
+    {
+        var spy = new RendererSpy();
+        Services.AddSingleton<IGameSettingsService>(spy);
+        var cut = Render<GameSettingsModal>();
+        Assert.Equal(0, spy.Asked);
+        Assert.Empty(cut.FindAll("#dxvk_why"));
+        cut.Find("#dxvk").Change(true);
+        Assert.Equal(1, spy.Asked);
+        cut.WaitForAssertion(() => Assert.Contains("graphics driver is too old", cut.Find("#dxvk_why").TextContent));
+        cut.Find("#dxvk").Change(false);
+        cut.Find("#dxvk").Change(true);
+        Assert.Equal(1, spy.Asked);
+    }
+
+    [Fact]
+    public void TheFirstStartDialogNeverAsksThePcAboutTheRenderer()
+    {
+        var spy = new RendererSpy(true);
+        Services.AddSingleton<IGameSettingsService>(spy);
+        Render<GameSettingsModal>(p => p.Add(m => m.FirstStart, true));
+        Assert.Equal(0, spy.Asked);
+    }
+
+    sealed class RendererSpy(bool on = false) : IGameSettingsService
+    {
+        public int Asked { get; private set; }
+        public Task<GameSettings> ReadAsync() => Task.FromResult(new GameSettings(new(DisplayMode.Borderless, false, new(1920, 1080, 60), 2, 0, 0, 0, 0, false, false, true, true, on), [new(1920, 1080, 60)], 8192));
+        public Task<RendererProblem?> RendererAsync() { Asked++; return Task.FromResult<RendererProblem?>(new("no Vulkan 1.4 GPU (found: Old 1.3.215)", true)); }
+        public Task<Result> SaveAsync(GameOptions options) => Task.FromResult(Result.Success);
+        public Task<bool> FirstStartAsync() => Task.FromResult(false);
+        public Task<string> LanguageAsync() => Task.FromResult("en_US");
+        public Task SetLanguageAsync(string code) => Task.CompletedTask;
+        public Task SetHostLanguageAsync(string code) => Task.CompletedTask;
+        public Task<string?> HostLanguageAsync() => Task.FromResult<string?>(null);
+    }
+
     // #1342: the row that undoes the dialog's "Don't ask again for these files" shows only while a set is ignored
     [Fact]
     public void TheAskAgainRowIsNotThereWithoutIgnoredFiles() => Assert.Empty(Render<GameSettingsModal>().FindAll("#mods-ignored"));
@@ -152,7 +191,7 @@ public sealed class GameSettingsModalTests : UiContext
     sealed class LanguageSpy(IGameSettingsService inner) : IGameSettingsService
     {
         public List<string> Saved { get; } = [];
-        public Task<GameSettings> ReadAsync(bool withRenderer = false) => inner.ReadAsync(withRenderer);
+        public Task<GameSettings> ReadAsync() => inner.ReadAsync();
         public Task<Result> SaveAsync(GameOptions options) => inner.SaveAsync(options);
         public Task<bool> FirstStartAsync() => inner.FirstStartAsync();
         public Task<string> LanguageAsync() => inner.LanguageAsync();
@@ -261,7 +300,7 @@ public sealed class GameSettingsModalTests : UiContext
 
     sealed class NoAudio(IGameSettingsService inner, GameSettings read) : IGameSettingsService
     {
-        public Task<GameSettings> ReadAsync(bool withRenderer = false) => Task.FromResult(read with { Options = read.Options with { ExtendedAudio = null } });
+        public Task<GameSettings> ReadAsync() => Task.FromResult(read with { Options = read.Options with { ExtendedAudio = null } });
         public Task<Result> SaveAsync(GameOptions options) => inner.SaveAsync(options);
         public Task<bool> FirstStartAsync() => inner.FirstStartAsync();
         public Task<string> LanguageAsync() => inner.LanguageAsync();

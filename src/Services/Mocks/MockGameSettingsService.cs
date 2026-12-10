@@ -10,8 +10,9 @@ public sealed class MockGameSettingsService(ILogger<MockGameSettingsService> log
     GameOptions options = new(DisplayMode.Borderless, false, new(1920, 1080, 60), 2, 0, 0, 0, 0, false, false, true, true, true);
     bool first = mock == "settings:first";
 
-    public Task<GameSettings> ReadAsync(bool withRenderer = false) => Task.FromResult(new GameSettings(options, Modes, 8192,
-        Renderer: mock == "settings:vulkan13" ? new("no Vulkan 1.4 GPU (found: Example Graphics 630 1.3.215; Example GTX 1050 1.1.126)", true) : null));
+    public Task<GameSettings> ReadAsync() => Task.FromResult(new GameSettings(options, Modes, 8192));
+
+    public Task<RendererProblem?> RendererAsync() => Task.FromResult<RendererProblem?>(mock == "settings:vulkan13" ? new("no Vulkan 1.4 GPU (found: Example Graphics 630 1.3.215; Example GTX 1050 1.1.126)", true) : null);
 
     public Task<Result> SaveAsync(GameOptions o)
     {

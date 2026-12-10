@@ -132,22 +132,23 @@ public class GameSettingsServiceTests
         Assert.False((await new GameSettingsService(Config(), Prefs.Load(json), temp.Path, () => { }).ReadAsync()).Options.MinimizeLauncher);
     }
 
-    // #1663: the dialog says why the PC cannot run the Performance renderer (only when the check says no)
+    // #1663: the PC check says why the PC cannot run the Performance renderer (only when it says no); reading the settings never asks it
     [Fact]
-    public async Task TheDialogSaysWhyThePcCannotRunTheVulkanRenderer()
+    public async Task TheRendererCheckSaysWhyThePcCannotRunTheVulkanRenderer()
     {
         using var temp = new TempDir("resurgence-test-");
         Write(Path.Combine(temp.Path, "g.cfg"), Gfx);
         Write(Path.Combine(temp.Path, "o.bin"), Opt);
         const uint V13 = (1u << 22) | (3u << 12) | 215, V14 = (1u << 22) | (4u << 12);
-        Task<GameSettings> Read(Func<VulkanCheck>? check) => new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: check).ReadAsync(withRenderer: true);
-        Assert.Equal(new RendererProblem("no Vulkan 1.4 GPU (found: Intel HD 1.3.215)", true), (await Read(() => Vulkan.Pick([("Intel HD", V13, 1)]))).Renderer);
-        Assert.Equal(new RendererProblem("no vulkan-1.dll on this PC", false), (await Read(() => new(null, 0, "no vulkan-1.dll on this PC"))).Renderer);
-        Assert.Null((await Read(() => Vulkan.Pick([("Radeon", V14, 2)]))).Renderer);
-        Assert.Null((await Read(null)).Renderer);
-        // the first-start check and the tutorial read without the PC check (a child process the first time)
+        Task<RendererProblem?> Ask(Func<VulkanCheck>? check) => new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: check).RendererAsync();
+        Assert.Equal(new RendererProblem("no Vulkan 1.4 GPU (found: Intel HD 1.3.215)", true), await Ask(() => Vulkan.Pick([("Intel HD", V13, 1)])));
+        Assert.Equal(new RendererProblem("no vulkan-1.dll on this PC", false), await Ask(() => new(null, 0, "no vulkan-1.dll on this PC")));
+        Assert.Null(await Ask(() => Vulkan.Pick([("Radeon", V14, 2)])));
+        Assert.Null(await Ask(null));
+        // reading the settings (the dialog, the first-start check, the tutorial) never runs the check: a child process the first time
         var asked = false;
-        Assert.Null((await new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: () => { asked = true; return new(null, 0, "no"); }).ReadAsync()).Renderer);
+        var read = await new GameSettingsService(Config(), new Prefs(), temp.Path, () => { }, vulkan: () => { asked = true; return new(null, 0, "no"); }).ReadAsync();
+        Assert.Null(read.Error);
         Assert.False(asked);
     }
 

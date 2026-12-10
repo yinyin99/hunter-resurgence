@@ -14,8 +14,7 @@ public sealed record GameOptions(DisplayMode Display, bool Vsync, Resolution Res
 /// <param name="Resolutions">What the display offers.</param>
 /// <param name="VideoMemoryMb">0 when unknown.</param>
 /// <param name="Error">Localisation key when the settings cannot be read; the other values are then unusable.</param>
-/// <param name="Renderer">Why the Performance renderer cannot run on this PC (the launcher's Vulkan check said no, #1663), shown under its box; null when it can, or when no check was asked.</param>
-public sealed record GameSettings(GameOptions Options, IReadOnlyList<Resolution> Resolutions, int VideoMemoryMb, string? Error = null, RendererProblem? Renderer = null);
+public sealed record GameSettings(GameOptions Options, IReadOnlyList<Resolution> Resolutions, int VideoMemoryMb, string? Error = null);
 
 /// <summary>The Vulkan check's answer when it is no: <paramref name="Why"/> its text (the devices found, with their API versions), <paramref name="DriverTooOld"/> whether the PC has Vulkan but below 1.4, which a graphics driver update may fix.</summary>
 public sealed record RendererProblem(string Why, bool DriverTooOld);
@@ -49,8 +48,12 @@ public static class GameLanguages
 
 public interface IGameSettingsService
 {
-    /// <summary><paramref name="withRenderer"/>: also ask the PC whether the Performance renderer can run (<see cref="GameSettings.Renderer"/>); the Game settings dialog does, the first-start check and the tutorial do not need it.</summary>
-    Task<GameSettings> ReadAsync(bool withRenderer = false);
+    Task<GameSettings> ReadAsync();
+    /// <summary>
+    /// Asks the PC whether the Performance renderer can run (#1663): why not, or null when it can (or no check is made). Slow the first time (a child process, 2 s, 10 s on a driver that hangs) and off the caller's thread; the Game settings dialog asks it
+    /// only while the renderer's box is ticked, and never reads settings through it.
+    /// </summary>
+    Task<RendererProblem?> RendererAsync() => Task.FromResult<RendererProblem?>(null);
     /// <summary>Fails while the game runs: it rewrites its files itself.</summary>
     Task<Result> SaveAsync(GameOptions options);
     /// <summary>True until the settings were saved once: the first game start then asks for them.</summary>

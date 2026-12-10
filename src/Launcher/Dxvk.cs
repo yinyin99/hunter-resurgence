@@ -149,10 +149,16 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
     /// </summary>
     public DxvkPlan Prepare(string folder)
     {
-        var plan = Decide(folder);
-        log?.LogInformation("Vulkan renderer (DXVK): {Plan}", plan.Text);
-        return Last = plan;
+        // a fallback of the last game still removing the files (its retries take up to about 3.2 s) is waited for: two removals never run at once
+        lock (gate)
+        {
+            var plan = Decide(folder);
+            log?.LogInformation("Vulkan renderer (DXVK): {Plan}", plan.Text);
+            return Last = plan;
+        }
     }
+
+    readonly object gate = new();
 
     DxvkPlan Decide(string folder)
     {
@@ -285,7 +291,7 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
     /// <summary>
     /// Takes the files this launcher wrote out of the folder it wrote them to (<see cref="DxvkWritten.Folder"/>, whatever the current game folder is): each only while its SHA-256 is the one recorded in <see cref="Prefs.DxvkWritten"/> (a
     /// <c>d3d9.dll</c> or <c>dxvk.conf</c> that is identical but was never recorded, or that the player changed, stays). The two files are a pair: the DLL goes first and the conf only once the DLL is gone, so the launcher's DLL is never
-    /// left without its conf. A record is dropped only when its file is confirmed gone (not found) or changed; one whose file cannot be read now (locked, access denied), or cannot be deleted, stays, and the next start tries again.
+    /// left without its conf. A record is dropped only when its file is confirmed gone (not found) or changed; one whose file cannot be read now (locked, access denied), or cannot be deleted, stays, and the next start tries again. A file that cannot be read or deleted is tried 5 times, 400 ms apart (about 1.6 s; up to about 3.2 s for the two files, #1663): a game that has just ended may still hold the DLL, so call it off the UI thread.
     /// </summary>
     public void Remove()
     {
@@ -336,10 +342,13 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
     /// </summary>
     public void Fallback(string reason)
     {
-        (prefs.Dxvk, prefs.DxvkFallback) = (false, reason);
-        save();
-        Remove();
-        Last = new(false, $"off, fallback: {reason}");
+        lock (gate)
+        {
+            (prefs.Dxvk, prefs.DxvkFallback) = (false, reason);
+            save();
+            Remove();
+            Last = new(false, $"off, fallback: {reason}");
+        }
         log?.LogWarning("Vulkan renderer (DXVK) turned off for this PC, the game closed while it started: {Reason}", reason);
         // what DXVK itself said before the game ended: the last lines of its newest log (the report holds the files, but a player who read launcher.log first needs no zip)
         if (LogTail(LogLines) is { } tail) log?.LogWarning("DXVK's own log, last lines:\n{Log}", tail);

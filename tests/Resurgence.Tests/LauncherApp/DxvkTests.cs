@@ -564,6 +564,16 @@ public sealed class DxvkTests : IDisposable
     }
 
     [Fact]
+    public void AnOldNvidiaCardAloneIsToldItsDeviceAndItsApiVersion()
+    {
+        // #1663 acceptance 1(d): a PC whose only GPU is a Vulkan 1.1 NVIDIA card
+        var check = Vulkan.Pick([("NVIDIA GeForce GTX 1050", V11, Discrete)]);
+        Assert.False(check.Ok);
+        Assert.Equal("no Vulkan 1.4 GPU (found: NVIDIA GeForce GTX 1050 1.1.126)", check.Text);
+        Assert.True(check.TooOld);
+    }
+
+    [Fact]
     public void AHybridLaptopWithAnOldNvidiaNamesEveryDevice()
     {
         var check = Vulkan.Pick([("Intel HD Graphics 630", V13a, Integrated), ("NVIDIA GeForce GTX 1050", V11, Discrete)]);
