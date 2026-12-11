@@ -27,10 +27,11 @@ namespace Resurgence.Launcher;
 /// <param name="steamInstalled">Whether Steam is installed for this user; null: not asked (a Steam that is not signed in is then the only reading).</param>
 /// <param name="cleanDlls">The DLLs of a clean install by name, with size and SHA-256 (check 10); default <see cref="CleanDlls.Files"/>.</param>
 /// <param name="screen">What this PC says of the screen (check 11); null: the check reports ok.</param>
+/// <param name="systemDrive">The system drive's root (Windows' temp folder and the game's caches live there; check 8); null: the drive Windows runs from.</param>
 /// <param name="startWithSteam">The Game settings' box "Start the game using Steam"; false: the start never uses Steam, so check 4 reports ok. Null: checked.</param>
 public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Func<Task<long?>> serverBuild, Func<bool> steamSignedIn, Func<string, bool> isRunning,
     Func<GameInstall, string?>? manifest = null, Func<string, bool>? isNetwork = null, Func<IEnumerable<string>>? oneDrive = null, Func<string, long?>? freeBytes = null, string? temp = null,
-    Func<IEnumerable<string>>? blocks = null, Func<bool>? steamInstalled = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, ScreenProbes? screen = null, Func<bool>? startWithSteam = null)
+    Func<IEnumerable<string>>? blocks = null, Func<bool>? steamInstalled = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, ScreenProbes? screen = null, Func<bool>? startWithSteam = null, string? systemDrive = null)
 {
     const long LowBytes = 1L << 30;
     const int LongPath = 200, Archives = 12, NamesShown = 5;
@@ -249,18 +250,26 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         return found;
     }
 
-    // 8: the game's drive and the temp folder (the launcher's downloads and the report go there)
+    // 8: the system drive (Windows' temp folder and the game's caches live there: under 1 GB the game is likely to crash at start, #1707), the game's drive, the temp folder (the launcher's downloads and the report go there)
     InstallCheck Disk(GameInstall g)
     {
         var facts = new Dictionary<string, string>();
-        foreach (var (name, place) in new[] { ("game", g.Folder), ("temp", temp ?? Path.GetTempPath()) })
+        foreach (var (name, place, text) in new[] { ("system", SystemRoot, "Check.Disk.System"), ("game", g.Folder, "Check.Disk.Low"), ("temp", temp ?? Path.GetTempPath(), "Check.Disk.Low") })
         {
             if ((freeBytes ?? Free)(place) is not { } free) continue;
             facts[name] = Size(free);
-            if (free < LowBytes) return new("disk", "warn", "Check.Disk.Low", new Dictionary<string, string> { ["drive"] = Path.GetPathRoot(Path.GetFullPath(place)) ?? place, ["free"] = Size(free) });
+            if (free < LowBytes) return LowDisk(text, place, free);
         }
         return Ok("disk", facts);
     }
+
+    string SystemRoot => systemDrive ?? Path.GetPathRoot(Environment.SystemDirectory)!;
+
+    static InstallCheck LowDisk(string text, string place, long free) =>
+        new("disk", "warn", text, new Dictionary<string, string> { ["drive"] = Path.GetPathRoot(Path.GetFullPath(place)) ?? place, ["free"] = Size(free) });
+
+    /// <summary>The warning the Play dialog shows (#1707): the system drive is under 1 GB free; null when it is not or the free space is unknown.</summary>
+    public InstallCheck? LowSystemDisk() => (freeBytes ?? Free)(SystemRoot) is { } free && free < LowBytes ? LowDisk("Check.Disk.System", SystemRoot, free) : null;
 
     // 11, listed after disk: exclusive full screen at a mode the primary display does not offer (the game closes at start), and a primary display device that is no working screen. Probed on a start as well: it can end the start at once.
     // The mode is judged only when the saved display mode is Fullscreen (exclusive): Borderless (also no saved mode) and Windowed starts never use the exclusive full screen, whatever the file says now.

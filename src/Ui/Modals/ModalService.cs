@@ -85,6 +85,10 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
         return await done.Task;
     }
 
+    /// <summary>Before a game start with under 1 GB free on the system drive (#1707) the install check's warning in a Yes/No dialog: Start anyway starts, Cancel does not. False when the start must not go on; true at once when the drive has room.</summary>
+    public async Task<bool> LowDiskFirst(ILauncherBridge bridge, Microsoft.Extensions.Localization.IStringLocalizer l) =>
+        await Task.Run(bridge.LowSystemDisk) is not { } low || await Confirm(l.Text(low), yes: l["Maintenance.StartAnyway"].Value, no: l["Dialog.Cancel"].Value);
+
     /// <summary>Before a hunt starts (docs/server.md#planned-downtime): in the last <see cref="PlannedMaintenance.Soon"/> before an announced downtime the player is asked to start anyway or wait. False when the start must not go on; true at once
     /// when no downtime is that near or the server does not answer.</summary>
     public async Task<bool> MaintenanceFirst(IMaintenanceService service, Microsoft.Extensions.Localization.IStringLocalizer l)

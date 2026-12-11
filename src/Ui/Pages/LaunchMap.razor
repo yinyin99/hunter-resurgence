@@ -227,7 +227,7 @@ else
         starting = true;
         try
         {
-            if (!await Modal.SetUpFirst(GameSettings) || !await Modal.ModsFirst(Bridge) || !await Modal.MaintenanceFirst(Maintenance, L)) return;
+            if (!await Modal.SetUpFirst(GameSettings) || !await Modal.ModsFirst(Bridge) || !await Modal.LowDiskFirst(Bridge, L) || !await Modal.MaintenanceFirst(Maintenance, L)) return;
             var sent = new LastStart(reserve, marker, hour);  // the form may change while the start waits (Steam, the mods question): what is sent is what is saved
             var result = single
                 ? await Service.StartSingleAsync(sent.Reserve, sent.Start, sent.Hour * 60, loadout)

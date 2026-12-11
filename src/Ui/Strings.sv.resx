@@ -1640,6 +1640,7 @@
   <data name="Check.Steam.NotInstalled" xml:space="preserve"><value>Steam är inte installerat: spelet startar utan Steam.</value></data>
   <data name="Check.Windows.Blocked" xml:space="preserve"><value>Windows blockerade en spelfil ({0}): tillåt den i Windows-säkerhet.</value></data>
   <data name="Check.Disk.Low" xml:space="preserve"><value>Lite diskutrymme på {0} ({1} kvar).</value></data>
+  <data name="Check.Disk.System" xml:space="preserve"><value>Bara {1} är kvar på {0}, enheten Windows körs från: spelet kraschar troligen vid start. Frigör utrymme: töm mappen Hämtade filer och temp-mappen, eller kör Diskrensning.</value></data>
   <data name="Check.Display.Mode" xml:space="preserve"><value>Helskärm är inställt på {0}, vilket din skärm inte erbjuder: spelet kan stängas vid start.</value></data>
   <data name="Check.Display.Virtual" xml:space="preserve"><value>Spelet ritar på {0}, som inte har någon skärm ansluten: gör din riktiga skärm till huvudskärm eller inaktivera adaptern i Enhetshanteraren.</value></data>
   <data name="Check.FixDisplay" xml:space="preserve"><value>Använd min skärms läge</value></data>

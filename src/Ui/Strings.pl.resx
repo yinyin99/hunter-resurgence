@@ -1640,6 +1640,7 @@
   <data name="Check.Steam.NotInstalled" xml:space="preserve"><value>Steam nie jest zainstalowany: gra uruchomi się bez Steama.</value></data>
   <data name="Check.Windows.Blocked" xml:space="preserve"><value>System Windows zablokował plik gry ({0}): zezwól na niego w Zabezpieczeniach Windows.</value></data>
   <data name="Check.Disk.Low" xml:space="preserve"><value>Mało miejsca na dysku {0} (zostało {1}).</value></data>
+  <data name="Check.Disk.System" xml:space="preserve"><value>Na dysku {0}, z którego działa Windows, zostało tylko {1}: gra prawdopodobnie ulegnie awarii przy starcie. Zwolnij miejsce: opróżnij folder Pobrane i folder tymczasowy albo uruchom Oczyszczanie dysku.</value></data>
   <data name="Check.Display.Mode" xml:space="preserve"><value>Pełny ekran jest ustawiony na {0}, czego Twój ekran nie obsługuje: gra może się zamknąć przy uruchomieniu.</value></data>
   <data name="Check.Display.Virtual" xml:space="preserve"><value>Gra rysuje na {0}, do którego nie jest podłączony żaden ekran: ustaw swój prawdziwy ekran jako główny lub wyłącz ten adapter w Menedżerze urządzeń.</value></data>
   <data name="Check.FixDisplay" xml:space="preserve"><value>Użyj trybu mojego ekranu</value></data>
