@@ -52,6 +52,7 @@ public sealed partial class State
         foreach (var i in rows.Where(r => !over.Contains(r)))
             con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, ?, ?)",
                      long.Parse(Py.Str(i!["guid"])), i["item_id"], i["slot"], Py.Dumps(i["metadata"]), i["units"]);
+        SettleEquipped(con);  // a kit that puts an ammunition beside a weapon or barrel it does not fit (#1680) leaves it in the lodge
         foreach (var (currency, amount) in src["wallet"] as JsonObject ?? new JsonObject())
             con.Exec("INSERT INTO wallet (account_id, currency, amount) VALUES ($a, ?, ?)", currency, amount);
         var seeded = SeedSkills(Py.Truthy(src["skills"]) ? src["skills"]!.AsObject() : new JsonObject());
@@ -183,7 +184,7 @@ public sealed partial class State
                                       Func<Db, JsonObject, JsonObject?, List<JsonObject>> skillUpdates, JsonNode? dogSkills, Func<long, bool> isDog,
                                       Action<Db, JsonObject, JsonArray> mission, Func<JsonObject, bool, (double Score, string Text)> pickupScore, Func<long, long?> box,
                                       double gmMultiplier = 1, (double X, double Z)? standingAt = null, long? gmEvent = null,
-                                      Func<Db, JsonObject, long, JsonArray, bool>? credit = null, Func<long, bool>? isFeeder = null)
+                                      Func<Db, JsonObject, long, JsonArray, bool>? credit = null, Func<long, bool>? isFeeder = null, Action<Db>? parkMisfits = null)
     {
         // a harvest's kill id reads all the account's restored photos and payments (NextKillId): read them once before the lock, so the disk reads are not made while the
         // heartbeats of every player wait for it (#1159); the transaction reads them again, from memory
@@ -337,7 +338,10 @@ public sealed partial class State
             mission(con, e, updates);
         }
         if (equippedMoved)
+        {
+            parkMisfits?.Invoke(con);  // an ammunition the move left beside a weapon or barrel it does not fit (#1680) goes to the lodge
             LogEquipped(con, "move");
+        }
         con.Commit();
         return updates;
     }
@@ -689,9 +693,9 @@ public sealed partial class State
     /// knows stops it before it updates the game. `box(item)` is the stack size of an item that may be copied, null for any other: an entry for it creates nothing; so does an item the account does not own yet.
     /// An item the account has <see cref="MaxAmmoRows"/> rows of gets no new row: its oldest hidden lodge stack (<see cref="HIDDEN"/>) becomes the box instead (shown again, full, the placeholder's copy) and its guid is the answer;
     /// with none hidden nothing is created. A placeholder left without a number would reach the game's loadout as a text, and the inventory page never resumes the game.
-    /// mapping: [{"item_guid": guid or placeholder, "slot_id": N}] sets slots; unknown guids are ignored.
+    /// mapping: [{"item_guid": guid or placeholder, "slot_id": N}] sets slots; unknown guids are ignored. parkMisfits runs last in the transaction: an ammunition the save leaves beside a weapon or barrel it does not fit goes to the lodge (#1680).
     /// The account's copies and row counts are read once, and only when the request has a placeholder, so a request of any size costs one scan under the write lock.</summary>
-    public static JsonObject? MoveMultiple2(Db con, JsonArray mapping, JsonArray cloned, Func<long, long?> box)
+    public static JsonObject? MoveMultiple2(Db con, JsonArray mapping, JsonArray cloned, Func<long, long?> box, Action<Db>? parkMisfits = null)
     {
         var fresh = new JsonObject();
         var known = new Lazy<Dictionary<string, long>>(() =>
@@ -737,6 +741,7 @@ public sealed partial class State
             if (row is { } guid)
                 con.Exec($"UPDATE items SET slot = ? WHERE account_id = $a AND guid = ? AND {Shown}", m["slot_id"], guid);  // a hidden lodge stack is no guid the game or the page knows
         }
+        parkMisfits?.Invoke(con);
         con.Commit();
         return fresh.Count == 0 ? null : fresh;
     }
@@ -1877,8 +1882,8 @@ public sealed partial class State
             return info;
         if (!(items.TryGetValue(itemId, out var a) || installItems.TryGetValue(itemId, out a)) || a.Count == 0)
             return null;
-        // ponytail: built definitions lack usesCombinationSlots and the combination slots of a combination gun's ammo (the catalogue has neither), which only a
-        // combination gun's second barrel needs. arm_type comes from the catalogue's extra: a top with 1 is bare-armed and the game then adds the arms.
+        // ponytail: built definitions lack usesCombinationSlots (the catalogue has none; the samples hold the combination guns). The combination slots of an ammunition a combination gun takes
+        // are copied from its sibling (CombinationSlots). arm_type comes from the catalogue's extra: a top with 1 is bare-armed and the game then adds the arms.
         // An ammo needs its ballistics (velocity_falloff, wounding_factor, ...) to get past connect: they come from the install's item definitions.
         // The other fields match the known definitions except a few fitItems lists
         var inv = a["inventory"]!;
@@ -1895,7 +1900,7 @@ public sealed partial class State
             ["item_id"] = itemId, ["name"] = C(a["name"]), ["description"] = C(a["description"]), ["define"] = C(a["define"]),
             ["type"] = C(a["type"]), ["group"] = C(a["group"]), ["cat"] = C(a["cat"]), ["client_type"] = C(a["client_type"]),
             ["weight"] = C(inv["weight"]), ["capacity"] = C(inv["capacity"]),
-            ["allowedSlots"] = C(inv["slots"]), ["allowedCombinationSlots"] = new JsonArray(),
+            ["allowedSlots"] = C(inv["slots"]), ["allowedCombinationSlots"] = CombinationSlots(itemId),
             ["fitItems"] = new JsonArray(fit.OrderBy(Py.D).Select(C).ToArray()), ["image"] = C(a["image"]),
             ["variationName"] = C(a["variationname"]), ["units"] = C(G(a["units"] as JsonObject ?? new JsonObject(), "count", -2)),
         };
@@ -2578,7 +2583,7 @@ public sealed partial class State
         var mapping = JsonNode.Parse(form.TryGetValue("mapping", out var m) ? m[0] : "[]")!.AsArray();
         using var con = Con(account);
         var cloned = JsonNode.Parse(form.TryGetValue("clonedItems", out var c) ? c[0] : "[]")!.AsArray();
-        var fresh = MoveMultiple2(con, mapping, cloned, CloneBox);
+        var fresh = MoveMultiple2(con, mapping, cloned, CloneBox, ParkMisfits);
         if (mapping.Count > 0)
             LogEquipped(con, "inventory-save");
         if (fresh is not null)
@@ -2648,7 +2653,7 @@ public sealed partial class State
             updates = Heartbeat(con, now, events, UploadUrl, HarvestPage, Trophy, AmmoCheck, SkillUpdates, G(connect, "dog_skills", null),
                                 id => items.GetValueOrDefault(id) is { } item && Is(G(item, "cat", null), DogCategory) && Is(G(item, "type", null), DogType),
                                 (c, e, u) => { MissionEvent(c, e, u); ChallengeEvent(c, e); }, PickupScore, Box, gm.Multiplier, position, gm.Event,
-                                (c, e, id, u) => TryCredit(c, e, id, u, shooters, x => away = x), id => items.GetValueOrDefault(id)?["bait_item"] is not null);
+                                (c, e, id, u) => TryCredit(c, e, id, u, shooters, x => away = x), id => items.GetValueOrDefault(id)?["bait_item"] is not null, ParkMisfits);
             if (away is { } latest)
                 NoteHarvestScreen(account, latest);
         }
@@ -2772,22 +2777,58 @@ public sealed partial class State
     long[] AmmoFor(long weapon) => Arr((items.GetValueOrDefault(weapon) ?? installItems.GetValueOrDefault(weapon))?["fit"]?["3"]) is { Count: > 0 } fit
         ? [.. fit.Select(f => Py.L(f!["id"]))] : installFit.GetValueOrDefault(weapon) ?? [];
 
-    /// <summary>Whether <paramref name="item"/> may sit in the ammunition slot (8 to 10) of <paramref name="weapon"/>, the item in the slot 6 below (#1009): an ammunition the catalogue's fit list of the weapon lacks may not
-    /// (the game fires whatever sits there, with no check of its own); a weapon with no fit list, and an item that is no ammunition, are left alone.</summary>
-    bool Suits(long weapon, long item) => !IsAmmo(item) || AmmoFor(weapon) is not { Length: > 0 } fit || fit.Contains(item);
+    string? SubCategory(long item) => (items.GetValueOrDefault(item) ?? installItems.GetValueOrDefault(item))?["subcat"]?["id"] is { } id ? Py.Str(id) : null;
+
+    /// <summary>The combination slots of a built ammunition (#1680): the game's page treats an empty list as "fits every ammunition slot of the weapon", so a shell was offered in a combination gun's rifle slot. The list of a
+    /// combination gun's ammunition (a sample weapon with `usesCombinationSlots`) is copied from the defined ammunition of the same catalogue sub-category that fits the same weapon (a real, equal sub-category; the install-only catalogue has none, and then the list stays empty).</summary>
+    JsonArray CombinationSlots(long ammo)
+    {
+        if (!IsAmmo(ammo))
+            return [];
+        if (SubCategory(ammo) is not { } subcat)  // an install-only catalogue has none: no evidence of a sibling
+            return [];
+        foreach (var (weapon, w) in infos)
+            if (Py.Truthy(w["usesCombinationSlots"]) && AmmoFor(weapon) is var fit && fit.Contains(ammo))
+                foreach (var other in fit)
+                    if (infos.TryGetValue(other, out var o) && o["allowedCombinationSlots"] is JsonArray { Count: > 0 } slots
+                        && SubCategory(other) == subcat)
+                        return (JsonArray)slots.DeepClone();
+        return [];
+    }
+
+    /// <summary>The weapon slot (2 to 4) an ammunition slot belongs to: 8 to 10 are the weapon slot plus 6, 40 to 42 (the second barrel of a combination gun) the weapon slot plus 38.</summary>
+    internal static long WeaponSlot(long ammoSlot) => ammoSlot - (ammoSlot >= 40 ? 38 : 6);
+
+    /// <summary>Whether <paramref name="item"/> may sit in the ammunition <paramref name="slot"/> (8 to 10, or 40 to 42 on a combination gun) of <paramref name="weapon"/>, the item in the weapon slot (<see cref="WeaponSlot"/>) (#1009): an ammunition the catalogue's fit list
+    /// of the weapon lacks may not (the game fires whatever sits there, with no check of its own); a weapon with no fit list, and an item that is no ammunition, are left alone. On a combination gun the slot's barrel decides too (#1680):
+    /// an ammunition goes only in a slot its `allowedCombinationSlots` lists (shells 8 to 10, the rifle round 40 to 42); one with no list is not judged.</summary>
+    bool Suits(long weapon, long item, long slot) => !IsAmmo(item)
+        || (AmmoFor(weapon) is not { Length: > 0 } fit || fit.Contains(item))
+           && !(infos.TryGetValue(weapon, out var w) && Py.Truthy(w["usesCombinationSlots"]) && ItemInfo(item)?["allowedCombinationSlots"] is JsonArray { Count: > 0 } barrel && !barrel.Any(b => Is(b, slot)));
 
     /// <summary>The account's ammunition stacks in an ammunition slot beside a weapon they do not fit (<see cref="Suits"/>), as (guid, ammunition, weapon, slot) by slot, each stack once (with two weapons in a weapon slot, one that refuses it is enough);
     /// inside the account's transaction.</summary>
     public List<(long Guid, long Ammo, long Weapon, long Slot)> Misfits(Db con) =>
-        [.. con.Rows("SELECT a.guid, a.item_id, w.item_id, a.slot FROM items a JOIN items w ON w.account_id = $a AND w.slot = a.slot - 6 WHERE a.account_id = $a AND a.slot BETWEEN 8 AND 10 ORDER BY a.slot, a.guid, w.guid")
-            .Select(r => (Convert.ToInt64(r[0]), Convert.ToInt64(r[1]), Convert.ToInt64(r[2]), Convert.ToInt64(r[3]))).Where(m => !Suits(m.Item3, m.Item2)).GroupBy(m => m.Item1).Select(g => g.First())];
+        [.. con.Rows("SELECT a.guid, a.item_id, w.item_id, a.slot FROM items a JOIN items w ON w.account_id = $a AND w.slot = a.slot - IIF(a.slot < 40, 6, 38) WHERE a.account_id = $a AND a.slot IN (8, 9, 10, 40, 41, 42) ORDER BY a.slot, a.guid, w.guid")
+            .Select(r => (Convert.ToInt64(r[0]), Convert.ToInt64(r[1]), Convert.ToInt64(r[2]), Convert.ToInt64(r[3]))).Where(m => !Suits(m.Item3, m.Item2, m.Item4)).GroupBy(m => m.Item1).Select(g => g.First())];
+
+    /// <summary>Moves every ammunition stack of the account that sits beside a weapon or barrel it does not fit (<see cref="Misfits"/>, anywhere on the account, not only what the request moved) to the lodge (slot 0), whole, inside the account's transaction,
+    /// after an inventory save or a heartbeat's item move (#1680). One console line per stack: account, slot and item id.</summary>
+    void ParkMisfits(Db con)
+    {
+        foreach (var m in Misfits(con))
+        {
+            con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND guid = ?", m.Guid);
+            Console.WriteLine($"ammunition parked in the lodge: account {con.Account} slot {m.Slot} item {m.Ammo}");
+        }
+    }
 
     /// <summary>Puts the equipped slots of the account in order (#1009), inside its transaction, and returns how many items it moved to the lodge (slot 0), each once. One weapon to a weapon slot (2 to 4): the one with the highest guid,
     /// the item the player got last (the two replies of a backup can each hold one); every ammunition stack in an ammunition slot (8 to 10) stays when it fits the weapon in the slot 6 below, or when that has no weapon, and
     /// only the stacks that do not fit it (<see cref="Misfits"/>) move. A moved item stays whole in the lodge.</summary>
     internal int SettleEquipped(Db con)
     {
-        var rows = con.Rows("SELECT guid, item_id, slot FROM items WHERE account_id = $a AND slot IN (2, 3, 4, 8, 9, 10) ORDER BY guid DESC")
+        var rows = con.Rows("SELECT guid, item_id, slot FROM items WHERE account_id = $a AND slot IN (2, 3, 4, 8, 9, 10, 40, 41, 42) ORDER BY guid DESC")
             .Select(r => (Guid: Convert.ToInt64(r[0]), Item: Convert.ToInt64(r[1]), Slot: Convert.ToInt64(r[2]))).ToList();
         var moved = new List<long>();
         var weapons = new Dictionary<long, long>();  // weapon slot -> the item kept there
@@ -2797,8 +2838,8 @@ public sealed partial class State
             moved.AddRange(group.Skip(1).Select(r => r.Guid));
         }
         foreach (var group in rows.Where(r => r.Slot >= 8).GroupBy(r => r.Slot))
-            if (weapons.TryGetValue(group.Key - 6, out var weapon))
-                moved.AddRange(group.Where(r => !Suits(weapon, r.Item)).Select(r => r.Guid));
+            if (weapons.TryGetValue(WeaponSlot(group.Key), out var weapon))
+                moved.AddRange(group.Where(r => !Suits(weapon, r.Item, r.Slot)).Select(r => r.Guid));
         foreach (var guid in moved)
             con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND guid = ?", guid);
         return moved.Count;
@@ -2830,7 +2871,7 @@ public sealed partial class State
 
     /// <summary>With unlimited ammunition, at a launch, inside its transaction: the account owns a full box of every ammunition that fits a weapon it owns (a weapon with none could not be equipped, and ammunition is not sold),
     /// as a row of its own that the connect that follows lists; only an ammunition the game has a definition for (the catalogue's or the install's ballistics, as a restore needs). An equipped weapon (slots 2 to 4) whose ammunition slot
-    /// (the weapon's slot plus 6) is empty gets a copy of its first fitting ammunition there, marked as a copy so the lodge keeps its own stack: a shot with an empty ammunition slot closes the game.
+    /// (the weapon's slot plus 6; a combination gun's second barrel too, the weapon's slot plus 38, #1680) is empty gets a copy of its first ammunition fitting that slot's barrel there, marked as a copy so the lodge keeps its own stack: a shot with an empty ammunition slot closes the game.
     /// Last, every ammunition the account owns has a stack in the lodge (slot 0), also when its only box is equipped: the page lists and copies only what the lodge holds. That stack is marked as a copy,
     /// so the next launch removes it once an older stack is back in the lodge (<see cref="RefillAmmo"/>).</summary>
     void ArmWeapons(Db con)
@@ -2843,11 +2884,12 @@ public sealed partial class State
             con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, 0, '{}', ?)", NextId(con, "items", "guid"), ammo, Box(ammo));
             owned.Add(ammo);
         }
-        var filled = rows.Where(r => r.Slot is >= 8 and <= 10).Select(r => r.Slot).ToHashSet();
+        var filled = rows.Where(r => r.Slot is >= 8 and <= 10 or >= 40 and <= 42).Select(r => r.Slot).ToHashSet();
         foreach (var (weapon, slot) in rows.Where(r => r.Slot is >= 2 and <= 4 && IsWeapon(r.Id)))
-            if (!filled.Contains(slot + 6) && AmmoFor(weapon).Where(owned.Contains).ToList() is [var ammo, ..] && Box(ammo) is { } box)
-                con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, ?, ?)",
-                         NextId(con, "items", "guid"), ammo, slot + 6, Py.Dumps(new JsonObject { [CLONE] = "launch" }), box);
+            foreach (var ammoSlot in infos.TryGetValue(weapon, out var w) && Py.Truthy(w["usesCombinationSlots"]) ? new[] { slot + 6, slot + 38 } : [slot + 6])
+                if (!filled.Contains(ammoSlot) && AmmoFor(weapon).Where(a => owned.Contains(a) && Suits(weapon, a, ammoSlot)).ToList() is [var ammo, ..] && Box(ammo) is { } box)
+                    con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, ?, ?)",
+                             NextId(con, "items", "guid"), ammo, ammoSlot, Py.Dumps(new JsonObject { [CLONE] = "launch" }), box);
         foreach (var id in con.Rows("SELECT item_id FROM items WHERE account_id = $a AND slot <> ? GROUP BY item_id HAVING MAX(slot = 0) = 0", PLACED_SLOT).Select(r => Convert.ToInt64(r[0])).Where(IsAmmo).ToList())
             if (Box(id) is { } lodgeBox)
                 con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, 0, ?, ?)", NextId(con, "items", "guid"), id, Py.Dumps(new JsonObject { [CLONE] = "launch" }), lodgeBox);
