@@ -106,7 +106,6 @@
   <data name="Events.Failed" xml:space="preserve"><value>Setarea nu a putut fi salvată. Încearcă din nou.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Deschide evenimentul {0}</value></data>
   <data name="Events.Show" xml:space="preserve"><value>Deschide</value></data>
-  <data name="Events.Hide" xml:space="preserve"><value>Ascunde bannerul {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>până pe {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Vânează Halloween Feral Hogs pe orice rezervație, singur sau cu prietenii. Fiecare porc contează pentru toată comunitatea. Atinge {0} porci ca să te califici pentru premiile comunității, care se oferă la sfârșitul evenimentului.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Obiectivul comunității</value></data>

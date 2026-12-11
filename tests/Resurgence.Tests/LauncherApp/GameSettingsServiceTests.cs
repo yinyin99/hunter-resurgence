@@ -460,22 +460,6 @@ public class GameSettingsServiceTests
         Assert.Equal(("fr", "de"), (Prefs.Load(path).Language, Prefs.Load(path).HostLanguage));  // the rest of the file is kept
     }
 
-    // #1610: the event whose banner the player closed is kept in launcher.json (read back into HostMode at the next start); a launcher.json written before has none
-    [Fact]
-    public async Task AClosedEventBannerIsKeptInLauncherJsonAndTheRestOfTheFileStays()
-    {
-        using var temp = new TempDir("resurgence-test-");
-        var path = Path.Combine(temp.Path, "launcher.json");
-        File.WriteAllText(path, """{ "language": "fr" }""");
-        var prefs = Prefs.Load(path);
-        Assert.Null(prefs.DismissedEvent);
-
-        await new GameSettingsService(Config(), prefs, temp.Path, () => prefs.Save(path)).DismissEventAsync("halloween_2026");
-
-        Assert.Contains("\"dismissed_event\": \"halloween_2026\"", File.ReadAllText(path));
-        Assert.Equal(("halloween_2026", "fr"), (Prefs.Load(path).DismissedEvent, Prefs.Load(path).Language));
-    }
-
     // #934: the 11th line of the graphics file is the extended audio memory switch: 0 off, any other number on, no number or no line hides it
     [Theory]
     [InlineData("0\n", false)]

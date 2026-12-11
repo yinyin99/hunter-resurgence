@@ -106,7 +106,6 @@
   <data name="Events.Failed" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden. Versuche es erneut.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Event {0} öffnen</value></data>
   <data name="Events.Show" xml:space="preserve"><value>Öffnen</value></data>
-  <data name="Events.Hide" xml:space="preserve"><value>Banner {0} ausblenden</value></data>
   <data name="Events.Until" xml:space="preserve"><value>bis {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Erlege Halloween Feral Hogs in jedem Revier, allein oder mit Freunden. Jedes Schwein zählt für die ganze Community. Erreiche {0} Schweine, um dich für die Community-Preise zu qualifizieren, die am Ende des Events vergeben werden.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Community-Ziel</value></data>

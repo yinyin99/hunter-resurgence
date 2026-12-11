@@ -106,7 +106,6 @@
   <data name="Events.Failed" xml:space="preserve"><value>Impossibile salvare l'impostazione. Riprova.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Apri l'evento {0}</value></data>
   <data name="Events.Show" xml:space="preserve"><value>Apri</value></data>
-  <data name="Events.Hide" xml:space="preserve"><value>Nascondi il banner {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>fino al {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Caccia i Halloween Feral Hogs in qualsiasi riserva, da solo o con gli amici. Ogni maiale conta per tutta la comunità. Raggiungi {0} maiali per qualificarti ai premi della comunità, che vengono assegnati alla fine dell'evento.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Obiettivo della comunità</value></data>

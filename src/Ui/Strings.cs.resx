@@ -106,7 +106,6 @@
   <data name="Events.Failed" xml:space="preserve"><value>Nastavení se nepodařilo uložit. Zkuste to znovu.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Otevřít událost {0}</value></data>
   <data name="Events.Show" xml:space="preserve"><value>Otevřít</value></data>
-  <data name="Events.Hide" xml:space="preserve"><value>Skrýt banner události {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>do {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Lov Halloween Feral Hogs na kterékoli rezervaci, sám nebo s přáteli: každé prase se počítá celé komunitě. Kdo uloví {0} prasat, získá nárok na komunitní ceny, které se udělují na konci události.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Cíl komunity</value></data>
