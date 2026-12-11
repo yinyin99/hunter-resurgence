@@ -1929,9 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Doldur</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>{0} em$ karşılığında doldur</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>{0} gm$ karşılığında doldur</value></data>
-  <data name="GM.RefillBuy" xml:space="preserve"><value>Doldur (satın al: {0} {1}, {2} gm$)</value></data>
-  <data name="GM.RefillEmBuy" xml:space="preserve"><value>{0} em$ karşılığında doldur (satın al: {1} {2}, {3} em$)</value></data>
-  <data name="GM.RefillGmBuy" xml:space="preserve"><value>{0} gm$ karşılığında doldur (satın al: {1} {2}, {3} gm$)</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Doldur +{0} (satın al: {1} {2}, {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>{0} em$ karşılığında doldur +{1} (satın al: {2} {3}, {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>{0} gm$ karşılığında doldur +{1} (satın al: {2} {3}, {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Yemlik doldurulamadı. Tekrar deneyin.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktif</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Pasif</value></data>

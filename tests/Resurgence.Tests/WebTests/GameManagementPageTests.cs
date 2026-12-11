@@ -46,10 +46,25 @@ public sealed class GameManagementPageTests : UiContext
         var buttons = cut.FindAll("button.refill");
         Assert.Equal([true, false, false, false], buttons.Select(b => b.HasAttribute("disabled")));
         // 40 are missing for b (none owned) and 35 for c (5 owned): one whole stack of 50 either way; d has enough
-        Assert.Equal(["Refill", "Refill (buy 50 Made-up Bait for 510 gm$)", "Refill (buy 50 Made-up Bait for 510 gm$)", "Refill"], buttons.Select(b => b.TextContent));
+        Assert.Equal(["Refill", "Refill +40 (buy 50 Made-up Bait for 510 gm$)", "Refill +40 (buy 50 Made-up Bait for 510 gm$)", "Refill"], buttons.Select(b => b.TextContent));
         buttons[1].Click();
         cut.FindAll("button.refill")[3].Click();
         Assert.Equal([("b", "pack", 50, true), ("d", "pack", 50, false)], fake.Refills);
+    }
+
+    [Fact]
+    public void AHalfUsedFeederCanBeRefilledAndTheButtonNamesOnlyTheBaitThatGoesIn()
+    {
+        var fake = new Fake(new([Feeder("a", 25, 30), Feeder("b", 25, 0), Feeder("c", 25, 10)], 1, new(1, 2)));
+        Services.AddSingleton<IGameManagementService>(fake);
+        var cut = Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites"));
+
+        var buttons = cut.FindAll("button.refill");
+        Assert.Equal([false, false, false], buttons.Select(b => b.HasAttribute("disabled")));
+        // a owns enough (25 needed, 30 owned): nothing is bought; b and c lack bait: one 50-unit stack, but only the 25 that are needed go in
+        Assert.Equal(["Refill", "Refill +25 (buy 50 Made-up Bait for 510 gm$)", "Refill +25 (buy 50 Made-up Bait for 510 gm$)"], buttons.Select(b => b.TextContent));
+        buttons[1].Click();
+        Assert.Equal([("b", "pack", 50, true)], fake.Refills);
     }
 
     [Fact]
@@ -86,7 +101,7 @@ public sealed class GameManagementPageTests : UiContext
 
         Assert.False(cut.Find("button.em").HasAttribute("disabled"));
         Assert.True(cut.Find("button.gm").HasAttribute("disabled"));
-        Assert.Equal("Refill for 1 em$ (buy 50 Made-up Bait for 30 em$)", cut.Find("button.em").TextContent);
+        Assert.Equal("Refill for 1 em$ +40 (buy 50 Made-up Bait for 30 em$)", cut.Find("button.em").TextContent);
     }
 
     [Fact]

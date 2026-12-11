@@ -1929,9 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Refill</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Refill for {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Refill for {0} gm$</value></data>
-  <data name="GM.RefillBuy" xml:space="preserve"><value>Refill (buy {0} {1} for {2} gm$)</value></data>
-  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Refill for {0} em$ (buy {1} {2} for {3} em$)</value></data>
-  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Refill for {0} gm$ (buy {1} {2} for {3} gm$)</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Refill +{0} (buy {1} {2} for {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Refill for {0} em$ +{1} (buy {2} {3} for {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Refill for {0} gm$ +{1} (buy {2} {3} for {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>The feeder could not be refilled. Try again.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Active</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inactive</value></data>

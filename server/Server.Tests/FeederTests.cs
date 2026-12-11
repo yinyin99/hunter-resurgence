@@ -379,6 +379,25 @@ public class FeederTests : StateTestBase
     }
 
     [Fact]
+    public void AHalfUsedFeederTakesOnlyWhatItNeedsAndBuysOnlyWhatIsMissing()
+    {
+        Place(Filled(25, Start));  // 25 of 50
+        Stock(units: 30, amount: 1000);
+        var owned = Reply(Refill("silver", buy: true));  // 25 needed, 30 owned: no purchase, 5 stay
+        Eq("[85.0, 0.0, 50]", T(owned["price"], owned["bait_price"], owned["metadata"]!["bait_amount"]));
+        Eq("915", state.Wallet(ME)["gm"]);
+        Assert.Equal(5, BaitOwned());
+
+        Place(Filled(25, Start), guid: 310);
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE items SET units = 0 WHERE account_id = $a AND guid = 301");
+        var bought = Reply(Refill("silver", barrel: 310, buy: true));  // owns none: one stack of 50, only the 25 needed go in
+        Eq("[85.0, 510.0, 50]", T(bought["price"], bought["bait_price"], bought["metadata"]!["bait_amount"]));
+        Eq("320", state.Wallet(ME)["gm"]);
+        Assert.Equal(25, BaitOwned());
+    }
+
+    [Fact]
     public void ARefillThatBuysBaitAndFailsChangesNothing()
     {
         Place(O(Broken));

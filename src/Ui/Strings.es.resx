@@ -1929,9 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Rellenar</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Rellenar por {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Rellenar por {0} gm$</value></data>
-  <data name="GM.RefillBuy" xml:space="preserve"><value>Rellenar (comprar {0} {1} por {2} gm$)</value></data>
-  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Rellenar por {0} em$ (comprar {1} {2} por {3} em$)</value></data>
-  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Rellenar por {0} gm$ (comprar {1} {2} por {3} gm$)</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Rellenar +{0} (comprar {1} {2} por {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Rellenar por {0} em$ +{1} (comprar {2} {3} por {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Rellenar por {0} gm$ +{1} (comprar {2} {3} por {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>No se pudo rellenar el cebadero. Inténtalo de nuevo.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Activo</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inactivo</value></data>

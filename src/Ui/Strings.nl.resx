@@ -1929,9 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Vullen</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Vullen voor {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Vullen voor {0} gm$</value></data>
-  <data name="GM.RefillBuy" xml:space="preserve"><value>Vullen (koop {0} {1} voor {2} gm$)</value></data>
-  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Vullen voor {0} em$ (koop {1} {2} voor {3} em$)</value></data>
-  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Vullen voor {0} gm$ (koop {1} {2} voor {3} gm$)</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Vullen +{0} (koop {1} {2} voor {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Vullen voor {0} em$ +{1} (koop {2} {3} voor {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Vullen voor {0} gm$ +{1} (koop {2} {3} voor {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>De voerbak kon niet worden gevuld. Probeer het opnieuw.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Actief</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inactief</value></data>

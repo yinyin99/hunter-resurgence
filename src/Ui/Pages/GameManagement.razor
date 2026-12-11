@@ -37,11 +37,11 @@
                                     <dd><span class="status @f.Status" title="@ActiveTip(f)">@L["GM.Status." + f.Status]</span></dd>
                                 </dl>
                                 <span class="buttons">
-                                    @if (feeders.Packs > 0) { <button type="button" class="btn btn-inverse refill" disabled="@(!canFill || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "pack", missing > 0)'>@(missing > 0 ? L["GM.RefillBuy", units, name, stacks * f.BaitPrice.Gm] : L["GM.Refill"])</button> }
+                                    @if (feeders.Packs > 0) { <button type="button" class="btn btn-inverse refill" disabled="@(!canFill || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "pack", missing > 0)'>@(missing > 0 ? L["GM.RefillBuy", topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Gm] : L["GM.Refill"])</button> }
                                     else
                                     {
-                                        <button type="button" class="btn btn-inverse refill em" disabled="@(!canFill || feeders.RefillPrice.Em <= 0 || missing > 0 && f.BaitPrice.Em <= 0)" @onclick='() => Refill(f, "em", missing > 0)'>@(missing > 0 ? L["GM.RefillEmBuy", feeders.RefillPrice.Em, units, name, stacks * f.BaitPrice.Em] : L["GM.RefillEm", feeders.RefillPrice.Em])</button>
-                                        <button type="button" class="btn btn-inverse refill gm" disabled="@(!canFill || feeders.RefillPrice.Gm <= 0 || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "gm", missing > 0)'>@(missing > 0 ? L["GM.RefillGmBuy", feeders.RefillPrice.Gm, units, name, stacks * f.BaitPrice.Gm] : L["GM.RefillGm", feeders.RefillPrice.Gm])</button>
+                                        <button type="button" class="btn btn-inverse refill em" disabled="@(!canFill || feeders.RefillPrice.Em <= 0 || missing > 0 && f.BaitPrice.Em <= 0)" @onclick='() => Refill(f, "em", missing > 0)'>@(missing > 0 ? L["GM.RefillEmBuy", feeders.RefillPrice.Em, topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Em] : L["GM.RefillEm", feeders.RefillPrice.Em])</button>
+                                        <button type="button" class="btn btn-inverse refill gm" disabled="@(!canFill || feeders.RefillPrice.Gm <= 0 || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "gm", missing > 0)'>@(missing > 0 ? L["GM.RefillGmBuy", feeders.RefillPrice.Gm, topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Gm] : L["GM.RefillGm", feeders.RefillPrice.Gm])</button>
                                     }
                                 </span>
                                 @if (!canFill && f.BaitAmount < f.BaitMax) { <p class="reason">@L["GM.AtLimit", f.BaitAmount, L["GM.FillTo"].Value.TrimEnd(':', ' ', '\u00a0')]</p> }
