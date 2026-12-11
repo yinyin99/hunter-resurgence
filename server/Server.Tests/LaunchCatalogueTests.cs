@@ -597,7 +597,7 @@ public class LaunchCatalogueTests : StateTestBase
         // the tent is picked up: the hunt starts at its location, which the catalogue does not list, so at the recorded start
         state.HeartbeatReply(ME, Events(O("""{"event": 8, "item": "501", "slot": 0}""")));
         var recorded = JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!;
-        Eq("[100, -9150.0]", T(recorded["lodge"], recorded["x"]));
+        Eq("[0, -9150.0]", T(recorded["lodge"], recorded["x"]));  // still reserve 1: lodge 0, the sample's position
     }
 
     [Theory]
