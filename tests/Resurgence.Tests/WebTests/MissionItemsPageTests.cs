@@ -229,6 +229,20 @@ public sealed class MissionItemsPageTests : UiContext
     }
 
     [Fact]
+    public void TwoNeedsThatAcceptDifferentItemsOfTheSameNameStaySeparateInTheChecklist()
+    {
+        // two items of one name and no variant (ids 0 and 1: the player owns 0): the missions need each of them
+        NeedItem[] items = [new(0, "Test Rifle", "", "weapon", 1200, 20400, true, false), new(1, "Test Rifle", "", "weapon", 1300, 22100, true, false)];
+        var mission = new NeedMission(1082, "Test Duck 02", 200, 0, [], [new(0, "Harvest a Duck animal", [new("weapon", [0]), new("weapon", [1])]), new(1, "Harvest a second Duck animal", [])]);
+        Services.AddSingleton<IMissionsService>(new MockMissionsService("missionitems:many"));
+        Services.AddSingleton<IMissionItemsService>(new Fixed(new MissionNeeds([new(4, "Test Duck", [1082])], [mission], items)));
+        var cut = Render<MissionItems>();
+        OpenAgenda(cut);
+
+        Assert.Equal([true, false], cut.FindAll(".needed li").Select(l => l.ClassList.Contains("ok")));
+    }
+
+    [Fact]
     public void TheAgendaViewFollowsTheAddressOnOneMountedPageAndTheReserveStaysInIt()
     {
         var cut = Render<MissionItems>();

@@ -190,7 +190,7 @@ else
 
     void ReadLocation()
     {
-        full = Nav.ToBaseRelativePath(Nav.Uri).StartsWith("missions/items/agenda", StringComparison.Ordinal);
+        full = Nav.ToBaseRelativePath(Nav.Uri).StartsWith("missions/items/agenda", StringComparison.OrdinalIgnoreCase);
         var q = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
         (queriedReserve, queriedHide) = (q["reserve"], q["hide"]);
         ApplyQuery();
@@ -371,9 +371,9 @@ else
         if (full) Nav.NavigateTo("/missions/items/agenda" + Query(), replace: true);
     }
 
-    // what the agenda's missions still need, one line per distinct need (the items of which one is enough), A to Z; met by the rule of the mission boxes: the exact finishes the need names, or an unlimited ammunition
+    // what the agenda's missions still need, one line per distinct need (the same items accepted; the items of which one is enough), A to Z; met by the rule of the mission boxes: the exact finishes the need names, or an unlimited ammunition
     List<(string Label, bool Met)> Needed(IEnumerable<NeedMission> ms) => [.. ms.SelectMany(m => m.Objectives.Where((o, i) => !ObjDone(m.Id, i) && OnReserve(m, o)).SelectMany(o => o.Needs))
-        .Select(n => (Label: NeedLabel(n), Met: data!.Met(n, owned))).Where(x => x.Label.Length > 0).DistinctBy(x => x.Label).Alphabetical(x => x.Label)];
+        .DistinctBy(n => n.Kind + ":" + string.Join(',', n.Ids.Order())).Select(n => (Label: NeedLabel(n), Met: data!.Met(n, owned))).Where(x => x.Label.Length > 0).Alphabetical(x => x.Label)];
 
     // the names of the items a need accepts; a weapon's finishes only when the need names some of them
     string NeedLabel(Need n) => string.Join(" " + L["MI.Or"] + " ", data!.GroupsOf(n).Select(g =>
