@@ -306,6 +306,7 @@ public class ProgramCommandTests : IDisposable
         Assert.Equal(["no event with a campaign is set: nothing to give"], Ok("admin", "event-prizes"));
         Assert.Equal(["dry run: would give the items and trophy of completed event missions to 0 mission rows; add --apply to give"], Ok("admin", "mission-rewards"));
         Assert.Equal(["{\"total\":0,\"skipped\":0,\"applied\":false}"], Ok("admin", "renumber-lodge"));
+        Assert.Equal(["{\"shots\":0,\"photos\":0,\"skipped\":0,\"applied\":false}"], Ok("admin", "shot-names"));
         Assert.Equal(["dry run: 0 to pay; add --apply to pay"], Ok("admin", "referral", "pay-qualified"));
         Assert.Equal(["would fix: 0 archive-restored account(s) with the restore's female body"], Ok("admin", "body-fix"));
         Assert.Equal(["dry run: nothing written; add --apply to write"], Ok("admin", "backfill-lodges"));

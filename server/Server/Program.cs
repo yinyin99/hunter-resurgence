@@ -36,6 +36,8 @@ const string AdminUsage = """
     it prints one line per account and lodge (would add / added, N slots); a lodge that has contents is never touched, a second run adds nothing, and without --apply nothing is written.
     admin renumber-lodge [--apply] [--account <id or handle>] (#1337) gives the lodges the server granted before new lodges took ids from one global counter (from 10000000) a number from that counter: a lodge the account holds below 10000000 that is in none of its originals (the zips and archived profiles of its restore history) is moved, with both lodge rows, the lodge_id of its stored trophies and its key in the saved lodge_contents.
     Without --apply it is the list: one JSON line per lodge (account, lodge, newId, rows, trophies, contents) and a total line (total, skipped, applied); it opens an existing database of this schema, takes no write lock and writes nothing; --apply changes each lodge in its own short transaction and prints its line after the commit; a second run lists nothing. Originals are never moved: an account whose restore history cannot be read completely is left alone with a {account, skipped} line, and the exit code is 1 when anything was skipped. Run it with nobody in a lodge and no restore or claim running (a running game saves a lodge to the id it loaded), after `backup` (docs/server.md#lodge-ids).
+    admin shot-names [--apply] [--account <id or handle>] (#1564) repairs the trophy shot names the game wrote through the ANSI file API (UTF-8 read as Windows-1252: `Ã‰lan` for `Élan`) in the kept files and in the imported gallery pictures, gives an imported picture the species its animal names in some language (the gallery shows it in the visitor's language), and gives a kept file that had no proposed kill the one it fits now.
+    Without --apply it is the list: one JSON line per changed row (account, shot or photo, what it was and becomes) and a total line (shots, photos, skipped, applied); it opens an existing database of this schema, takes no write lock and writes nothing; --apply changes each row in one statement that holds only while the row is as listed; a second run lists nothing. It writes to stderr how many locale scripts, species and reserves it loaded from mirror_dir and warns when there are none. The exit code is 1 when a row was skipped (it changed meanwhile). Run it after `backup` (docs/server.md#local-trophy-shots).
     admin ammo-fit [--apply] [--account <id or handle>] lists the ammunition stacks that sit in an equipped ammunition slot beside a weapon the catalogue says they do not fit (one line per stack: account, slot, weapon, ammunition, stack) and a total line; with --apply it moves each stack, whole, to the lodge (nothing is lost, the player can equip it under a weapon it fits).
     admin restore-repair [--apply] [--account <id or handle>] gives back the items an account bought in the store here before a restore that replaced its profile and lost them (#1473; read from the wallet history; one line per account and item, then totals by kind of restore, and a total line). It refunds nothing and takes nothing back: a copy over the item's limit, a lodge of a type the account has, a consumable, a paid service or a bundle is left and counted. Without --apply it only lists.
     A second run lists nothing; without --apply nothing is written. Run it once, with the server stopped, after `backup`.
@@ -594,6 +596,25 @@ void Admin(string[] a)
         var lines = loaded.RenumberLodges(apply, id => State.OriginalLodgeIds(loaded.Store, archive, settings.DataDir, id), out var skipped, only);
         foreach (var line in lines) Console.WriteLine(line);
         if (skipped > 0) CliHooks.Exit(1);  // some account or lodge was left alone: the run is not complete
+        return;
+    }
+    if (a.Length > 0 && a[0] == "shot-names")
+    {
+        var apply = a.Contains("--apply");
+        var rest = a[1..].Where(x => x != "--apply").ToArray();
+        if (rest is not ([] or ["--account", _])) Die(AdminUsage);
+        State? loaded;
+        try { loaded = Replay.LoadState(settings.Cfg, settings.DataDir, readOnly: true, upkeep: false, migrate: false); }  // an existing database of this schema: nothing is created or migrated, and the schema step's write lock is not taken
+        catch (InvalidOperationException e) { Die(e.Message); return; }
+        if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+        long? only = null;
+        if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
+        var names = loaded.LocaleSpecies;
+        Console.Error.WriteLine($"locale names: {names.Scripts} scripts, {names.Species} species, {names.Reserves} reserves (mirror_dir {settings.MirrorDir})");
+        if (names.Species == 0 || names.Reserves == 0) Console.Error.WriteLine("warning: the locale scripts name no species or no reserve: is mirror_dir right? Nothing is matched by another language's name, and no species is stored.");
+        var lines = loaded.RepairShotNames(apply, out var skipped, only);
+        foreach (var line in lines) Console.WriteLine(line);
+        if (skipped > 0) CliHooks.Exit(1);
         return;
     }
     if (a.Length > 0 && a[0] == "ammo-fit")

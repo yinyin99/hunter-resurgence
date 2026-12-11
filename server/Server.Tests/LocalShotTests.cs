@@ -14,13 +14,24 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     const string Reserve = "Test Reserve";
     static readonly DateTime Rabbit = new(2026, 11, 29, 17, 52, 1, DateTimeKind.Utc), Dog = new(2026, 11, 29, 20, 10, 40, DateTimeKind.Utc);
     static readonly JsonObject Cfg = new(HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test")))) { ["upload_min_free_bytes"] = 0L };
+    /// <summary>The names of the test catalogue's rabbit and dog in other languages (what the locale scripts carry).</summary>
+    static readonly SpeciesNames Names = new([("cottontail", "Test Rabbit"), ("cottontail", "Lapin à queue blanche"), ("cottontail", "Minilepre"), ("cottontail", "Кролик"), ("dog", "Chien"), ("mule_deer", "Test Deer"), ("mule_deer", "Cerf mulet"), ("dog", "Machin"), ("cottontail", "Machin")], [(2, "Riserva di Prova"), (2, "Тестовый заповедник"), (3, "Altra Riserva")]);  // the rabbit's code is not the catalogue's (COTTONTAIL_RABBIT); "Machin" is two species
+    /// <summary>The catalogue with a non-typical rack for the test deer (a deer has two species in the catalogue and one in the locale scripts).</summary>
+    static JsonObject WithDeer(JsonObject app)
+    {
+        var copy = (JsonObject)app.DeepClone();
+        copy["species"]!.AsArray().Add(JsonNode.Parse("""{"id": 101, "name": "Test Deer (Non-Typical)", "define": "MULE_DEER_NON_TYPICAL"}"""));
+        return copy;
+    }
+
+    const string FrenchRabbit = "Lapin Ã\u00a0 queue blanche";  // `Lapin à queue blanche` as the game's file API writes it on a Western code page
     Loopback server = null!;
     string cookie = "";
     long later, free = long.MaxValue;  // seconds the test lets pass, and the free bytes of the data volume
 
     public async ValueTask InitializeAsync()
     {
-        state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, offline: false) { Clock = () => new DateTimeOffset(Dog.AddHours(2)).ToUnixTimeSeconds() + later, ShotFreeBytes = () => free };
+        state = new State(Db, Py.DumpBytes(Fixtures.CONNECT), BASE, ICON, WithDeer(APP), LOCALE, TEXTURES, offline: false) { Clock = () => new DateTimeOffset(Dog.AddHours(2)).ToUnixTimeSeconds() + later, ShotFreeBytes = () => free, LocaleSpecies = Names };
         state.CreateAccount(A, "alpha", "76561190000000001");
         state.CreateAccount(B, "bravo", "76561190000000002");
         server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp);
@@ -828,5 +839,205 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.True(File.Exists(path));  // the file and its record stay
         state.DropShotFiles(A);
         Assert.False(File.Exists(path));
+    }
+
+    [Fact]
+    public void TestANameTheGameWroteAsUtf8ReadAsWindows1252IsRepairedAndACorrectOneIsNot()
+    {
+        Assert.Equal("Élan", State.RepairShotName("Ã‰lan"));
+        Assert.Equal("Lapin à queue blanche", State.RepairShotName(FrenchRabbit));
+        Assert.Equal("Á", State.RepairShotName("Ã\u0081"));  // a byte Windows-1252 leaves undefined
+        Assert.Equal("í", State.CleanShotName("Ã\u00ad"));  // a soft hyphen is a format character: repaired before the cleaning removes it
+        foreach (var right in new[] { "Élan", "Cervo Rosso", "Пума", "Lapin à queue blanche", "Mule Deer (Typical)", "" })
+            Assert.Equal(right, State.RepairShotName(right));
+        Assert.Equal("2026-11-29 1852 - Logger's Point - Élan (38.0).jpg", State.CleanShotName("2026-11-29 1852 - Logger's Point - Ã‰lan (38.0).jpg"));
+    }
+
+    [Fact]
+    public void TestAFileNamedInFrenchItalianOrRussianIsProposedForTheKillOfThatAnimal()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Assert.Equal(Kinds((200, "review"), (200, "review"), (200, "review")),
+                     Kinds(Send(A, Name(Rabbit, FrenchRabbit), Jpeg(fill: 1)), Send(A, Name(Rabbit, "Minilepre"), Jpeg(fill: 2)), Send(A, Name(Rabbit, "Кролик"), Jpeg(fill: 3))));
+        Assert.Equal([1L, 1L, 1L], state.ListShots(null).Select(Proposed));
+        Assert.EndsWith("Lapin à queue blanche (1.0).jpg", state.ListShots(null)[0].Name);  // stored repaired
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Chien"), Jpeg(fill: 4)));  // another species: no kill
+        Assert.Null(Proposed(state.ListShots(null).Last()));
+    }
+
+    [Fact]
+    public void TestAnImportedPictureStoresTheSpeciesAndTheGalleryShowsItsEnglishName()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Chien"), Jpeg()));
+        Assert.Null(ApproveGallery());
+        Assert.Equal("Test Dog", (string?)Assert.Single(Gallery(A))!["animal"]);  // the website translates the English name into the page's language
+        using var con = state.Store.Open(A);
+        Assert.Equal(("Chien", "dog"), ((string?)con.Scalar("SELECT json_extract(saved, '$.animal') FROM photos WHERE account_id = $a"), (string?)con.Scalar("SELECT json_extract(saved, '$.species') FROM photos WHERE account_id = $a")));
+    }
+
+    [Fact]
+    public void TestRepairingTheStoredNamesListsThenWritesOnlyWithApplyAndASecondRunChangesNothing()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Chien"), Jpeg(fill: 1)));
+        Assert.Null(ApproveGallery());
+        var garbled = Name(Rabbit, FrenchRabbit);
+        using (var con = state.Store.Open(A))
+        {
+            con.Exec("UPDATE photos SET saved = json_remove(json_set(saved, '$.animal', ?), '$.species') WHERE account_id = $a", FrenchRabbit);  // an imported picture of before the repair
+            con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 1, 'aa', ?, 'review', 3)", garbled);  // and a kept file
+        }
+        string Db1() { using var con = state.Store.Open(A); return string.Join("|", con.Rows("SELECT name, proposed FROM local_shots ORDER BY id").Select(r => $"{r[0]}/{r[1]}")) + string.Join("|", con.Rows("SELECT saved FROM photos WHERE account_id = $a").Select(r => r[0])); }
+        var before = Db1();
+
+        var dry = state.RepairShotNames(false, out var skipped);
+        Assert.Equal(0, skipped);
+        Assert.Equal(["""{"shots":1,"photos":1,"skipped":0,"applied":false}"""], dry[^1..]);
+        Assert.Equal(dry, state.RepairShotNames(false, out _));  // the same list again
+        Assert.Equal(before, Db1());  // nothing written
+        Assert.Contains("\"to\":\"" + Name(Rabbit, "Lapin à queue blanche") + "\"", dry[0]);
+        Assert.Contains("\"proposed\":{\"from\":null,\"to\":1}", dry[0]);
+
+        var applied = state.RepairShotNames(true, out skipped);
+        Assert.Equal((0, dry.Count), (skipped, applied.Count));
+        Assert.Equal(["""{"shots":1,"photos":1,"skipped":0,"applied":true}"""], applied[^1..]);
+        using (var con = state.Store.Open(A))
+        {
+            Assert.Equal((Name(Rabbit, "Lapin à queue blanche"), 1L), ((string)con.Rows("SELECT name, proposed FROM local_shots WHERE sha256 = 'aa'")[0][0], (long)con.Rows("SELECT name, proposed FROM local_shots WHERE sha256 = 'aa'")[0][1]));
+            Assert.Equal(("Lapin à queue blanche", "cottontail"), ((string?)con.Scalar("SELECT json_extract(saved, '$.animal') FROM photos WHERE account_id = $a"), (string?)con.Scalar("SELECT json_extract(saved, '$.species') FROM photos WHERE account_id = $a")));
+        }
+        Assert.Equal(["""{"shots":0,"photos":0,"skipped":0,"applied":true}"""], state.RepairShotNames(true, out _));
+        Assert.Equal("Test Rabbit", (string?)Assert.Single(Gallery(A))!["animal"]);
+    }
+
+    [Fact]
+    public void TestTheSpeciesNamesAreReadFromTheMirrorsLocaleScripts()
+    {
+        var locale = Path.Combine(tmp, "web.test", "static", "app", "9.9.9", "locale");
+        Directory.CreateDirectory(locale);
+        File.WriteAllText(Path.Combine(locale, "fr_fr.js"), "hunterSetLocale({\n\"animal_name_moose\": \"\\u00c9lan\",\n\"hun_species_red_deer\": \"Cerf \\u00e9laphe\",\n\"hun_reserve_1\": \"Logger's Point\",\n\"hun_reserve_2\": \"R\\u00e9serve de Logger\",\n\"hun_reserve_text\": \"Reserve:\",\n\"gohunting_tab_gohunting\": \"Chasser\"\n});\n");
+        File.WriteAllText(Path.Combine(locale, "bad.js"), "not a script");
+        var log = new StringWriter();
+        var names = SpeciesNames.Load(tmp, "WEB.test", log);
+        Assert.Equal(("moose", "red_deer", null), (names.Define("élan"), names.Define("cerfélaphe"), names.Define("chasser")));
+        Assert.Equal([2L], names.ReserveIds("logger'spoint".Replace("'", "")));  // hun_reserve_1 is the server's reserve 2
+        Assert.Equal((1, 2, 2, 1), (names.Scripts, names.Species, names.Reserves, names.ReserveIds("réservedelogger").Count()));
+        Assert.Empty(names.ReserveIds("hun_reserve_text"));
+        Assert.Contains("bad.js is not read", log.ToString());
+        Assert.Same(SpeciesNames.None, SpeciesNames.Load(tmp, "nothing.test"));
+    }
+
+    [Fact]
+    public void TestAStoredNameIsRepairedLikeANewOneNoHiddenCharacterComesBack()
+    {
+        Assert.Equal("Élan", State.RepairStoredName("Ã‰lan"));
+        Assert.Equal("Ab", State.RepairStoredName("Aâ€®b"));  // U+202E, the right-to-left override, once read back: removed as a new name's is
+        Assert.Equal("Aâ€b", State.RepairStoredName("Aâ€b"));  // not a sequence the bytes make: as it is
+        Assert.Equal("Caída", State.RepairStoredName("CaÃ\u00adda"));  // `í` is `Ã` and a soft hyphen: read back before the cleaning removes it
+        Assert.Equal("CaÃda", State.RepairStoredName("CaÃda"));  // a soft hyphen the old cleaning dropped is not restored: it cannot be told from a real name (SÃO)
+        Assert.Equal("SÃO PAULO", State.RepairStoredName("SÃO PAULO"));
+        Assert.Equal("Â€x", State.RepairStoredName("Â€x"));  // it would read as U+0080, a control character no file name has: left alone
+        foreach (var right in new[] { "Élan", "Cervo Rosso", "Пума", "Cerf" }) Assert.Equal(right, State.RepairStoredName(right));
+    }
+
+    [Fact]
+    public void TestRepairingStoredRowsNeverMakesAKeptNameFailParsing()
+    {
+        string Garble(string animal) => $"2026-11-29 1852 - {Reserve} - {animal} (1.0).jpg";
+        using (var con = state.Store.Open(A))
+        {
+            con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 1, 'c1', ?, 'review', 3)", Garble("Â€x"));
+            con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 2, 'c2', ?, 'review', 3)", Garble("Aâ€®b"));
+            con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 3, 'c3', ?, 'review', 3)", Garble("CaÃ\u00adda"));
+        }
+        var lines = state.RepairShotNames(true, out var skipped);
+        Assert.Equal(0, skipped);
+        using (var con = state.Store.Open(A))
+            Assert.Equal([Garble("Â€x"), Garble("Ab"), Garble("Caída")], con.Rows("SELECT name FROM local_shots WHERE account_id = $a ORDER BY id").Select(r => (string)r[0]));
+        Assert.All(state.ListShots(null), r => Assert.NotNull(State.ParseShotName(r.Name)));
+        Assert.DoesNotContain("\u202e", string.Concat(state.ListShots(null).Select(r => r.Name)));
+        Assert.Equal(["""{"shots":0,"photos":0,"skipped":0,"applied":true}"""], state.RepairShotNames(true, out _));
+        Assert.Equal(2, lines.Count - 1);
+    }
+
+    [Fact]
+    public void TestAHiddenCharacterOfAnImportedPicturesStoredTextIsRemovedByTheRepairToo()
+    {
+        Assert.Equal((200, "review"), Send(A, Name(Dog, "Chien"), Jpeg()));
+        Assert.Null(ApproveGallery());
+        using (var con = state.Store.Open(A))
+            con.Exec("UPDATE photos SET saved = json_set(saved, '$.reserve', ?, '$.animal', ?) WHERE account_id = $a", "Aâ€®b", "Â€x");
+        var line = JsonNode.Parse(state.RepairShotNames(true, out _)[0])!;
+        Assert.Equal("Ab", (string?)line["reserve"]!["to"]);  // no right-to-left override in the public text
+        Assert.Null(line["animal"]);  // U+0080 would be a control character: left as stored
+        using var check = state.Store.Open(A);
+        Assert.Equal(("Ab", "Â€x"), ((string?)check.Scalar("SELECT json_extract(saved, '$.reserve') FROM photos WHERE account_id = $a"), (string?)check.Scalar("SELECT json_extract(saved, '$.animal') FROM photos WHERE account_id = $a")));
+    }
+
+    [Fact]
+    public void TestAHuntersDeerHasNoSpeciesNameForTheGalleryAndItsFileFitsBothRacks()
+    {
+        Kill(A, 1, 1, Rabbit);    // the typical rack
+        Kill(A, 2, 101, Rabbit);  // the non-typical rack
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Cerf mulet"), Jpeg(fill: 1)));
+        var kept = state.ListShots(null).Single();
+        Assert.Equal([1L, 2L], kept.Candidates.Select(c => c.Kill).Order());
+        Assert.Null(Proposed(kept));  // both racks fit; none is proposed alone
+        Assert.Null(state.AttachShot(kept.Id, null, true));
+        using var con = state.Store.Open(A);
+        Assert.Equal("mule_deer", (string?)con.Scalar("SELECT json_extract(saved, '$.species') FROM photos WHERE account_id = $a"));
+        Assert.Equal("Cerf mulet", (string?)Assert.Single(Gallery(A))!["animal"]);  // two catalogue species: the uploader's text as stored, not a name the pages would translate
+    }
+
+    [Fact]
+    public void TestANameTwoSpeciesShareStoresNoSpeciesAndFitsTheKillsOfBoth()
+    {
+        Kill(A, 1, 17, Rabbit);
+        Kill(A, 2, 0, Rabbit);
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Machin"), Jpeg(fill: 1)));
+        var kept = state.ListShots(null).Single();
+        Assert.Equal([1L, 2L], kept.Candidates.Select(c => c.Kill).Order());
+        Assert.Null(Proposed(kept));
+        Assert.Null(state.AttachShot(kept.Id, null, true));
+        using var con = state.Store.Open(A);
+        Assert.Equal(DBNull.Value, con.Scalar("SELECT json_extract(saved, '$.species') FROM photos WHERE account_id = $a"));
+        Assert.Equal("Machin", (string?)Assert.Single(Gallery(A))!["animal"]);
+    }
+
+    [Fact]
+    public void TestAKillMatchesAFileByItsCatalogueCodeOrByTheCodeTheLocaleScriptsGiveItsName()
+    {
+        Kill(A, 1, 17, Rabbit);  // the catalogue's code is COTTONTAIL_RABBIT, the locale scripts' `cottontail` (its English name "Test Rabbit" is in them)
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Minilepre"), Jpeg(fill: 1)));
+        Assert.Equal(1L, Proposed(state.ListShots(null).Single()));
+        Assert.Contains("Test Wolf", state.SpeciesWithoutLocaleName());  // a catalogue species no script names is listed (the start logs them)
+        Assert.DoesNotContain("Test Rabbit", state.SpeciesWithoutLocaleName());
+    }
+
+    [Fact]
+    public void TestARowThatChangesBetweenTheListAndTheWriteIsSkippedAndNothingIsWrittenToIt()
+    {
+        Kill(A, 1, 17, Rabbit);
+        using (var con = state.Store.Open(A))
+            con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 1, 'aa', ?, 'review', 3)", Name(Rabbit, FrenchRabbit));
+        var judged = state.RepairShotNames(false, out _);
+        Assert.Equal("""{"shots":1,"photos":0,"skipped":0,"applied":false}""", judged[^1]);
+        state.ShotRepairBeforeWrite = () => { using var con = state.Store.Open(A); con.Exec("UPDATE local_shots SET state = 'removed' WHERE account_id = $a AND sha256 = 'aa'"); };  // a reject by the live server
+        var lines = state.RepairShotNames(true, out var skipped);
+        Assert.Equal(1, skipped);
+        Assert.Equal("""{"shots":0,"photos":0,"skipped":1,"applied":true}""", lines[^1]);
+        Assert.Contains("\"skipped\"", lines[0]);
+        using var check = state.Store.Open(A);
+        Assert.Equal((Name(Rabbit, FrenchRabbit), "removed", DBNull.Value), ((string)check.Rows("SELECT name, state, proposed FROM local_shots WHERE sha256 = 'aa'")[0][0], (string)check.Rows("SELECT name, state, proposed FROM local_shots WHERE sha256 = 'aa'")[0][1], check.Rows("SELECT proposed FROM local_shots WHERE sha256 = 'aa'")[0][0]));
+    }
+
+    [Fact]
+    public void TestAFileNamedInItalianOrRussianWithItsReserveInThatLanguageIsProposedForTheKill()
+    {
+        Kill(A, 1, 17, Rabbit);  // the test reserve is the server's reserve 2
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Minilepre", reserve: "Riserva di Prova"), Jpeg(fill: 1)));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Кролик", reserve: "Тестовый заповедник"), Jpeg(fill: 2)));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit", reserve: "Altra Riserva"), Jpeg(fill: 3)));  // another reserve (3): no kill
+        Assert.Equal([1L, 1L, null], state.ListShots(null).Select(Proposed));
     }
 }
