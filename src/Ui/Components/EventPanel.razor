@@ -1,37 +1,54 @@
-@implements IDisposable
+@implements IAsyncDisposable
 @inject ISeasonalEventsService Events
+@inject IGameSettingsService GameSettings
+@inject HostMode Mode
+@inject IJSRuntime JS
 @inject ModalService Modal
 @inject NavigationManager Nav
 
-@* the running event's banner, drawn by the shell between the top bar and the menu; a click opens its window (EventModal). The banner asks which event runs; nothing while none runs. It shows to every signed-in player,
-   the one who opted out too (the window offers the switch). Once it shows for a player who plays events in the live page it also starts the panel's read and the window's picture (kept by the service and the browser), so the window opens with both. *@
-@if (name is not null)
+@* the running event's banner, a strip 112 px high (the picture's own lettering shows whole; the name is its label) drawn by the shell between the top bar and the menu; a click opens its window (EventModal). The shell reads the event with the session and hands it over, so the strip
+   is in the first render that has the page, never inserted later. It shows to every signed-in player, the one who opted out too (the window offers the switch), unless the player closed it for this event on this
+   device. Once it shows for a player who plays events in the live page it also starts the panel's read and the window's picture (kept by the service and the browser), so the window opens with both. *@
+@if (Shown)
 {
-    <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
-        <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" Eager />
-    </button>
+    <div class="strip">
+        <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
+            <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" Eager />
+            <span class="open" aria-hidden="true">@L["Events.Show"]</span>
+        </button>
+        <button type="button" class="hide" aria-label="@L["Events.Hide", Title]" title="@L["Events.Hide", Title]" @onclick="Dismiss">&times;</button>
+    </div>
     @* the window draws the panel's own `background` slot, which the server names event-<name>-background (CommunityMissions); the preload guesses that name before the panel is read *@
     <div hidden aria-hidden="true"><AssetSlot Name="@($"event-{name}-background")" Width="1000" Height="701" Eager /></div>
 }
 
 @code {
-    string? name;
+    /// <summary>What the shell read together with the session, so the first render knows the event.</summary>
+    [Parameter, EditorRequired] public SeasonalEvents Initial { get; set; } = default!;
+    /// <summary>The event whose banner the player closed on this device (<see cref="HostMode.DismissedEvent"/>, the launcher's own setting), known before the first render.</summary>
+    [Parameter] public string? Dismissed { get; set; }
+
+    string? name, dismissed;
     bool prefetch;
+    IJSObjectReference? shell;
+
+    /// <summary>The visibility rule (docs/launcher.md#seasonal-events): an event runs and it is not the one the player closed. Whether the player plays events does not matter (#1205).</summary>
+    bool Shown => name is not null && name != dismissed;
 
     /// <summary>"halloween_2026" as "Halloween 2026": the window has the real title.</summary>
     string Title => string.Join(' ', (name ?? "").Split('_', StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        await Read();
+        dismissed = Dismissed;
+        Apply(Initial);
         Nav.LocationChanged += Moved;
     }
 
-    async Task Read()
+    void Apply(SeasonalEvents seasonal)
     {
-        var seasonal = await Events.GetAsync();
         name = seasonal.Event;
-        prefetch = name is not null && seasonal.Play;  // an opted-out player has no panel
+        prefetch = Shown && seasonal.Play;  // an opted-out player has no panel
     }
 
     // after the first interactive render, not in the website's prerender: its scope and the answer kept in it are thrown away, and the circuit would ask again
@@ -42,12 +59,30 @@
         _ = Events.PanelAsync();
     }
 
+    // closed for this event on this device: the launcher keeps it in launcher.json, the website in a cookie the server reads at the first paint (App.razor)
+    async Task Dismiss()
+    {
+        var closed = dismissed = Mode.DismissedEvent = name;  // the button shows only for a running event
+        if (Mode.Launcher) await GameSettings.DismissEventAsync(closed!);
+        else
+        {
+            try { await (shell ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js")).InvokeVoidAsync("dismissEvent", closed); }
+            catch (Exception e) when (e is JSException or JSDisconnectedException or TaskCanceledException) { }  // the connection dropped or the call timed out: the banner stays closed until the page is loaded again, and an event handler must not end the circuit
+        }
+    }
+
     // the shell outlives the pages: asked again on every page (only the cheap read), so a changed setting or an ended event shows at the next one
     async void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
-        await Read();
+        Apply(await Events.GetAsync());
         await InvokeAsync(StateHasChanged);
     }
 
-    public void Dispose() => Nav.LocationChanged -= Moved;
+    public async ValueTask DisposeAsync()
+    {
+        Nav.LocationChanged -= Moved;
+        if (shell is null) return;
+        try { await shell.DisposeAsync(); }
+        catch (Exception e) when (e is JSDisconnectedException or JSException or TaskCanceledException) { }  // the circuit is already gone
+    }
 }

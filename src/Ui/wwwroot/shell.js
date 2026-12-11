@@ -3,6 +3,11 @@ export function setLang(code) {
     document.documentElement.lang = code;
 }
 
+// #1610: the player closed the banner of the event <name> on this browser: the cookie is read by the server at the next first paint (App.razor), so a closed banner is never drawn and then removed.
+export function dismissEvent(name) {
+    document.cookie = 'event_off=' + encodeURIComponent(name) + ';path=/;max-age=31536000;samesite=lax;secure';
+}
+
 // #1171: true while a game the launcher started runs (Routes.razor); theme.css then stops every CSS animation of the page.
 export function gameRunning(on) {
     document.documentElement.classList.toggle('game-running', on);

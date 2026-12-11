@@ -67,6 +67,8 @@ public interface IGameSettingsService
     /// <summary>The reserve, start and start time of the last hunt started on this PC (#1658); null until one was started. The launch map opens on them.</summary>
     Task<LastStart?> LastStartAsync();
     Task SetLastStartAsync(LastStart start);
+    /// <summary>Remembers on this PC that the player closed the banner of the seasonal event <paramref name="name"/> (#1610); the next launcher start reads it back as <c>HostMode.DismissedEvent</c>. The website keeps it in a cookie instead.</summary>
+    Task DismissEventAsync(string name) => Task.CompletedTask;
 }
 
 /// <summary>The launch map's choices when a hunt started: the reserve's id, the start's id (a lodge or a tent) and the hour the player picked (0 to 23; the list offers 5 to 18). Not checked here: the page ignores what it no longer offers.</summary>
