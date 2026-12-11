@@ -15,7 +15,6 @@ public sealed class Prefs
     public string Language { get; set; } = "";
     /// <summary>Install folder chosen by hand; wins over detection while the client is found in it.</summary>
     public string? GameFolder { get; set; }
-    public bool CloseOnGameStart { get; set; }
     /// <summary>The Game settings' "Start the game using Steam" box: unchecked, every start goes without Steam (no <c>/steam</c>, Steam is neither started nor waited for).</summary>
     public bool StartWithSteam { get; set; } = true;
     /// <summary>The Game settings' "Minimize the launcher while the game runs" box (#1271): a start that runs minimizes the launcher window and the game's closing brings it back, so the game has the GPU to itself. Unchecked, the window stays as it is.</summary>
