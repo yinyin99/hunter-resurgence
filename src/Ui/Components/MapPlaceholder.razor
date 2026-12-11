@@ -169,6 +169,8 @@
     void SetView(double s, double x, double y)
     {
         scale = Math.Clamp(s, 1, Max);
+        // shell.js reports the scale to 4 decimals: a view that ended at the reserve's scale or the end of the range is exactly it, or the next step would be a click that moves nothing
+        foreach (var stop in new[] { Rest, Max }) if (Math.Abs(scale - stop) <= stop * 1e-3) scale = stop;
         var (limitX, limitY) = (50 * (scale - 1) / scale, 50 * (1 - (Wide ? WideRatio : 1) / scale));
         (panX, panY) = (Math.Clamp(x, 0 - limitX, limitX), Math.Clamp(y, 0 - limitY, limitY));
     }

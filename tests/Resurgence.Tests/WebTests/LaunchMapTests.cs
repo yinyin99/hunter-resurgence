@@ -448,6 +448,7 @@ public sealed class LaunchMapTests : UiContext
         Assert.Equal("true", cut.Find("button[data-reserve='2']").GetAttribute("aria-pressed"));
 
         Assert.Equal("6.4555", cut.Find(".map").GetAttribute("data-s"));
+        Click(cut, ".zoom button:last-child");  // one step out: the other reserves' starts are shown
         Assert.Equal(["Other Reserve: Lodge 1", "Other Reserve: Lodge 2", "Other Reserve: Test Tent"], cut.FindAll("button.marker[data-world-reserve='5']").Select(b => b.GetAttribute("aria-label")));
         Click(cut, $"button.marker[data-world-reserve='5'][aria-label$='{start}']");
 
@@ -502,6 +503,7 @@ public sealed class LaunchMapTests : UiContext
         Services.AddSingleton(new AssetImages(WorldPictures));
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button[data-reserve]")));
+        Click(cut, ".zoom button:last-child");
 
         Click(cut, "button.marker[data-world-reserve='9']");
 
@@ -519,5 +521,8 @@ public sealed class LaunchMapTests : UiContext
 
         Assert.True(cut.Find(".zoom button:last-child").HasAttribute("disabled"));
         Assert.Null(cut.Find(".map").GetAttribute("data-w"));
+        Assert.Empty(cut.FindAll(".marker.world"));
+        Assert.Empty(cut.FindAll(".frame.boxed"));
+        Assert.DoesNotContain("map-world", cut.Find(".plane").GetAttribute("style"));
     }
 }

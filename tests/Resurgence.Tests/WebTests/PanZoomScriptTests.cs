@@ -40,6 +40,7 @@ public sealed class PanZoomScriptTests
 
         on.keydown({ key: '+', preventDefault: noop });
         out.keyIn = map.dataset.s;
+        out.keyInAt = (+map.dataset.x).toFixed(2) + ',' + (+map.dataset.y).toFixed(2); // a step in from outside the reserve moves the view toward it (c) as well
         on.keydown({ key: '-', preventDefault: noop });
         on.keydown({ key: '-', preventDefault: noop });
         out.keyOut = map.dataset.s;
@@ -50,8 +51,10 @@ public sealed class PanZoomScriptTests
         out.steps = +(+map.dataset.s).toFixed(4);
         out.css = plane.style['--s']; // the scale the css keeps the markers' screen size by
         map.dataset.s = '1'; map.dataset.x = '0'; map.dataset.y = '0';
-        on.wheel({ preventDefault: noop, deltaY: -200, deltaMode: 0, clientX: 400, clientY: 400 });
-        out.wheelIn = +map.dataset.s > 1;
+        on.wheel({ preventDefault: noop, deltaY: -20000, deltaMode: 0, clientX: 400, clientY: 400 });
+        out.wheelMax = +map.dataset.s;
+        on.wheel({ preventDefault: noop, deltaY: 20000, deltaMode: 0, clientX: 400, clientY: 400 });
+        out.wheelMin = +map.dataset.s;
         on.click({ stopPropagation: noop, preventDefault: noop });
         out.calls = calls.map(c => c.join(':')).join(',');
         console.log(JSON.stringify(out));
@@ -82,11 +85,13 @@ public sealed class PanZoomScriptTests
         Assert.Contains("\"drag\":\"scale(2) translate(", plain);
         Assert.Contains("\"keyIn\":1.5", plain);
         Assert.Contains("\"steps\":7,", plain);
-        Assert.Contains("\"wheelIn\":true", plain);
+        Assert.Contains("\"keyInAt\":\"0.00,0.00\"", plain);  // no world view: no place to move to
+        Assert.Contains("\"wheelMax\":8,\"wheelMin\":1", plain);  // the wheel reaches both ends of the range
 
         var world = Run("4");
         Assert.Contains("\"keyIn\":1.5", world);
         Assert.Contains("\"steps\":4,\"css\":4", world);
-        Assert.Contains("\"wheelIn\":true", world);
+        Assert.Contains("\"keyInAt\":\"2.92,-2.92\"", world);  // 1.5 of 1 -> 4 is 29.25 % of the way (log scale) toward (10, -10)
+        Assert.Contains("\"wheelMax\":8,\"wheelMin\":1", world);
     }
 }

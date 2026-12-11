@@ -129,6 +129,36 @@ public sealed class MapPlaceholderTests : UiContext
         Assert.Equal(["5.7976", "4.3482", "2.8988"], Steps(".zoom button:last-child", 3));  // the way out stops at the reserve too
     }
 
+    // a view that a key or the wheel ended on the reserve's scale or the end of the range comes back from shell.js rounded to 4 decimals: it is that scale, so "+" at the end is off and "+" at the
+    // reserve's scale steps from it (a step that moves nothing would be a dead click)
+    [Fact]
+    public async Task ARoundedScaleNearAStopIsThatStop()
+    {
+        var cut = RenderWorld(picture: true);
+        await cut.InvokeAsync(() => cut.Instance.View(4.3478, 38.5, -17.75));
+        Assert.Equal("4.3482", cut.Find(".map").GetAttribute("data-s"));
+        cut.Find(".zoom button:first-child").Click();
+        Assert.Equal("6.5223", cut.Find(".map").GetAttribute("data-s"));
+
+        await cut.InvokeAsync(() => cut.Instance.View(8.6960, 0, 0));
+        Assert.Equal("8.6964", cut.Find(".map").GetAttribute("data-s"));
+        Assert.True(cut.Find(".zoom button:first-child").HasAttribute("disabled"));
+    }
+
+    // the other reserves' starts are out of the tab order (and in the css, scale 0) at the reserve's own view, and in it from the first step out
+    [Fact]
+    public void TheOtherReservesStartsAreOffAtTheReservesOwnViewAndOnOnceTheViewLeavesIt()
+    {
+        var cut = RenderWorld(picture: true);
+        Assert.Equal("-1", cut.Find("button.marker.world").GetAttribute("tabindex"));
+
+        cut.Find(".zoom button:last-child").Click();
+        Assert.False(cut.Find("button.marker.world").HasAttribute("tabindex"));
+
+        cut.Find(".zoom button:first-child").Click();
+        Assert.Equal("-1", cut.Find("button.marker.world").GetAttribute("tabindex"));
+    }
+
     // another reserve: its picture fills the map in its box (reserve 5 is 12.46 % wide, scale 8.0235, centred at 78.84 and 51.19), however far out the view was; the pan can't take the world past the map's edges
     [Fact]
     public async Task AnotherReserveFillsTheMapWithItsBoxAndThePanStopsAtTheWorldsEdges()
@@ -158,10 +188,15 @@ public sealed class MapPlaceholderTests : UiContext
         Assert.Null(cut.Find(".map").GetAttribute("data-w"));
         Assert.True(cut.Find(".zoom button:last-child").HasAttribute("disabled"));
         Assert.Contains("map-world", images.Missing.Keys);
+        Assert.Empty(cut.FindAll(".marker.world"));
+        Assert.Empty(cut.FindAll(".frame.boxed"));
+        Assert.DoesNotContain("map-world", cut.Find(".plane").GetAttribute("style"));
 
         var plain = Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Reserve, 1));
         Assert.Null(plain.Find(".map").GetAttribute("data-w"));
         Assert.True(plain.Find(".zoom button:last-child").HasAttribute("disabled"));
+        Assert.Empty(plain.FindAll(".marker.world"));
+        Assert.Empty(plain.FindAll(".frame.boxed"));
     }
 
     // a lodge or tent of another reserve on the world picture is handed over with its reserve; the page then makes it the current one, which the map zooms into (the next test)
