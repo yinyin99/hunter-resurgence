@@ -590,11 +590,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             // -805306369 (Windows ending the window that does not respond); a real crash keeps its crash advice, and a game the watch ended (no window) never is a router close
             var router = !windowless && code is 0 or 1 or HungWindow && elapsed < (routerWithin ?? TimeSpan.FromSeconds(60)) && dir is not null && GameLog.InNetworkStartup(dir, at) == true;
             // #1725: every read of the netlog is done: its file goes into logs\ (the run's own is too fresh now: the pass a minute later takes it)
-            if (dir is not null)
-            {
-                GameLog.Tidy(dir, log);
-                _ = Task.Delay(GameLog.Settled + TimeSpan.FromSeconds(5)).ContinueWith(_ => GameLog.Tidy(dir, log));
-            }
+            if (dir is not null) _ = GameLog.TidyLater(dir, log);
             var ahead = early && code == 0 && !router ? clock?.Ahead : null;
             // a direct session that did not connect, early or not: the player is told whether the server answers the launcher or not
             var directOutcome = verdict?.Connected != false ? null : verdict.Cut ? "cut" : await direct!.ReachAsync() ? "online" : "offline";

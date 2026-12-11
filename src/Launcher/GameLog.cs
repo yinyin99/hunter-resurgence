@@ -117,36 +117,66 @@ static class GameLog
     /// <summary>A netlog written within this time is left where it is: its game may still be writing it.</summary>
     public static readonly TimeSpan Settled = TimeSpan.FromMinutes(1);
 
-    /// <summary>The <c>*.netlog</c> files of <paramref name="folder"/> (the exe's folder) and of its <see cref="LogsFolder"/>, newest write first; the current run's is still in the root.</summary>
-    public static IEnumerable<FileInfo> NetLogs(string folder)
+    /// <summary>The <see cref="LogsFolder"/> of <paramref name="folder"/>; null when it is missing or is a junction or link: it is never followed, so nothing outside the game's folder is read, moved or deleted.</summary>
+    static DirectoryInfo? Archive(string folder)
     {
         var logs = new DirectoryInfo(Path.Combine(folder, LogsFolder));
-        return new DirectoryInfo(folder).EnumerateFiles("*.netlog").Concat(logs.Exists ? logs.EnumerateFiles("*.netlog") : []).OrderByDescending(f => f.LastWriteTimeUtc);
+        return logs.Exists && !logs.Attributes.HasFlag(FileAttributes.ReparsePoint) ? logs : null;
+    }
+
+    static List<FileInfo> List(DirectoryInfo? dir)
+    {
+        try { return dir is null ? [] : [.. dir.EnumerateFiles("*.netlog")]; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; } // one place that cannot be listed never hides the other's
     }
 
     /// <summary>
-    /// Moves the root's <c>*.netlog</c> files into <see cref="LogsFolder"/>, then deletes all but the newest <see cref="Keep"/> there (by write time). A file that is open (the game still runs, or another copy) or was written within
-    /// <see cref="Settled"/> stays for the next pass. Nothing but <c>*.netlog</c> is touched; a failure is logged, never thrown: it runs on the exit path and at the launcher's start.
+    /// The <c>*.netlog</c> files of <paramref name="folder"/> (the exe's folder) and of its <see cref="LogsFolder"/>, newest write first; the current run's is still in the root. One name once (the newer file):
+    /// a root file and an archived one of the same name never both count.
     /// </summary>
-    public static void Tidy(string folder, ILogger? log = null)
+    public static List<FileInfo> NetLogs(string folder) =>
+        [.. List(new DirectoryInfo(folder)).Concat(List(Archive(folder))).OrderByDescending(f => f.LastWriteTimeUtc).DistinctBy(f => f.Name, StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>Where <paramref name="f"/> is when <see cref="Tidy"/> has moved it since it was listed: the other of the root and <see cref="LogsFolder"/>.</summary>
+    public static string Alternate(string folder, FileInfo f) =>
+        string.Equals(f.DirectoryName, Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), StringComparison.OrdinalIgnoreCase) ? Path.Combine(folder, LogsFolder, f.Name) : Path.Combine(folder, f.Name);
+
+    /// <summary>
+    /// Moves the root's <c>*.netlog</c> files into <see cref="LogsFolder"/>, then deletes all but the newest <see cref="Keep"/> there (by write time). A file that is open (the game still runs, or another copy) or was written within
+    /// <see cref="Settled"/> stays for the next pass: the age is read while the file is held, and it is moved still held. Nothing but <c>*.netlog</c> is touched; a <see cref="LogsFolder"/> that is a junction or link is left alone.
+    /// A failure is logged, never thrown: it runs on the exit path and at the launcher's start. True: a netlog is still in the root (<see cref="TidyLater"/> looks again).
+    /// </summary>
+    public static bool Tidy(string folder, ILogger? log = null)
     {
         try
         {
-            var logs = Path.Combine(folder, LogsFolder);
+            if (!Directory.Exists(folder)) return false;
+            var logs = new DirectoryInfo(Path.Combine(folder, LogsFolder));
+            if (logs.Exists && logs.Attributes.HasFlag(FileAttributes.ReparsePoint)) return false;
             foreach (var f in new DirectoryInfo(folder).EnumerateFiles("*.netlog").ToList())
                 try
                 {
+                    // held without sharing read or write (a rename needs only delete): refused when anyone has it open for either; its write time is read under that hold
+                    using var held = new FileStream(f.FullName, FileMode.Open, FileAccess.ReadWrite, FileShare.Delete);
+                    f.Refresh();
                     if (f.LastWriteTimeUtc > DateTime.UtcNow - Settled) continue;
-                    using (new FileStream(f.FullName, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } // refused when anyone has it open
-                    Directory.CreateDirectory(logs);
-                    f.MoveTo(Path.Combine(logs, f.Name));
+                    logs.Create();
+                    File.Move(f.FullName, Path.Combine(logs.FullName, f.Name));
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // open or in the way: the next pass
-            if (!Directory.Exists(logs)) return;
-            foreach (var failed in Cleanup.Delete(new DirectoryInfo(logs).EnumerateFiles("*.netlog").OrderByDescending(f => f.LastWriteTimeUtc).Skip(Keep).Select(f => f.FullName), false))
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // open, gone or in the way: the next pass
+            foreach (var failed in Cleanup.Delete(List(Archive(folder)).OrderByDescending(f => f.LastWriteTimeUtc).Skip(Keep).Select(f => f.FullName), false))
                 log?.LogWarning("An old netlog could not be deleted: {Message}", failed);
+            return List(new DirectoryInfo(folder)).Count > 0;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { log?.LogWarning(e, "The game's netlogs could not be tidied"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { log?.LogWarning(e, "The game's netlogs could not be tidied"); return false; }
+    }
+
+    /// <summary><see cref="Tidy"/> now and, when a netlog is still in the root (the run's own is under <see cref="Settled"/> old when its game exits), once more after that time. A launcher closed before it, or started within it, leaves the file for its next pass.</summary>
+    public static async Task TidyLater(string folder, ILogger? log = null)
+    {
+        if (!await Task.Run(() => Tidy(folder, log))) return;
+        await Task.Delay(Settled + TimeSpan.FromSeconds(5));
+        await Task.Run(() => Tidy(folder, log));
     }
 
     /// <summary>The text of the newest <c>*.netlog</c> (<see cref="NetLogs"/>) of <paramref name="folder"/> when it was written since <paramref name="since"/>, from its last <see cref="SessionStart"/> line (the last session's); null otherwise or when it cannot be read.</summary>
@@ -156,9 +186,16 @@ static class GameLog
         {
             var newest = NetLogs(folder).FirstOrDefault();
             if (newest is null || newest.LastWriteTimeUtc < since.UtcDateTime) return null;
-            using var r = new StreamReader(new FileStream(newest.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
-            var text = r.ReadToEnd();
-            return text.LastIndexOf(SessionStart, StringComparison.Ordinal) is var start and > 0 ? text[start..] : text;
+            // moved by the tidy since it was listed: the same file is in the other place
+            foreach (var path in new[] { newest.FullName, Alternate(folder, newest) })
+                try
+                {
+                    using var r = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                    var text = r.ReadToEnd();
+                    return text.LastIndexOf(SessionStart, StringComparison.Ordinal) is var start and > 0 ? text[start..] : text;
+                }
+                catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { }
+            return null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; } // an empty, missing or invalid folder: unknown, never a throw into the exit path
     }

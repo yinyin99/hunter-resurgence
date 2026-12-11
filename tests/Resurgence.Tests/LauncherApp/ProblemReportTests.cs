@@ -315,6 +315,14 @@ public class ProblemReportTests
         }
         var files = Make(temp, g.Install).Build("manual").Files.Where(f => f.EndsWith(".netlog")).Order();
         Assert.Equal(["game/c.netlog", "game/d.netlog", "game/e.netlog", "game/f.netlog", "game/now.netlog"], files); // a and b are the oldest two
+
+        // the same name in both places: one entry, the newer file's text
+        Files.Write(Path.Combine(g.Folder, "logs", "twin.netlog"), "archived");
+        Files.Write(Path.Combine(g.Folder, "twin.netlog"), "in the root");
+        File.SetLastWriteTimeUtc(Path.Combine(g.Folder, "logs", "twin.netlog"), DateTime.UtcNow.AddMinutes(-30));
+        var twin = Make(temp, g.Install).Build("manual");
+        Assert.Single(twin.Files, "game/twin.netlog");
+        Assert.Equal("in the root", Read(twin.Path)["game/twin.netlog"]);
     }
 
     [Fact]

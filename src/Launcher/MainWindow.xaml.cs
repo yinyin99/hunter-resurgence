@@ -20,7 +20,7 @@ public partial class MainWindow : Window
         log = services.GetRequiredService<ILogger<MainWindow>>();
         env = services.GetRequiredService<LauncherEnv>();
         // #1725: the netlogs of earlier runs go into the game's logs folder, the oldest are deleted
-        if (mock is null && env.ClientFolder is { } clientFolder) _ = Task.Run(() => GameLog.Tidy(clientFolder, env.Log));
+        if (mock is null && env.ClientFolder is { } clientFolder) _ = GameLog.TidyLater(clientFolder, env.Log);
         InitializeComponent();
         clean = new(this, CleanUp, CleanUpTimeout, log);
         startPath = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--route="))?[8..] ?? "/splash";

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Resurgence.Launcher;
 
 namespace Resurgence.Tests.LauncherApp;
@@ -43,7 +44,7 @@ public sealed class NetLogTests : IDisposable
         Assert.True(File.Exists(fresh));
         Assert.False(Directory.Exists(Logs));
 
-        GameLog.Tidy(Root); // closed now: the next pass takes it; the fresh one is still fresh
+        Assert.True(GameLog.Tidy(Root)); // closed now: the next pass takes it; the fresh one is still fresh, so the root is not clear
         Assert.True(File.Exists(Path.Combine(Logs, "open.netlog")));
         Assert.True(File.Exists(fresh));
     }
@@ -90,5 +91,19 @@ public sealed class NetLogTests : IDisposable
         Assert.Equal((false, (int?)null), GameLog.Connect(Root, since));
         Assert.True(GameLog.QuitCleanly(Root, since));
         Assert.Equal(["now.netlog", "new.netlog", "old.netlog"], GameLog.NetLogs(Root).Select(f => f.Name));
+    }
+
+    // a listed file the tidy has moved since is found at the other place; one name counts once, the newer file
+    [Fact]
+    public void AMovedNetlogIsFoundAtItsOtherPlaceAndANameCountsOnce()
+    {
+        var inRoot = new FileInfo(Path.Combine(Root, "a.netlog"));
+        Assert.Equal(Path.Combine(Root, "logs", "a.netlog"), GameLog.Alternate(Root, inRoot));
+        Assert.Equal(Path.Combine(Root, "a.netlog"), GameLog.Alternate(Root, new FileInfo(Path.Combine(Root, "logs", "a.netlog"))));
+
+        Make(Logs, "same.netlog", TimeSpan.FromHours(3), "archived");
+        Make(Root, "same.netlog", TimeSpan.FromHours(1), "root");
+        var one = Assert.Single(GameLog.NetLogs(Root));
+        Assert.Equal(Root, one.DirectoryName);
     }
 }
