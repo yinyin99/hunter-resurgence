@@ -13,7 +13,7 @@ namespace Resurgence.Server;
 public sealed class ProblemReports(State state, string dataDir)
 {
     public const long MaxBytes = 6L << 20;
-    public const int PerDay = 5, KeepDays = 30;
+    public const int PerDay = 10, KeepDays = 30;
     public static readonly string[] Triggers = ["manual", "short", "exitcode", "nowindow", "patch"];
 
     /// <summary>Called with the account, handle, reference, trigger and size in bytes when a new report is kept (the server sets it to <see cref="Alerts.ProblemReport"/> on the review webhook).</summary>
@@ -52,7 +52,7 @@ public sealed class ProblemReports(State state, string dataDir)
             .Select(x => new Item(Path.GetFileNameWithoutExtension(x.File), account, null, x.Meta!.Value.Ts, x.Meta.Value.Trigger, x.Meta.Value.Size));
 
     /// <summary>Start a report of `account` (size: the declared body size, null when unknown), refusing it when the trigger is none of ours, the body is over 6 MiB, one is
-    /// in flight already, the account sent 5 in the last 24 h, or the disk is low. Null: go on, and call <see cref="End"/> when done.</summary>
+    /// in flight already, the account sent 10 in the last 24 h, or the disk is low. Null: go on, and call <see cref="End"/> when done.</summary>
     public UploadOutcome? Begin(long account, string trigger, long? size, long now)
     {
         if (!Triggers.Contains(trigger)) return new(400, "invalid", "Unknown trigger.");
