@@ -1,9 +1,8 @@
-/* the banner is a strip 112 px high (plus 10 px above, 122 in all; the maintainer's pick of #1610) at the full width of the shell: the event's picture (1220 x 220, docs/images.md) cropped to its middle 112 px, which holds the lettering of the art whole, with "Open" at the right end; the menu below has its own top margin */
-.strip { position: relative; box-sizing: border-box; height: 112px; margin: 10px 0 0; }
-.banner { position: relative; display: flex; align-items: center; box-sizing: border-box; width: 100%; height: 100%; padding: 0 20px; border: 0; border-radius: var(--r-3); background: #000; color: #fff; text-align: start; overflow: hidden; cursor: pointer; }
+/* the banner is a strip 112 px high (plus 10 px above, 122 in all; the maintainer's pick of #1610), never wider than the 1220 px of its picture and centred (on a wide page, where the shell grows to 2400 px, the page's own background shows at the sides): the event's picture (1220 x 220, docs/images.md) cropped to its middle 112 px, which holds the lettering of the art whole, with "Open" in the bottom-right corner; the menu below has its own top margin */
+.strip { position: relative; box-sizing: border-box; height: 112px; max-width: 1220px; margin: 10px auto 0; }
+.banner { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box; width: 100%; height: 100%; padding: 0 12px 10px; border: 0; border-radius: var(--r-3); background: #000; color: #fff; text-align: start; overflow: hidden; cursor: pointer; }
 .banner:hover { filter: brightness(1.12); }
-/* never wider than the 1220 px it is drawn for: on a wide page (the shell grows to 2400 px) the picture stays at its size and centred, black at the sides, so the same rows show and the lettering stays whole */
-.banner ::deep .asset-slot { position: absolute; top: 0; left: 50%; transform: translateX(-50%); display: block; width: min(100%, 1220px) !important; height: 100% !important; object-fit: cover; object-position: center; overflow: hidden; }
-/* a shade at the right end keeps "Open" readable on any art; the art's own lettering stays clear (on a wide page the picture ends before the shade, "Open" and the close button sit on black) */
-.banner::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, transparent 75%, rgb(0 0 0 / .55)); }
-.open { position: relative; z-index: 2; margin-inline-start: auto; white-space: nowrap; padding: 2px 12px; border: 1px solid rgb(255 255 255 / .7); border-radius: var(--r-3); font-size: 14px; line-height: 20px; text-transform: uppercase; letter-spacing: .04em; }
+.banner ::deep .asset-slot { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; object-fit: cover; object-position: center; overflow: hidden; }
+/* a shade in the bottom-right corner keeps "Open" readable on any art; the art's own lettering stays clear */
+.banner::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 22% 60% at 100% 100%, rgb(0 0 0 / .6), transparent); }
+.open { position: relative; z-index: 2; white-space: nowrap; padding: 2px 12px; border: 1px solid rgb(255 255 255 / .7); border-radius: var(--r-3); font-size: 14px; line-height: 20px; text-transform: uppercase; letter-spacing: .04em; }
