@@ -112,6 +112,28 @@ public sealed partial class State
         catch (Exception e) when (e is EncoderFallbackException or DecoderFallbackException) { return name; }
     }
 
+    /// <summary>A name stored before #1564 whose garbled `í` (`Ã` and a soft hyphen, U+00AD) lost the soft hyphen to the old cleaning: the soft hyphen put back after an `Ã` that follows a letter and is not followed by a continuation byte (`CaÃda`;
+    /// a word that starts with `Ã` is left alone: it may be a real name), and only when the name then reads as UTF-8. The name itself otherwise. The same loss of other characters (a three-byte one ending in the soft hyphen's byte) is not restored.</summary>
+    internal static string RestoreSoftHyphens(string name)
+    {
+        static bool Continuation(char c)
+        {
+            try { return Windows1252.GetBytes(c.ToString())[0] is >= 0x80 and <= 0xBF; }
+            catch (EncoderFallbackException) { return false; }
+        }
+        var o = new StringBuilder();
+        for (var i = 0; i < name.Length; i++)
+        {
+            o.Append(name[i]);
+            if (name[i] == '\u00C3' && i > 0 && char.IsLetter(name[i - 1]) && (i + 1 == name.Length || !Continuation(name[i + 1]))) o.Append('\u00AD');
+        }
+        return o.Length != name.Length && RepairShotName(o.ToString()) != o.ToString() ? o.ToString() : name;
+    }
+
+    /// <summary>A stored name as `admin shot-names` repairs it: its lost soft hyphens put back, then as a new file's name is (<see cref="CleanShotName"/>: read back, then without format characters, so a hidden character the garbled bytes held
+    /// never reaches the stored text). A name that then has a control character (a repair can make U+0080) stays as it is: nothing that parsed is made to fail.</summary>
+    internal static string RepairStoredName(string name) => CleanShotName(RestoreSoftHyphens(name)) is var cleaned && !cleaned.Any(char.IsControl) ? cleaned : name;
+
     static readonly Encoding Windows1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback)!;
 
     /// <summary>The name repaired (<see cref="RepairShotName"/>, before anything is removed: a soft hyphen of the bytes is a format character) without its format characters (zero width and direction marks, which can make a name read as another) and line or paragraph separators; letters, digits and the rest stay.</summary>
@@ -138,10 +160,22 @@ public sealed partial class State
 
     static string? CatalogueDefine(JsonObject s) => s["define"] is JsonValue v && v.TryGetValue<string>(out var d) ? d.ToLowerInvariant() : null;
 
-    /// <summary>The species' catalogue name (the one the pages translate) for a define of an imported picture; null for none. A deer has one define in the locale scripts for both racks and two in the catalogue, and a file's name does not say which rack
-    /// the picture shows, so it has no name here: the picture keeps the uploader's text.</summary>
-    string? ShotSpeciesName(string? define) =>
-        define is null || species.Values.Any(s => CatalogueDefine(s) == define + NonTypical) ? null : species.OrderBy(s => s.Key).Where(s => CatalogueDefine(s.Value) == define).Select(s => BoardName(JsonValue.Create(s.Key))).FirstOrDefault();
+    /// <summary>The locale scripts' species a kill is: the catalogue's own define (without the non-typical suffix: the locale scripts have one species for both racks of a deer) and the species its English name is in the scripts (their define may differ
+    /// from the catalogue's). Both, so either one matches a file's species.</summary>
+    string[] ShotDefines(JsonObject? catalogued, string name) => [.. new[] { catalogued is null ? null : CatalogueDefine(catalogued)?.Replace(NonTypical, ""), ShotDefine(name) }.OfType<string>().Distinct()];
+
+    /// <summary>The species' catalogue name (the one the pages translate) for a define of an imported picture; null for none, and for a define that two catalogue species have (a deer's two racks: a file's name does not say which rack the picture
+    /// shows, so the picture keeps the uploader's text).</summary>
+    string? ShotSpeciesName(string? define)
+    {
+        if (define is null) return null;
+        var of = species.Where(s => ShotDefines(s.Value, BoardName(JsonValue.Create(s.Key))).Contains(define) || CatalogueDefine(s.Value) == define).Select(s => s.Key).Take(2).ToList();
+        return of.Count == 1 ? BoardName(JsonValue.Create(of[0])) : null;
+    }
+
+    /// <summary>The names of the catalogue's species the locale scripts do not name (by define, nor by their English name): a file names them in English only. Empty without scripts. Logged at the start.</summary>
+    public List<string> SpeciesWithoutLocaleName() =>
+        LocaleSpecies == Resurgence.Server.SpeciesNames.None ? [] : [.. species.OrderBy(s => s.Key).Select(s => (Name: BoardName(JsonValue.Create(s.Key)), s.Value)).Where(t => !ShotDefines(t.Value, t.Name).Any(LocaleSpecies.Has)).Select(t => t.Name)];
 
     /// <summary>A file's date, `local` as the file's name writes it (the PC's local time, no zone), read as UTC at that minute: Unix seconds. ponytail: the real time is up to about 14 hours off (the zone is unknown), so pictures of one day,
     /// or a picture taken here that day, can swap places in the gallery; `saved.date` keeps the text, so a better rule can recompute `photos.ts` later.</summary>
@@ -157,7 +191,7 @@ public sealed partial class State
     }
 
     /// <summary>A kill the account has: made here (`Played`, its `individual` and harvest as <see cref="KillPhoto"/> takes them) or saved in a restored hunt (`Photo` as saved, `Label` its score).</summary>
-    sealed record ShotKill(long Id, string Name, string[] Species, string? Define, string Reserve, long Ts, bool Played, object? Individual, string Harvest, string? Photo, string Label, string ReserveText);
+    sealed record ShotKill(long Id, string Name, string[] Species, string[] Defines, string Reserve, long Ts, bool Played, object? Individual, string Harvest, string? Photo, string Label, string ReserveText);
 
     readonly Dictionary<long, (double At, string Sig, List<ShotKill> Kills)> shotKills = [];
     readonly Dictionary<long, object> shotLocks = [];
@@ -196,7 +230,7 @@ public sealed partial class State
             var name = BoardName(kind);
             var reserve = page["reserve_id"];
             if (reserve is null && Py.IsNum(page["expedition_id"]) && reserves.TryGetValue(Py.L(page["expedition_id"]), out var rid)) reserve = JsonValue.Create(rid);
-            kills.Add(new((long)r[0], name, ShotSpecies(name), (Lookup(species, kind) is { } catalogued ? CatalogueDefine(catalogued)?.Replace(NonTypical, "") : null) ?? ShotDefine(name), ShotKey(ReserveName(reserve)), new DateTimeOffset(at).ToUnixTimeSeconds(), true, Py.FromSql(r[1]), (string)r[2], null, Py.Str(page["score"]), ReserveName(reserve)));
+            kills.Add(new((long)r[0], name, ShotSpecies(name), ShotDefines(Lookup(species, kind), name), ShotKey(ReserveName(reserve)), new DateTimeOffset(at).ToUnixTimeSeconds(), true, Py.FromSql(r[1]), (string)r[2], null, Py.Str(page["score"]), ReserveName(reserve)));
         }
         var seen = kills.Select(k => k.Id).ToHashSet();
         foreach (var body in con.Rows("SELECT body FROM extras WHERE account_id = $a AND path LIKE 'Public!_user!_expedition%' ESCAPE '!'"))
@@ -209,7 +243,7 @@ public sealed partial class State
                 if (id <= 0 || ts <= 0 || !Py.IsStr(k["speciesName"]) || !seen.Add(id)) continue;
                 var hunt = (k["expedition"] as JsonArray)?.FirstOrDefault() as JsonObject ?? reply["expedition"] as JsonObject;
                 var name = (string)k["speciesName"]!;
-                kills.Add(new(id, name, ShotSpecies(name), ShotDefine(name), ShotKey(ReserveName(hunt?["reserve"])), ts > 100_000_000_000 ? ts / 1000 : ts, false, null, "",
+                kills.Add(new(id, name, ShotSpecies(name), ShotDefines(null, name), ShotKey(ReserveName(hunt?["reserve"])), ts > 100_000_000_000 ? ts / 1000 : ts, false, null, "",
                               Py.IsStr(info?["photo"]) ? (string)info!["photo"]! : null, Py.IsNum(info?["score"]) ? Py.Str(info!["score"]) : "", ReserveName(hunt?["reserve"])));
             }
         }
@@ -257,7 +291,7 @@ public sealed partial class State
     {
         var wanted = ShotSpecies(shot.Species);
         var defines = wanted.SelectMany(LocaleSpecies.Defines).ToHashSet();  // the file may name the species in any language
-        return [.. ShotKills(con, account).Where(k => ShotDelay(shot.Local, k.Ts) is not null && k.Reserve == ShotKey(shot.Reserve) && (k.Species.Intersect(wanted).Any() || k.Define is { } d && defines.Contains(d)))];
+        return [.. ShotKills(con, account).Where(k => ShotDelay(shot.Local, k.Ts) is not null && k.Reserve == ShotKey(shot.Reserve) && (k.Species.Intersect(wanted).Any() || k.Defines.Intersect(defines).Any()))];
     }
 
     /// <summary>Whether the account already has this very picture among its stored photos (same bytes): only the photos of the size of the file are read, so it costs a few reads however many photos there are.</summary>
@@ -352,11 +386,14 @@ public sealed partial class State
         return saved;
     }
 
-    /// <summary>`admin shot-names` (#1564): repairs, for every account (or `only`), the names the game's ANSI file API garbled (<see cref="RepairShotName"/>) in the kept files' `local_shots.name` and in the `animal` and `reserve` of the imported gallery
+    /// <summary>`admin shot-names` (#1564): repairs, for every account (or `only`), the names the game's ANSI file API garbled (<see cref="RepairStoredName"/>) in the kept files' `local_shots.name` and in the `animal` and `reserve` of the imported gallery
     /// pictures, adds to an imported picture the `species` its animal names in some language (so the gallery shows it in the visitor's language), and gives a file waiting for review that had no proposed kill the one its name fits now (the species in
     /// any language, a repaired name); a proposal that is set is never changed unless its name was repaired. One JSON line per changed row, ascending by account then id: {account, shot, name: {from, to}, proposed: {from, to}} or
     /// {account, photo, animal, reserve, species}; then a total line {shots, photos, skipped, applied}. Without `apply` nothing is written (and no write lock taken); `apply` changes each row in one statement that holds only while the row is as judged
     /// (a row that changed meanwhile gets a {account, skipped} line). A second run changes nothing.</summary>
+    /// <summary>Tests: runs after a row of <see cref="RepairShotNames"/> is judged and before it is written (the live server is another process and can change the row in between).</summary>
+    internal Action? ShotRepairBeforeWrite { get; set; }
+
     public List<string> RepairShotNames(bool apply, out int skipped, long? only = null)
     {
         var (lines, shots, photos, skips) = (new List<string>(), 0, 0, 0);
@@ -373,12 +410,14 @@ public sealed partial class State
                 foreach (var r in con.Rows("SELECT id, name, state, proposed FROM local_shots WHERE account_id = $a ORDER BY id"))
                 {
                     var (id, name, was) = ((long)r[0], (string)r[1], r[3] as long?);
-                    var repaired = RepairShotName(name);
+                    var (repaired, state) = (RepairStoredName(name), (string)r[2]);
+                    if (ParseShotName(repaired) is null) repaired = name;  // a name that parsed keeps parsing
                     var now = was;
-                    if ((repaired != name || was is null) && (string)r[2] == "review")
+                    if ((repaired != name || was is null) && state == "review")
                         now = ParseShotName(repaired) is { } shot && FitShot(con, account, shot) is { Kill: { } kill } ? kill.Id : null;
                     if (repaired == name && now == was) continue;
-                    if (apply && con.Exec("UPDATE local_shots SET name = ?, proposed = ? WHERE id = ? AND name = ? AND proposed IS ?", repaired, now, id, name, was) == 0) { Skip("shot", id); continue; }
+                    if (apply) ShotRepairBeforeWrite?.Invoke();
+                    if (apply && con.Exec("UPDATE local_shots SET name = ?, proposed = ? WHERE id = ? AND name = ? AND proposed IS ? AND state = ?", repaired, now, id, name, was, state) == 0) { Skip("shot", id); continue; }
                     var line = new JsonObject { ["account"] = account, ["shot"] = id };
                     if (repaired != name) line["name"] = new JsonObject { ["from"] = name, ["to"] = repaired };
                     if (now != was) line["proposed"] = new JsonObject { ["from"] = was, ["to"] = now };
@@ -391,7 +430,7 @@ public sealed partial class State
                     if (JsonNode.Parse(text) is not JsonObject saved) continue;
                     var line = new JsonObject { ["account"] = account, ["photo"] = id };
                     foreach (var key in new[] { "animal", "reserve" })
-                        if (saved[key] is JsonValue v && v.TryGetValue<string>(out var was) && RepairShotName(was) is var repaired && repaired != was)
+                        if (saved[key] is JsonValue v && v.TryGetValue<string>(out var was) && RepairStoredName(was) is var repaired && repaired != was)
                         {
                             line[key] = new JsonObject { ["from"] = was, ["to"] = repaired };
                             saved[key] = repaired;
@@ -402,6 +441,7 @@ public sealed partial class State
                         saved["species"] = define;
                     }
                     if (line.Count == 2) continue;
+                    if (apply) ShotRepairBeforeWrite?.Invoke();
                     if (apply && con.Exec("UPDATE photos SET saved = ? WHERE account_id = $a AND id = ? AND saved = ?", Py.Dumps(saved), id, text) == 0) { Skip("photo", id); continue; }
                     lines.Add(line.ToJsonString(LineJson));
                     photos++;

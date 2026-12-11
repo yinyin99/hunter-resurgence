@@ -7,14 +7,22 @@ public sealed class SpeciesNames
     public static readonly SpeciesNames None = new([]);
 
     readonly Dictionary<string, HashSet<string>> byName = [];
+    readonly HashSet<string> defines = [];
 
     /// <summary>`names` are (species define, name in some language); the names are compared as <see cref="State.ShotKey"/> reads them, the defines in lower case.</summary>
     public SpeciesNames(IEnumerable<(string Define, string Name)> names)
     {
         foreach (var (define, name) in names)
+        {
+            var lower = define.ToLowerInvariant();
+            defines.Add(lower);
             if (State.ShotKey(name) is { Length: > 0 } key)
-                (byName.TryGetValue(key, out var set) ? set : byName[key] = []).Add(define.ToLowerInvariant());
+                (byName.TryGetValue(key, out var set) ? set : byName[key] = []).Add(lower);
+        }
     }
+
+    /// <summary>Whether the scripts have a species with this define (lower case).</summary>
+    public bool Has(string define) => defines.Contains(define);
 
     /// <summary>The species (defines, lower case) a name (as <see cref="State.ShotKey"/> reads it) is in some language.</summary>
     public IEnumerable<string> Defines(string key) => byName.TryGetValue(key, out var set) ? set : [];
