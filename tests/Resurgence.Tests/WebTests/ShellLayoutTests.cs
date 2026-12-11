@@ -71,7 +71,7 @@ public sealed class ShellLayoutTests : UiContext
     public async Task DisposingAfterAReloadDoesNotThrowWhenTheModuleIsGone()
     {
         var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
-        shell.SetupVoid("watchScroll", _ => true);
+        shell.SetupVoid("watchScroll", _ => true).SetVoidResult();
         shell.SetupVoid("unwatchScroll").SetException(new JSException("gone"));
         var cut = Render<ShellLayout>();
         shell.VerifyInvoke("watchScroll");

@@ -23,20 +23,22 @@ public sealed class BankModalTests : UiContext
     }
 
     [Fact]
-    public void AClickWhileAPaymentRunsStartsNoSecondPayment()
+    public async Task AClickWhileAPaymentRunsStartsNoSecondPayment()
     {
         var bank = new SlowBank();
         Services.AddSingleton<IBankService>(bank);
         var cut = Render<BankModal>(p => p.Add(b => b.Tab, "ems"));
-        var buy = cut.Find(".pack .buy");
 
-        buy.Click();
+        Task first = Task.CompletedTask;
+        await cut.InvokeAsync(() => { first = cut.Find(".pack .buy").ClickAsync(new()); });  // started in the renderer's turn; the task is the handler's whole run, its render included
         Assert.True(cut.Find(".pack .buy").HasAttribute("disabled"));
-        cut.Find(".pack .buy").Click();
+        Click(cut, ".pack .buy");
 
         Assert.Equal(1, bank.Buys);
+        // awaited, not polled: a WaitForAssertion has 1 s, and a busy test run may give the payment's continuation no pool thread that soon
         bank.Payment.SetResult();
-        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".done")));
+        await first;
+        Assert.Single(cut.FindAll(".done"));
         Assert.False(cut.Find(".pack .buy").HasAttribute("disabled"));
     }
 }

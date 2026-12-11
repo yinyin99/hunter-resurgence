@@ -88,7 +88,7 @@ public sealed class SteamOptionModalTests : UiPageContext
     {
         Serve();
         var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
-        shell.SetupVoid("copy", _ => true);
+        shell.SetupVoid("copy", _ => true).SetVoidResult();
         var cut = Render<SteamOptionModal>();
 
         cut.Find("#steam-copy-line").Click();
