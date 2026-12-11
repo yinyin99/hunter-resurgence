@@ -12,9 +12,9 @@ public class PrefsTests
         var path = Path.Combine(root, "prefs", "launcher.json");
         Assert.True(Prefs.Load(path).Language == "", "no launcher.json: defaults");
         Assert.False(Prefs.Load(path).DisableGpu, "hardware acceleration stays on until the player accepts the restart without it");
-        new Prefs { Language = "fr", GameFolder = @"C:\x y", CloseOnGameStart = true, DisableGpu = true, Window = new(-1900, 20, 1296, 799, true) }.Save(path);
+        new Prefs { Language = "fr", GameFolder = @"C:\x y", DisableGpu = true, Window = new(-1900, 20, 1296, 799, true) }.Save(path);
         var p = Prefs.Load(path);
-        Assert.True(p is { Language: "fr", GameFolder: @"C:\x y", CloseOnGameStart: true, DisableGpu: true, Window: (-1900, 20, 1296, 799, true) }, "launcher.json round trip");
+        Assert.True(p is { Language: "fr", GameFolder: @"C:\x y", DisableGpu: true, Window: (-1900, 20, 1296, 799, true) }, "launcher.json round trip");
         File.WriteAllText(path, "{ not json");
         Assert.True(Prefs.Load(path).Language == "", "damaged launcher.json: defaults");
         Assert.True(App.Pick("fr", "en") == "fr" && App.Pick("", "fr") == "fr" && App.Pick("xx", "fr") == "fr" && App.Pick("pt-BR", "en") == "pt-BR" && App.Pick("", "de-AT") == "de" && App.Pick("", "pt-PT") == "pt-PT" && App.Pick("", "pt") == "pt-BR" && App.Pick("", "nb-NO") == "nb" && App.Pick("", "no") == "nb" && App.Pick("", "ru") == "ru" && App.Pick("", "ja") == "en" && App.Pick(null, "es-MX") == "es", "language: saved choice, else Windows language (any region), else English");
@@ -26,9 +26,9 @@ public class PrefsTests
     {
         using var temp = new TempDir("resurgence-test-");
         var path = Path.Combine(temp.Path, "launcher.json");
-        new Prefs { Language = "fr", GameFolder = "x", CloseOnGameStart = true, GameSettingsSaved = true }.Save(path);
+        new Prefs { Language = "fr", GameFolder = "x", GameSettingsSaved = true }.Save(path);
         var keys = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path)).RootElement.EnumerateObject().Select(p => p.Name);
-        Assert.Equal(["language", "game_folder", "close_on_game_start", "start_with_steam", "minimize_while_running", "dxvk_opt_in", "dxvk_fallback", "dxvk_written", "mods_ignored", "mods_answer", "direct_host", "compression", "game_settings_saved", "game_language", "host_language", "last_start", "display_mode", "steam_option_set", "steam_option_before", "steam_option_file", "steam_option_asked", "steam_option_never", "report_consent", "window", "disable_gpu", "old_setup_cleanup"], keys);
+        Assert.Equal(["language", "game_folder", "start_with_steam", "minimize_while_running", "dxvk_opt_in", "dxvk_fallback", "dxvk_written", "mods_ignored", "mods_answer", "direct_host", "compression", "game_settings_saved", "game_language", "host_language", "last_start", "display_mode", "steam_option_set", "steam_option_before", "steam_option_file", "steam_option_asked", "steam_option_never", "report_consent", "window", "disable_gpu", "old_setup_cleanup"], keys);
         Assert.False(File.Exists(path + ".part"));
         File.WriteAllText(path, "null");
         Assert.Equal("", Prefs.Load(path).Language);
@@ -46,17 +46,36 @@ public class PrefsTests
         Assert.True(Prefs.Load(path).Dxvk);
     }
 
-    // #1143: the Game settings' remote kill box is gone (the patch is always applied): a launcher.json that still has its key loads, the other choices kept, and the next save drops the key
+    // #1143, #1534: the Game settings' remote kill box and the never-wired close-on-start preference are gone: a launcher.json that still has their keys loads, the other choices kept, and the next save drops the keys
     [Fact]
-    public void ALauncherJsonWithTheRemovedRemoteKillKeyStillLoads()
+    public void ALauncherJsonWithTheRemovedKeysStillLoads()
     {
         using var temp = new TempDir("resurgence-test-");
         var path = Path.Combine(temp.Path, "launcher.json");
-        File.WriteAllText(path, "{ \"language\": \"fr\", \"remote_kill\": true, \"close_on_game_start\": true }");
+        File.WriteAllText(path, "{ \"language\": \"fr\", \"remote_kill\": true, \"close_on_game_start\": true, \"game_settings_saved\": true }");
         var p = Prefs.Load(path);
-        Assert.True(p is { Language: "fr", CloseOnGameStart: true });
+        Assert.True(p is { Language: "fr", GameSettingsSaved: true });
         p.Save(path);
         Assert.DoesNotContain("remote_kill", File.ReadAllText(path));
+        Assert.DoesNotContain("close_on_game_start", File.ReadAllText(path));
+    }
+
+    // #1683: the problem report tells "no launcher.json" from "unreadable"; Load still falls back to the defaults
+    [Fact]
+    public void ReadTellsAMissingFileFromAnUnreadableOne()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "launcher.json");
+        Assert.Null(Prefs.Read(path));
+        Assert.Null(Prefs.Read(Path.Combine(temp.Path, "no-folder", "launcher.json")));
+        File.WriteAllText(path, "{ \"language\": \"fr\" }");
+        Assert.Equal("fr", Prefs.Read(path)!.Language);
+        foreach (var damaged in new[] { "{ not json", "null", "[]" })
+        {
+            File.WriteAllText(path, damaged);
+            Assert.ThrowsAny<System.Text.Json.JsonException>(() => Prefs.Read(path));
+            Assert.Equal("", Prefs.Load(path).Language);
+        }
     }
 
     // #1149: a second launcher reading launcher.json at its start, an antivirus scan, the search indexer: readers share write and delete
