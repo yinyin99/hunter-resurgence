@@ -106,7 +106,6 @@
   <data name="Events.Failed" xml:space="preserve"><value>Indstillingen kunne ikke gemmes. Prøv igen.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Åbn begivenheden {0}</value></data>
   <data name="Events.Show" xml:space="preserve"><value>Åbn</value></data>
-  <data name="Events.Hide" xml:space="preserve"><value>Skjul banneret for {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>indtil {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Nedlæg Halloween Feral Hogs på et vilkårligt reservat, alene eller sammen med venner. Hvert svin tæller for hele fællesskabet. Nå {0} svin for at kvalificere dig til fællesskabets præmier, som uddeles, når begivenheden slutter.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Fællesskabets mål</value></data>

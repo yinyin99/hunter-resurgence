@@ -106,7 +106,6 @@
   <data name="Events.Failed" xml:space="preserve"><value>Não foi possível guardar a definição. Tente novamente.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Abrir o evento {0}</value></data>
   <data name="Events.Show" xml:space="preserve"><value>Abrir</value></data>
-  <data name="Events.Hide" xml:space="preserve"><value>Ocultar o banner {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>até {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Caça Halloween Feral Hogs em qualquer reserva, sozinho ou com amigos. Cada porco conta para toda a comunidade. Alcança {0} porcos para te qualificares para os prémios da comunidade, entregues no fim do evento.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Objetivo da comunidade</value></data>
