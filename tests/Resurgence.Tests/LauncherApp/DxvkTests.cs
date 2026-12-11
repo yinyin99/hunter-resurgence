@@ -8,7 +8,7 @@ public sealed class DxvkTests : IDisposable
 {
     static readonly byte[] Bytes = "pretend this is DXVK's d3d9.dll"u8.ToArray();
     static readonly DxvkPin Pin = new(Bytes.Length, Convert.ToHexString(SHA256.HashData(Bytes)));
-    static readonly VulkanCheck Gpu = new("Test GPU", Vulkan.Required | 289);
+    internal static readonly VulkanCheck Gpu = new("Test GPU", Vulkan.Required | 289);
 
     readonly TempDir dir = new("dxvk-");
     readonly Prefs prefs = new() { Dxvk = true };
@@ -104,6 +104,7 @@ public sealed class DxvkTests : IDisposable
         prefs.Dxvk = false;
         var off = dxvk.Prepare(Game);
         Assert.False(off.On);
+        Assert.True(off.RunsOnDxvk); // #1679: the game goes through that DLL, so the graphics file is held to 4x MSAA
         Assert.Contains("a d3d9.dll identical to DXVK's that the launcher did not write stays", off.Text);
         Assert.True(File.Exists(D3d9));
         Assert.True(File.Exists(Conf));
@@ -114,6 +115,17 @@ public sealed class DxvkTests : IDisposable
         dxvk.Fallback("x");
         Assert.True(File.Exists(D3d9));
         Assert.True(File.Exists(Conf));
+    }
+
+    // #1679: a start with the box off and no DLL in the game folder is native: no cap
+    [Fact]
+    public void AStartWithoutAnyDxvkDllDoesNotRunOnDxvk()
+    {
+        var dxvk = Make();
+        prefs.Dxvk = false;
+        Assert.False(dxvk.Prepare(Game).RunsOnDxvk);
+        prefs.Dxvk = true;
+        Assert.True(dxvk.Prepare(Game).RunsOnDxvk);
     }
 
     [Fact]

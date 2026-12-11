@@ -1816,6 +1816,7 @@
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Aproximativ 20% mai multe FPS și mai puține blocări din lipsă de memorie. Folosește cu aproximativ 1 GB mai multă memorie video. Dezactivează-l dacă imaginea arată greșit sau memoria ta video este redusă.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Acest PC nu o poate rula, așa că jocul pornește fără ea. Rezultatul verificării: {0}</value></data>
   <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Driverul plăcii video este prea vechi pentru această randare (necesită Vulkan 1.4): actualizează-l. Până atunci, jocul pornește fără ea. Rezultatul verificării: {0}</value></data>
+  <data name="GameSettings.MsaaDxvk" xml:space="preserve"><value>Randarea de performanță permite cel mult 4x: la 8x, țintirea peste frunziș scade FPS-ul.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Schimbă…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Limba jocului</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Limba meniurilor și a paginilor jocului. Se aplică la următoarea pornire.</value></data>

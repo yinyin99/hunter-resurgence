@@ -1816,6 +1816,7 @@
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>About 20% more FPS and fewer out-of-memory crashes. Uses about 1 GB more video memory. Turn it off if the picture looks wrong or your video memory is low.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>This PC cannot run it, so the game starts without it. The check said: {0}</value></data>
   <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Your graphics driver is too old for this renderer (it needs Vulkan 1.4): update it. Until then the game starts without it. The check said: {0}</value></data>
+  <data name="GameSettings.MsaaDxvk" xml:space="preserve"><value>The Performance renderer allows up to 4x: at 8x, aiming over foliage costs frame rate.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Change…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Game language</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Language of the game's menus and pages. Applies at the next start.</value></data>

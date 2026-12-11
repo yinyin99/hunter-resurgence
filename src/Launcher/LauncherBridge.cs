@@ -55,7 +55,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         pictures: Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), clearBrowser: MainWindow.ClearBrowserCache,
         gameInstall: () => env.GameInstallInfo, chooseFolder: () => env.ChooseGameFolder(env.PickFolder), useAutomatic: env.UseAutomaticGameFolder, checks: env.Checks, settings: env.Settings, log: bridgeLog, runInstaller: RunInstaller, clock: env.Clock,
         processes: GameFiles.ClientProcesses, bringToFront: GameProcess.BringToFront, stopClient: (exe, grace) => GameFiles.StopClientAsync(exe, grace, bridgeLog),
-        display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save, clientExe: () => env.Install?.ClientExe, compat: Microsoft.Win32.Registry.CurrentUser, machineCompat: Microsoft.Win32.Registry.LocalMachine, log: bridgeLog).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
+        display: new GameSettingsService(env.Settings, env.Prefs, GameFiles.AppData, env.Save, clientExe: () => env.Install?.ClientExe, compat: Microsoft.Win32.Registry.CurrentUser, machineCompat: Microsoft.Win32.Registry.LocalMachine, log: bridgeLog, dxvkOn: () => env.Dxvk.Last is { RunsOnDxvk: true }).PrepareStart, startWithSteam: () => env.Prefs.StartWithSteam, detectGame: env.Detect,
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.Compression, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
         movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), blocks: exe => GameFiles.ClientBlocks(exe, bridgeLog), prefs: env.Prefs, savePrefs: env.Save, legacyDue: env.Legacy.Due, dxvk: env.Dxvk,
         dpiAware: exe => DpiCompat.Aware(Microsoft.Win32.Registry.CurrentUser, Microsoft.Win32.Registry.LocalMachine, exe))
@@ -360,6 +360,10 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         // this start has no mode yet: the last one's must not show while it waits for Steam or if it fails
         lastStartMode = null;
         StartStateChanged?.Invoke();
+        // #1637: the game folder gets DXVK's files, or loses them, for this start; the decision holds for the whole start (the retry without Steam too). Before the graphics file is written: it holds at most 4x MSAA when the start runs on DXVK (#1679)
+        dxvkPlan = dxvk?.Prepare(Path.GetDirectoryName(g.ClientExe)!);
+        // a DLL of the launcher's that nobody checked and that cannot be removed: the game does not start on it, the player tries again
+        if (dxvkPlan is { Blocked: true }) return Result.Fail("Launch.DxvkRetry");
         var withSteam = SteamUp();
         CarryGraphics(withSteam);
 
@@ -376,10 +380,6 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             return null;
         }
 
-        // #1637: the game folder gets DXVK's files, or loses them, for this start; the decision holds for the whole start (the retry without Steam too)
-        dxvkPlan = dxvk?.Prepare(Path.GetDirectoryName(g.ClientExe)!);
-        // a DLL of the launcher's that nobody checked and that cannot be removed: the game does not start on it, the player tries again
-        if (dxvkPlan is { Blocked: true }) return Result.Fail("Launch.DxvkRetry");
         closedByLauncher = false;
         var game = Go(withSteam);
         if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));

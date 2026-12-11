@@ -75,6 +75,59 @@ public sealed class GameSettingsModalTests : UiContext
         public Task SetLastStartAsync(LastStart start) => Task.CompletedTask;
     }
 
+    // #1679: with the Performance renderer the MSAA list stops at 4x with the reason under it; a stored 8x shows as 4x, is saved as 4x while the box is ticked and comes back when the box is unticked
+    [Fact]
+    public void WithThePerformanceRendererTheMsaaListStopsAt4xAndAStored8xShowsAs4x()
+    {
+        var spy = new MsaaSpy(3, true);
+        Services.AddSingleton<IGameSettingsService>(spy);
+        var cut = Render<GameSettingsModal>();
+        Assert.Equal(["0", "1", "2"], cut.FindAll("#msaa option").Select(o => o.GetAttribute("value")));
+        Assert.Equal("2", cut.Find("#msaa").GetAttribute("value"));
+        Assert.Contains("up to 4x", cut.Find("#msaa_dxvk").TextContent);
+
+        cut.Find("#dxvk").Change(false);
+        Assert.Equal(["0", "1", "2", "3"], cut.FindAll("#msaa option").Select(o => o.GetAttribute("value")));
+        Assert.Equal("3", cut.Find("#msaa").GetAttribute("value"));
+        Assert.Empty(cut.FindAll("#msaa_dxvk"));
+
+        cut.Find("#dxvk").Change(true);
+        cut.Find(".btn-primary").Click();
+        Assert.Equal((2, true), (spy.Saved!.Msaa, spy.Saved.Dxvk));
+    }
+
+    // 8x stays what the player chose while the renderer is off, and a choice made under the renderer is kept
+    [Fact]
+    public void Msaa8xIsSavedWhileTheRendererIsOffAndAChoiceUnderItIsKept()
+    {
+        var spy = new MsaaSpy(3, false);
+        Services.AddSingleton<IGameSettingsService>(spy);
+        var cut = Render<GameSettingsModal>();
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(3, spy.Saved!.Msaa);
+
+        cut.Find("#dxvk").Change(true);
+        cut.Find("#msaa").Change("1");
+        cut.Find("#dxvk").Change(false);
+        Assert.Equal("1", cut.Find("#msaa").GetAttribute("value"));
+        cut.Find(".btn-primary").Click();
+        Assert.Equal(1, spy.Saved.Msaa);
+    }
+
+    sealed class MsaaSpy(int msaa, bool dxvk) : IGameSettingsService
+    {
+        public GameOptions? Saved { get; private set; }
+        public Task<GameSettings> ReadAsync() => Task.FromResult(new GameSettings(new(DisplayMode.Borderless, false, new(1920, 1080, 60), 2, 0, 0, msaa, 0, false, false, true, true, dxvk), [new(1920, 1080, 60)], 8192));
+        public Task<Result> SaveAsync(GameOptions options) { Saved = options; return Task.FromResult(Result.Success); }
+        public Task<bool> FirstStartAsync() => Task.FromResult(false);
+        public Task<string> LanguageAsync() => Task.FromResult("en_US");
+        public Task SetLanguageAsync(string code) => Task.CompletedTask;
+        public Task SetHostLanguageAsync(string code) => Task.CompletedTask;
+        public Task<string?> HostLanguageAsync() => Task.FromResult<string?>(null);
+        public Task<LastStart?> LastStartAsync() => Task.FromResult<LastStart?>(null);
+        public Task SetLastStartAsync(LastStart start) => Task.CompletedTask;
+    }
+
     // #1342: the row that undoes the dialog's "Don't ask again for these files" shows only while a set is ignored
     [Fact]
     public void TheAskAgainRowIsNotThereWithoutIgnoredFiles() => Assert.Empty(Render<GameSettingsModal>().FindAll("#mods-ignored"));
