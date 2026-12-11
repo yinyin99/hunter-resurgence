@@ -28,7 +28,7 @@ public class PrefsTests
         var path = Path.Combine(temp.Path, "launcher.json");
         new Prefs { Language = "fr", GameFolder = "x", GameSettingsSaved = true }.Save(path);
         var keys = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path)).RootElement.EnumerateObject().Select(p => p.Name);
-        Assert.Equal(["language", "game_folder", "start_with_steam", "minimize_while_running", "dxvk_opt_in", "dxvk_fallback", "dxvk_written", "mods_ignored", "mods_answer", "direct_host", "compression", "game_settings_saved", "game_language", "host_language", "last_start", "dismissed_event", "display_mode", "steam_option_set", "steam_option_before", "steam_option_file", "steam_option_asked", "steam_option_never", "report_consent", "window", "disable_gpu", "old_setup_cleanup"], keys);
+        Assert.Equal(["language", "game_folder", "start_with_steam", "minimize_while_running", "dxvk_opt_in", "dxvk_fallback", "dxvk_written", "mods_ignored", "mods_answer", "direct_host", "compression", "game_settings_saved", "game_language", "host_language", "last_start", "display_mode", "steam_option_set", "steam_option_before", "steam_option_file", "steam_option_asked", "steam_option_never", "report_consent", "window", "disable_gpu", "old_setup_cleanup"], keys);
         Assert.False(File.Exists(path + ".part"));
         File.WriteAllText(path, "null");
         Assert.Equal("", Prefs.Load(path).Language);
@@ -46,18 +46,19 @@ public class PrefsTests
         Assert.True(Prefs.Load(path).Dxvk);
     }
 
-    // #1143, #1534: the Game settings' remote kill box and the never-wired close-on-start preference are gone: a launcher.json that still has their keys loads, the other choices kept, and the next save drops the keys
+    // #1143, #1534, #1724: the Game settings' remote kill box, the never-wired close-on-start preference and the closed event banner (`dismissed_event`) are gone: a launcher.json that still has their keys loads, the other choices kept, and the next save drops the keys
     [Fact]
     public void ALauncherJsonWithTheRemovedKeysStillLoads()
     {
         using var temp = new TempDir("resurgence-test-");
         var path = Path.Combine(temp.Path, "launcher.json");
-        File.WriteAllText(path, "{ \"language\": \"fr\", \"remote_kill\": true, \"close_on_game_start\": true, \"game_settings_saved\": true }");
+        File.WriteAllText(path, "{ \"language\": \"fr\", \"remote_kill\": true, \"close_on_game_start\": true, \"dismissed_event\": \"halloween_2026\", \"game_settings_saved\": true }");
         var p = Prefs.Load(path);
         Assert.True(p is { Language: "fr", GameSettingsSaved: true });
         p.Save(path);
         Assert.DoesNotContain("remote_kill", File.ReadAllText(path));
         Assert.DoesNotContain("close_on_game_start", File.ReadAllText(path));
+        Assert.DoesNotContain("dismissed_event", File.ReadAllText(path));
     }
 
     // #1683: the problem report tells "no launcher.json" from "unreadable"; Load still falls back to the defaults

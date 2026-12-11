@@ -40,8 +40,4 @@ public sealed class MockGameSettingsService(ILogger<MockGameSettingsService> log
     public Task<LastStart?> LastStartAsync() => Task.FromResult(lastStart);
 
     public Task SetLastStartAsync(LastStart start) { lastStart = start; return Task.CompletedTask; }
-
-    public string? DismissedEvent { get; private set; }
-
-    public Task DismissEventAsync(string name) { DismissedEvent = name; return Task.CompletedTask; }
 }

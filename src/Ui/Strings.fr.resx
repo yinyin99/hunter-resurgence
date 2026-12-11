@@ -106,7 +106,6 @@
   <data name="Events.Failed" xml:space="preserve"><value>Le paramètre n'a pas pu être enregistré. Réessayez.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Ouvrir l'événement {0}</value></data>
   <data name="Events.Show" xml:space="preserve"><value>Ouvrir</value></data>
-  <data name="Events.Hide" xml:space="preserve"><value>Masquer la bannière {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>jusqu'au {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Chassez des Halloween Feral Hogs sur n'importe quelle réserve, seul ou entre amis. Chaque cochon compte pour toute la communauté. Atteignez {0} cochons pour vous qualifier aux récompenses communautaires, remises à la fin de l'événement.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Objectif de la communauté</value></data>
