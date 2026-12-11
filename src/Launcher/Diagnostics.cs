@@ -201,10 +201,15 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
             }
             void AddFile(string name, string path, Func<string?>? alternate = null)
             {
-                var read = Tail(path, cap);
-                // a file the tidy holds for a moment is tried again; the other place only when the file is gone (never an older file of the same name)
-                for (var tries = 0; read is null && alternate is not null && tries < 5 && File.Exists(path); tries++) { Thread.Sleep(100); read = Tail(path, cap); }
-                if (read is null && alternate is not null && !File.Exists(path) && alternate() is { } other) read = Tail(other, cap);
+                // a file the tidy holds for a moment is tried again; the other place only when the file is gone (never an older file of the same name), and tried again the same way
+                (string Text, Encoding Encoding)? Held(string p)
+                {
+                    var r = Tail(p, cap);
+                    for (var tries = 0; r is null && tries < 5 && File.Exists(p); tries++) { Thread.Sleep(100); r = Tail(p, cap); }
+                    return r;
+                }
+                var read = alternate is null ? Tail(path, cap) : Held(path);
+                if (read is null && alternate is not null && !File.Exists(path) && alternate() is { } other) read = Held(other);
                 if (read is not null) Add(name, read.Value.Text, read.Value.Encoding);
                 else missing.Add(name);
             }
