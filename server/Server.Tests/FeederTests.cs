@@ -435,6 +435,47 @@ public class FeederTests : StateTestBase
     }
 
     [Fact]
+    public void APackPaysTheServiceAndTheBaitIsBoughtInGm()
+    {
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);
+        using (var con = state.Store.Open(ME))
+            PlayerRows.AddItem(con, Pack, 787, 0, 2, new JsonObject());
+        var reply = Reply(Refill("pack", max: 20, buy: true));
+        Eq("[0.0, 510.0, true]", T(reply["price"], reply["bait_price"], reply["success"]));
+        Eq("490", state.Wallet(ME)["gm"]);  // the stack only: the pack paid the service
+        using var con2 = state.Store.Open(ME);
+        Eq("[1, 30]", T(Py.FromSql(con2.Scalar("SELECT units FROM items WHERE account_id = $a AND guid = 302")), BaitOwned()));
+    }
+
+    [Fact]
+    public void AnEmRefillBuysTheBaitForEm()
+    {
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE wallet SET amount = 100 WHERE account_id = $a AND currency = 'em'");
+        var reply = Reply(Refill("gold", max: 20, buy: true));
+        Eq("[5.0, 30.0, true]", T(reply["price"], reply["bait_price"], reply["success"]));
+        Eq("[65, 1000]", T(state.Wallet(ME)["em"], state.Wallet(ME)["gm"]));  // the service and one stack, em$ only
+        Assert.Equal(30, BaitOwned());
+    }
+
+    [Fact]
+    public void ABaitOnSaleIsBoughtAtTheSalePrice()
+    {
+        state.LoadStoreSales(SALES(137, 50, "[\"gm\"]"));  // the bait at half price in gm$
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);
+        var before = Snapshot();
+        Eq("""{"success": false}""", Reply(Refill("silver", max: 20, buy: true, cost: 254)));  // the sale is 255
+        Assert.Equal(before, Snapshot());
+        var reply = Reply(Refill("silver", max: 20, buy: true, cost: 255));
+        Eq("[85.0, 255.0, true]", T(reply["price"], reply["bait_price"], reply["success"]));
+        Eq("660", state.Wallet(ME)["gm"]);
+    }
+
+    [Fact]
     public void ARefillThatBuysBaitAndFailsChangesNothing()
     {
         Place(O(Broken));

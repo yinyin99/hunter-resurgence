@@ -164,7 +164,7 @@
         {
             var r = await Service.RefillAsync(f.Id, currency, topUp, baitCost);
             error = r.Error;
-            if (r.Ok) feeders = await Service.FeedersAsync();
+            feeders = await Service.FeedersAsync();  // also after a refusal: the button then shows the cost now
         }
         finally { busy = false; }
     }
