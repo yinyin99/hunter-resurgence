@@ -25,6 +25,17 @@ public sealed class Archive(string path)
     /// <summary>The player whose handle is `name` in any case (exact, no part of a name); null when none, or when there is no archive.</summary>
     public ArchivedPlayer? Find(string name) => Enabled ? One("hostname = $k", name.ToLowerInvariant()) : null;
 
+    /// <summary>The user id of the player whose handle is `name` in any case, without reading the profile (a name check, not a lookup); null when none, or when there is no archive.</summary>
+    public long? UidOf(string name)
+    {
+        if (!Enabled) return null;
+        using var con = Open();
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = "SELECT uid FROM player WHERE hostname = $k";
+        cmd.Parameters.AddWithValue("$k", name.ToLowerInvariant());
+        return cmd.ExecuteScalar() as long?;
+    }
+
     /// <summary>The player with this user id (the operator's way in); null when none.</summary>
     public ArchivedPlayer? Find(long uid) => Enabled ? One("uid = $k", uid) : null;
 

@@ -81,9 +81,9 @@ public sealed class Claims(State state, Archive archive, string dataDir)
     /// Never true without an archive. `account` 0 is a sign-up, which has restored nothing.</summary>
     public bool ArchivedNameOfAnother(long account, string handle)
     {
-        if (Peek(handle) is not { } p) return false;
+        if (archive.UidOf(handle) is not { } uid) return false;
         using var con = Store.Open();
-        return con.Scalar("SELECT 1 FROM restored_ids WHERE account_id = ?1 AND user_id = ?2 UNION ALL SELECT 1 FROM claims WHERE account_id = ?1 AND archived_uid = ?2 AND state = 'restored'", account, p.Uid) is null;
+        return con.Scalar("SELECT 1 FROM restored_ids WHERE account_id = ?1 AND user_id = ?2 UNION ALL SELECT 1 FROM claims WHERE account_id = ?1 AND archived_uid = ?2 AND state = 'restored'", account, uid) is null;
     }
 
     /// <summary>The account's own claim, null when it made none.</summary>

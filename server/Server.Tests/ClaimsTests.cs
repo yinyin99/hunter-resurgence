@@ -564,16 +564,30 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.Equal("stranger", state.Store.HandleOf(stranger));
         Assert.Equal("ok", Handles.Own(state, stranger, "Alpha", apply: false).Status);  // without the archive the name is free, as before
 
-        Assert.Equal("restored", claims.Claim(owner, "alpha", useOldName: false, confirmOverwrite: true).Kind);
-        Assert.Equal("owner", state.Store.HandleOf(owner));  // the claim kept his name
+        Assert.Equal("restored", claims.Claim(owner, "alpha", useOldName: true, confirmOverwrite: true).Kind);
+        Assert.Equal("Alpha", state.Store.HandleOf(owner));  // the claim gave him the name
         Assert.Equal(("taken", 0), Handles.Own(state, stranger, "ALPHA", apply: true, claims));  // restored by another: still taken
-        Assert.Equal("ok", Handles.Own(state, owner, "Elsewhere", apply: true, claims).Status);
+        Assert.Equal("ok", Handles.Own(state, owner, "Elsewhere", apply: true, claims).Status);  // he leaves it: reserved for him for the cooldown
+        Assert.Equal(("taken", 0), Handles.Own(state, stranger, "Alpha", apply: true, claims));  // the reservation and the archive both keep the stranger out
         Assert.Equal("cooldown", Handles.Own(state, owner, "Alpha", apply: true, claims).Status);  // the archive does not refuse him: only his own cooldown waits
 
         var later = state.Clock() + 40 * 86400;
-        state.Clock = () => later;  // the cooldown is over
+        state.Clock = () => later;  // the cooldown and the reservation are over: the name is free of any reservation
+        Assert.False(state.Store.Reserved("Alpha", null, (long)state.Clock(), 30));
+        Assert.Equal(("taken", 0), Handles.Own(state, stranger, "Alpha", apply: true, claims));  // still the archive's: not free for a stranger
         Assert.Equal("ok", Handles.Own(state, owner, "Alpha", apply: true, claims).Status);
         Assert.Equal("Alpha", state.Store.HandleOf(owner));
+    }
+
+    // #1709: the archive answers before the cooldown, so a stranger who just renamed is told `taken`, not when he may try again
+    [Fact]
+    public void TestAStrangerInHisCooldownIsTakenForAnArchivedNameNotCooldown()
+    {
+        var claims = Make();
+        var (stranger, _) = SignedIn("stranger");
+        Assert.Equal("ok", Handles.Own(state, stranger, "Another", apply: true, claims).Status);
+        Assert.Equal(("taken", 0), Handles.Own(state, stranger, "Alpha", apply: true, claims));
+        Assert.Equal("cooldown", Handles.Own(state, stranger, "Third", apply: true, claims).Status);  // a name no archived player has
     }
 
     [Fact]

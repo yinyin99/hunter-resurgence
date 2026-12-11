@@ -128,6 +128,8 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
     {
         var login = await NewLogin("99999999999999998");
         Assert.Equal("/signin/handle", (await Post(login, $"old={LongName}&handle=Alpha")).Headers.Single(h => h.Name == "Location").Value);
+        var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+        Assert.Equal("taken", (string)shown["error"]!);
         Assert.Null(state.Store.AccountBySteam("99999999999999998"));
     }
 
