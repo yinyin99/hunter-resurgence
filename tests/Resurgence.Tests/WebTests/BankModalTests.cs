@@ -29,14 +29,15 @@ public sealed class BankModalTests : UiContext
         Services.AddSingleton<IBankService>(bank);
         var cut = Render<BankModal>(p => p.Add(b => b.Tab, "ems"));
 
-        Click(cut, ".pack .buy");
+        Task first = Task.CompletedTask;
+        await cut.InvokeAsync(() => { first = cut.Find(".pack .buy").ClickAsync(new()); });  // started in the renderer's turn; the task is the handler's whole run, its render included
         Assert.True(cut.Find(".pack .buy").HasAttribute("disabled"));
         Click(cut, ".pack .buy");
 
         Assert.Equal(1, bank.Buys);
-        // ended on the renderer's thread, the payment's continuation (it waits there) and the render run before this returns;
-        // ended on the test's, they would wait for a free pool thread, which a busy test run may not give within a WaitForAssertion
-        await cut.InvokeAsync(bank.Payment.SetResult);
+        // awaited, not polled: a WaitForAssertion has 1 s, and a busy test run may give the payment's continuation no pool thread that soon
+        bank.Payment.SetResult();
+        await first;
         Assert.Single(cut.FindAll(".done"));
         Assert.False(cut.Find(".pack .buy").HasAttribute("disabled"));
     }
