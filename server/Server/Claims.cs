@@ -77,6 +77,15 @@ public sealed class Claims(State state, Archive archive, string dataDir)
     /// <summary>The archived player named `name`, not counted as a lookup: for the sign-up page, where there is no account yet.</summary>
     public ArchivedPlayer? Peek(string name) => archive.Find(name);
 
+    /// <summary>The handle is an archived player's name (any case) and the account has not restored that profile (a `restored` claim of its uid, or that user id in `restored_ids`): a rename or a sign-up with it answers `taken` (#1709).
+    /// Never true without an archive. `account` 0 is a sign-up, which has restored nothing.</summary>
+    public bool ArchivedNameOfAnother(long account, string handle)
+    {
+        if (archive.UidOf(handle) is not { } uid) return false;
+        using var con = Store.Open();
+        return con.Scalar("SELECT 1 FROM restored_ids WHERE account_id = ?1 AND user_id = ?2 UNION ALL SELECT 1 FROM claims WHERE account_id = ?1 AND archived_uid = ?2 AND state = 'restored'", account, uid) is null;
+    }
+
     /// <summary>The account's own claim, null when it made none.</summary>
     public sealed record OwnClaim(string State, string Handle, long Ts);
 

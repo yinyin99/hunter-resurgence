@@ -68,6 +68,9 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
             + "CREATE TABLE reply(uid INTEGER NOT NULL, path TEXT NOT NULL, endpoint TEXT NOT NULL, params TEXT NOT NULL, status INTEGER NOT NULL, body BLOB NOT NULL, PRIMARY KEY(uid, path));");
         Run("INSERT INTO player VALUES (3001, 'Alpha', 'alpha', 500)");
         Run("INSERT INTO player VALUES (3002, $h, $l, 500)", ("$h", LongName), ("$l", LongName.ToLowerInvariant()));
+        Run("INSERT INTO player VALUES (3003, 'Bravo', 'bravo', 12000)");  // a claim from 10,000 waits for the operator
+        Run("INSERT INTO reply VALUES (3003, 'Inventory_dict__user_id=3003.json', '/v1/Inventory/dict', $q, 200, $b)", ("$q", new JsonObject { ["user_id"] = "3003" }.ToJsonString()), ("$b", Encoding.UTF8.GetBytes("""{"500":[{"id":9501,"slot":1,"units":1,"metadata":{}}]}""")));
+        Run("INSERT INTO player VALUES (3004, 'Empty', 'empty', 500)");  // the archive holds nothing of him: a claim is refused
         void Reply(string path, string endpoint, string body, string key, string value) =>
             Run("INSERT INTO reply VALUES (3001, $p, $e, $q, 200, $b)", ("$p", path), ("$e", endpoint),
                 ("$q", new JsonObject { [key] = value }.ToJsonString()), ("$b", Encoding.UTF8.GetBytes(body)));
@@ -104,6 +107,113 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         var account = state.Store.AccountBySteam("99999999999999991")!.Value;
         Assert.Equal("Alpha", state.Store.HandleOf(account));
         Assert.Contains(state.Inventory(account), i => (string)i!["guid"]! == "9001");
+    }
+
+    // #1709: a typed archived name without the claim of that profile is `taken`; with it, or as another player's name, the form works as before
+    [Fact]
+    public async Task TestATypedArchivedNameWithoutTheClaimIsTaken()
+    {
+        var login = await NewLogin("99999999999999997");
+        foreach (var typed in new[] { "Alpha", "ALPHA" })
+        {
+            Assert.Equal("/signin/handle", (await Post(login, $"handle={typed}")).Headers.Single(h => h.Name == "Location").Value);
+            var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+            Assert.Equal(("taken", typed), ((string)shown["error"]!, (string)shown["handle"]!));
+        }
+        Assert.Null(state.Store.AccountBySteam("99999999999999997"));
+
+        Assert.Equal(302, (await Post(login, "old=ALPHA&handle=Alpha")).Status);  // with the claim the name is his
+        Assert.Equal("Alpha", state.Store.HandleOf(state.Store.AccountBySteam("99999999999999997")!.Value));
+    }
+
+    [Fact]
+    public async Task TestATypedArchivedNameOfAnotherProfileThanTheClaimedOneIsTaken()
+    {
+        var login = await NewLogin("99999999999999998");
+        Assert.Equal("/signin/handle", (await Post(login, $"old={LongName}&handle=Alpha")).Headers.Single(h => h.Name == "Location").Value);
+        var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+        Assert.Equal("taken", (string)shown["error"]!);
+        Assert.Null(state.Store.AccountBySteam("99999999999999998"));
+    }
+
+    Claims OwnClaims() => new(state, new Archive(Path.Combine(tmp, "archive.db")), tmp) { Alert = _ => { } };
+
+    string HandleOfSteam(string steam) => state.Store.HandleOf(state.Store.AccountBySteam(steam)!.Value)!;
+
+    // #1709: a claimant never holds the archived name before the claim is restored: the account is made under a placeholder, and the name comes with the approval
+    [Fact]
+    public async Task TestAPendingClaimHoldsAPlaceholderAndTheApprovalGivesTheArchivedName()
+    {
+        var login = await NewLogin("99999999999999981");
+        Assert.Equal(302, (await Post(login, "old=bravo&handle=BRAVO")).Status);  // "Use my old name", in another case
+        var account = state.Store.AccountBySteam("99999999999999981")!.Value;
+        Assert.StartsWith("Hunter_", HandleOfSteam("99999999999999981"));
+        var claims = OwnClaims();
+        var waiting = Assert.Single(claims.Waiting());
+
+        var other = await NewLogin("99999999999999982");  // while the claim waits, nobody else can take the name
+        Assert.Equal("/signin/handle", (await Post(other, "handle=Bravo")).Headers.Single(h => h.Name == "Location").Value);
+        Assert.Equal("taken", (string)JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + other), ("X-Requested-With", "XMLHttpRequest")])))!["error"]!);
+        Assert.Equal("claim", Handles.Own(state, account, "Anything", apply: false, claims).Status);  // and he cannot rename while it waits
+
+        Assert.Equal("restored", claims.Approve(waiting.Id).Kind);
+        Assert.Equal("Bravo", state.Store.HandleOf(account));
+    }
+
+    // #1709: the placeholder is never the reason for `taken`: a player may already hold `Hunter_<next id>`
+    [Fact]
+    public async Task TestAPlaceholderThatAPlayerAlreadyHoldsGetsASuffix()
+    {
+        var held = state.Store.NextServerId();
+        state.CreateAccount(held, $"Hunter_{held + 1}", "99999999999999979");  // the next account's placeholder, already a player's name
+        var login = await NewLogin("99999999999999980");
+        Assert.Equal(302, (await Post(login, "old=bravo&handle=")).Status);
+        var account = state.Store.AccountBySteam("99999999999999980")!.Value;
+        Assert.Equal(held + 1, account);
+        Assert.Equal($"Hunter_{account}_2", state.Store.HandleOf(account));
+        Assert.Single(OwnClaims().Waiting());  // the claim went through
+    }
+
+    [Fact]
+    public async Task TestAPlaceholderThatIsAnArchivedPlayersNameGetsASuffix()
+    {
+        var last = state.Store.NextServerId();
+        using (var con = new SqliteConnection($"Data Source={Path.Combine(tmp, "archive.db")};Pooling=False"))
+        {
+            con.Open();
+            using var cmd = con.CreateCommand();
+            cmd.CommandText = "INSERT INTO player VALUES (3999, $h, $l, 1)";  // the next account's placeholder is an archived name
+            cmd.Parameters.AddWithValue("$h", $"Hunter_{last + 1}");
+            cmd.Parameters.AddWithValue("$l", $"hunter_{last + 1}");
+            cmd.ExecuteNonQuery();
+        }
+        var login = await NewLogin("99999999999999978");
+        Assert.Equal(302, (await Post(login, "old=bravo&handle=")).Status);
+        var account = state.Store.AccountBySteam("99999999999999978")!.Value;
+        Assert.Equal(last + 1, account);
+        Assert.Equal($"Hunter_{account}_2", state.Store.HandleOf(account));
+    }
+
+    [Fact]
+    public async Task TestAnApprovalKeepsThePlaceholderWhenTheArchivedNameWasTakenMeanwhile()
+    {
+        var login = await NewLogin("99999999999999983");
+        Assert.Equal(302, (await Post(login, "old=bravo&handle=")).Status);
+        var claims = OwnClaims();
+        using (var con = state.Store.Open())  // the operator renamed another account to it (the archive check does not bind him)
+            con.Exec("INSERT INTO accounts (id, steam_id64, handle, created_ts, account) VALUES (?, ?, ?, 0, '{}')", state.Store.NextServerId(), "76561190000000007", "bravo");
+        Assert.Equal("restored", claims.Approve(Assert.Single(claims.Waiting()).Id).Kind);
+        Assert.StartsWith("Hunter_", HandleOfSteam("99999999999999983"));
+    }
+
+    [Fact]
+    public async Task TestARefusedClaimLeavesThePlaceholder()
+    {
+        var login = await NewLogin("99999999999999984");
+        Assert.Equal(302, (await Post(login, "old=Empty&handle=")).Status);
+        Assert.StartsWith("Hunter_", HandleOfSteam("99999999999999984"));
+        Assert.Empty(OwnClaims().Waiting());
+        Assert.Equal("ok", Handles.Own(state, state.Store.AccountBySteam("99999999999999984")!.Value, "Mine", apply: false).Status);  // the player may still choose his name
     }
 
     [Fact]
@@ -160,7 +270,7 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         Assert.Equal((true, "Alpha", 500L, true), ((bool)found["found"]!, (string)found["handle"]!, (long)found["hunterscore"]!, (bool)found["nameFree"]!));
         Assert.False((bool)JsonNode.Parse(Body(await Find(login, "old=nobody", extra: ("Origin", "https://web.test"))))!["found"]!);
 
-        await Post(await NewLogin("99999999999999997"), "handle=alpha");  // another account took the name
+        state.CreateAccount(state.Store.NextServerId(), "alpha", "99999999999999990");  // another account holds the name (a typed sign-up cannot take it any more, #1709)
         Assert.False((bool)JsonNode.Parse(Body(await Find(login, "old=Alpha", extra: ("Origin", "https://web.test"))))!["nameFree"]!);
 
         Assert.Equal(404, (await Find(login, "old=Alpha", "other", ("Origin", "https://web.test"))).Status);  // the step's own token only

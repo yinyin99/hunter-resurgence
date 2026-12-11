@@ -1023,6 +1023,13 @@ public sealed class Store
         return Reserved(con, handle, except, now, days);
     }
 
+    /// <summary>Did this account leave the handle (any case) less than <paramref name="days"/> days ago: it is still reserved for it, whichever of its renames that was.</summary>
+    public bool ReservedFor(long id, string handle, long now, int days)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT 1 FROM handle_history WHERE account_id = ? AND old_handle = ? AND ts + ? > ?", id, handle, days * 86400L, now) is not null;
+    }
+
     /// <summary>The handle the account left last, while it is still reserved for him; null when it left none in the last <paramref name="days"/> days.</summary>
     public string? FormerHandle(long id, long now, int days)
     {
