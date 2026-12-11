@@ -1816,6 +1816,7 @@
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Približno 20 % več FPS in manj sesutij zaradi pomanjkanja pomnilnika. Porabi približno 1 GB več video pomnilnika. Izklopite, če je slika videti napačna ali imate malo video pomnilnika.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Ta računalnik ga ne more zagnati, zato se igra zažene brez njega. Rezultat preverjanja: {0}</value></data>
   <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Gonilnik grafične kartice je prestar za to upodabljanje (potrebuje Vulkan 1.4): posodobite ga. Do takrat se igra zažene brez njega. Rezultat preverjanja: {0}</value></data>
+  <data name="GameSettings.MsaaDxvk" xml:space="preserve"><value>Zmogljivostni upodabljalnik dovoli največ 4x: pri 8x merjenje čez listje zmanjša sličice na sekundo.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Spremeni…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Jezik igre</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Jezik menijev in strani igre. Velja ob naslednjem zagonu.</value></data>

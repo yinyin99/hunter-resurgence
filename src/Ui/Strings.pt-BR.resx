@@ -1816,6 +1816,7 @@
   <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Cerca de 20% a mais de FPS e menos travamentos por falta de memória. Usa cerca de 1 GB a mais de memória de vídeo. Desative se a imagem parecer errada ou se a sua memória de vídeo for baixa.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Este PC não consegue executá-lo, então o jogo inicia sem ele. Resultado da verificação: {0}</value></data>
   <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Seu driver de vídeo é antigo demais para este renderizador (ele precisa de Vulkan 1.4): atualize-o. Até lá, o jogo inicia sem ele. Resultado da verificação: {0}</value></data>
+  <data name="GameSettings.MsaaDxvk" xml:space="preserve"><value>O renderizador de desempenho permite até 4x: com 8x, mirar sobre a folhagem custa FPS.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Alterar…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Idioma do jogo</value></data>
   <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Idioma dos menus e das páginas do jogo. Vale a partir da próxima inicialização.</value></data>

@@ -94,9 +94,9 @@ public class DirectStartTests
         /// <summary>How often the PC's WinHTTP setup was asked for (#1150); it answers with a fixed text.</summary>
         public int WinHttpCalls;
         public const string WinHttp = "proxy 64-bit none, 32-bit none; DefaultSecureProtocols 64-bit not set, 32-bit 2048";
-        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<string?, TimeSpan, bool>? legacyDue = null, Dxvk? dxvk = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
+        public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, ILogger? log = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<string?, TimeSpan, bool>? legacyDue = null, Func<bool, (bool, string?)>? display = null, Dxvk? dxvk = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
             i => { Starts.Add("plain"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
-            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin, legacyDue: legacyDue, dxvk: dxvk,
+            direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin, legacyDue: legacyDue, display: display, dxvk: dxvk,
             startDirect: (i, host) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); DxvkLogs.Add(i.Environment.TryGetValue("DXVK_LOG_PATH", out var logPath) ? logPath : null); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
 
         /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
@@ -337,6 +337,21 @@ public class DirectStartTests
         Assert.False(File.Exists(Path.Combine(pc.Folder, "dxvk.conf")));
         Assert.Null(pc.DxvkLogs[^1]);
         Assert.Equal("off, the setting is off", pc.History.Load()[^1].Renderer);
+    }
+
+    // #1679: the decision of the renderer is made before the graphics file is written for the start, so the file can be held to 4x MSAA when the start runs on DXVK
+    [Theory]
+    [InlineData(true, "on, DXVK 3.2.1, Test GPU, Vulkan 1.4.289")]
+    [InlineData(false, "off, the setting is off")]
+    public void TheRendererIsDecidedBeforeTheGraphicsFileIsWritten(bool on, string decided)
+    {
+        using var pc = new Pc();
+        pc.Prefs.Dxvk = on;
+        var dxvk = DxvkTests.Make(pc.Prefs, pc.Folder);
+        string? seen = null;
+        var b = pc.Bridge(dxvk: dxvk, display: _ => { seen = dxvk.Last?.Text; return (false, null); });
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(decided, seen);
     }
 
     [Fact]

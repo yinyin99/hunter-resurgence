@@ -394,6 +394,25 @@ public class GameSettingsServiceTests
         Assert.True(!borderless && error is not null);
     }
 
+    // #1679: a start that runs on DXVK writes at most 4x MSAA into the file, in every display mode; a native start and a file at 4x or below are left alone
+    [Theory]
+    [InlineData(DisplayMode.Borderless, true, 3, 2)]
+    [InlineData(DisplayMode.Windowed, true, 3, 2)]
+    [InlineData(DisplayMode.Fullscreen, true, 3, 2)]
+    [InlineData(DisplayMode.Windowed, true, 2, 2)]
+    [InlineData(DisplayMode.Windowed, true, 1, 1)]
+    [InlineData(DisplayMode.Borderless, false, 3, 3)]
+    [InlineData(DisplayMode.Windowed, false, 3, 3)]
+    public void ADxvkStartWritesAtMost4xMsaa(DisplayMode mode, bool dxvk, int stored, int written)
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = Path.Combine(temp.Path, "g.cfg");
+        Write(g, $"129\n0\n1920 1080 60\n2\n0\n0\n{stored}\n0\n0\n");
+        var svc = new GameSettingsService(Config(), new Prefs { DisplayMode = mode }, temp.Path, () => { }, monitor: Monitor, dxvkOn: () => dxvk);
+        svc.PrepareStart(true);
+        Assert.Equal(written, GameFiles.ReadGraphics(g).Value!.Msaa);
+    }
+
     // #825: the game's language is the player's choice; before one, the launcher's language when the game has it, else English
     [Theory]
     [InlineData("fr", "fr_FR")]
