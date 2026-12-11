@@ -74,4 +74,31 @@ public class DpiCompatTests
         svc.PrepareStart(true);
         Assert.Equal(set ? "~ HIGHDPIAWARE" : null, Flags(user));
     });
+
+    [Theory]
+    [InlineData(null, null, false)]
+    [InlineData("~ HIGHDPIAWARE", null, true)]
+    [InlineData("~ RUNASADMIN HIGHDPIAWARE", null, true)]
+    [InlineData(null, "~ HIGHDPIAWARE", true)]
+    [InlineData("~ DPIUNAWARE", null, false)]
+    [InlineData("~ GDIDPISCALING", null, false)]
+    [InlineData("~ HIGHDPIAWARE", "~ DPIUNAWARE", false)]
+    [InlineData("~ RUNASADMIN", null, false)]
+    public void TheGameIsAwareOnlyWithTheFlagAndNoUnawareChoice(string? userFlags, string? machineFlags, bool aware) => WithRoots((user, machine) =>
+    {
+        Seed(user, userFlags);
+        Seed(machine, machineFlags);
+        Assert.Equal(aware, DpiCompat.Aware(user, machine, Exe));
+    });
+
+    [Fact]
+    public void AfterTheStartsOwnWriteTheGameIsAwareUnlessThePlayerChoseUnaware() => WithRoots((user, machine) =>
+    {
+        Assert.Null(DpiCompat.Set(user, machine, Exe));
+        Assert.True(DpiCompat.Aware(user, machine, Exe));
+        user.DeleteSubKeyTree(Layers);
+        Seed(user, "~ DPIUNAWARE");
+        Assert.Null(DpiCompat.Set(user, machine, Exe)); // left alone
+        Assert.False(DpiCompat.Aware(user, machine, Exe));
+    });
 }

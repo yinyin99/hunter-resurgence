@@ -11,6 +11,8 @@ public class BorderlessTests
         public bool Frame = true;
         public bool Front = true; // the game is the foreground window
         public int Unframed, Pid, Backgrounded, Fullscreened;
+        public bool Minimized; // shown minimized: neither framed nor covering its monitor
+        public bool Covers(nint window) => window == Window && !Frame && !Minimized;
         public List<(nint Window, bool Resize)> Unframes = [];
         public nint Find(int pid) { Pid = pid; return Window; }
         public bool Framed(nint window) => window == Window && Frame;
@@ -93,6 +95,23 @@ public class BorderlessTests
     }
 
     [Fact]
+    public async Task AWindowThatStartsFramelessIsMarkedFullScreenAtOnceAndNeverResizedWhenItGetsItsFrameBack()
+    {
+        // the frameless start patch: nothing to remove at the start, and the device already has the monitor's size, so a frame the game puts back is removed without telling it again
+        var w = new FakeWindow { Window = 7, Frame = false };
+        var checks = 0;
+        await Borderless.KeepAsync(w, 42, () => ++checks switch
+        {
+            1 => true,
+            2 => w.Fullscreened == 1 && (w.Frame = true),
+            3 => w.Unframed == 1,
+            _ => false,
+        }, TimeSpan.Zero);
+        Assert.Equal((1, 1), (w.Fullscreened, w.Unframed));
+        Assert.Equal(new (nint, bool)[] { (7, false) }, w.Unframes);
+    }
+
+    [Fact]
     public async Task AWindowThatAppearsInTheBackgroundIsMadeBorderlessAndLetGo()
     {
         var w = new FakeWindow { Window = 7, Front = false };
@@ -115,15 +134,34 @@ public class BorderlessTests
     {
         var w = new FakeWindow { Window = 7, Frame = false, NoFront = true };
         var checks = 0;
-        // the game is in front, a secure desktop takes the foreground (lock screen, UAC), then the game is in front again: no background, no full screen again
+        // a secure desktop (lock screen, UAC) has the foreground at the start: nothing is done (no full screen mark, no background); once the game is in front its frameless window is marked full screen
+        // once, a secure desktop again and the game in front again change nothing more
         await Borderless.KeepAsync(w, 42, () => ++checks switch
         {
             1 => true,
-            2 => !(w.NoFront = false),
-            3 => w.NoFront = true,
-            4 => !(w.NoFront = false),
+            2 => w.Fullscreened == 0 && !(w.NoFront = false),
+            3 => w.Fullscreened == 1 && (w.NoFront = true),
+            4 => w.Fullscreened == 1 && !(w.NoFront = false),
             _ => false,
         }, TimeSpan.Zero);
-        Assert.Equal((0, 0, 0), (w.Backgrounded, w.Fullscreened, w.Unframed));
+        Assert.Equal((0, 1, 0, 5), (w.Backgrounded, w.Fullscreened, w.Unframed, checks)); // all four passes ran, as the checks above saw
+    }
+
+    [Fact]
+    public async Task AMinimizedFramelessWindowIsNotTakenForOneThatCoversItsMonitor()
+    {
+        // minimized when first seen: not marked full screen and not counted as told; restored with its frame back it is unframed and the game is told, as for any first window
+        var w = new FakeWindow { Window = 7, Frame = false, Minimized = true };
+        var checks = 0;
+        await Borderless.KeepAsync(w, 42, () => ++checks switch
+        {
+            1 => true,
+            2 => w.Fullscreened == 0 && !(w.Minimized = false) && (w.Frame = true),
+            3 => w.Unframed == 1,
+            _ => false,
+        }, TimeSpan.Zero);
+        Assert.Equal(new (nint, bool)[] { (7, true) }, w.Unframes);
+        Assert.Equal(0, w.Fullscreened);
+        Assert.Equal(4, checks);
     }
 }

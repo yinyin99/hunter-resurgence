@@ -148,6 +148,54 @@ public sealed class LauncherBridgeWiringTests : IDisposable
         Assert.True(checks > 8); // the window was looked after for as long as the game ran
     }
 
+    // the start's patches see the display mode (FramelessStart applies only in Borderless), and a later start on the same thread does not inherit it
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheStartKnowsWhetherTheDisplayModeIsBorderlessOnlyWhileItRuns(bool borderless)
+    {
+        var exe = Game();
+        bool? seen = null;
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, _ => { seen = GameProcess.Frameless; return new GameProcess(() => true, () => null); }, LauncherFakes.Signed, "123",
+            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), display: _ => (borderless, null));
+
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(borderless, seen);
+        Assert.False(GameProcess.Frameless);
+    }
+
+    // a game Windows does not treat as DPI-aware (the player's scaling choice on the exe, or the launcher's flag write failed) starts Borderless without the frameless start patch, and the log says why
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void ABorderlessStartUsesTheFramelessPatchOnlyForADpiAwareGame(bool aware, bool patch)
+    {
+        var exe = Game();
+        bool? seen = null;
+        var log = new GooseCallTests.Lines();
+        string? asked = null;
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, _ => { seen = GameProcess.Frameless; return new GameProcess(() => true, () => null); }, LauncherFakes.Signed, "123",
+            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), log: log, display: _ => (true, null), dpiAware: e => { asked = e; return aware; });
+
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(patch, seen);
+        Assert.Equal(exe, asked);
+        Assert.Equal(!aware, log.Seen.Any(l => l.Contains("The frameless start patch is not used")));
+    }
+
+    [Fact]
+    public void ADpiAwareGameThatIsNotStartedBorderlessIsNotAskedAndNotLogged()
+    {
+        var exe = Game();
+        var log = new GooseCallTests.Lines();
+        var asked = false;
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, _ => new GameProcess(() => true, () => null), LauncherFakes.Signed, "123",
+            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), log: log, display: _ => (false, null), dpiAware: _ => { asked = true; return false; });
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.False(asked);
+        Assert.DoesNotContain(log.Seen, l => l.Contains("frameless start patch"));
+    }
+
     [Fact]
     public void ACopyOfTheGraphicsFileThatFailsIsReportedAsItsMessageAndTheStartGoesOn()
     {
