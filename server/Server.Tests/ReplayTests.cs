@@ -347,9 +347,9 @@ public class ReplayTests : IAsyncLifetime
             return Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body);
         }
         var text = await Served("a;" + handler + ";b;");
-        Assert.Contains("click(function(e){var h=N(this).attr(\"href\"),g=!N(this).hasClass(\"active\");e.preventDefault(),Promise.race([L.updateServerPositions()", text);  // the link is cancelled and its address kept
-        Assert.Contains("X(\"TAB_SYNC_FAILED\"", text);  // a failed sync is still reported
-        Assert.Contains("setTimeout(e,5e3)})]).then(function(){g&&(window.location=h)})}),L.updateViewContainer()", text);  // navigates when done, failed or after 5 s, never from the active tab's link
+        Assert.Contains("click(function(e){var h=N(this).attr(\"href\");e.preventDefault(),N(this).hasClass(\"active\")||(L.hrGo=h),L.hrSync||(L.hrSync=Promise.race([", text);  // the link is cancelled, its address kept, and a click during a pending sync shares it
+        Assert.Contains("L.updateServerPositions().then(function(){return L.updateClientPositions()}).catch(function(e){X(\"TAB_SYNC_FAILED\"", text);  // the game's copy is updated after the server's, and a failed sync is still reported
+        Assert.Contains("setTimeout(e,5e3)})]).then(function(){var g=L.hrGo;L.hrSync=L.hrGo=null,g&&(window.location=g)}))}),L.updateViewContainer()", text);  // one navigation when done, failed or after 5 s, never from the active tab's link
         Assert.StartsWith("a;N(\".tab-row a\").click(", text);
         // a script already rewritten, and one without the handler or with it twice, are served as they are
         Assert.Equal(text, await Served(text));
