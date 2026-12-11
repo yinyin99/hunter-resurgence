@@ -33,6 +33,18 @@ public sealed class InventoryPageTests : UiContext
     }
 
     [Fact]
+    public void UnlimitedLicensesAreNotListedAndLeaveNoOtherGroupButATimedOneStays()
+    {
+        Services.AddSingleton<IInventoryService>(new Items(new(77, "Made-up License", "7 days", "", "", null, false, Expires: 0), new(78, "Made-up License", "28 days", "", "", null, false, Expires: 0),
+                                                          new(1, "Made-up Rifle", "", "4", "Rifles", null, false), new(79, "Made-up Timed License", "7 days", "", "", null, false, Expires: 4102444800)));
+
+        var cut = Render<Inventory>();
+
+        Assert.Equal(["Rifles", Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<Strings>>()["Inv.Other"].Value], cut.FindAll(".group h3").Select(h => h.TextContent));
+        Assert.Equal(["Made-up Rifle", "Made-up Timed License"], cut.FindAll(".card .name").Select(n => n.TextContent).Order());
+    }
+
+    [Fact]
     public void AnOpenHuntIsSaidSoInsteadOfLeavingTheCopiesWithoutASellButtonUnexplained()
     {
         Services.AddSingleton<IInventoryService>(new Items(new InventoryItem(1, "Made-up Rifle", "", "4", "Rifles", null, false, Guid: 11)) { Hunting = true });
