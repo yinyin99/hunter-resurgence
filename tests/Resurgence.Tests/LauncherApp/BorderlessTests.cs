@@ -144,7 +144,7 @@ public class BorderlessTests
             4 => w.Fullscreened == 1 && !(w.NoFront = false),
             _ => false,
         }, TimeSpan.Zero);
-        Assert.Equal((0, 1, 0), (w.Backgrounded, w.Fullscreened, w.Unframed));
+        Assert.Equal((0, 1, 0, 5), (w.Backgrounded, w.Fullscreened, w.Unframed, checks)); // all four passes ran, as the checks above saw
     }
 
     [Fact]
@@ -162,5 +162,6 @@ public class BorderlessTests
         }, TimeSpan.Zero);
         Assert.Equal(new (nint, bool)[] { (7, true) }, w.Unframes);
         Assert.Equal(0, w.Fullscreened);
+        Assert.Equal(4, checks);
     }
 }
