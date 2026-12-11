@@ -157,7 +157,7 @@ public sealed class PatchPanelTests : UiPageContext
     public void WhenTheWorkIsDoneTheBarReadsReadyAndWaitsForTheMouse()
     {
         var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
-        shell.SetupVoid("onceMouse", _ => true);
+        shell.SetupVoid("onceMouse", _ => true).SetVoidResult();
         var p = Serve(new(PatchState.Done));
 
         var cut = Render<PatchPanel>();
@@ -174,7 +174,7 @@ public sealed class PatchPanelTests : UiPageContext
     [Fact]
     public async Task ReadyGoesAwayAfterTheMouseMovedAndTheTimeItStays()
     {
-        JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js").SetupVoid("onceMouse", _ => true);
+        JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js").SetupVoid("onceMouse", _ => true).SetVoidResult();
         Serve(new(PatchState.Done));
         var cut = Render<PatchPanel>(p => p.Add(c => c.DoneStays, TimeSpan.Zero));
         Assert.Single(cut.FindAll(".bar"));
