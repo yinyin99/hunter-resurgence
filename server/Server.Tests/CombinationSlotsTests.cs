@@ -33,11 +33,22 @@ public class CombinationSlotsTests : StateTestBase
 
     static JsonArray Sample() => new(
         O("""{"item_id": 720, "usesCombinationSlots": true, "fitItems": [], "allowedCombinationSlots": []}"""),
-        O("""{"item_id": 810, "fitItems": [720], "allowedCombinationSlots": [8, 9, 10]}"""),
-        O("""{"item_id": 811, "fitItems": [720], "allowedCombinationSlots": [8, 9, 10]}"""),
-        O("""{"item_id": 813, "fitItems": [720], "allowedCombinationSlots": [40, 41, 42]}"""));
+        O("""{"item_id": 810, "units": 10, "fitItems": [720], "allowedCombinationSlots": [8, 9, 10]}"""),
+        O("""{"item_id": 811, "units": 10, "fitItems": [720], "allowedCombinationSlots": [8, 9, 10]}"""),
+        O("""{"item_id": 813, "units": 10, "fitItems": [720], "allowedCombinationSlots": [40, 41, 42]}"""));
 
-    State Make(JsonObject? connect = null, bool subcategories = true) => state = new State(Db, Py.DumpBytes(connect ?? CONNECT), BASE, ICON, Catalogue(subcategories), LOCALE, TEXTURES, offline: false, sampleInfos: Sample());
+    State Make(JsonObject? connect = null, bool subcategories = true, bool unlimited = false) => state = new State(Db, Py.DumpBytes(connect ?? CONNECT), BASE, ICON, Catalogue(subcategories), LOCALE, TEXTURES, offline: false, sampleInfos: Sample()) { UnlimitedAmmo = unlimited };
+
+    [Fact]
+    public void TestUnlimitedAmmunitionArmsBothBarrelsOfAnEquippedCombinationGun()
+    {
+        Make(unlimited: true);
+        Give(ME, (901, Drilling, 2));  // equipped, both ammunition slots empty (a park can leave them so)
+        state.NoteLaunch(ME, "start=100&reserve=2"u8.ToArray());
+        using var con = state.Store.Open(ME);
+        Assert.Equal("810:8 813:40", string.Join(" ", con.Rows("SELECT item_id, slot FROM items WHERE account_id = $a AND slot IN (8, 40) ORDER BY slot").Select(r => $"{r[0]}:{r[1]}")));
+        Assert.Empty(state.Misfits(con));
+    }
 
     static string Rows(Db con, string where) => string.Join(" ", con.Rows($"SELECT guid, slot FROM items WHERE account_id = $a AND {where} ORDER BY guid").Select(r => $"{r[0]}:{r[1]}"));
 

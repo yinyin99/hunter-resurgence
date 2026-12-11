@@ -2870,7 +2870,7 @@ public sealed partial class State
 
     /// <summary>With unlimited ammunition, at a launch, inside its transaction: the account owns a full box of every ammunition that fits a weapon it owns (a weapon with none could not be equipped, and ammunition is not sold),
     /// as a row of its own that the connect that follows lists; only an ammunition the game has a definition for (the catalogue's or the install's ballistics, as a restore needs). An equipped weapon (slots 2 to 4) whose ammunition slot
-    /// (the weapon's slot plus 6) is empty gets a copy of its first fitting ammunition there, marked as a copy so the lodge keeps its own stack: a shot with an empty ammunition slot closes the game.
+    /// (the weapon's slot plus 6; a combination gun's second barrel too, the weapon's slot plus 38, #1680) is empty gets a copy of its first ammunition fitting that slot's barrel there, marked as a copy so the lodge keeps its own stack: a shot with an empty ammunition slot closes the game.
     /// Last, every ammunition the account owns has a stack in the lodge (slot 0), also when its only box is equipped: the page lists and copies only what the lodge holds. That stack is marked as a copy,
     /// so the next launch removes it once an older stack is back in the lodge (<see cref="RefillAmmo"/>).</summary>
     void ArmWeapons(Db con)
@@ -2883,11 +2883,12 @@ public sealed partial class State
             con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, 0, '{}', ?)", NextId(con, "items", "guid"), ammo, Box(ammo));
             owned.Add(ammo);
         }
-        var filled = rows.Where(r => r.Slot is >= 8 and <= 10).Select(r => r.Slot).ToHashSet();
+        var filled = rows.Where(r => r.Slot is >= 8 and <= 10 or >= 40 and <= 42).Select(r => r.Slot).ToHashSet();
         foreach (var (weapon, slot) in rows.Where(r => r.Slot is >= 2 and <= 4 && IsWeapon(r.Id)))
-            if (!filled.Contains(slot + 6) && AmmoFor(weapon).Where(a => owned.Contains(a) && Suits(weapon, a, slot + 6)).ToList() is [var ammo, ..] && Box(ammo) is { } box)
-                con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, ?, ?)",
-                         NextId(con, "items", "guid"), ammo, slot + 6, Py.Dumps(new JsonObject { [CLONE] = "launch" }), box);
+            foreach (var ammoSlot in infos.TryGetValue(weapon, out var w) && Py.Truthy(w["usesCombinationSlots"]) ? new[] { slot + 6, slot + 38 } : [slot + 6])
+                if (!filled.Contains(ammoSlot) && AmmoFor(weapon).Where(a => owned.Contains(a) && Suits(weapon, a, ammoSlot)).ToList() is [var ammo, ..] && Box(ammo) is { } box)
+                    con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, ?, ?, ?)",
+                             NextId(con, "items", "guid"), ammo, ammoSlot, Py.Dumps(new JsonObject { [CLONE] = "launch" }), box);
         foreach (var id in con.Rows("SELECT item_id FROM items WHERE account_id = $a AND slot <> ? GROUP BY item_id HAVING MAX(slot = 0) = 0", PLACED_SLOT).Select(r => Convert.ToInt64(r[0])).Where(IsAmmo).ToList())
             if (Box(id) is { } lodgeBox)
                 con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) VALUES ($a, ?, ?, 0, ?, ?)", NextId(con, "items", "guid"), id, Py.Dumps(new JsonObject { [CLONE] = "launch" }), lodgeBox);
