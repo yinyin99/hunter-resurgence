@@ -88,6 +88,8 @@ class Convert(unittest.TestCase):
                 self.assertEqual(out.mode, "RGBA")
                 self.assertEqual(out.getpixel((0, 0))[3], 0)
                 self.assertEqual(out.getpixel((out.width - 1, 0))[3], 255)
+                if target:  # the resize blends the keyed side with the opaque one: a partial alpha at the boundary, which a resize before the conversion cannot give
+                    self.assertTrue(any(0 < out.getpixel((x, 0))[3] < 255 for x in range(out.width // 2 - 3, out.width // 2 + 3)))
         data, _, _ = shrink.convert(self.make((4, 4)), None, 2, 85)
         self.assertEqual(Image.open(io.BytesIO(data)).mode, "RGB")
 
