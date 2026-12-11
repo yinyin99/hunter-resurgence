@@ -129,7 +129,7 @@ public sealed partial class State
     /// <summary>The launch's `loadout_id`, inside the launch's transaction: the account's loadout of that id sets the item slots as the page does when it is clicked.
     /// Every owned item goes to slot 0 (a placed one stays), then each entry in order takes the owned row of its `item_guid`, else the first row of its `item_id` still in
     /// slot 0, and gives it the entry's slot; an entry with no such row is skipped. While unlimited ammunition is on (<see cref="UnlimitedAmmo"/>, or the connect template has it), an ammunition entry with no
-    /// free row clones a row the account owns of it. An ammunition entry for the ammunition slot (8 to 10) of a weapon the loadout puts in the slot 6 below that it does not fit (<see cref="Suits"/>) is skipped (#1009).
+    /// free row clones a row the account owns of it. An ammunition entry for the ammunition slot (8 to 10, or 40 to 42 on a combination gun) of a weapon the loadout puts in the slot below that it does not fit (<see cref="Suits"/>, the slot's barrel included, #1680) is skipped (#1009).
     /// 0, a loadout of another account or none: nothing changes and the answer is null, else the loadout's id.</summary>
     long? ApplyLoadout(Db con, string loadoutId)
     {
@@ -144,7 +144,7 @@ public sealed partial class State
         foreach (var e in entries)
         {
             if (!IntOf(e["slot_id"], out var slot) || !IntOf(e["item_id"], out var itemId) || slot < 1 || slot == PLACED_SLOT) continue;
-            if (slot is >= 8 and <= 10 && weapons.TryGetValue(slot - 6, out var weapon) && !Suits(weapon, itemId)) continue;
+            if (slot is >= 8 and <= 10 or >= 40 and <= 42 && weapons.TryGetValue(WeaponSlot(slot), out var weapon) && !Suits(weapon, itemId, slot)) continue;
             long? guid = IntOf(e["item_guid"], out var g) ? g : null;
             if (con.Scalar("SELECT guid FROM items WHERE account_id = $a AND slot = 0 AND item_id = ?1 AND (?2 IS NULL OR guid = ?2) ORDER BY guid LIMIT 1", itemId, guid) is long free)
                 con.Exec("UPDATE items SET slot = ? WHERE account_id = $a AND guid = ?", slot, free);
