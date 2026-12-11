@@ -31,15 +31,15 @@ h3 { margin: 0 0 6px; font-size: 21px; line-height: 28px; font-weight: 300; text
 .badges button.current { background: #1f1f1f; box-shadow: 0 0 0 1px #2a2a2a; }
 /* the reserve map is square: the stage takes its height from the map, and the pane beside it scrolls inside that height */
 .stage { display: flex; width: 100%; box-sizing: border-box; border: 1px solid var(--line); }
-.pane { box-sizing: border-box; width: clamp(170px, 20%, 230px); flex: none; align-self: stretch; contain: size; padding: 10px 10px 0; background: #1a1a1a; overflow-y: auto; }
+.pane { box-sizing: border-box; width: clamp(170px, 20%, 230px); flex: none; align-self: stretch; contain: size; padding: 10px 10px 0; background: #1a1a1a; overflow-y: auto; overflow-x: hidden; }
 .pane .go { margin: 10px 0 20px; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
 .pane h3 { margin: 12px 0 14px; font-size: 18px; color: var(--text-3); }
 .legend { margin: 0 0 6px; line-height: 26px; color: var(--text-3); }
 .legend ::deep .icon { margin-right: 6px; color: var(--fg-muted-2); }
 .pane ul { margin: 0 -10px 12px; padding: 0; list-style: none; }
-.pane li a { display: block; position: relative; padding: 0 10px; font-size: 13px; line-height: 40px; }
+.pane li a { display: block; position: relative; padding: 0 10px; overflow-wrap: anywhere; font-size: 13px; line-height: 40px; }
 .pane li.current a { background: var(--surface-6); color: #fff; }
-.pane li.current a::after { content: ""; position: absolute; right: -8px; top: 12px; border: 8px solid transparent; border-left-color: var(--line-2); border-right: 0; }
+.pane li.current a::after { content: ""; position: absolute; right: 0; top: 12px; border: 8px solid transparent; border-left-color: var(--text-3); border-right: 0; }
 .no-tents { margin: 0; font-size: 12px; line-height: 20px; color: var(--fg-muted-2); }
 .start-label { position: absolute; z-index: 4; margin: -14px 0 0 18px; padding: 5px 12px; border-radius: var(--r-2); background: var(--surface-4); color: var(--text-1); white-space: nowrap; }
 .strip { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 -4px 8px; }
