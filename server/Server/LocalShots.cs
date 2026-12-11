@@ -331,7 +331,7 @@ public sealed partial class State
             }
             var saved = kill is null ? Py.Dumps(new JsonObject { ["imported"] = true, ["animal"] = imported!.Species, ["reserve"] = imported.Reserve, ["date"] = imported.Local.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), ["label"] = imported.Label })
                       : kill.Played ? null : Py.Dumps(new JsonObject { ["label"] = kill.Label, ["animal"] = kill.Name, ["kill_id"] = kill.Id.ToString(CultureInfo.InvariantCulture) });
-            var photo = con.Insert("INSERT INTO photos (account_id, photo_type, kill_id, saved, ts) VALUES ($a, ?, ?, ?, ?)", TrophyShot, kill is { Played: true } ? (long?)kill.Id : null, saved, kill is null ? ShotUnix(imported!.Local) : Clock());
+            var photo = con.Insert($"INSERT INTO photos (id, account_id, photo_type, kill_id, saved, ts) VALUES ({NextPhotoId(con)}, $a, ?, ?, ?, ?)", TrophyShot, kill is { Played: true } ? (long?)kill.Id : null, saved, kill is null ? ShotUnix(imported!.Local) : Clock());
             var file = PhotoName(account, photo, TrophyShot.ToString(CultureInfo.InvariantCulture));
             con.Exec("UPDATE photos SET file = ? WHERE account_id = $a AND id = ?", file, photo);
             Directory.CreateDirectory(AccountPhotos(account));

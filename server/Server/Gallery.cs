@@ -20,6 +20,15 @@ public sealed partial class State
 
     string PhotoUrl(long account, string file, string? site = null) => $"{site ?? baseUrl}{PHOTO_PREFIX}{account}/{file}";
 
+    /// <summary>The id of a new photo (#1573): above every id ever handed out (`photo_counter`) and every photo there is, so a deleted photo's id, and the name made of it, never comes back. Every insert into `photos` takes its id here.
+    /// Call on the connection of the insert, inside its transaction when it has one.</summary>
+    static long NextPhotoId(Db con)
+    {
+        var next = Math.Max((long)con.Scalar("SELECT last FROM photo_counter")!, con.Scalar("SELECT MAX(id) FROM main.photos") as long? ?? 0) + 1;
+        con.Exec("UPDATE photo_counter SET last = ?", next);
+        return next;
+    }
+
     static string ThumbName(string file) => file[..^".jpg".Length] + "-thumb.jpg";
 
     /// <summary>The stored name of a photo, `&lt;id&gt;-&lt;photo_type&gt;-&lt;token&gt;[-&lt;part&gt;].jpg`. The token is the first 32 hex digits of an HMAC-SHA256 of the account and the photo id,

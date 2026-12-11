@@ -100,10 +100,16 @@ public class GalleryPublicLinkTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task APhotoLinkOpensWithoutTheOldKeyedQueryAndIgnoresOne()
+    public async Task APhotoLinkWithAQueryGoesToTheBareLinkAndNeverToTheFile()
     {
         var link = await Link(Photo());
         Assert.DoesNotContain("?", link);
-        Assert.Equal(200, (await Get(link + "?viewer=1&until=1&key=old")).Status);
+        foreach (var query in new[] { "?viewer=1&until=1&key=old", "?n=2" })
+        {
+            var moved = await Get(link + query);
+            Assert.Equal(301, moved.Status);
+            Assert.Equal(link, moved.Headers.Single(h => h.Name == "Location").Value);
+            Assert.Empty(moved.Body);
+        }
     }
 }

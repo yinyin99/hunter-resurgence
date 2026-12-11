@@ -432,7 +432,8 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
         Assert.DoesNotContain(Path.GetFileNameWithoutExtension(path), link);  // the game's host serves the original by its name without a session: the link never tells it
         Assert.NotEqual("state", (await Bare(link, "gameserver.test")).Source);
         Assert.Equal(wide, (await Bare(link)).Body);  // the launcher's pages send no cookie, and nobody needs one for a picture's link (#1573)
-        Assert.Equal(wide, (await Bare(link + "?viewer=1&until=1&key=old")).Body);  // an older link's query is ignored
+        var queried = await Bare(link + "?viewer=1&until=1&key=old");  // an older link's query: the bare link, so a made-up query never reruns the lookup
+        Assert.Equal((301, link), (queried.Status, queried.Headers.Single(h => h.Name == "Location").Value));
         Assert.NotNull(JsonNode.Parse((await Web("/hunters/second/gallery", 8)).Body)!["rows"]![0]!["share"]);  // the owner's own row has it
         var share = PathOf(JsonNode.Parse((await Web("/hunters/second/gallery", 8)).Body)!["rows"]![0]!["share"]);
         Assert.Equal(wide, (await Bare(share)).Body);  // the bare link the Share window hands out opens signed out
