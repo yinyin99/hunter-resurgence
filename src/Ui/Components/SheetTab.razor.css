@@ -52,7 +52,7 @@ dd { margin: 0; padding: 4px 8px; border: 1px solid #efe6d6; text-align: right; 
 .mapbox { margin: 0 8px 12px; }
 .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lines line { stroke: #e53935; stroke-width: 2; }
-.dot { position: absolute; display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 3px #000; transform: translate(-50%, -50%); color: #fff; font-size: 10px; font-weight: 700; }
+.dot { position: absolute; display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 3px #000; transform: translate(-50%, -50%) scale(var(--s, 1)); color: #fff; font-size: 10px; font-weight: 700; }
 .dot.hunter { background: #1e88e5; }
 .dot.animal { background: #e53935; }
 .note { margin: 0; padding: 6px 8px; text-align: center; font-size: 11px; color: #555; }

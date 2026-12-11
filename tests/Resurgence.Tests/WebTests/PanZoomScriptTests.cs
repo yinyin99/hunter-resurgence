@@ -16,7 +16,7 @@ public sealed class PanZoomScriptTests
         const { panZoom } = await import(process.argv[2]);
 
         const on = {};
-        const plane = { style: { setProperty: (name, value) => { plane.style[name] = value; } }, offsetWidth: 800, offsetHeight: 800 };
+        const plane = { style: { setProperty: (name, value) => { plane.style[name] = value; } }, offsetWidth: 1600, offsetHeight: 1600 };  // laid out at the scale 2 of the drag below: not the map's 800, so a drag measured on the plane's own size is caught
         const map = {
             dataset: { s: '1', x: '0', y: '0', r: '1', m: '8', w: process.argv[3], c: '10,-10' },
             classList: { add: noop, remove: noop },

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Resurgence.Services;
@@ -156,6 +157,17 @@ public sealed class SheetTabTests : UiContext
         Assert.Empty(cut.FindAll("#scoremapbutton"));
         Assert.Empty(cut.FindAll(".trophy"));
         Assert.Empty(cut.FindAll(".mapbox"));
+    }
+
+    // the map's plane is laid out at its zoom, not scaled by a transform: what sits on it and grew with the zoom (the numbered hit dots) says so itself, from the plane's --s
+    [Fact]
+    public void TheHitDotsGrowWithTheMapsZoom()
+    {
+        var cut = Sheet("score", 100000060);
+        cut.Find("#scoremapbutton").Click();
+        Assert.StartsWith("--s:1.5;", cut.Find(".mapbox .plane").GetAttribute("style"));
+        var rule = Regex.Match(File.ReadAllText(Repo.Path("src", "Ui", "Components", "SheetTab.razor.css")), @"^\.dot \{[^}]*\}", RegexOptions.Multiline).Value;
+        Assert.Contains("translate(-50%, -50%) scale(var(--s, 1))", rule);  // centred on its place, then as big as the zoom
     }
 
     [Fact]
