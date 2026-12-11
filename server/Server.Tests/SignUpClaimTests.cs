@@ -160,6 +160,20 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         Assert.Equal("Bravo", state.Store.HandleOf(account));
     }
 
+    // #1709: the placeholder is never the reason for `taken`: a player may already hold `Hunter_<next id>`
+    [Fact]
+    public async Task TestAPlaceholderThatAPlayerAlreadyHoldsGetsASuffix()
+    {
+        var held = state.Store.NextServerId();
+        state.CreateAccount(held, $"Hunter_{held + 1}", "99999999999999979");  // the next account's placeholder, already a player's name
+        var login = await NewLogin("99999999999999980");
+        Assert.Equal(302, (await Post(login, "old=bravo&handle=")).Status);
+        var account = state.Store.AccountBySteam("99999999999999980")!.Value;
+        Assert.Equal(held + 1, account);
+        Assert.Equal($"Hunter_{account}_2", state.Store.HandleOf(account));
+        Assert.Single(OwnClaims().Waiting());  // the claim went through
+    }
+
     [Fact]
     public async Task TestAnApprovalKeepsThePlaceholderWhenTheArchivedNameWasTakenMeanwhile()
     {

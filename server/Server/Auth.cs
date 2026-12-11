@@ -490,7 +490,10 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
                     try
                     {
                         account = Store.NextServerId();
-                        state.CreateAccount(account, takesOld ? $"Hunter_{account}" : handle, steamId);
+                        var name = handle;
+                        if (takesOld)  // the placeholder may be a player's name already (or reserved): a suffix until it is free
+                            for (int n = 1; Held(name = n == 1 ? $"Hunter_{account}" : $"Hunter_{account}_{n}"); n++) { }
+                        state.CreateAccount(account, name, steamId);
                     }
                     catch (SqliteException e) when (e.SqliteErrorCode == 19)  // taken between the check and the insert
                     {
