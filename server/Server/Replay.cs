@@ -306,7 +306,7 @@ public static class Replay
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
         static readonly Regex Token = new(@"(/(?:client\.js|(?:client|libs)\.css))(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
-        public const string Version = "page10";
+        public const string Version = "page11";
         static readonly Regex TrackerIds = new(@"(""google_(?:tag_manager|analytics)_id""\s*:\s*)""[^""]*""", RegexOptions.ECMAScript);
         // the script's 2 s picture preload and its error-reporting init (skipped on localhost only)
         public static readonly (string From, string To)[] Trackers =
@@ -347,6 +347,12 @@ public static class Replay
         /// Matched by pattern; not found exactly once: skipped, one warning.</summary>
         static readonly Regex ScoreFromGame = new(@"([\w$]+\.setConfirmKillScore=function\((\w)\)\{\2=JSON\.parse\(\2\);)", RegexOptions.ECMAScript);
         static int warnedRows, warnedTrackers, warned, warnedApp, warnedFrame, warnedPage, warnedTaxidermy, warnedClick, warnedScore, warnedAvatars, warnedLodgeTabs;
+        /// <summary>A click on one of the inventory page's tab links (Main, Map, Options, Missions...) saved the item slots to the server and, when the server had answered, to the game (`hunter.updateInventory`), but did not cancel the link, so the game loaded the next page at once and the page was gone before the answer came: the server kept the new slots, the game kept its old copy, and the next opening of the inventory showed the old gear (#1678). The click is now cancelled and the page navigates
+        /// (`window.location = href`, as the options page does) when the sync is done, also when it fails (the error is still reported as before), or after 5 s, so a stuck request cannot trap the player in the inventory. The link of the active tab keeps doing nothing (the page's delegated handler cancels it). Exact text, found exactly once, else skipped with one warning; the close, Esc and save button paths are not touched.</summary>
+        public static readonly (string From, string To)[] InventoryTabs =
+            [(".tab-row a\").click(function(e){L.updateServerPositions().then(function(){return L.updateClientPositions()}).catch(function(e){X(\"TAB_SYNC_FAILED\",\"Failed to sync inventory before tab navigation.\",e)})})",
+              ".tab-row a\").click(function(e){var h=N(this).attr(\"href\"),g=!N(this).hasClass(\"active\");e.preventDefault(),Promise.race([L.updateServerPositions().then(function(){return L.updateClientPositions()}).catch(function(e){X(\"TAB_SYNC_FAILED\",\"Failed to sync inventory before tab navigation.\",e)}),new Promise(function(e){setTimeout(e,5e3)})]).then(function(){g&&(window.location=h)})})")];
+        static int warnedInventoryTabs;
         static readonly string OthersTabs = """
             hrOthers:function(tok){try{var self=this,hd={headers:{Authorization:"Bearer "+tok}},types={},seq=0,run=self.hrRun=(self.hrRun||0)+1;
             function type(l){var k=l.lodge_engine_id;return types[k]||(types[k]=r.v1("GET","/gameengine/trophylodge/lodge/"+k,null,hd).then(function(a){return r.contentPath+"/lodge/lodges/"+a.image_url}))}
@@ -509,6 +515,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             var t = ReplaceOnce(src, Trackers, ref warnedTrackers, "the in-game page's picture preload or error reporting") ?? src;
             var rows = ReplaceOnce(t, Rows, ref warnedRows, "the in-game missions panel's pack and mission rows") ?? t;
             rows = ReplaceOnce(rows, LodgeTabs, ref warnedLodgeTabs, "the lodge door page's tabs") ?? rows;
+            rows = ReplaceOnce(rows, InventoryTabs, ref warnedInventoryTabs, "the inventory page's tab links") ?? rows;
             var script = MissionWrite.Replace(ReplaceOnce(rows, Reads, ref warned, "the in-game page's round timer read") ?? rows, "r.v1(\"POST\",\"/v1/mission/$1\",$2,{authMode:\"required\"})");
             script = LoadoutSave.Replace(script, "$1.v1(\"PUT\",\"/game/user/loadout/\"+$2,$3,{authMode:\"required\"})");
             if (Taxidermy.Matches(script).Count == 1)
