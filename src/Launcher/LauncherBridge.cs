@@ -795,14 +795,20 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         GameProcess.StartError = 0;
         GameProcess.LodgePatches = false;  // a start that is not patched must not inherit the last one's answer
         var redirected = false;
-        if (host is null) game = start(info);
-        else
+        // a Borderless start creates the game's window without a frame (FramelessStart); the flag is cleared again so no other start on this thread inherits it
+        GameProcess.Frameless = borderless;
+        try
         {
-            (game, refused, var call) = startDirect!(info, host);
-            redirected = call == true && game is not null;
-            // a game that did not start or could not be resumed was ended: whatever was written, nothing of it runs
-            patch = refused is not null ? "refused: " + refused : game is null ? "none: the game did not start" : "applied";
+            if (host is null) game = start(info);
+            else
+            {
+                (game, refused, var call) = startDirect!(info, host);
+                redirected = call == true && game is not null;
+                // a game that did not start or could not be resumed was ended: whatever was written, nothing of it runs
+                patch = refused is not null ? "refused: " + refused : game is null ? "none: the game did not start" : "applied";
+            }
         }
+        finally { GameProcess.Frameless = false; }
         // off: -nosentry in the arguments; redirected: the call that starts the reporter was retargeted at the launcher's routine as well
         var reporter = redirected ? "redirected" : "off";
         if (game is null) log?.LogWarning("The game did not start, mode {Mode}, connection {Connection} ({Why}), host patch {Patch}, crash reporter {Reporter}", mode, connection ?? "none", why, patch ?? "none", reporter);

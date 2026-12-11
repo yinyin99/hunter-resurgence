@@ -1589,6 +1589,61 @@ public sealed record SpawnFuel(string ExeSha256, uint Site, uint Back, uint Calc
 }
 
 /// <summary>
+/// In the Borderless display mode the game's window used to start with the game's framed style, which Windows clamps to the work area, so the game made its graphics device 9 rows shorter than the monitor (1080p: 1071); the launcher then made
+/// the window monitor-sized and the game reset the device (#1650), after which one of its quarter-size effects kept the old size and a shaded band showed in the last rows of the picture (#1689). At a Borderless start of the known exe
+/// (<see cref="GameProcess.Patch"/>, only then), while the game is suspended, the launcher changes the window style the game passes at the two places of its start-up code that size and create its window, from the framed style to a popup style
+/// (no title bar, no border; the other style flags stay): the window is made monitor-sized at once, so the device starts at the monitor's size and no reset follows. The full-screen branch of the start-up code is not touched, so exclusive
+/// full screen and Windowed starts never see it. Every value is checked before anything is written; on any other exe or any other value nothing is written, and <see cref="Borderless"/> makes the window borderless afterwards as before.
+/// A refused second write leaves a window that is created framed as today (the first alone only changes the size it is created at). Nothing on disk changes.
+/// </summary>
+/// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
+/// <param name="Writes">The bytes written, in order: the offset from the image base and the new bytes as hex (the window style, a constant of the code that sizes the window, then the one of the code that creates it; each lies inside a check). Nothing is relocated.</param>
+/// <param name="Checks">The places checked before anything is written: the offset from the image base and the expected bytes as hex (the full-screen branch that the patch must leave alone, the window sizing and the window creation).</param>
+public sealed record FramelessStart(string ExeSha256, (uint Site, string Now)[] Writes, (uint At, string Expected)[] Checks)
+{
+    /// <summary>The same exe as the log lock.</summary>
+    public static readonly FramelessStart Known = new(LogLock.Known.ExeSha256,
+        Writes: [
+            // the style of the call that sizes the window: popup instead of overlapped
+            (9206, "00 00 0A 86"),
+            // the style of the call that creates it
+            (9345, "00 00 0A 86"),
+        ],
+        Checks: [
+            // the full-screen branch: its own style, and its jump to after the creation call's style (so it never sees the writes below)
+            (9184, "68 00 00 00 86 E9 9B 00 00 00"),
+            // the window sizing's arguments, ending in the framed style that is replaced
+            (9202, "33 DB 53 68 00 00 CA 06 8D 54 24 74 52"),
+            // the window creation's arguments, with the framed style that is replaced
+            (9339, "56 03 C3 50 51 68 00 00 CA 06 68"),
+        ]);
+
+    /// <summary>Checks every place, then writes the bytes in order; nothing is written unless every check passed. Null when applied, else why not.</summary>
+    public string? Apply(ISuspendedGame game)
+    {
+        var image = game.Image;
+        if (image == 0) return "the game's memory could not be read";
+        for (var i = 0; i < Checks.Length; i++)
+        {
+            var expected = H(Checks[i].Expected);
+            if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
+            if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
+        }
+        for (var i = 0; i < Writes.Length; i++)
+            if (!game.Write(image + Writes[i].Site, H(Writes[i].Now)))
+                return i == 0 ? "the bytes could not be written, nothing was changed" : $"the bytes of write {i + 1} could not be written; the {i} before it is in place";
+        return null;
+    }
+
+    /// <summary>Applies the patch to a game started suspended and logs the outcome; the game is resumed by <see cref="LogLock.ApplyAndResume"/>.</summary>
+    public void ApplyAndLog(ISuspendedGame game, ILogger? log)
+    {
+        if (Apply(game) is { } why) log?.LogWarning("The game's frameless start patch is not applied, the window is made borderless after it opens: {Why}", why);
+        else log?.LogInformation("The game's frameless start patch is applied");
+    }
+}
+
+/// <summary>
 /// The game's crash reporter is a DLL next to the exe that the game starts at one place of its own code. Every start turns the reporter off (<c>-nosentry</c>: the reporter looks for it in the command line),
 /// because its reports, with the player's id, would go to the original third-party service. At such a start of the known exe (<see cref="GameProcess.Patch"/>), while the game is suspended, the launcher points that one call at a small routine
 /// in a page of the game's memory (nothing else of the exe changes). The game's own thread runs the routine right before the reporter's start: it finds the reporter's DLL, checks four values of its code, and then writes two addresses into one page of it:

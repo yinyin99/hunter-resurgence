@@ -148,6 +148,22 @@ public sealed class LauncherBridgeWiringTests : IDisposable
         Assert.True(checks > 8); // the window was looked after for as long as the game ran
     }
 
+    // the start's patches see the display mode (FramelessStart applies only in Borderless), and a later start on the same thread does not inherit it
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheStartKnowsWhetherTheDisplayModeIsBorderlessOnlyWhileItRuns(bool borderless)
+    {
+        var exe = Game();
+        bool? seen = null;
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, _ => { seen = GameProcess.Frameless; return new GameProcess(() => true, () => null); }, LauncherFakes.Signed, "123",
+            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), display: _ => (borderless, null));
+
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(borderless, seen);
+        Assert.False(GameProcess.Frameless);
+    }
+
     [Fact]
     public void ACopyOfTheGraphicsFileThatFailsIsReportedAsItsMessageAndTheStartGoesOn()
     {
