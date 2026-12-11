@@ -103,13 +103,14 @@ public class ProblemReportTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestFiveReportsADayThenTheSixthIs429AndTheLimitIsPerAccount()
+    public async Task TestTenReportsADayThenTheEleventhIs429AndTheLimitIsPerAccount()
     {
-        for (var n = 0; n < ProblemReports.PerDay; n++)
+        for (var n = 0; n < 10; n++)
             Assert.Equal(200, (await Send(Zip($"{n}.txt"))).Reply.Status);
-        Assert.Equal(429, (await Send(Zip("six.txt"))).Reply.Status);
+        var eleventh = await Send(Zip("eleven.txt"));
+        Assert.Equal((429, "quota"), (eleventh.Reply.Status, (string)eleventh.Body["status"]!));
         var (_, otherCookie) = SignedIn("other");
-        Assert.Equal(200, (await Send(Zip("six.txt"), session: otherCookie)).Reply.Status);
+        Assert.Equal(200, (await Send(Zip("eleven.txt"), session: otherCookie)).Reply.Status);
         var reports = new ProblemReports(state, tmp) { MinFreeBytes = 0 };
         Assert.Null(reports.Begin(player, "manual", 10, Now + 86400 + 60));  // a day later the first are out of the window
     }
