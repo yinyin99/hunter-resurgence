@@ -590,6 +590,21 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.Equal("cooldown", Handles.Own(state, stranger, "Third", apply: true, claims).Status);  // a name no archived player has
     }
 
+    // #1709: a name the account holds, or left lately and so has reserved, is his whether or not the archive has it
+    [Fact]
+    public void TestAnAccountKeepsItsOwnArchivedNameAndMayChangeItsCaseOrTakeItBackWhileReserved()
+    {
+        var claims = Make();
+        var (held, _) = SignedIn("alpha");  // holds the archived name without having restored it
+        Assert.Equal("ok", Handles.Own(state, held, "Alpha", apply: true, claims).Status);  // only the case changes
+        Assert.Equal("Alpha", state.Store.HandleOf(held));
+        var (leaver, _) = SignedIn("Charlie");  // another archived name, held without a restore
+        Assert.NotNull(AdminApi.Rename(state, leaver.ToString(CultureInfo.InvariantCulture), "Zed", apply: true).Done);  // the operator moves him; the name is reserved for him and his cooldown has not started
+        Assert.Equal("ok", Handles.Own(state, leaver, "Charlie", apply: false, claims).Status);  // he may take it back
+        var (stranger, _) = SignedIn("stranger");
+        Assert.Equal("taken", Handles.Own(state, stranger, "Charlie", apply: false, claims).Status);
+    }
+
     [Fact]
     public void TestARestoredBackupOfTheUserIdAlsoAllowsTheArchivedName()
     {
