@@ -181,6 +181,19 @@ public sealed class EventPanelTests : UiContext
     }
 
     [Fact]
+    public async Task ClosingTheBannerWhileTheConnectionIsGoneStillHidesItAndDoesNotThrow()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        shell.SetupVoid("dismissEvent", "halloween_2026").SetException(new Microsoft.JSInterop.JSDisconnectedException("gone"));
+        var cut = await Banner();
+
+        await cut.InvokeAsync(() => cut.Find(".hide").Click());
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".banner")));
+    }
+
+    [Fact]
     public async Task ClosingTheBannerInTheLauncherIsKeptInTheLauncherSettingsNotInTheBrowser()
     {
         Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));

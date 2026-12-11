@@ -39,8 +39,8 @@
         @if (!eula && session is not null && seasonal is not null) { <EventPanel Initial="seasonal" Dismissed="@Mode.DismissedEvent" /> }
         @if (!eula) { <MenuBar Quick="quick" SignedIn="session is not null" /> }
         <div class="body">
-            @* a page for signed-in players only shows the sign-in prompt instead while signed out (nothing until the session is known): the page is not built, so it asks the server nothing *@
-            <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)">@Body</CascadingValue> } else if (loaded) { <SignInRequired /> }</main>
+            @* a page for signed-in players only shows the sign-in prompt instead while signed out: the page is not built, so it asks the server nothing *@
+            <main @key="isPublic">@if (!signInFirst) { <CascadingValue Name="Imperial" Value="@(session?.Imperial == true)">@Body</CascadingValue> } else { <SignInRequired /> }</main>
         </div>
         @if (!eula) { <Footer /> }
     </div>
@@ -62,7 +62,7 @@
     /// <summary>What the website's prerender read, handed to the interactive circuit: its first render is then the prerender's again (with the strip, the signed-in bars and the menu in place) instead of a bare one that the answers fill in a moment later and push down (#1610). Null in the launcher and in a circuit that started without a prerender: the shell reads.</summary>
     [PersistentState] public Boot? Prerendered { get; set; }
     public sealed record Boot(Session? Session, SeasonalEvents Events);
-    Action? changed;
+    Action? changed, accountChanged;
     string? readAt;
     /// <summary>Read while rendering: the launcher's late list of pictures (<see cref="AssetImages.Replace"/>) changes <see cref="PicturesVersion"/>, which draws the shell again.</summary>
     string? pageBg => Images.Url("page-bg");
@@ -96,15 +96,17 @@
         readAt = Nav.Uri;
         loaded = true;
         if (pageBg is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
-        Sessions.Changed += changed = async () => await InvokeAsync(async () =>
-        {
-            var (read, events) = (Sessions.CurrentAsync(), Events.GetAsync());
-            (session, seasonal) = (await read, await events);
-            await SetZone(Fmt.Zone(session?.TimeZone, browserZone));
-            (dateFormat, timeFormat) = (session?.DateFormat, session?.TimeFormat);
-            StateHasChanged();
-        });
-        Account.Changed += changed;  // the avatar and the units are the account's
+        Sessions.Changed += changed = async () => await InvokeAsync(() => Reload(events: true));
+        Account.Changed += accountChanged = async () => await InvokeAsync(() => Reload(events: false));  // the avatar and the units are the account's: only a session change can change the event
+    }
+
+    async Task Reload(bool events)
+    {
+        var (read, running) = (Sessions.CurrentAsync(), events ? Events.GetAsync() : Task.FromResult(seasonal!));
+        (session, seasonal) = (await read, await running);
+        await SetZone(Fmt.Zone(session?.TimeZone, browserZone));
+        (dateFormat, timeFormat) = (session?.DateFormat, session?.TimeFormat);
+        StateHasChanged();
     }
 
     // the pages get the zone from a root cascade (Fmt.AddZoneCascade) told only when it changes: a TimeZoneInfo in a CascadingValue counts as changed at every render of the shell,
@@ -163,7 +165,7 @@
     public async ValueTask DisposeAsync()
     {
         Sessions.Changed -= changed;
-        Account.Changed -= changed;
+        Account.Changed -= accountChanged;
         self?.Dispose();
         if (module is null) return;
         try
