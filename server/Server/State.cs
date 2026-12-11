@@ -1741,9 +1741,14 @@ public sealed partial class State
             using var host = Con(joined.Host);
             tent = host.Rows($"SELECT metadata FROM items WHERE account_id = $a AND guid = ? AND slot = {PLACED_SLOT}", hostGuid).FirstOrDefault() is { } theirs ? Parse(theirs[0]) : null;
         }
+        // the game reads its reserve as lodge / 100 and gets the animals of `reserve`: no start, one the catalogue does not list or one of another reserve (a hunt opened before #1706,
+        // whose pair crashed the game while it placed them) starts at the reserve's first location
+        var inReserve = tutorial is null && tent is null && TryKey(reserve, out var launched) ? launched : (long?)null;
+        if (inReserve is { } rv && !(TryKey(locationId, out var listed) && locations.ContainsKey(listed) && listed / 100 == rv - 1))
+            locationId = (rv - 1) * 100;
         var (x, y, z) = tent?[POSITION] is JsonObject at ? TentStart(at, tent[DIRECTION] as JsonObject) : StartPosition(locationId);
         // a tent's `lodge` is its reserve's first location number: the game reads its reserve as lodge / 100
-        var lodgeOut = tent is not null || TryKey(locationId, out var lid) && locations.ContainsKey(lid) ? C(locationId) : C(connect["expedition"]!["lodge"]);
+        var lodgeOut = tent is not null || inReserve is not null || TryKey(locationId, out var lid) && locations.ContainsKey(lid) ? C(locationId) : C(connect["expedition"]!["lodge"]);
         // ponytail: dir_x/dir_z stay the sample lodge's; not in `locations`. A tent gives its own.
         var expedition = (JsonObject)connect["expedition"]!.DeepClone();
         expedition["expedition_id"] = expeditionId;
