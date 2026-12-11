@@ -2215,6 +2215,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Next objective: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>anywhere</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>You have no active mission.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Open on its own page</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Back to Mission Items</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Previous mission</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Next mission</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Needed on this reserve</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Needed for these missions</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Your items and mission progress update while this page is open.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Best next purchase: {0} (earns {1} gm$, costs {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Remove the old connection setup</value></data>

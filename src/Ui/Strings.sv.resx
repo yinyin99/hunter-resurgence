@@ -2215,6 +2215,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Nästa mål: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>var som helst</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Du har inget aktivt uppdrag.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Fäll ihop alla</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Fäll ut alla</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Öppna på en egen sida</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Tillbaka till Uppdragsföremål</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Föregående uppdrag</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Nästa uppdrag</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Behövs i detta jaktområde</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Behövs för dessa uppdrag</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Dina föremål och ditt uppdragsframsteg uppdateras medan sidan är öppen.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Bästa nästa köp: {0} (ger {1} gm$, kostar {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Ta bort den gamla anslutningsinställningen</value></data>

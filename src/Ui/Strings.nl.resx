@@ -2215,6 +2215,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Volgend doel: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>overal</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Je hebt geen actieve missie.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Alles inklappen</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Alles uitklappen</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Openen op een eigen pagina</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Terug naar Missie-items</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Vorige missie</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Volgende missie</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Nodig in dit reservaat</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Nodig voor deze missies</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Je items en missievoortgang worden bijgewerkt zolang deze pagina openstaat.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Beste volgende aankoop: {0} (levert {1} gm$, kost {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Oude verbindingsinstelling verwijderen</value></data>

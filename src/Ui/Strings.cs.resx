@@ -2215,6 +2215,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Další cíl: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>kdekoli</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Nemáte žádnou aktivní misi.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Sbalit vše</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Rozbalit vše</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Otevřít na vlastní stránce</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Zpět na Předměty misí</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Předchozí mise</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Další mise</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Potřebné v tomto oboru</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Potřebné pro tyto mise</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Vaše předměty a postup v misích se aktualizují, dokud je stránka otevřená.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Nejlepší další nákup: {0} (vydělá {1} gm$, stojí {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Odebrat staré nastavení připojení</value></data>

@@ -2215,6 +2215,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Siguiente objetivo: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>en cualquier sitio</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>No tienes ninguna misión activa.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Contraer todo</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Expandir todo</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Abrir en su propia página</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Volver a Objetos de misión</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Misión anterior</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Misión siguiente</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Necesario en esta reserva</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Necesario para estas misiones</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Tus objetos y el progreso de tus misiones se actualizan mientras esta página está abierta.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Mejor próxima compra: {0} (gana {1} gm$, cuesta {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Quitar la configuración de conexión antigua</value></data>

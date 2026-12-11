@@ -2215,6 +2215,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Naslednja naloga: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>kjer koli</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Nimate aktivne misije.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Strni vse</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Razširi vse</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Odpri na lastni strani</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Nazaj na Predmeti misij</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Prejšnja misija</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Naslednja misija</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Potrebno v tem rezervatu</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Potrebno za te misije</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Vaši predmeti in napredek misij se posodabljajo, dokler je stran odprta.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Najboljši naslednji nakup: {0} (zasluži {1} gm$, stane {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Odstrani staro nastavitev povezave</value></data>

@@ -121,6 +121,168 @@ public sealed class MissionItemsPageTests : UiContext
         Assert.Contains("Test Boar 02", cut.Find(".agenda article h4").TextContent);
     }
 
+    void Crowded()
+    {
+        Services.AddSingleton<IMissionsService>(new MockMissionsService("missionitems:many"));  // eight packs have a mission under way
+        Services.AddSingleton<IMissionItemsService>(new MockMissionItemsService("missionitems:many"));
+    }
+
+    static void OpenAgenda(IRenderedComponent<MissionItems> cut) => cut.FindAll("button.btn").Single(b => b.GetAttribute("aria-expanded") is not null).Click();
+
+    [Fact]
+    public void AnAgendaOfMoreThanFiveMissionsStartsAsOneLineEachAndCollapseAllAndExpandAllFlipThemAll()
+    {
+        Crowded();
+        var cut = Render<MissionItems>();
+        OpenAgenda(cut);
+        Assert.Equal(8, cut.FindAll(".agenda article").Count);
+        Assert.Empty(cut.FindAll(".agenda article ol"));  // folded: pack, number, name, gm$
+        var line = cut.Find(".agenda article .fold");
+        Assert.Equal("false", line.GetAttribute("aria-expanded"));
+        Assert.Equal(["Test Deer", "2", "Test Deer 02", "200 gm$"], line.QuerySelectorAll(".pk, .no, .ti, .gms").Select(e => e.TextContent.Trim()));
+        Assert.Equal("Expand all", cut.Find(".agendabar .btn").TextContent.Trim());
+
+        cut.Find(".agendabar .btn").Click();
+        Assert.Equal(8, cut.FindAll(".agenda article ol").Count);
+        Assert.Equal("Collapse all", cut.Find(".agendabar .btn").TextContent.Trim());
+
+        cut.Find(".agenda article .fold").Click();  // one line folds on its own, the button still offers to collapse the rest
+        Assert.Equal(7, cut.FindAll(".agenda article ol").Count);
+        Assert.Equal("Collapse all", cut.Find(".agendabar .btn").TextContent.Trim());
+        cut.Find(".agendabar .btn").Click();
+        Assert.Empty(cut.FindAll(".agenda article ol"));
+    }
+
+    [Fact]
+    public void AnAgendaOfFiveOrFewerMissionsStartsOpenAndTheArrowsLookAtTheOtherMissionsOfThePack()
+    {
+        var cut = Render<MissionItems>();
+        OpenAgenda(cut);
+        Assert.Equal(2, cut.FindAll(".agenda article ol").Count);
+        Assert.Equal("Collapse all", cut.Find(".agendabar .btn").TextContent.Trim());
+        var deer = () => cut.FindAll(".agenda article")[0];
+
+        deer().QuerySelector(".step button:last-child")!.Click();
+        Assert.Equal(["3", "Test Deer 03", "300 gm$"], deer().QuerySelectorAll(".no, .ti, .gms").Select(e => e.TextContent.Trim()));
+        deer().QuerySelector(".step button:first-child")!.Click();
+        deer().QuerySelector(".step button:first-child")!.Click();
+        Assert.Equal("Test Deer 01", deer().QuerySelector(".ti")!.TextContent);
+        Assert.True(deer().QuerySelector(".step button:first-child")!.HasAttribute("disabled"));  // the pack's first
+    }
+
+    [Fact]
+    public void TheChecklistListsWhatTheAgendaMissionsStillNeedOnTheReserveAndTicksWhatIsOwned()
+    {
+        Crowded();
+        var cut = Render<MissionItems>();
+        OpenAgenda(cut);
+        Assert.Equal("Needed for these missions", cut.Find(".needed h4").TextContent);
+        var all = Texts(cut.FindAll(".needed li"));
+
+        cut.FindAll(".reserves input[type=radio]").Single(r => r.ParentElement!.TextContent.Contains("Reserve 04")).Change(true);
+
+        Assert.Equal("Needed on this reserve", cut.Find(".needed h4").TextContent);
+        var here = Texts(cut.FindAll(".needed li"));
+        Assert.NotEmpty(here);
+        Assert.True(here.Length < all.Length);
+        Assert.Subset(all.ToHashSet(), here.ToHashSet());
+    }
+
+    [Fact]
+    public void TheAgendaPageOpensOnItsOwnWithTheReserveOfTheLinkAndTheLinkCarriesTheChosenReserve()
+    {
+        var cut = Render<MissionItems>();
+        cut.FindAll(".reserves input[type=radio]").Single(r => r.ParentElement!.TextContent.Contains("Reserve 03")).Change(true);
+        Assert.Equal("/missions/items/agenda?reserve=Reserve%2003", cut.Find("a[href^='/missions/items/agenda']").GetAttribute("href"));
+        Assert.Equal("_blank", cut.Find("a[href^='/missions/items/agenda']").GetAttribute("target"));  // the website: a window of its own
+
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("/missions/items/agenda?reserve=Reserve%2003");
+        var page = Render<MissionItems>();
+
+        Assert.Empty(page.FindAll(".tool, .packs"));  // the agenda alone
+        Assert.Single(page.FindAll(".fullagenda .agenda article"));  // the boar's is in Reserve 03
+        Assert.Contains("Reserve 03", page.Find(".reserves input:checked").ParentElement!.TextContent);
+        Assert.Equal("/missions/items?reserve=Reserve%2003", page.Find("a.btn").GetAttribute("href"));
+    }
+
+    sealed class Fixed(MissionNeeds needs) : IMissionItemsService
+    {
+        public Task<MissionNeeds?> ItemsAsync() => Task.FromResult<MissionNeeds?>(needs);
+        public Task<PermittedAmmo?> AmmoAsync() => Task.FromResult<PermittedAmmo?>(null);
+    }
+
+    [Fact]
+    public void TheChecklistTicksANeedByTheRuleOfTheMissionBoxesTheFinishItNamesAndAnUnlimitedAmmunition()
+    {
+        // the player owns the Blue Test Rifle (item 0); the mission needs its Camo finish and an unlimited ammunition no inventory row holds
+        NeedItem[] items = [new(0, "Test Rifle", "Blue", "weapon", 1200, 20400, true, false), new(1, "Test Rifle", "Camo", "weapon", 1300, 22100, true, false), new(40, "Test Free Round", "", "ammo", 0, 0, false, true)];
+        var mission = new NeedMission(1082, "Test Duck 02", 200, 0, [], [new(0, "Harvest a Duck animal", [new("weapon", [1]), new("ammo", [40])]), new(1, "Harvest a second Duck animal", [])]);
+        Services.AddSingleton<IMissionsService>(new MockMissionsService("missionitems:many"));  // its Test Duck 02 is under way, nothing done
+        Services.AddSingleton<IMissionItemsService>(new Fixed(new MissionNeeds([new(4, "Test Duck", [1082])], [mission], items)));
+        var cut = Render<MissionItems>();
+        OpenAgenda(cut);
+
+        var lines = cut.FindAll(".needed li");
+        Assert.Equal(["Test Free Round", "Test Rifle (Camo)"], Texts(lines).Select(t => t.Replace("Owned", "")));
+        Assert.Equal([true, false], lines.Select(l => l.ClassList.Contains("ok")));
+        Assert.Contains("partlylocked", Box(cut, "Test Duck 02").ClassList);  // the box agrees: one need met, one not
+    }
+
+    [Fact]
+    public void TwoNeedsThatAcceptDifferentItemsOfTheSameNameStaySeparateInTheChecklist()
+    {
+        // two items of one name and no variant (ids 0 and 1: the player owns 0): the missions need each of them
+        NeedItem[] items = [new(0, "Test Rifle", "", "weapon", 1200, 20400, true, false), new(1, "Test Rifle", "", "weapon", 1300, 22100, true, false)];
+        var mission = new NeedMission(1082, "Test Duck 02", 200, 0, [], [new(0, "Harvest a Duck animal", [new("weapon", [0]), new("weapon", [1])]), new(1, "Harvest a second Duck animal", [])]);
+        Services.AddSingleton<IMissionsService>(new MockMissionsService("missionitems:many"));
+        Services.AddSingleton<IMissionItemsService>(new Fixed(new MissionNeeds([new(4, "Test Duck", [1082])], [mission], items)));
+        var cut = Render<MissionItems>();
+        OpenAgenda(cut);
+
+        Assert.Equal([true, false], cut.FindAll(".needed li").Select(l => l.ClassList.Contains("ok")));
+    }
+
+    [Fact]
+    public void TheAgendaViewFollowsTheAddressOnOneMountedPageAndTheReserveStaysInIt()
+    {
+        var cut = Render<MissionItems>();
+        var nav = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+        Assert.NotEmpty(cut.FindAll(".tool"));
+
+        nav.NavigateTo("/missions/items/agenda");  // the launcher's link: same component, no route parameter
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".fullagenda")));
+        Assert.Empty(cut.FindAll(".tool"));
+
+        cut.FindAll(".reserves input[type=radio]").Single(r => r.ParentElement!.TextContent.Contains("Reserve 03")).Change(true);  // the address follows the choice
+        cut.WaitForAssertion(() => Assert.EndsWith("/missions/items/agenda?reserve=Reserve%2003", nav.Uri));
+        Assert.Single(cut.FindAll(".agenda article"));
+
+        nav.NavigateTo("/missions/items/agenda");  // no reserve in the address: no filter
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".agenda article").Count));
+        Assert.Contains("None", cut.Find(".reserves input:checked").ParentElement!.TextContent);
+
+        nav.NavigateTo("/missions/items");
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".tool")));
+    }
+
+    [Fact]
+    public void ThePageAloneKeepsThePacksHiddenInThePanel()
+    {
+        var cut = Render<MissionItems>();
+        cut.FindAll(".pack").Single(p => p.QuerySelector(".packname span")!.TextContent == "Test Boar").QuerySelector("button.hide")!.Click();
+        OpenAgenda(cut);
+        Assert.Single(cut.FindAll(".agenda article"));
+        var href = cut.Find("a[href^='/missions/items/agenda']").GetAttribute("href")!;
+        Assert.Equal("/missions/items/agenda?hide=2", href);
+
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo(href);  // the website's new tab: a new instance
+        var page = Render<MissionItems>();
+
+        Assert.Single(page.FindAll(".fullagenda .agenda article"));
+        Assert.Contains("Test Deer", page.Find(".agenda article").TextContent);
+        Assert.Equal("/missions/items?hide=2", page.Find("a.btn").GetAttribute("href"));
+    }
+
     sealed class Counting(IMissionsService inner) : IMissionsService
     {
         public int Reads;

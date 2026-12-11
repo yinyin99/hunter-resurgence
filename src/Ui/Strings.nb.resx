@@ -2215,6 +2215,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Neste mål: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>hvor som helst</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Du har ingen aktive oppdrag.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Skjul alle</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Vis alle</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Åpne på egen side</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Tilbake til Oppdragsgjenstander</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Forrige oppdrag</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Neste oppdrag</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Trengs i dette reservatet</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Trengs til disse oppdragene</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Gjenstandene dine og oppdragsfremgangen oppdateres mens siden er åpen.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Beste neste kjøp: {0} (gir {1} gm$, koster {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Fjern det gamle tilkoblingsoppsettet</value></data>

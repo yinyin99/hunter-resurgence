@@ -2215,6 +2215,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Sonraki hedef: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>her yerde</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Aktif göreviniz yok.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Tümünü daralt</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Tümünü genişlet</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Kendi sayfasında aç</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Görev eşyalarına geri dön</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Önceki görev</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Sonraki görev</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Bu rezervde gerekli</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Bu görevler için gerekli</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Eşyalarınız ve görev ilerlemeniz bu sayfa açıkken güncellenir.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>En iyi sonraki alım: {0} ({1} gm$ kazandırır, {2} gm$ tutar)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Eski bağlantı kurulumunu kaldır</value></data>
