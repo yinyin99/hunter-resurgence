@@ -141,6 +141,13 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
         return Task.CompletedTask;
     }
 
+    public Task DismissEventAsync(string name)
+    {
+        prefs.DismissedEvent = name;
+        savePrefs();
+        return Task.CompletedTask;
+    }
+
     // the file's anisotropic filtering has Default before Off: the dialog has no Default, it shows Off. The launcher's two boxes are not in the game's files: ReadAsync sets them from launcher.json
     public static GameOptions ToOptions(GraphicsSettings g, DisplayMode display) =>
         new(display, g.Vsync, new(g.Width, g.Height, g.Hz), g.Scene, g.Texture, g.Shadow, g.Msaa, Math.Max(g.Aniso - 1, 0), g.ContextualHelp is { } h ? h != 0 : null, g.ExtendedAudio is { } a ? a != 0 : null,

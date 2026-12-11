@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>Az esemény ki van kapcsolva nálad: a vadászataidon nincs semmi a tartalmából. Kapcsold be a „Szezonális események játszása” beállítást, hogy a következő vadászatodtól részt vehess benne.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>A beállítást nem sikerült elmenteni. Próbáld újra.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>{0} esemény megnyitása</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Megnyitás</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>{0} szalaghirdetés elrejtése</value></data>
   <data name="Events.Until" xml:space="preserve"><value>eddig: {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Vadássz Halloween Feral Hog disznókra bármelyik rezervátumban, egyedül vagy barátokkal. Minden disznó az egész közösségnek számít. Érj el {0} disznót, hogy kvalifikálj a közösségi díjakra, amelyeket az esemény végén osztunk ki.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Közösségi cél</value></data>
