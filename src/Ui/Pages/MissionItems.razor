@@ -157,7 +157,7 @@ else
     MissionNeeds? data;
     Evaluation ev = new(new Dictionary<int, MissionState>(), [], new(0, 0, 0, 0, 0, 0));
     bool loaded, alpha, agenda, full;
-    string? reserve, queried;
+    string? reserve, queriedReserve, queriedHide;
     readonly Dictionary<int, bool> open = [];  // pack id: opened or folded by the player; without one a mission is open unless the agenda has more than Crowded
     readonly Dictionary<int, int> look = [];  // pack id: how many missions before (-) or after (+) the current one the ‹ › stand
     int? tip, pinned;
@@ -173,11 +173,11 @@ else
     /// <summary>The clock of that period; a test's own fires the ticks when it says.</summary>
     [Parameter] public TimeProvider? Clock { get; set; }
 
-    [SupplyParameterFromQuery(Name = "reserve")] public string? ReserveQuery { get; set; }
-
     // read again on every open, so an item just bought shows; what the player owns and has done is the start of the figures and the page works without it
     protected override async Task OnInitializedAsync()
     {
+        ReadLocation();
+        Nav.LocationChanged += LocationChanged;
         data = await Service.ItemsAsync();
         if (data is not null) await ReadPlayer();
         loaded = true;
@@ -185,18 +185,24 @@ else
         Modal.GameChanged += GameChanged;
     }
 
-    protected override void OnParametersSet()
+    // the address is the state of the agenda page: its route (the panel or the page alone), ?reserve=<name> and ?hide=<pack ids>; read on every location change, as the launcher's links keep this one instance
+    void LocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(() => { ReadLocation(); StateHasChanged(); });
+
+    void ReadLocation()
     {
         full = Nav.ToBaseRelativePath(Nav.Uri).StartsWith("missions/items/agenda", StringComparison.Ordinal);
+        var q = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
+        (queriedReserve, queriedHide) = (q["reserve"], q["hide"]);
         ApplyQuery();
     }
 
-    // a link carries the chosen reserve (?reserve=<name>); a name this catalogue does not list is ignored
+    // a reserve this catalogue does not list, and no reserve at all, are no filter; the hidden packs are the ones the address lists
     void ApplyQuery()
     {
-        if (data is null || ReserveQuery == queried) return;
-        queried = ReserveQuery;
-        if (ReserveQuery is not null && Reserves().Contains(ReserveQuery)) reserve = ReserveQuery;
+        if (data is null) return;
+        reserve = queriedReserve is not null && Reserves().Contains(queriedReserve) ? queriedReserve : null;
+        hidden = [.. (queriedHide ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => int.TryParse(t, out var id) ? id : -1).Where(id => data.Packs.Any(p => p.Id == id))];
+        Recalc();
     }
 
     // the player's own items and mission progress, read again every half minute while the page is open and when a game he started ends (a running game keeps the page still, #1171)
@@ -238,6 +244,7 @@ else
     public void Dispose()
     {
         timer?.Dispose();
+        Nav.LocationChanged -= LocationChanged;
         Modal.GameChanged -= GameChanged;
     }
 
@@ -354,19 +361,34 @@ else
 
     void Step(NeedPack p, NeedMission cur, int d) => look[p.Id] = Math.Clamp(At(p, cur) + look.GetValueOrDefault(p.Id) + d, 0, p.Missions.Count - 1) - At(p, cur);
 
-    string Query() => reserve is null ? "" : "?reserve=" + Uri.EscapeDataString(reserve);
+    // what a link to the other view carries: the chosen reserve and the hidden packs
+    string Query() => string.Join('&', new[] { reserve is null ? null : "reserve=" + Uri.EscapeDataString(reserve), hidden.Count == 0 ? null : "hide=" + Uri.EscapeDataString(string.Join(',', hidden.Order())) }.OfType<string>()) is { Length: > 0 } q ? "?" + q : "";
 
-    // what the agenda's missions still need, one entry per need (the items of which one is enough), A to Z
-    List<List<ItemGroup>> Needed(IEnumerable<NeedMission> ms) => [.. ms.SelectMany(m => m.Objectives.Where((o, i) => !ObjDone(m.Id, i) && OnReserve(m, o)).SelectMany(o => o.Needs))
-        .Select(n => data!.GroupsOf(n).ToList()).Where(g => g.Count > 0).DistinctBy(g => string.Join('|', g.Select(x => x.Key))).Alphabetical(g => g[0].Name)];
+    // on the page alone the address follows the choice (a reload or a copied address keeps it)
+    void SetReserve(string? r)
+    {
+        reserve = r;
+        if (full) Nav.NavigateTo("/missions/items/agenda" + Query(), replace: true);
+    }
+
+    // what the agenda's missions still need, one line per distinct need (the items of which one is enough), A to Z; met by the rule of the mission boxes: the exact finishes the need names, or an unlimited ammunition
+    List<(string Label, bool Met)> Needed(IEnumerable<NeedMission> ms) => [.. ms.SelectMany(m => m.Objectives.Where((o, i) => !ObjDone(m.Id, i) && OnReserve(m, o)).SelectMany(o => o.Needs))
+        .Select(n => (Label: NeedLabel(n), Met: data!.Met(n, owned))).Where(x => x.Label.Length > 0).DistinctBy(x => x.Label).Alphabetical(x => x.Label)];
+
+    // the names of the items a need accepts; a weapon's finishes only when the need names some of them
+    string NeedLabel(Need n) => string.Join(" " + L["MI.Or"] + " ", data!.GroupsOf(n).Select(g =>
+    {
+        var v = string.Join(", ", data.Of(n).Where(i => g.Items.Contains(i)).Select(i => i.Variant).Where(t => t.Length > 0));
+        return data.Of(n).Count(i => g.Items.Contains(i)) < g.Items.Count && v.Length > 0 ? $"{g.Name} ({v})" : g.Name;
+    }));
 
     RenderFragment ReserveChoice() => @<fieldset class="reserves">
         <legend>@L["MI.Reserve"]</legend>
         @foreach (var r in Reserves())
         {
-            <label><input type="radio" name="reserve" checked="@(reserve == r)" @onchange="() => reserve = r" /> @r</label>
+            <label><input type="radio" name="reserve" checked="@(reserve == r)" @onchange="() => SetReserve(r)" /> @r</label>
         }
-        <label><input type="radio" name="reserve" checked="@(reserve is null)" @onchange="() => reserve = null" /> @L["MI.NoReserve"]</label>
+        <label><input type="radio" name="reserve" checked="@(reserve is null)" @onchange="() => SetReserve(null)" /> @L["MI.NoReserve"]</label>
         <p>@L["MI.ReserveNote"]</p>
     </fieldset>;
 
@@ -421,10 +443,9 @@ else
             <section class="needed">
                 <h4>@L[reserve is null ? "MI.NeededAny" : "MI.Needed"]</h4>
                 <ul class="checklist">
-                    @foreach (var groups in needed)
+                    @foreach (var (label, ok) in needed)
                     {
-                        var ok = groups.Any(Owned);
-                        <li class="@(ok ? "ok" : "")"><span class="tick">@if (ok) { <Icon Name="check" /><span class="sr">@L["MI.Owned"]</span> }</span>@string.Join(" " + L["MI.Or"] + " ", groups.Select(g => g.Name))</li>
+                        <li class="@(ok ? "ok" : "")"><span class="tick">@if (ok) { <Icon Name="check" /><span class="sr">@L["MI.Owned"]</span> }</span>@label</li>
                     }
                 </ul>
             </section>
