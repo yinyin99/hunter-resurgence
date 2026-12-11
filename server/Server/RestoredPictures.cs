@@ -129,7 +129,7 @@ public sealed partial class State
             }
             long? type = Py.IsNum(p["type"]) ? Py.L(p["type"]) : Py.IsStr(p["type"]) && long.TryParse((string)p["type"]!, out var t) ? t : null;
             var saved = SavedDetails(p);
-            var id = con.Insert("INSERT INTO photos (account_id, photo_type, saved, ts) VALUES ($a, ?, ?, ?)", type, Py.Dumps(saved), Clock());
+            var id = con.Insert($"INSERT INTO photos (id, account_id, photo_type, saved, ts) VALUES ({NextPhotoId(con)}, $a, ?, ?, ?)", type, Py.Dumps(saved), Clock());
             var name = PhotoName(con.Account!.Value, id, $"{type ?? 0}");
             con.Exec("UPDATE photos SET file = ? WHERE account_id = $a AND id = ?", name, id);
             files.Add((name, entry, inZip is null));

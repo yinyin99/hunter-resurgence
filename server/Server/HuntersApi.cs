@@ -206,18 +206,20 @@ public static class HuntersApi
                              + "(`url` the signed-in player's link of the picture (`/photos/...`: the original, on every gallery), `thumbnail` the same link, for the tile, `animal` the species of the kill it shows, `label` that kill's score (empty on an imported picture), `kill` its id when `/hunters/<handle>/score/<kill>` answers, else null; "
                              + "`hunter`, on a trophy shot the hunter took of another member's kill in a multiplayer hunt only, that member's handle: the photo and `kill` are his; "
                              + "`imported` (true), `reserve` and `date` (the PC's local `YYYY-MM-DD HH:MM`), on an imported picture only: a trophy shot an operator put in the gallery with no kill (`kill` null, no score sheet, empty `label`); "
-                             + "`share`, on the player's own rows only, the bare link of the original, for the Share window). 401 `signed_out` without a session; 404 for a handle that is unknown or banned.")
+                             + "`share`, on the player's own rows only, the bare link of the original, which anyone opens, for the Share window). 401 `signed_out` without a session; 404 for a handle that is unknown or banned.")
             .QueryParams(("page", "1 for the first"))
             .Produces(200, contentType: "application/json").Produces(401, contentType: "application/json").Produces(404, contentType: "application/json");
 
         // the photos of the gallery tab are on the website's own domain: the game's host is not one a browser can reach
         app.MapGet(State.PHOTO_PREFIX + "{**name}", (string name, HttpContext ctx) =>
             {
-                var q = ctx.Request.Query;
-                var (status, file) = state.WebPhoto(name, SignedIn(ctx) ?? state.LinkViewer(name, q["viewer"], q["until"], q["key"]));
-                // a gallery picture is never kept by the browser: the next read asks again, with the session it has then; the imported avatar is everyone's, so it is kept 4 hours, by the browser and the CDN, which give a picture file that long whatever a shorter max-age says (docs/deploy.md, #1290)
+                // a display link with a query (the keyed links of before, or a made-up `?n=1`) goes to the bare link, so a made-up query never reruns the lookup past the cache (#1573)
+                if (ctx.Request.QueryString.HasValue && name.Contains("/display-", StringComparison.Ordinal))
+                    return new Reply(301, [("Location", ctx.Request.Path.ToUriComponent()), ("Cache-Control", "public, max-age=14400")], [], "state");
+                var (status, file, isPublic) = state.WebPhoto(name, SignedIn(ctx));
+                // a gallery picture is never kept by the browser: the next read asks again, with the session it has then; the imported avatar and a picture's display link (#1573) are everyone's, so they are kept 4 hours, by the browser and the CDN, which give a picture file that long whatever a shorter max-age says (docs/deploy.md, #1290)
                 return file is not null
-                    ? new Reply(200, [("Content-Type", "image/jpeg"), ("Cache-Control", Path.GetFileName(file) == State.ImportedAvatar ? "public, max-age=14400" : "no-store"), ("X-Content-Type-Options", "nosniff"), ("Content-Security-Policy", "sandbox")], File.ReadAllBytes(file), "state")
+                    ? new Reply(200, [("Content-Type", "image/jpeg"), ("Cache-Control", isPublic ? "public, max-age=14400" : "no-store"), ("X-Content-Type-Options", "nosniff"), ("Content-Security-Policy", "sandbox")], File.ReadAllBytes(file), "state")
                     : status switch
                     {
                         401 => SignedOut,
@@ -227,10 +229,9 @@ public static class HuntersApi
             })
             .RequireHost(game.Web).WithGroupName("game").WithTags("Hunters (web_host)")
             .WithName("WebPhoto").WithSummary("A stored photo, on the website's host")
-            .WithDescription("The photos of `GET /hunters/<handle>/gallery`: `<account id>/<name>`, for a signed-in player: the `hr_session` cookie, or the keyed link of the gallery's rows (`viewer`, `until`, `key`; the launcher's pages send no cookie). "
-                             + "The file is the original, for every signed-in player; every read of another player's picture counts in the account's picture limit (600 a minute, separate from the profile reads; 429 `rate_limited`). 401 `signed_out` without a session or a valid link. `Cache-Control: no-store`, but for the avatar. "
+            .WithDescription("The photos of `GET /hunters/<handle>/gallery`: `<account id>/<name>`. A picture's display link (`display-<hex>.jpg`, the row's `url` and `share`) opens for anyone who has it, signed out too (#1573): the original, `Cache-Control: public, max-age=14400`, so a link preview such as Discord's embeds it; 404 for a deleted picture, a wrong name or a banned owner; a display link with a query (an older keyed link, `?n=1`) answers 301 to the bare link. "
+                             + "A signed-in read of another player's stored file counts in the account's picture limit (600 a minute, separate from the profile reads; 429 `rate_limited`); a display-link read is not counted. The other names (the stored files) need the `hr_session` cookie: 401 `signed_out` without, `Cache-Control: no-store`. "
                              + "The imported avatar (`avatar.jpg`) is served to anyone, with `Cache-Control: public, max-age=14400`. The game's host serves the originals to the game as before.")
-            .QueryParams(("viewer", "the account the link is for"), ("until", "Unix seconds the link holds until"), ("key", "the server's key of the link"))
             .Produces(200, contentType: "image/jpeg").Produces(401, contentType: "application/json").Produces(429, contentType: "application/json").Produces(404);
 
         // the organ pictures of a hunt page's kill card (#1472), on the website's own host: the game's kill screen pictures read by the same code as the game host's route (the install's archive, else the mirror), so

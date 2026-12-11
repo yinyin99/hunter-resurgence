@@ -4,7 +4,7 @@ using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
-/// <summary>The score sheet's answer places the kill: the hits as percent of the reserve's map picture (never world coordinates), and the trophy shot as the viewer's keyed link.</summary>
+/// <summary>The score sheet's answer places the kill: the hits as percent of the reserve's map picture (never world coordinates), and the trophy shot as its display link.</summary>
 public class SheetMapTests : StateTestBase
 {
     // fictional: reserve 2's map is the 4000 x 4000 square from (-10000, 4000)
@@ -121,10 +121,8 @@ public class SheetMapTests : StateTestBase
         }
         const string site = "https://web.test";
         var link = (string)state.PublicSheet(ME, id, 7, site)!["photo"]!;
-        Assert.Matches(@"\Ahttps://web\.test/photos/" + ME + @"/display-[0-9a-f]{32}\.jpg\?viewer=7&until=[0-9]+&key=[0-9a-f]{32}\z", link);
-        var other = (string)state.PublicSheet(ME, id, 8, site)!["photo"]!;
-        Assert.Contains("viewer=8", other);
-        Assert.NotEqual(link, other);  // the key names the viewer
+        Assert.Matches(@"\Ahttps://web\.test/photos/" + ME + @"/display-[0-9a-f]{32}\.jpg\z", link);
+        Assert.Equal(link, (string)state.PublicSheet(ME, id, 8, site)!["photo"]!);  // the same link for every viewer
         Assert.Null(state.PublicSheet(ME, id)!["photo"]);  // no viewer: no link
         Assert.Equal(link, (string)state.PublicHunt(ME, null, false, 7, site)!["kills"]![0]!["photo"]!);  // the hunt page's link of the same kill
     }

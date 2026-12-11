@@ -449,7 +449,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void TestAPhotoIdTheNewestDeletedPhotoLeavesIsReusedAndAShotsRecordStillNamesItsOwnPicture()
+    public void TestAPhotoIdTheNewestDeletedPhotoLeavesIsNotReusedAndAShotsRecordStillNamesNoPictureOfAnother()
     {
         Kill(A, 1, 17, Rabbit);
         Kill(A, 2, 0, Dog);
@@ -457,19 +457,19 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         var rowOfFirst = LastRow();
         Assert.Null(Approve());
         var photo = (long)Assert.Single(Gallery(A))!["id"]!;
-        Assert.True(state.DeletePhoto(A, photo));  // the newest photo: its id is the next one's
+        Assert.True(state.DeletePhoto(A, photo));  // the newest photo: its id is never the next one's (#1573)
         Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 2)));
         Assert.Null(Approve());
-        Assert.Equal(photo, (long)Assert.Single(Gallery(A))!["id"]!);  // the other kill's picture took the id
+        Assert.True((long)Assert.Single(Gallery(A))!["id"]! > photo);  // the other kill's picture took a new id
 
-        Assert.Contains("gone already", state.RemoveShot(rowOfFirst));  // the stale record: it deletes nothing of the picture that has its id now
+        Assert.Contains("gone already", state.RemoveShot(rowOfFirst));  // the stale record: it deletes nothing of the picture that came after
         Assert.Single(Gallery(A));
         Assert.Single(Stored(A));
         Assert.Equal((200, "has_picture"), Send(A, Name(Dog.AddMinutes(1), "Test Dog", zoneMinutes: -300), Jpeg(fill: 3)));
     }
 
     [Fact]
-    public void TestAResentShotWhoseIdWasReusedIsNotAlreadyAndWaitsForItsKillAgain()
+    public void TestAResentShotWhoseFirstPictureWasDeletedIsNotAlreadyAndWaitsForItsKillAgain()
     {
         Kill(A, 1, 17, Rabbit);
         Kill(A, 2, 0, Dog);
@@ -478,8 +478,8 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Null(Approve());
         Assert.True(state.DeletePhoto(A, (long)Assert.Single(Gallery(A))!["id"]!));
         Assert.Equal((200, "review"), Send(A, Name(Dog, "Test Dog", zoneMinutes: -300), Jpeg(fill: 2)));
-        Assert.Null(Approve());  // takes the id the first one had
-        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), first));  // not "already": the id now holds another picture
+        Assert.Null(Approve());
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit"), first));  // not "already": its picture is gone
         Assert.Null(Approve());
         Assert.Equal(2, Gallery(A).Count);
         Assert.Equal(2, Stored(A).Length);

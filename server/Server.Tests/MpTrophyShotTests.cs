@@ -154,7 +154,7 @@ public class MpTrophyShotTests : StateTestBase
         Photo(HOST, 460);
         var seen = Assert.Single(state.PublicGallery(HOST, 1, "https://web.test", THIRD)["rows"]!.AsArray())!;
         Assert.Equal(("guest", null), ((string?)seen["hunter"], seen["share"]));
-        Assert.Contains($"viewer={THIRD}", (string)seen["url"]!);
+        Assert.Matches(@"\Ahttps://web\.test/photos/" + GUEST + @"/display-[0-9a-f]{32}\.jpg\z", (string)seen["url"]!);
 
         using (var con = state.Store.Open())
             con.Exec("UPDATE accounts SET banned = 1 WHERE id = ?", GUEST);
