@@ -107,7 +107,8 @@ public class ProblemReportTests : StateTestBase, IAsyncLifetime
     {
         for (var n = 0; n < 10; n++)
             Assert.Equal(200, (await Send(Zip($"{n}.txt"))).Reply.Status);
-        Assert.Equal(429, (await Send(Zip("eleven.txt"))).Reply.Status);
+        var eleventh = await Send(Zip("eleven.txt"));
+        Assert.Equal((429, "quota"), (eleventh.Reply.Status, (string)eleventh.Body["status"]!));
         var (_, otherCookie) = SignedIn("other");
         Assert.Equal(200, (await Send(Zip("eleven.txt"), session: otherCookie)).Reply.Status);
         var reports = new ProblemReports(state, tmp) { MinFreeBytes = 0 };
