@@ -306,7 +306,7 @@ public static class Replay
     {
         static readonly Regex Script = new(@"\A/static/app/[^/]+/client\.js\z", RegexOptions.ECMAScript);
         static readonly Regex Token = new(@"(/(?:client\.js|(?:client|libs)\.css))(\?t=[\w.-]*)?", RegexOptions.ECMAScript);
-        public const string Version = "page10";
+        public const string Version = "page11";
         static readonly Regex TrackerIds = new(@"(""google_(?:tag_manager|analytics)_id""\s*:\s*)""[^""]*""", RegexOptions.ECMAScript);
         // the script's 2 s picture preload and its error-reporting init (skipped on localhost only)
         public static readonly (string From, string To)[] Trackers =
@@ -334,11 +334,22 @@ public static class Replay
              ("l.find(\".set-missions\").toggle()", "l.find(\".set-missions\").toggle(),l.find(\".set-row\").toggleClass(\"hr-open\")")];
         /// <summary>The confirm-kill page enables its Taxidermize button for an ethical score (`score >= 0`, the game's `ethical`). A harvest that counts for the member who shot the animal is not the harvester's to taxidermize (#1042),
         /// and nothing of what the game hands the page tells it apart, so the page asks the server (`GET /v1/harvest/screen` with the player's token, <see cref="State.HarvestScreenOwn"/>): the button stays disabled until the answer,
-        /// and is enabled unless the answer is `taxidermy: false` (a failed call enables it, as before; the purchase itself is refused for a harvest that is not the player's). Matched by pattern (the script's minified names differ
-        /// between versions); not found exactly once: skipped, one warning.</summary>
+        /// and is enabled unless the answer is `taxidermy: false` (a failed call enables it, as before; the purchase itself is refused for a harvest that is not the player's). The same answer fills the screen's notes (#1441), under the Reward and
+        /// for every harvest, an unethical one too: `credited_to` gives "Shot by {name}: the reward goes to him." (the screen shows the reward the shooter was paid), `bonus` gives "Harvest bonus x2: Thanksgiving weekend" (no name: "Harvest bonus x2");
+        /// the texts are the page's locale keys <c>hr_shot_by</c>, <c>hr_harvest_bonus_named</c> and <c>hr_harvest_bonus</c> (<see cref="Labelled"/>), read by the module's own localization function (<see cref="Localization"/>; English when it is not found or
+        /// the script has no such key). The notes are `.hr-note` rows of `#confirm-kill-score`, which each answer clears first (the game pushes the score twice), and carry text only (`textContent`). A failed call, or the expired-token reply, shows none.
+        /// Matched by pattern (the script's minified names differ between versions); not found exactly once: skipped, one warning.</summary>
         static readonly Regex Taxidermy = new(@"(\w)\.ethical\?(\w)\(!0,\1\):\2\(!1\)", RegexOptions.ECMAScript);
-        const string AskTaxidermy = "$1.ethical?($2(!1),Promise.resolve(" + ProtocolLiterals.PageBridge + ".getAccessToken()).then(function(t){return fetch(\"/v1/harvest/screen\",{headers:{Authorization:\"Bearer \"+t},cache:\"no-store\"})})"
-            + ".then(function(r){return r.json()}).then(function(x){x&&x.taxidermy===false||$2(!0,$1)},function(){$2(!0,$1)})):$2(!1)";
+        static readonly Regex Localization = new(@"([\w$]+)=\w+\(""localization""\),[\w$]+=\w+\(""confirmkill/confirmkill_main""\)", RegexOptions.ECMAScript);
+        const string AskTaxidermy = "(@G@(!1),Promise.resolve(" + ProtocolLiterals.PageBridge + ".getAccessToken()).then(function(t){return fetch(\"/v1/harvest/screen\",{headers:{Authorization:\"Bearer \"+t},cache:\"no-store\"})})"
+            + ".then(function(r){return r.json()}).then(function(x){x&&x.taxidermy===false||!@E@.ethical||@G@(!0,@E@);" + ScreenNotes + "},function(){@E@.ethical&&@G@(!0,@E@)}))";
+        /// <summary>The notes of <see cref="AskTaxidermy"/>, for the answer `x` and the localization function `@L@` (`null` when the module's was not found). Plain ES5 and ASCII.</summary>
+        const string ScreenNotes = "!function(L){var b=document.getElementById(\"confirm-kill-score\");if(!b||!x)return;"
+            + "[].forEach.call(b.querySelectorAll(\".hr-note\"),function(q){q.remove()});"
+            + "function T(k,d,o){var s=L&&L(k);return(s&&!/^\\[/.test(s)?s:d).replace(/\\{(\\w+)\\}/g,function(m,w){return o[w]===undefined?m:o[w]})}"
+            + "function A(s){var q=document.createElement(\"div\");q.className=\"hr-note\";q.style.cssText=\"font-size:14px;margin-top:6px;text-align:center\";q.textContent=s;b.appendChild(q)}"
+            + "if(x.credited_to)A(T(\"hr_shot_by\",\"Shot by {name}: the reward goes to him.\",{name:x.credited_to}));"
+            + "var k=x.bonus;if(k&&k.multiplier)A(k.name?T(\"hr_harvest_bonus_named\",\"Harvest bonus x{multiplier}: {name}\",{multiplier:String(k.multiplier),name:k.name}):T(\"hr_harvest_bonus\",\"Harvest bonus x{multiplier}\",{multiplier:String(k.multiplier)}))}(@L@)";
         /// <summary>The game now pushes the confirm-kill score a second time, when the page has finished loading (the launcher's patch, so a score that arrived before the page could take it is not lost, #1287), and the page binds the Taxidermize click with `.click(...)` and no unbind each time it enables the button, so two pushes opened two purchase dialogs
         /// per click. The click is unbound before it is bound (`$("#onClickTaxidermize").unbind("click").click(...)`). Matched by pattern (the script's minified names differ between versions); not found exactly once: skipped, one warning.</summary>
         static readonly Regex TaxidermyClick = new(@"([\w$]+)\(""#onClickTaxidermize""\)\.click\(", RegexOptions.ECMAScript);
@@ -512,7 +523,10 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             var script = MissionWrite.Replace(ReplaceOnce(rows, Reads, ref warned, "the in-game page's round timer read") ?? rows, "r.v1(\"POST\",\"/v1/mission/$1\",$2,{authMode:\"required\"})");
             script = LoadoutSave.Replace(script, "$1.v1(\"PUT\",\"/game/user/loadout/\"+$2,$3,{authMode:\"required\"})");
             if (Taxidermy.Matches(script).Count == 1)
-                script = Taxidermy.Replace(script, AskTaxidermy);
+            {
+                var words = Localization.Match(script) is { Success: true } loc ? loc.Groups[1].Value : "null";
+                script = Taxidermy.Replace(script, m => AskTaxidermy.Replace("@E@", m.Groups[1].Value).Replace("@G@", m.Groups[2].Value).Replace("@L@", words));
+            }
             else if (Interlocked.Exchange(ref warnedTaxidermy, 1) == 0)
                 Console.Error.WriteLine("warning: the confirm-kill page's Taxidermize button was not found; that rewrite is skipped");
             if (TaxidermyClick.Matches(script).Count == 1)
@@ -532,6 +546,9 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
 
         static readonly Regex Locale = new(@"\A/static/app/[^/]+/locale/([a-z_]+)\.js\z", RegexOptions.ECMAScript);
         const string HideKey = "\"hun_web_gui_hide\"", PlayersKey = "\"hr_players_lodges\"", NoLodgesKey = "\"hun_webgui_trophy_lodge_selector_no_lodges_other\"", Opening = "hunterSetLocale({";
+        /// <summary>The confirm-kill page's notes (#1441, <see cref="Taxidermy"/>): the locale keys the script lacks and their English texts; the operator's translations come through <see cref="PageTexts"/> like every other text.</summary>
+        static readonly (string Key, string English)[] ConfirmKillNotes =
+            [("\"hr_shot_by\"", "Shot by {name}: the reward goes to him."), ("\"hr_harvest_bonus\"", "Harvest bonus x{multiplier}"), ("\"hr_harvest_bonus_named\"", "Harvest bonus x{multiplier}: {name}")];
 
         /// <summary>The door page's Players tab label (#1311), "Players Lodges" beside the game's "Friends Lodges": the game's locale scripts have no such text, so each is served with it, by the script's language (the file name); an unknown language gets the English.
         /// Built from each language's own words for players (`cli_players`) and for the friends' lodges label. A language whose game texts for "My Lodges" and "Friends Lodges" are English (Czech, Danish, Dutch, Romanian, Slovenian, Turkish) has none here, so its bar is not mixed: it gets the English. The page falls back to the English too when the label comes back as the bracketed key (a locale script cached before it was served).</summary>
@@ -548,7 +565,7 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
         /// <summary>The lodge page's show button label (#1554) is "Show" in every script: the original's text for it, in every language, is "Hide/Show Lodge in Multiplayer" (cut off on the button), and the page uses the key only for a hidden lodge. The operator's text for the language comes after (<see cref="PageTexts.Merge"/> replaces the English "Show"). The same string when the script has no such entry.</summary>
         internal static string ShowFixed(string text) => ShowEntry.Replace(text, "$1\"Show\"");
 
-        /// <summary>The lodge selection page labels its hide button, its Players tab and the empty list of another player's lodges (#1495, `{name}` is his handle) with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them
+        /// <summary>The lodge selection page labels its hide button, its Players tab and the empty list of another player's lodges (#1495, `{name}` is his handle), and the confirm-kill page its notes (<see cref="ConfirmKillNotes"/>), with keys the locale scripts lack (it then shows the key itself): add them to a script that wraps its labels the usual way and does not have them
         /// (the hide label and the empty list's in English, the players label in the script's language, see <see cref="PlayersLodges"/>); else serve the script unchanged.</summary>
         internal static string Labelled(string code, string text)
         {
@@ -558,6 +575,8 @@ w();}).then(go,go);})();</script><script>(function(){var q=0,cs=getComputedStyle
             if (!text.Contains(PlayersKey, StringComparison.Ordinal))
                 add.Append(PlayersKey).Append(": \"").Append(string.Concat(PlayersLodges.GetValueOrDefault(code, "Players Lodges").Select(c => c < 127 ? c.ToString() : $"\\u{(int)c:x4}"))).Append("\",");  // as a JavaScript escape: the script is Latin-1 bytes
             if (!text.Contains(NoLodgesKey, StringComparison.Ordinal)) add.Append(NoLodgesKey).Append(": \"{name} doesn't own any lodges yet.\",");
+            foreach (var (key, english) in ConfirmKillNotes)
+                if (!text.Contains(key, StringComparison.Ordinal)) add.Append(key).Append(": \"").Append(english).Append("\",");
             return add.Length == 0 ? text : Opening + "\n" + add + text[Opening.Length..];
         }
 
