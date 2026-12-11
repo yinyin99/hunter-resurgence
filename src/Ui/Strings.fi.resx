@@ -2210,6 +2210,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Seuraava tavoite: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>missä tahansa</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Sinulla ei ole aktiivista tehtävää.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Tiivistä kaikki</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Laajenna kaikki</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Avaa omalle sivulleen</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Takaisin kohtaan Tehtäväesineet</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Edellinen tehtävä</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Seuraava tehtävä</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Tarvitaan tällä alueella</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Tarvitaan näihin tehtäviin</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Esineesi ja tehtäväedistymisesi päivittyvät, kun tämä sivu on auki.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Paras seuraava ostos: {0} (tuottaa {1} gm$, maksaa {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Poista vanha yhteysasetus</value></data>

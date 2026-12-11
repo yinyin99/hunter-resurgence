@@ -2210,6 +2210,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Nächstes Ziel: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>überall</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Du hast keine aktive Mission.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Alle einklappen</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Alle ausklappen</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Auf eigener Seite öffnen</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Zurück zu Missionsgegenstände</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Vorherige Mission</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Nächste Mission</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>In diesem Revier benötigt</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Für diese Missionen benötigt</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Deine Gegenstände und dein Missionsfortschritt werden aktualisiert, solange diese Seite offen ist.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Bester nächster Kauf: {0} (bringt {1} gm$, kostet {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Alte Verbindungseinrichtung entfernen</value></data>

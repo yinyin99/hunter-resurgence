@@ -1,5 +1,8 @@
 @page "/missions/items"
+@page "/missions/items/agenda"
 @inject IMissionItemsService Service
+@inject NavigationManager Nav
+@inject HostMode Mode
 @inject IInventoryService Inventory
 @implements IDisposable
 @inject IMissionsService Missions
@@ -12,6 +15,18 @@
 @if (!loaded) { <div class="skeleton skeleton-page"></div> }
 else if (data is null) { <p class="notice">@L["MI.Error"]</p> }
 else if (data.Packs.Count == 0 || ev.Rows.Count == 0 && hidden.Count == 0) { <p class="notice">@L["MI.Empty"]</p> }
+else if (full)
+{
+    <p class="livenote">@L["MI.Live"]</p>
+    <div class="fullagenda">
+        <div class="fullside">
+            <a class="btn" href="/missions/items@(Query())">@L["MI.AgendaBack"]</a>
+            @ReserveChoice()
+            @Checklist()
+        </div>
+        @Agenda()
+    </div>
+}
 else
 {
     <p class="livenote">@L["MI.Live"]</p>
@@ -110,50 +125,21 @@ else
         </section>
         <aside class="panel">
             <div class="side">
-                <fieldset class="reserves">
-                    <legend>@L["MI.Reserve"]</legend>
-                    @foreach (var r in Reserves())
-                    {
-                        <label><input type="radio" name="reserve" checked="@(reserve == r)" @onchange="() => reserve = r" /> @r</label>
-                    }
-                    <label><input type="radio" name="reserve" checked="@(reserve is null)" @onchange="() => reserve = null" /> @L["MI.NoReserve"]</label>
-                    <p>@L["MI.ReserveNote"]</p>
-                </fieldset>
+                @ReserveChoice()
                 <div class="key">
                     <b>@L["MI.Key"]</b>
                     <span class="chip ready">@L["MI.KeyReady"]</span><span class="chip blocked">@L["MI.KeyBlocked"]</span><span class="chip partlylocked">@L["MI.KeyPartly"]</span><span class="chip locked">@L["MI.Locked"]</span>
-                    <span class="chip done">@L["MI.KeyDone"]</span><span class="chip act">@L["MI.KeyActive"]</span><span class="chip avail">@L["MI.KeyAvail"]</span><span class="chip next">@L["MI.KeyNext"]</span>
+                    <span class="chip done">@L["MI.KeyDone"]</span><span class="chip act" style="--p:50%">@L["MI.KeyActive"]</span><span class="chip avail">@L["MI.KeyAvail"]</span><span class="chip next">@L["MI.KeyNext"]</span>
                 </div>
-                <button type="button" class="btn" aria-expanded="@(agenda ? "true" : "false")" @onclick="() => agenda = !agenda">@L["MI.Agenda"]</button>
+                <div class="agendabtns">
+                    <button type="button" class="btn" aria-expanded="@(agenda ? "true" : "false")" @onclick="() => agenda = !agenda">@L["MI.Agenda"]</button>
+                    <a class="btn" href="/missions/items/agenda@(Query())" target="@(Mode.Launcher ? null : "_blank")" rel="noopener">@L["MI.AgendaWindow"]</a>
+                </div>
             </div>
             @if (agenda)
             {
-                <section class="agenda">
-                    @{
-                        var current = Shown().Select(p => (Pack: p, Mission: data.Mission(Next(p) ?? 0))).Where(x => x.Mission is { } m && Live(m.Id) is { State: "active" }
-                            && (reserve is null || NextObjective(m) is not { } i || Reserves(m, m.Objectives[i]).Count == 0 || Reserves(m, m.Objectives[i]).Contains(reserve))).ToList();
-                    }
-                    @if (reserve is not null) { <h3>@reserve</h3> }
-                    @if (current.Count == 0) { <p>@L[reserve is null ? "MI.AgendaAll" : "MI.AgendaNone"]</p> }
-                    else
-                    {
-                        <p><b>@L["MI.AgendaTotal", current.Sum(x => x.Mission!.Gms)]</b></p>
-                        @foreach (var (p, m) in current)
-                        {
-                            <article>
-                                <h4>@p.Title: @m!.Title <span>@m.Gms gm$</span></h4>
-                                <ol>
-                                    @foreach (var (o, i) in m.Objectives.Select((o, i) => (o, i)))
-                                    {
-                                        var ok = ObjDone(m.Id, i);
-                                        <li class="@(ok ? "ok" : "")">@o.Title @foreach (var n in o.Needs) { <span class="need">@L["MI.Needs"] @NeedText(n)</span> }
-                                            @if (!ok && NextObjective(m) == i) { <span class="where">@L["MI.NextIn", Where(m, o)]</span> }</li>
-                                    }
-                                </ol>
-                            </article>
-                        }
-                    }
-                </section>
+                @Agenda()
+                @Checklist()
             }
         </aside>
     </div>
@@ -170,8 +156,10 @@ else
 @code {
     MissionNeeds? data;
     Evaluation ev = new(new Dictionary<int, MissionState>(), [], new(0, 0, 0, 0, 0, 0));
-    bool loaded, alpha, agenda;
-    string? reserve;
+    bool loaded, alpha, agenda, full;
+    string? reserve, queried;
+    readonly Dictionary<int, bool> open = [];  // pack id: opened or folded by the player; without one a mission is open unless the agenda has more than Crowded
+    readonly Dictionary<int, int> look = [];  // pack id: how many missions before (-) or after (+) the current one the ‹ › stand
     int? tip, pinned;
     ItemGroup? hovered;
     HashSet<int> owned = [], done = [], hidden = [];
@@ -185,13 +173,30 @@ else
     /// <summary>The clock of that period; a test's own fires the ticks when it says.</summary>
     [Parameter] public TimeProvider? Clock { get; set; }
 
+    [SupplyParameterFromQuery(Name = "reserve")] public string? ReserveQuery { get; set; }
+
     // read again on every open, so an item just bought shows; what the player owns and has done is the start of the figures and the page works without it
     protected override async Task OnInitializedAsync()
     {
         data = await Service.ItemsAsync();
         if (data is not null) await ReadPlayer();
         loaded = true;
+        ApplyQuery();
         Modal.GameChanged += GameChanged;
+    }
+
+    protected override void OnParametersSet()
+    {
+        full = Nav.ToBaseRelativePath(Nav.Uri).StartsWith("missions/items/agenda", StringComparison.Ordinal);
+        ApplyQuery();
+    }
+
+    // a link carries the chosen reserve (?reserve=<name>); a name this catalogue does not list is ignored
+    void ApplyQuery()
+    {
+        if (data is null || ReserveQuery == queried) return;
+        queried = ReserveQuery;
+        if (ReserveQuery is not null && Reserves().Contains(ReserveQuery)) reserve = ReserveQuery;
     }
 
     // the player's own items and mission progress, read again every half minute while the page is open and when a game he started ends (a running game keeps the page still, #1171)
@@ -330,4 +335,99 @@ else
         <span>@g.Name</span>
         @if (Owned(g)) { <span class="mark"><Icon Name="check" /><span class="sr">@L["MI.Owned"]</span></span> }
     }</span>;
+
+    // the agenda: the mission each pack stands at that is active (and on the chosen reserve); each is one line that opens to its objectives, and its ‹ › look at the pack's other missions
+    List<(NeedPack Pack, NeedMission Mission)> Current() => [.. Shown().Select(p => (Pack: p, Mission: data!.Mission(Next(p) ?? 0))).Where(x => x.Mission is { } m && Live(m.Id) is { State: "active" }
+        && (NextObjective(m) is not { } i || OnReserve(m, m.Objectives[i]))).Select(x => (x.Pack, x.Mission!))];
+
+    bool OnReserve(NeedMission m, NeedObjective o) => reserve is null || Reserves(m, o) is not { Count: > 0 } r || r.Contains(reserve);
+
+    const int Crowded = 5;
+
+    bool IsOpen(NeedPack p, int count) => open.TryGetValue(p.Id, out var o) ? o : count <= Crowded;
+
+    void SetAll(List<(NeedPack Pack, NeedMission Mission)> current, bool o) { foreach (var (p, _) in current) open[p.Id] = o; }
+
+    int At(NeedPack p, NeedMission m) => p.Missions.ToList().IndexOf(m.Id);
+
+    NeedMission Viewed(NeedPack p, NeedMission cur) => data!.Mission(p.Missions[Math.Clamp(At(p, cur) + look.GetValueOrDefault(p.Id), 0, p.Missions.Count - 1)]) ?? cur;
+
+    void Step(NeedPack p, NeedMission cur, int d) => look[p.Id] = Math.Clamp(At(p, cur) + look.GetValueOrDefault(p.Id) + d, 0, p.Missions.Count - 1) - At(p, cur);
+
+    string Query() => reserve is null ? "" : "?reserve=" + Uri.EscapeDataString(reserve);
+
+    // what the agenda's missions still need, one entry per need (the items of which one is enough), A to Z
+    List<List<ItemGroup>> Needed(IEnumerable<NeedMission> ms) => [.. ms.SelectMany(m => m.Objectives.Where((o, i) => !ObjDone(m.Id, i) && OnReserve(m, o)).SelectMany(o => o.Needs))
+        .Select(n => data!.GroupsOf(n).ToList()).Where(g => g.Count > 0).DistinctBy(g => string.Join('|', g.Select(x => x.Key))).Alphabetical(g => g[0].Name)];
+
+    RenderFragment ReserveChoice() => @<fieldset class="reserves">
+        <legend>@L["MI.Reserve"]</legend>
+        @foreach (var r in Reserves())
+        {
+            <label><input type="radio" name="reserve" checked="@(reserve == r)" @onchange="() => reserve = r" /> @r</label>
+        }
+        <label><input type="radio" name="reserve" checked="@(reserve is null)" @onchange="() => reserve = null" /> @L["MI.NoReserve"]</label>
+        <p>@L["MI.ReserveNote"]</p>
+    </fieldset>;
+
+    RenderFragment Agenda() => @<section class="agenda">
+        @{
+            var current = Current();
+            var anyOpen = current.Any(x => IsOpen(x.Pack, current.Count));
+        }
+        @if (reserve is not null) { <h3>@reserve</h3> }
+        @if (current.Count == 0) { <p>@L[reserve is null ? "MI.AgendaAll" : "MI.AgendaNone"]</p> }
+        else
+        {
+            <p class="agendabar"><b>@L["MI.AgendaTotal", current.Sum(x => x.Mission.Gms)]</b>
+                <button type="button" class="btn" @onclick="() => SetAll(current, !anyOpen)">@L[anyOpen ? "MI.CollapseAll" : "MI.ExpandAll"]</button></p>
+            @foreach (var (p, cur) in current)
+            {
+                var m = Viewed(p, cur);
+                var at = At(p, m);
+                var isOpen = IsOpen(p, current.Count);
+                <article class="@(isOpen ? "open" : "")">
+                    <h4>
+                        <button type="button" class="fold" aria-expanded="@(isOpen ? "true" : "false")" title="@p.Title @(at + 1) - @m.Title" @onclick="() => open[p.Id] = !isOpen">
+                            <span class="arrow" aria-hidden="true">@(isOpen ? "▾" : "▸")</span>
+                            <span class="pk">@p.Title</span> <span class="no">@(at + 1)</span> <span class="ti">@m.Title</span> <span class="gms">@m.Gms gm$</span>
+                            <span class="prog">@Enumerable.Range(0, m.Objectives.Count).Count(i => ObjDone(m.Id, i))/@m.Objectives.Count</span>
+                        </button>
+                        <span class="step">
+                            <button type="button" aria-label="@L["MI.PrevMission"]" disabled="@(at == 0)" @onclick="() => Step(p, cur, -1)">‹</button>
+                            <button type="button" aria-label="@L["MI.NextMission"]" disabled="@(at == p.Missions.Count - 1)" @onclick="() => Step(p, cur, 1)">›</button>
+                        </span>
+                    </h4>
+                    @if (isOpen)
+                    {
+                        <ol>
+                            @foreach (var (o, i) in m.Objectives.Select((o, i) => (o, i)))
+                            {
+                                var ok = ObjDone(m.Id, i);
+                                <li class="@(ok ? "ok" : "")">@o.Title @foreach (var n in o.Needs) { <span class="need">@L["MI.Needs"] @NeedText(n)</span> }
+                                    @if (!ok && NextObjective(m) == i) { <span class="where">@L["MI.NextIn", Where(m, o)]</span> }</li>
+                            }
+                        </ol>
+                    }
+                </article>
+            }
+        }
+    </section>;
+
+    // the weapons and items the agenda's missions still need on the chosen reserve, ticked when owned
+    RenderFragment Checklist() => @<text>
+        @if (Needed(Current().Select(x => x.Mission)) is { Count: > 0 } needed)
+        {
+            <section class="needed">
+                <h4>@L[reserve is null ? "MI.NeededAny" : "MI.Needed"]</h4>
+                <ul class="checklist">
+                    @foreach (var groups in needed)
+                    {
+                        var ok = groups.Any(Owned);
+                        <li class="@(ok ? "ok" : "")"><span class="tick">@if (ok) { <Icon Name="check" /><span class="sr">@L["MI.Owned"]</span> }</span>@string.Join(" " + L["MI.Or"] + " ", groups.Select(g => g.Name))</li>
+                    }
+                </ul>
+            </section>
+        }
+    </text>;
 }

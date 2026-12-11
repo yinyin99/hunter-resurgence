@@ -2210,6 +2210,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Næste mål: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>hvor som helst</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Du har ingen aktiv mission.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Fold alle sammen</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Fold alle ud</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Åbn på en side for sig</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Tilbage til Missionsgenstande</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Forrige mission</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Næste mission</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Nødvendigt i dette jagtområde</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Nødvendigt til disse missioner</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Dine genstande og din missionsfremgang opdateres, mens siden er åben.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Bedste næste køb: {0} (indbringer {1} gm$, koster {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Fjern den gamle forbindelsesopsætning</value></data>

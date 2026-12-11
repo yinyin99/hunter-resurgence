@@ -2210,6 +2210,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Következő feladat: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>bárhol</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Nincs aktív küldetésed.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Összes összecsukása</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Összes kinyitása</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Megnyitás külön oldalon</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Vissza a Küldetéstárgyakhoz</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Előző küldetés</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Következő küldetés</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Ezen a vadászterületen szükséges</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Ezekhez a küldetésekhez szükséges</value></data>
   <data name="MI.Live" xml:space="preserve"><value>A tárgyaid és a küldetések állása frissül, amíg az oldal nyitva van.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Legjobb következő vásárlás: {0} (hozam {1} gm$, ára {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>A régi kapcsolatbeállítás eltávolítása</value></data>
