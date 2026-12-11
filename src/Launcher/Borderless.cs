@@ -53,7 +53,8 @@ public static class Borderless
                 else if (foreground)
                 {
                     if (windows.Framed(w)) Unframe();
-                    else if (back) windows.Fullscreen(w);
+                    // a window that was already frameless and monitor-sized (the frameless start patch, or a work area equal to the monitor) is marked full screen at its first sighting and counts as told: a frame it gets back later is removed without a resize
+                    else if (back || !sized) { windows.Fullscreen(w); sized = true; }
                     back = false;
                 }
                 else
