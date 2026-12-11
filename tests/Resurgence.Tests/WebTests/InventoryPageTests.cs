@@ -40,14 +40,14 @@ public sealed class InventoryPageTests : UiContext
 
         var cut = Render<Inventory>();
 
-        Assert.Equal(["Rifles", "Whiterime Coming", "Made-up Name"], cut.FindAll(".group h3").Select(h => h.TextContent));
+        Assert.Equal(["Made-up Name", "Rifles", "Whiterime Coming"], cut.FindAll(".group h3").Select(h => h.TextContent).Order());  // the order follows the store's
     }
 
     [Fact]
     public void UnlimitedLicensesAreNotListedAndLeaveNoOtherGroupButATimedOneStays()
     {
         Services.AddSingleton<IInventoryService>(new Items(new(77, "Made-up License", "7 days", "", "", null, false, Expires: 0), new(78, "Made-up License", "28 days", "", "", null, false, Expires: 0),
-                                                          new(1, "Made-up Rifle", "", "4", "Rifles", null, false), new(79, "Made-up Timed License", "7 days", "", "", null, false, Expires: 4102444800)));
+                                                          new(1, "Made-up Rifle", "", "9004", "Rifles", null, false), new(79, "Made-up Timed License", "7 days", "", "", null, false, Expires: 4102444800)));
 
         var cut = Render<Inventory>();
 

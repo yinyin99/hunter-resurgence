@@ -5,9 +5,12 @@ public sealed class MockInventoryService(string? mock = null) : IInventoryServic
 {
     readonly List<InventoryItem> items =
     [
-        new(0, "Test Rifle", "Blue", "4", "Rifles", null, true, Guid: 1),
-        new(2, "Test Refill", "", "5", "Refills", 3, false, Guid: 2),
-        new(3, "Test Scope", "", "6", "Sights", null, false, Guid: 3, Sell: new("gm", 40)),
+        new(0, "Test Rifle", "Blue", "0", "Rifles", null, true, Guid: 1),
+        new(2, "Test Refill", "", "26", "Consumables", 3, false, Guid: 2),
+        new(3, "Test Scope", "", "5", "Rifle Sights", null, false, Guid: 3, Sell: new("gm", 40)),
+        new(4, "Test Jacket", "", "117", "Whiterime Coming", null, false, Guid: 4),
+        new(77, "Test Species License", "7 days", "", "", null, false, Expires: 0),  // what the server lists for every player with all_licenses: the page leaves it out
+        new(78, "Test Species License", "28 days", "", "", null, false, Expires: 0),
     ];
 
     public bool Hunting => mock == "inventory:hunting";
