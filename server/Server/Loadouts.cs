@@ -138,13 +138,11 @@ public sealed partial class State
         con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND slot <> ?", PLACED_SLOT);
         var unlimited = UnlimitedService;
         var entries = (JsonNode.Parse(list) as JsonArray ?? []).OfType<JsonObject>().ToList();
-        var weapons = new Dictionary<long, long>();  // slot -> the weapon the loadout names for it
-        foreach (var e in entries)
-            if (IntOf(e["slot_id"], out var s) && IntOf(e["item_id"], out var w) && s is >= 2 and <= 4) weapons[s] = w;
-        foreach (var e in entries)
+        // the weapons go first, so an ammunition entry is judged against the weapon really placed in its slot (an entry for a weapon the account lacks places none), whatever the order of the entries
+        foreach (var e in entries.OrderBy(e => IntOf(e["slot_id"], out var s) && s is >= 2 and <= 4 ? 0 : 1))
         {
             if (!IntOf(e["slot_id"], out var slot) || !IntOf(e["item_id"], out var itemId) || slot < 1 || slot == PLACED_SLOT) continue;
-            if (slot is >= 8 and <= 10 or >= 40 and <= 42 && weapons.TryGetValue(WeaponSlot(slot), out var weapon) && !Suits(weapon, itemId, slot)) continue;
+            if (slot is >= 8 and <= 10 or >= 40 and <= 42 && con.Scalar("SELECT item_id FROM items WHERE account_id = $a AND slot = ? ORDER BY guid DESC LIMIT 1", WeaponSlot(slot)) is long weapon && !Suits(weapon, itemId, slot)) continue;
             long? guid = IntOf(e["item_guid"], out var g) ? g : null;
             if (con.Scalar("SELECT guid FROM items WHERE account_id = $a AND slot = 0 AND item_id = ?1 AND (?2 IS NULL OR guid = ?2) ORDER BY guid LIMIT 1", itemId, guid) is long free)
                 con.Exec("UPDATE items SET slot = ? WHERE account_id = $a AND guid = ?", slot, free);
