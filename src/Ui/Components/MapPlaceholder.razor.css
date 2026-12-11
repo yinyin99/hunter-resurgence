@@ -3,9 +3,9 @@
 /* the square picture fills the width and sits on the middle of the box; its top and bottom reach past the box (the margin is a percent of the width) */
 .map.wide .plane { inset: auto; left: 0; top: 50%; width: 100%; aspect-ratio: 1; margin-top: -50%; }
 .plane { position: absolute; inset: 0; transform-origin: 50% 50%; transition: transform .2s; --k: calc(1 / min(var(--s, 1), var(--r, 1))); }
-/* the reserve's picture; with a world view (--s, the plane's scale, and --r, the scale at which the reserve fills the map, are set on the plane) it sits in its box on the world picture, outlined 2 px on screen */
+/* the reserve's picture; with a world view (--s, the plane's scale, and --r, the scale at which the reserve fills the map, are set on the plane) it sits in its box on the world picture */
 .frame { position: absolute; inset: 0; }
-.frame.boxed { inset: auto; outline: calc(2px / var(--s)) solid rgba(255, 255, 255, .7); }
+.frame.boxed { inset: auto; }
 .slot { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--fg-muted-3); font-size: 12px; }
 .marker { position: absolute; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border: 0; border-radius: var(--r-2); background: var(--surface-1); color: #fff; font-size: 12px; cursor: default; }
 .marker:not(:disabled) { cursor: pointer; }
