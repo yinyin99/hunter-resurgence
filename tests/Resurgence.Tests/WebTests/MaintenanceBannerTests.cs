@@ -83,4 +83,32 @@ public sealed class MaintenanceBannerTests : UiContext
         ((TaskCompletionSource<bool>)modal.Parameters!["Answer"]!).SetResult(true);
         Assert.True(await yes);  // Start anyway
     }
+
+    // #1707: the system drive is low: the install check's warning, Start anyway starts, Cancel does not; with room there is no question
+    [Fact]
+    public async Task ALowSystemDriveAsksBeforeAStartAndCancelStopsIt()
+    {
+        var l = Services.GetRequiredService<IStringLocalizer<Strings>>();
+        var modal = new ModalService();
+        var log = Microsoft.Extensions.Logging.Abstractions.NullLogger<Resurgence.Services.Mocks.MockLauncherBridge>.Instance;
+
+        Assert.True(await modal.LowDiskFirst(new Resurgence.Services.Mocks.MockLauncherBridge(log), l));
+        Assert.Null(modal.Type);
+
+        var bridge = new Resurgence.Services.Mocks.MockLauncherBridge(log, "check:systemdisk");
+        var no = modal.LowDiskFirst(bridge, l);
+        await Task.Run(() => SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(5)));
+        Assert.Equal(typeof(AlertDialog), modal.Type);
+        Assert.Contains(@"228 MB is left on C:\", (string)modal.Parameters!["Text"]!);
+        Assert.Contains("likely to crash at start", (string)modal.Parameters["Text"]!);
+        Assert.Equal(("Start anyway", "Cancel"), ((string)modal.Parameters[nameof(AlertDialog.YesLabel)]!, (string)modal.Parameters[nameof(AlertDialog.NoLabel)]!));
+        ((TaskCompletionSource<bool>)modal.Parameters["Answer"]!).SetResult(false);
+        Assert.False(await no);
+        modal.Close();
+
+        var yes = modal.LowDiskFirst(bridge, l);
+        await Task.Run(() => SpinWait.SpinUntil(() => modal.Type is not null, TimeSpan.FromSeconds(5)));
+        ((TaskCompletionSource<bool>)modal.Parameters!["Answer"]!).SetResult(true);
+        Assert.True(await yes);
+    }
 }

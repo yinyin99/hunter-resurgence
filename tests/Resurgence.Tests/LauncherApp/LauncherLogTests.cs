@@ -13,11 +13,15 @@ public class LauncherLogTests
     [MethodImpl(MethodImplOptions.NoInlining)]
     static void Boom(string message) => throw new InvalidOperationException(message);
 
+    /// <summary>
+    /// Faults a task on this thread and drops it: once this frame is gone nothing references the task, so one full collection finalizes it and raises <c>TaskScheduler.UnobservedTaskException</c>, with no thread-pool worker still holding it.
+    /// The test then needs no polling of the file: a read with <c>File.ReadAllText</c> denies writers, and the log drops an entry its finalizer writes meanwhile (#1702).
+    /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    static void FaultATaskNobodyAwaits()
+    static void FaultATaskNobodyObserves()
     {
-        var task = Task.Run(() => Boom("task failure"));
-        ((IAsyncResult)task).AsyncWaitHandle.WaitOne(); // waits without observing the exception
+        try { Boom("task failure"); }
+        catch (Exception e) { _ = Task.FromException(e); }
     }
 
     [Fact]
@@ -40,14 +44,9 @@ public class LauncherLogTests
 
         using (log.WatchProcess())
         {
-            FaultATaskNobodyAwaits();
-            // the exception is reported when the finalizer of the faulted task runs
-            for (var i = 0; i < 50 && !File.ReadAllText(log.FilePath).Contains("task failure"); i++)
-            {
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-                Thread.Sleep(20);
-            }
+            FaultATaskNobodyObserves();
+            GC.Collect(); // the exception is reported by the finalizer of the faulted task
+            GC.WaitForPendingFinalizers();
         }
 
         var text = File.ReadAllText(log.FilePath);

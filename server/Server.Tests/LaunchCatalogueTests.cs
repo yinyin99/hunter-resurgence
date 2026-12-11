@@ -511,7 +511,7 @@ public class LaunchCatalogueTests : StateTestBase
         state.NoteLaunch(ME, "reserve=1&lodge_id=11"u8.ToArray());  // the launcher's form
         state.NoteLaunch(ME, "start=102&reserve=2"u8.ToArray());  // a point of interest with a name of its own
         state.NoteLaunch(ME, "reserve=2"u8.ToArray());  // no start
-        state.NoteLaunch(ME, "start=999&reserve=2"u8.ToArray());  // a place the catalogue does not list
+        state.NoteLaunch(ME, "start=999&reserve=10"u8.ToArray());  // a place the catalogue does not list
 
         var game = JsonNode.Parse(state.ExpeditionListReply(ME, "{}"u8.ToArray(), []))!["expeditions"]!.AsArray();
         Eq("[999, null, 102, 11, 10]", new JsonArray(game.Select(e => e!["location_id"]?.DeepClone()).ToArray()));
@@ -632,8 +632,40 @@ public class LaunchCatalogueTests : StateTestBase
         Eq("[0, 503.0, 540]", T(expedition["lodge"], expedition["x"], expedition["start_time"]));
         state.NoteLaunch(ME, "start=501&loctype=TENT09&reserve=2"u8.ToArray());  // not placed in reserve 2: no start, as with any start that is nothing
         Assert.Equal("2:", Open());
-        state.NoteLaunch(ME, "start=501&loctype=LODGE&reserve=1"u8.ToArray());  // a lodge number, never an item guid
-        Assert.Equal("1:501", Open());
+        Place(13, 901, 1, 0, 0);  // a placed tent whose guid is also a lodge number of its reserve
+        state.NoteLaunch(ME, "start=13&loctype=LODGE&reserve=1"u8.ToArray());  // a lodge number, never an item guid
+        Assert.Equal("1:13", Open());
+    }
+
+    /// <summary>The game loads the reserve of `lodge / 100` and the reply carries the animals of the launch's reserve: a lodge of another reserve (a launcher's map that still had the
+    /// previous reserve's start) made the game place animals with no map of where they may go, and it crashed while loading (#1706). The hunt starts at the reserve's first location.</summary>
+    [Theory]
+    [InlineData("reserve=2&lodge=1", "2:100")]  // the launch map's first state: reserve 2 with lodge 1 of reserve 1
+    [InlineData("reserve=5&lodge=100", "5:400")]  // a reserve picked while the map still showed the previous one's lodges
+    [InlineData("reserve=2&lodge=101", "2:101")]  // a lodge of the reserve stays
+    public async Task ALodgeOfAnotherReserveStartsTheHuntAtTheReservesFirstLocation(string form, string open)
+    {
+        Assert.Equal(200, (await Launch(form)).Status);
+        Assert.Equal(open, Open());
+    }
+
+    /// <summary>The connect never pairs the reserve's animals with a lodge the game reads in another reserve: a hunt with no start, an unlisted one, or one opened before #1706 with a
+    /// lodge of another reserve starts at the reserve's first location.</summary>
+    [Theory]
+    [InlineData(2, null, 100)]
+    [InlineData(10, 999L, 900)]
+    [InlineData(2, 11L, 100)]  // a lodge of reserve 1
+    [InlineData(1, 11L, 11)]  // a lodge of the reserve stays
+    [InlineData(13, 11L, 11)]  // a reserve with no data of its own gets the sample's animals and keeps its start, never 1200
+    [InlineData(0, null, 100)]  // nor -100
+    public void TheConnectsLodgeIsInTheHuntsReserve(long reserve, long? location, long lodge)
+    {
+        var none = """{"populations": []}"""u8.ToArray();
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, reserveConnects: new() { [1] = none, [2] = none, [10] = none });
+        state.NoteLaunch(ME, Encoding.ASCII.GetBytes($"reserve={reserve}"));
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE expeditions SET location_id = ? WHERE account_id = $a AND end_ts IS NULL", location);
+        Assert.Equal(lodge, (long)JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!["lodge"]!);
     }
 
     // the tent at (x, z) = (500.4, -300.6) metres; the direction is only a ratio, none (0, 0) is north

@@ -110,7 +110,7 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.Contains("Max HunterScore: 2000", preview);
         Assert.Contains("Guest", preview);
         // a game without a range shows none, a locked one says so
-        cut.FindAll("table.tbl tbody tr")[1].Click();  // found again: the page redraws with the launcher state
+        Click(cut, "table.tbl tbody tr:nth-child(2)");
         preview = cut.Find("aside.preview").TextContent;
         Assert.DoesNotContain("Min HunterScore", preview);
         Assert.Contains("Password required", preview);
@@ -130,13 +130,13 @@ public sealed class MultiplayerPagesTests : UiContext
 
         string Join(int row)
         {
-            cut.FindAll("table.tbl tbody tr")[row].Click();
+            Click(cut, $"table.tbl tbody tr:nth-child({row + 1})");
             return cut.Find("aside.preview .btn-block").GetAttribute("disabled") is null ? "on" : "off";
         }
         Assert.Equal(["on", "on", "off", "off", "off", "off", "off", "off"], Enumerable.Range(0, 8).Select(Join));  // a password game asks for its password: its Join stays on
         cut.Find("aside.preview .refusal");  // the details say it too
 
-        cut.Find(".filters input.tick").Change(true);
+        Change(cut, ".filters input.tick", true);
         cut.WaitForAssertion(() => Assert.Equal(["Test game"], cut.FindAll("table.tbl tbody tr td.name").Select(td => td.TextContent.Trim())));
     }
 
@@ -151,10 +151,10 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.Equal(["left:25.5%;top:75%"], cut.FindAll("aside.preview .preview-map span.hunter").Select(h => h.GetAttribute("style")));  // the player without a position is listed, not drawn
         Assert.Equal(2, cut.FindAll("aside.preview .player").Count);
         Assert.Empty(cut.FindAll("aside.preview .preview-map span.hunter-label"));
-        cut.FindAll("aside.preview .player")[0].MouseEnter();  // hovering a player labels its marker
+        cut.InvokeAsync(() => cut.Find("aside.preview .player").MouseEnter()).GetAwaiter().GetResult();  // hovering a player labels its marker; on the renderer's thread, as Click below
         Assert.Contains("HostOne", cut.Find("aside.preview .preview-map span.hunter-label").TextContent);
 
-        cut.FindAll("table.tbl tbody tr")[1].Click();
+        Click(cut, "table.tbl tbody tr:nth-child(2)");
         Assert.Empty(cut.FindAll("aside.preview .preview-map"));
     }
 
@@ -170,7 +170,7 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.All(cut.FindAll("aside.preview .preview-map button.marker"), b => Assert.NotNull(b.GetAttribute("disabled")));  // the pick is the join dialog's
         Assert.Null(Assert.Single(fake.Asked));  // the preview asks without a password
 
-        cut.FindAll("table.tbl tbody tr")[1].Click();  // a game with a password has no map
+        Click(cut, "table.tbl tbody tr:nth-child(2)");  // a game with a password has no map
         Assert.Empty(cut.FindAll("aside.preview .preview-map"));
         Assert.Single(fake.Asked);
     }
@@ -184,7 +184,7 @@ public sealed class MultiplayerPagesTests : UiContext
         var cut = Render<Servers>();
 
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("table.tbl tbody tr").Count));
-        cut.FindAll("table.tbl tbody tr")[1].Click();  // the second game is shown while the first one's answer is still out
+        Click(cut, "table.tbl tbody tr:nth-child(2)");  // the second game is shown while the first one's answer is still out
         second.SetResult(new(Fake.Map));
         cut.WaitForAssertion(() => Assert.Equal(Fake.Map.Count, cut.FindAll("aside.preview .preview-map button.marker").Count));
         first.SetResult(new([new(7, MarkerKind.Tower, "Old", 1, 1)]));
@@ -229,16 +229,16 @@ public sealed class MultiplayerPagesTests : UiContext
         var modal = Services.GetRequiredService<ModalService>();
         var cut = Render<Servers>();
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("table.tbl tbody tr")));
-        cut.Find("table.tbl tbody tr").Click();
-        cut.Find("#preview-loadout ~ .pop li:nth-child(2) button").Click();
+        Click(cut, "table.tbl tbody tr");
+        Click(cut, "#preview-loadout ~ .pop li:nth-child(2) button");
         cut.WaitForAssertion(() => Assert.Null(cut.Find("aside.preview .btn-block").GetAttribute("disabled")));
-        cut.Find("aside.preview .btn-block").Click();
+        Click(cut, "aside.preview .btn-block");
         Assert.Equal(typeof(JoinMapModal), modal.Type);
         var map = Render<JoinMapModal>(p => p.Add(m => m.Server, (GameServer)modal.Parameters![nameof(JoinMapModal.Server)]!).Add(m => m.Loadout, (int)modal.Parameters[nameof(JoinMapModal.Loadout)]!).Add(m => m.LoadoutChanged, (Microsoft.AspNetCore.Components.EventCallback<int>)modal.Parameters[nameof(JoinMapModal.LoadoutChanged)]!));
         cut.WaitForAssertion(() => Assert.NotEmpty(map.FindAll("button.marker")));
         Assert.Equal("My hunt", map.Find("#join-loadout .text").TextContent);  // the preview's pick came along
 
-        map.Find("button.marker").Click();
+        Click(map, "button.marker");
 
         cut.WaitForAssertion(() => Assert.Equal([4], fake.JoinLoadouts));
         var again = succeeds ? "Last used equipment" : "My hunt";
@@ -257,21 +257,21 @@ public sealed class MultiplayerPagesTests : UiContext
         var modal = Services.GetRequiredService<ModalService>();
         var cut = Render<Servers>();
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("table.tbl tbody tr")));
-        cut.Find("table.tbl tbody tr").Click();
+        Click(cut, "table.tbl tbody tr");
         cut.WaitForAssertion(() => Assert.Null(cut.Find("aside.preview .btn-block").GetAttribute("disabled")));
         Assert.Equal("Last used equipment", cut.Find("#preview-loadout .text").TextContent);
-        cut.Find("aside.preview .btn-block").Click();
+        Click(cut, "aside.preview .btn-block");
         IRenderedComponent<JoinMapModal> OpenMap() => Render<JoinMapModal>(p => p.Add(m => m.Server, (GameServer)modal.Parameters![nameof(JoinMapModal.Server)]!).Add(m => m.Loadout, (int)modal.Parameters[nameof(JoinMapModal.Loadout)]!).Add(m => m.LoadoutChanged, (Microsoft.AspNetCore.Components.EventCallback<int>)modal.Parameters[nameof(JoinMapModal.LoadoutChanged)]!));
         var map = OpenMap();
         map.WaitForAssertion(() => Assert.NotEmpty(map.FindAll("button.marker")));
 
-        map.Find("#join-loadout ~ .pop li:nth-child(2) button").Click();  // picked in the window, not in the preview
+        Click(map, "#join-loadout ~ .pop li:nth-child(2) button");  // picked in the window, not in the preview
         cut.WaitForAssertion(() => Assert.Equal("My hunt", cut.Find("#preview-loadout .text").TextContent));
-        map.Find("button.marker").Click();
+        Click(map, "button.marker");
         cut.WaitForAssertion(() => Assert.Equal([4], fake.JoinLoadouts));
 
         cut.WaitForAssertion(() => Assert.Equal(succeeds ? "Last used equipment" : "My hunt", cut.Find("#preview-loadout .text").TextContent));
-        cut.Find("aside.preview .btn-block").Click();  // the window opened again
+        Click(cut, "aside.preview .btn-block");  // the window opened again
         Assert.Equal(succeeds ? 0 : 4, modal.Parameters![nameof(JoinMapModal.Loadout)]);
     }
 
@@ -295,16 +295,16 @@ public sealed class MultiplayerPagesTests : UiContext
 
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("table.tbl tbody tr").Count));
         Assert.Equal("--s:1;--x:0%;--y:10%", Plane());
-        cut.Find("aside.preview .preview-map .zoom button").Click();  // zoom in
+        Click(cut, "aside.preview .preview-map .zoom button");  // zoom in
         var viewed = Plane();
         Assert.Equal("--s:1.5;--x:0%;--y:10%", viewed);
 
         fake.Games = [Open with { Roster = [new("HostOne", 1500, 70, 15)] }, fake.Games[1]];
-        cut.Find("#serverListRefresh").Click();
+        Click(cut, "#serverListRefresh");
         cut.WaitForAssertion(() => Assert.Contains("left:70%;top:15%", cut.Find("aside.preview .preview-map span.hunter").GetAttribute("style")));
         Assert.Equal(viewed, Plane());
 
-        cut.FindAll("table.tbl tbody tr")[1].Click();
+        Click(cut, "table.tbl tbody tr:nth-child(2)");
         Assert.Equal("--s:1;--x:0%;--y:21.88%", Plane());
     }
 
@@ -317,14 +317,14 @@ public sealed class MultiplayerPagesTests : UiContext
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 2));
 
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
-        cut.Find("#game-name").Change("Test hunt");
-        cut.Find("textarea[name=description]").Change("Quiet morning");
-        cut.Find("input[name=publicGame]").Change(true);  // the first radio: friends only
-        cut.Find("#game-password").Change("letmein");
-        cut.Find("#limitHunterscore").Change(true);
-        cut.Find("#hsMin").Change("100");
-        cut.Find("#hsMax").Change("2000");
-        cut.Find(".start button.btn-primary").Click();
+        Change(cut, "#game-name", "Test hunt");
+        Change(cut, "textarea[name=description]", "Quiet morning");
+        Change(cut, "input[name=publicGame]", true);  // the first radio: friends only
+        Change(cut, "#game-password", "letmein");
+        Change(cut, "#limitHunterscore", true);
+        Change(cut, "#hsMin", "100");
+        Change(cut, "#hsMax", "2000");
+        Click(cut, ".start button.btn-primary");
 
         cut.WaitForAssertion(() => Assert.NotNull(fake.Hosted));
         var (game, reserve, marker, minutes) = fake.Hosted!.Value;
@@ -340,7 +340,7 @@ public sealed class MultiplayerPagesTests : UiContext
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 2));
 
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
-        cut.Find(".start button.btn-primary").Click();
+        Click(cut, ".start button.btn-primary");
 
         cut.WaitForAssertion(() => Assert.NotNull(fake.Hosted));
         var game = fake.Hosted!.Value.Game;
@@ -462,7 +462,7 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.Equal("Test game", rows[0].QuerySelector("td.name")!.TextContent.Trim());
         Assert.Contains("Seasonal event", rows[1].QuerySelector("td.name small.event")!.TextContent);
         Assert.DoesNotContain("Seasonal event", cut.Find("aside.preview").TextContent);
-        cut.FindAll("table.tbl tbody tr")[1].Click();
+        Click(cut, "table.tbl tbody tr:nth-child(2)");
         Assert.Contains("Seasonal event", cut.Find("aside.preview").TextContent);
     }
 
@@ -484,7 +484,7 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.Contains("may block incoming connections", preview.TextContent);
         Assert.DoesNotContain("more info about connections", preview.TextContent);  // the link is the host's
         Assert.False(preview.QuerySelector("button.btn-block")!.HasAttribute("disabled"));  // Join stays
-        rows[2].Click();
+        Click(cut, "table.tbl tbody tr:nth-child(3)");
         preview = cut.Find("aside.preview");
         Assert.Contains("may block incoming connections", preview.TextContent);
         Assert.Contains("more info about connections", preview.TextContent);  // the host's link to the connections help
@@ -583,7 +583,7 @@ public sealed class MultiplayerPagesTests : UiContext
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 2));
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
         var shown = cut.Find("#game-language").TextContent.Trim();
-        cut.Find(".start button.btn-primary").Click();
+        Click(cut, ".start button.btn-primary");
         cut.WaitForAssertion(() => Assert.NotNull(fake.Hosted));
         return (shown, fake.Hosted!.Value.Game.Language);
     }
@@ -612,9 +612,9 @@ public sealed class MultiplayerPagesTests : UiContext
         cut.WaitForAssertion(() => Assert.Null(cut.Find(".start button.btn-primary").GetAttribute("disabled")));
         Assert.Equal(Languages.Host.Select(l => l.Name), cut.FindAll("#game-language + ul li button").Select(b => b.TextContent.Trim()));
         Assert.Equal(Languages.Host.Length, cut.FindAll("#game-language + ul li button img.flag").Count);
-        cut.FindAll("#game-language + ul li button").Single(b => b.TextContent.Trim() == "Deutsch").Click();  // not the launcher's language
+        Click(cut, $"#game-language + ul li:nth-child({Array.FindIndex(Languages.Host, l => l.Name == "Deutsch") + 1}) button");  // not the launcher's language
         Assert.Equal("Deutsch", cut.Find("#game-language").TextContent.Trim());
-        cut.Find(".start button.btn-primary").Click();
+        Click(cut, ".start button.btn-primary");
         cut.WaitForAssertion(() => Assert.NotNull(fake.Hosted));
         Assert.Equal("de", fake.Hosted!.Value.Game.Language);
         Assert.Equal("de", await Services.GetRequiredService<IGameSettingsService>().HostLanguageAsync());  // saved with the start
@@ -669,7 +669,7 @@ public sealed class MultiplayerPagesTests : UiContext
         var cut = Render<Servers>();
         cut.WaitForAssertion(() => Assert.Equal(6, cut.FindAll("table.tbl tbody tr").Count));
 
-        cut.Find("#onlyMyLanguage").Change(true);
+        Change(cut, "#onlyMyLanguage", true);
         Assert.Equal(expected.Split(','), Names(cut));
     }
 
@@ -701,7 +701,7 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.Equal(["fr", "de", null, "br", "en"], cells.Select(td => td.QuerySelector("img.flag")?.GetAttribute("src")?.Split('/').Last().Replace(".svg", "")));
         Assert.Equal(["Français", "Deutsch", null, "Português (Brasil)", "English"], cells.Select(td => td.QuerySelector("img.flag")?.GetAttribute("data-tip")));
         Assert.Contains("Language: Français", cut.Find("aside.preview").TextContent);  // the first game is selected
-        cut.FindAll("table.tbl tbody tr")[2].Click();  // a game without one says nothing of it
+        Click(cut, "table.tbl tbody tr:nth-child(3)");  // a game without one says nothing of it
         Assert.DoesNotContain("Language:", cut.Find("aside.preview").TextContent);
     }
 
@@ -711,10 +711,10 @@ public sealed class MultiplayerPagesTests : UiContext
         using var _ = new Culture("en");
         var cut = ListInLanguages();
 
-        cut.Find("th.lang a").Click();
+        Click(cut, "th.lang a");
         Assert.Equal(["German game", "English game", "French game", "Brazil game", "Unknown game"], Names(cut));  // Deutsch, English, Français, Português, none last
         Assert.Equal("ascending", cut.Find("th.lang").GetAttribute("aria-sort"));
-        cut.Find("th.lang a").Click();
+        Click(cut, "th.lang a");
         Assert.Equal(["Brazil game", "French game", "English game", "German game", "Unknown game"], Names(cut));  // none last again
     }
 
@@ -724,11 +724,11 @@ public sealed class MultiplayerPagesTests : UiContext
         using var _ = new Culture("en");
         var cut = ListInLanguages();
 
-        cut.Find("input[type=search]").Input("deutsch");
+        Input(cut, "input[type=search]", "deutsch");
         Assert.Equal(["German game"], Names(cut));
-        cut.Find("input[type=search]").Input("pt-br");  // the code, though the name is Português (Brasil)
+        Input(cut, "input[type=search]", "pt-br");  // the code, though the name is Português (Brasil)
         Assert.Equal(["Brazil game"], Names(cut));
-        cut.Find("input[type=search]").Input("french fr");  // every word: the name of the game and the code
+        Input(cut, "input[type=search]", "french fr");  // every word: the name of the game and the code
         Assert.Equal(["French game"], Names(cut));
     }
 
@@ -743,9 +743,9 @@ public sealed class MultiplayerPagesTests : UiContext
         using var _ = new Culture(culture);
         var cut = ListInLanguages();
 
-        cut.Find("#onlyMyLanguage").Change(true);
+        Change(cut, "#onlyMyLanguage", true);
         Assert.Equal([expected], Names(cut));
-        cut.Find("#onlyMyLanguage").Change(false);
+        Change(cut, "#onlyMyLanguage", false);
         Assert.Equal(5, Names(cut).Length);
     }
 }

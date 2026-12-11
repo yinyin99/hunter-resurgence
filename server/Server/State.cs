@@ -835,9 +835,14 @@ public sealed partial class State
     /// A harvest takes `now` once and both values from here, so a boundary or a reload between two lookups cannot pay one bonus and log another.</summary>
     public (double Multiplier, long? Event) GmAt(double now)
     {
-        var running = Array.Find(scheduled, s => s.Bonus.From <= now && now < s.Bonus.Until);
+        var running = Running(now);
         return (running?.Bonus.Multiplier ?? 1, running?.Event);
     }
+
+    ScheduledBonus? Running(double now) => Array.Find(scheduled, s => s.Bonus.From <= now && now < s.Bonus.Until);
+
+    /// <summary>The harvest gm$ bonus running at `now` that multiplies (a multiplier other than 1), for the confirm-kill page's bonus line (#1441): its multiplier and the setting's `name` (null when it has none); null when none runs.</summary>
+    public (double Multiplier, string? Name)? BonusAt(double now) => Running(now) is { Bonus: { Multiplier: not 1 } b } ? (b.Multiplier, b.Name) : null;
 
     /// <summary>The original's default backpack capacity in grams is 10000; this community server gives everyone 20000.</summary>
     public const long DefaultInventoryCapacity = 20000;
@@ -1741,9 +1746,14 @@ public sealed partial class State
             using var host = Con(joined.Host);
             tent = host.Rows($"SELECT metadata FROM items WHERE account_id = $a AND guid = ? AND slot = {PLACED_SLOT}", hostGuid).FirstOrDefault() is { } theirs ? Parse(theirs[0]) : null;
         }
+        // the game reads its reserve as lodge / 100 and gets the animals of `reserve`: no start, one the catalogue does not list or one of another reserve (a hunt opened before #1706,
+        // whose pair crashed the game while it placed them) starts at the reserve's first location; a reserve with no data of its own gets the sample's animals and keeps its lodge
+        var inReserve = tutorial is null && tent is null && TryKey(reserve, out var hunted) && hunted is > 0 and <= int.MaxValue && reserveData.ContainsKey((int)hunted) ? hunted : (long?)null;
+        if (inReserve is { } rv && !(TryKey(locationId, out var listed) && locations.ContainsKey(listed) && listed / 100 == rv - 1))
+            locationId = (rv - 1) * 100;
         var (x, y, z) = tent?[POSITION] is JsonObject at ? TentStart(at, tent[DIRECTION] as JsonObject) : StartPosition(locationId);
         // a tent's `lodge` is its reserve's first location number: the game reads its reserve as lodge / 100
-        var lodgeOut = tent is not null || TryKey(locationId, out var lid) && locations.ContainsKey(lid) ? C(locationId) : C(connect["expedition"]!["lodge"]);
+        var lodgeOut = tent is not null || inReserve is not null || TryKey(locationId, out var lid) && locations.ContainsKey(lid) ? C(locationId) : C(connect["expedition"]!["lodge"]);
         // ponytail: dir_x/dir_z stay the sample lodge's; not in `locations`. A tent gives its own.
         var expedition = (JsonObject)connect["expedition"]!.DeepClone();
         expedition["expedition_id"] = expeditionId;
@@ -2646,7 +2656,7 @@ public sealed partial class State
             Monitor.Enter(harvestGate);  // a harvest's owner is read from the players' stored events: two harvests of one animal at once must not both miss the other
         JsonArray updates;
         List<long> shooters = [];
-        bool? away = null;  // the latest harvest counts for its shooter: noted once the heartbeat is committed
+        var (harvested, creditedTo) = (false, (long?)null);  // the latest harvest counts for its shooter (his account): noted once the heartbeat is committed
         try
         {
             var now = Clock();
@@ -2654,9 +2664,9 @@ public sealed partial class State
             updates = Heartbeat(con, now, events, UploadUrl, HarvestPage, Trophy, AmmoCheck, SkillUpdates, G(connect, "dog_skills", null),
                                 id => items.GetValueOrDefault(id) is { } item && Is(G(item, "cat", null), DogCategory) && Is(G(item, "type", null), DogType),
                                 (c, e, u) => { MissionEvent(c, e, u); ChallengeEvent(c, e); }, PickupScore, Box, gm.Multiplier, position, gm.Event,
-                                (c, e, id, u) => TryCredit(c, e, id, u, shooters, x => away = x), id => items.GetValueOrDefault(id)?["bait_item"] is not null, ParkMisfits);
-            if (away is { } latest)
-                NoteHarvestScreen(account, latest);
+                                (c, e, id, u) => TryCredit(c, e, id, u, shooters, x => (harvested, creditedTo) = (true, x)), id => items.GetValueOrDefault(id)?["bait_item"] is not null, ParkMisfits);
+            if (harvested)
+                NoteHarvestScreen(account, creditedTo);
         }
         finally
         {
@@ -2702,7 +2712,9 @@ public sealed partial class State
         if (tent is not null || hostTent)
             location = (long.Parse(reserve) - 1) * 100;
         else if (!tentStart && Py.IsDigit(start) && long.TryParse(start, out var lodge))
-            location = lodge;
+            // the game loads the reserve of lodge / 100 and gets the animals of `reserve`: a lodge of another reserve (a launcher's start sent before its map had the new reserve's
+            // lodges) crashes the game while it places them (#1706), so the hunt starts at the reserve's first location, as a tent's does
+            location = Py.IsDigit(reserve) && long.TryParse(reserve, out var inReserve) && inReserve > 0 && lodge / 100 != inReserve - 1 ? (inReserve - 1) * 100 : lodge;
         con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent, launcher, connection_why, country, ip, asn) VALUES ($a, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                  Py.IsDigit(reserve) ? long.Parse(reserve) : null, location, now, LastEvent(con),
                  Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null, launcher, why, from?.Country, from?.Ip, from?.Asn);  // out of one day: the recorded time stays; the request's country and address (#1613: the launcher's or the game's, the connect's replaces them)
