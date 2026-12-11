@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>Wydarzenie jest dla ciebie wyłączone: twoje polowania nie mają nic z jego zawartości. Włącz „Graj w wydarzenia sezonowe”, aby dołączyć od następnego polowania.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Nie udało się zapisać ustawienia. Spróbuj ponownie.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Otwórz wydarzenie {0}</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Ukryj baner {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>do {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Poluj na Halloween Feral Hogs w dowolnym rezerwacie, sam lub ze znajomymi. Każda świnia liczy się dla całej społeczności. Zdobądź {0} świń, aby zakwalifikować się do nagród społeczności, które zostaną przyznane po zakończeniu wydarzenia.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Cel społeczności</value></data>
@@ -1640,6 +1642,7 @@
   <data name="Check.Steam.NotInstalled" xml:space="preserve"><value>Steam nie jest zainstalowany: gra uruchomi się bez Steama.</value></data>
   <data name="Check.Windows.Blocked" xml:space="preserve"><value>System Windows zablokował plik gry ({0}): zezwól na niego w Zabezpieczeniach Windows.</value></data>
   <data name="Check.Disk.Low" xml:space="preserve"><value>Mało miejsca na dysku {0} (zostało {1}).</value></data>
+  <data name="Check.Disk.System" xml:space="preserve"><value>Na dysku {0}, z którego działa Windows, zostało tylko {1}: gra prawdopodobnie ulegnie awarii przy starcie. Zwolnij miejsce: opróżnij folder Pobrane i folder tymczasowy albo uruchom Oczyszczanie dysku.</value></data>
   <data name="Check.Display.Mode" xml:space="preserve"><value>Pełny ekran jest ustawiony na {0}, czego Twój ekran nie obsługuje: gra może się zamknąć przy uruchomieniu.</value></data>
   <data name="Check.Display.Virtual" xml:space="preserve"><value>Gra rysuje na {0}, do którego nie jest podłączony żaden ekran: ustaw swój prawdziwy ekran jako główny lub wyłącz ten adapter w Menedżerze urządzeń.</value></data>
   <data name="Check.FixDisplay" xml:space="preserve"><value>Użyj trybu mojego ekranu</value></data>

@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>Tapahtuma on sinulta pois päältä: metsästyksissäsi ei ole mitään sen sisällöstä. Laita päälle "Pelaa kausitapahtumia", niin pääset mukaan seuraavasta metsästyksestä alkaen.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Asetusta ei voitu tallentaa. Yritä uudelleen.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Avaa tapahtuma {0}</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Avaa</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Piilota {0}-banneri</value></data>
   <data name="Events.Until" xml:space="preserve"><value>{0} asti</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Metsästä Halloween Feral Hogs -sikoja millä tahansa metsästysalueella, yksin tai kavereiden kanssa. Jokainen sika lasketaan koko yhteisölle. Saavuta {0} sikaa päästäksesi yhteisön palkintojen piiriin; ne jaetaan tapahtuman päättyessä.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Yhteisön tavoite</value></data>
@@ -1640,6 +1642,7 @@
   <data name="Check.Steam.NotInstalled" xml:space="preserve"><value>Steam ei ole asennettuna: peli käynnistyy ilman Steamia.</value></data>
   <data name="Check.Windows.Blocked" xml:space="preserve"><value>Windows esti pelin tiedoston ({0}): salli se Windowsin suojauksessa.</value></data>
   <data name="Check.Disk.Low" xml:space="preserve"><value>Levytila on vähissä asemalla {0} ({1} jäljellä).</value></data>
+  <data name="Check.Disk.System" xml:space="preserve"><value>Asemalla {0}, jolta Windows toimii, on vain {1} tilaa: peli todennäköisesti kaatuu käynnistyessään. Vapauta tilaa: tyhjennä Lataukset-kansio ja temp-kansio tai suorita levyn puhdistus (cleanmgr).</value></data>
   <data name="Check.Display.Mode" xml:space="preserve"><value>Koko näyttö on asetettu tilaan {0}, jota näyttösi ei tue: peli saattaa sulkeutua käynnistyessä.</value></data>
   <data name="Check.Display.Virtual" xml:space="preserve"><value>Peli piirtää kohteeseen {0}, johon ei ole liitetty näyttöä: tee oikeasta näytöstäsi pääasiallinen näyttö tai poista kyseinen sovitin käytöstä Laitehallinnassa.</value></data>
   <data name="Check.FixDisplay" xml:space="preserve"><value>Käytä näyttöni tilaa</value></data>

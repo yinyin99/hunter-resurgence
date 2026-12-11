@@ -32,9 +32,9 @@ public class InstallChecksTests
 
     static InstallChecks Make(GameInstall? g, string? manifest = null, long? server = null, bool steam = true, bool running = false, Func<string, bool>? network = null,
         string[]? oneDrive = null, Func<string, long?>? free = null, string[]? events = null, Func<Task<long?>>? serverBuild = null, Func<bool>? steamSignedIn = null, bool? installed = null, IReadOnlyDictionary<string, (long, string)>? clean = null,
-        ScreenProbes? screen = null, Func<bool>? startWithSteam = null, Func<string, bool>? isRunning = null) =>
+        ScreenProbes? screen = null, Func<bool>? startWithSteam = null, Func<string, bool>? isRunning = null, string systemDrive = @"S:\") =>
         new(() => g, "1", serverBuild ?? (() => Task.FromResult(server)), steamSignedIn ?? (() => steam), isRunning ?? (_ => running), _ => manifest, network ?? (_ => false), () => oneDrive ?? [],
-            free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], installed is { } i ? () => i : null, clean, screen, startWithSteam);
+            free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], installed is { } i ? () => i : null, clean, screen, startWithSteam, systemDrive);
 
     static readonly (int, int, int)[] Offered = [(1360, 768, 60), (1920, 1080, 60)];
     static readonly DisplayAdapter RealGpu = new("Fictional GPU", true, true, true);
@@ -423,11 +423,33 @@ public class InstallChecksTests
         var low = await Check(Make(g, free: p => p == g.Folder ? 500L << 20 : 10 * Gb), "disk");
         Assert.Equal(("warn", "Check.Disk.Low", drive, "500 MB"), (low.Level, low.Text, low.Args!["drive"], low.Args["free"]));
 
-        var temp = await Check(Make(g, free: p => p == g.Folder ? 10 * Gb : Gb - 1), "disk");
-        Assert.Equal(("warn", @"C:\"), (temp.Level, temp.Args!["drive"]));
+        var temp = await Check(Make(g, free: p => p == @"C:\fictional-temp" ? Gb - 1 : 10 * Gb), "disk");
+        Assert.Equal(("warn", "Check.Disk.Low", @"C:\"), (temp.Level, temp.Text, temp.Args!["drive"]));
 
         Assert.Equal("ok", (await Check(Make(g, free: _ => null), "disk")).Level); // unknown: nothing to warn about
         Assert.Equal("ok", (await Check(Make(g, free: _ => Gb), "disk")).Level); // 1 GB is enough
+    }
+
+    // #1707: under 1 GB on the system drive the game is likely to crash at start (two reports at 228 and 247 MB): its own text, ahead of the game's drive and the temp folder
+    [Fact]
+    public async Task LowFreeSpaceOnTheSystemDriveWarnsThatTheGameMayCrash()
+    {
+        using var t = new TempDir("checks-");
+        var g = Game(t);
+
+        var low = await Check(Make(g, free: p => p == @"S:\" ? 228L << 20 : 10 * Gb), "disk");
+        Assert.Equal(("warn", "Check.Disk.System", @"S:\", "228 MB"), (low.Level, low.Text, low.Args!["drive"], low.Args["free"]));
+
+        var first = await Check(Make(g, free: _ => 100L << 20), "disk"); // every drive low: the system drive is named
+        Assert.Equal(("Check.Disk.System", @"S:\"), (first.Text, first.Args!["drive"]));
+
+        Assert.Equal("ok", (await Check(Make(g, free: p => p == @"S:\" ? Gb : 10 * Gb), "disk")).Level); // 1 GB is enough
+        Assert.Equal("ok", (await Check(Make(g, free: p => p == @"S:\" ? null : 10 * Gb), "disk")).Level); // unknown: nothing to warn about
+
+        // the Play dialog asks only for the system drive, not for the game's drive or the temp folder
+        Assert.Equal("Check.Disk.System", Make(g, free: p => p == @"S:\" ? Gb - 1 : 10 * Gb).LowSystemDisk()!.Text);
+        Assert.Null(Make(g, free: p => p == @"S:\" ? Gb : 100L << 20).LowSystemDisk());
+        Assert.Null(Make(g, free: _ => null).LowSystemDisk());
     }
 
     [Fact]
@@ -547,7 +569,7 @@ public class InstallChecksTests
         Assert.Contains("Install checks:", system);
         Assert.Contains("version: block Check.Version.Old (build=100, server=101)", system);
         Assert.Contains("files: ok Check.Ok (archives=pc0..pc11 present)", system);
-        Assert.Contains("disk: warn Check.Disk.Low", system);
+        Assert.Contains("disk: warn Check.Disk.System", system);
         Assert.Contains("display: warn Check.Display.Virtual (adapter=Fictional Remote Display Adapter)", system);
         using var json = JsonDocument.Parse(Read("report.json"));
         Assert.Equal(Ids, json.RootElement.GetProperty("checks").EnumerateArray().Select(c => c.GetProperty("id").GetString()));

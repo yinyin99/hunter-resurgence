@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>L'evento è disattivato per te: le tue cacce non ne hanno alcun contenuto. Attiva «Partecipa agli eventi stagionali» per parteciparvi dalla tua prossima caccia.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Impossibile salvare l'impostazione. Riprova.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Apri l'evento {0}</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Apri</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Nascondi il banner {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>fino al {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Caccia i Halloween Feral Hogs in qualsiasi riserva, da solo o con gli amici. Ogni maiale conta per tutta la comunità. Raggiungi {0} maiali per qualificarti ai premi della comunità, che vengono assegnati alla fine dell'evento.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Obiettivo della comunità</value></data>
@@ -1640,6 +1642,7 @@
   <data name="Check.Steam.NotInstalled" xml:space="preserve"><value>Steam non è installato: il gioco si avvierà senza Steam.</value></data>
   <data name="Check.Windows.Blocked" xml:space="preserve"><value>Windows ha bloccato un file del gioco ({0}): consentilo in Sicurezza di Windows.</value></data>
   <data name="Check.Disk.Low" xml:space="preserve"><value>Poco spazio su disco su {0} ({1} rimasti).</value></data>
+  <data name="Check.Disk.System" xml:space="preserve"><value>Su {0}, l'unità da cui gira Windows, restano solo {1}: il gioco probabilmente si chiuderà in avvio. Libera spazio: svuota la cartella Download e la cartella temporanea, oppure esegui Pulizia disco.</value></data>
   <data name="Check.Display.Mode" xml:space="preserve"><value>Lo schermo intero è impostato su {0}, che il tuo schermo non offre: il gioco potrebbe chiudersi all'avvio.</value></data>
   <data name="Check.Display.Virtual" xml:space="preserve"><value>Il gioco disegna su {0}, a cui non è collegato nessuno schermo: imposta il tuo schermo reale come principale oppure disattiva quella scheda in Gestione dispositivi.</value></data>
   <data name="Check.FixDisplay" xml:space="preserve"><value>Usa la modalità del mio schermo</value></data>

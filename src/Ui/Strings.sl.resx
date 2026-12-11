@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>Dogodek je za vas izklopljen: v vaših lovih ni ničesar iz njegove vsebine. Vklopite "Igraj sezonske dogodke", da sodelujete od naslednjega lova.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Nastavitve ni bilo mogoče shraniti. Poskusite znova.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Odpri dogodek {0}</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Odpri</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Skrij pasico {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>do {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Lovi Halloween Feral Hogs v katerem koli revirju, sam ali s prijatelji. Vsaka svinja šteje za vso skupnost. Doseži {0} svinj, da se kvalificiraš za nagrade skupnosti, ki se podelijo ob koncu dogodka.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Cilj skupnosti</value></data>
@@ -1640,6 +1642,7 @@
   <data name="Check.Steam.NotInstalled" xml:space="preserve"><value>Steam ni nameščen: igra se bo zagnala brez Steama.</value></data>
   <data name="Check.Windows.Blocked" xml:space="preserve"><value>Windows je blokiral datoteko igre ({0}): dovolite jo v Varnosti sistema Windows.</value></data>
   <data name="Check.Disk.Low" xml:space="preserve"><value>Malo prostora na disku {0} (ostaja {1}).</value></data>
+  <data name="Check.Disk.System" xml:space="preserve"><value>Na disku {0}, s katerega teče Windows, je ostalo le še {1}: igra se bo ob zagonu verjetno zrušila. Sprostite prostor: izpraznite mapo Prenosi in začasno mapo ali zaženite Čiščenje diska.</value></data>
   <data name="Check.Display.Mode" xml:space="preserve"><value>Celozaslonski način je nastavljen na {0}, ki ga vaš zaslon ne ponuja: igra se lahko ob zagonu zapre.</value></data>
   <data name="Check.Display.Virtual" xml:space="preserve"><value>Igra riše na {0}, na katerega ni priključen noben zaslon: za glavni zaslon nastavite svoj pravi zaslon ali onemogočite ta vmesnik v upravitelju naprav.</value></data>
   <data name="Check.FixDisplay" xml:space="preserve"><value>Uporabi način mojega zaslona</value></data>

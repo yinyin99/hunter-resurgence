@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>Evenimentul este oprit pentru tine: vânătorile tale nu au nimic din conținutul lui. Activează „Joacă evenimente sezoniere” ca să participi de la următoarea vânătoare.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Setarea nu a putut fi salvată. Încearcă din nou.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Deschide evenimentul {0}</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Deschide</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Ascunde bannerul {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>până pe {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Vânează Halloween Feral Hogs pe orice rezervație, singur sau cu prietenii. Fiecare porc contează pentru toată comunitatea. Atinge {0} porci ca să te califici pentru premiile comunității, care se oferă la sfârșitul evenimentului.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Obiectivul comunității</value></data>
@@ -1640,6 +1642,7 @@
   <data name="Check.Steam.NotInstalled" xml:space="preserve"><value>Steam nu este instalat: jocul va porni fără Steam.</value></data>
   <data name="Check.Windows.Blocked" xml:space="preserve"><value>Windows a blocat un fișier al jocului ({0}): permite-l în Securitate Windows.</value></data>
   <data name="Check.Disk.Low" xml:space="preserve"><value>Spațiu redus pe disc pe {0} ({1} rămași).</value></data>
+  <data name="Check.Disk.System" xml:space="preserve"><value>Pe {0}, unitatea de pe care rulează Windows, au rămas doar {1}: jocul se va prăbuși probabil la pornire. Eliberează spațiu: golește folderul Descărcări și folderul temporar sau rulează Curățare disc.</value></data>
   <data name="Check.Display.Mode" xml:space="preserve"><value>Ecranul complet este setat la {0}, pe care ecranul tău nu îl oferă: jocul se poate închide la pornire.</value></data>
   <data name="Check.Display.Virtual" xml:space="preserve"><value>Jocul desenează pe {0}, la care nu este conectat niciun ecran: fă din ecranul tău real ecranul principal sau dezactivează acel adaptor în Device Manager.</value></data>
   <data name="Check.FixDisplay" xml:space="preserve"><value>Folosește modul ecranului meu</value></data>

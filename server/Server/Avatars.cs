@@ -143,9 +143,9 @@ public sealed partial class State
         return true;
     }
 
-    long GenderOf(long account) => Store.AccountJson(account)["gender"] is { } g && Py.IsNum(g) ? Py.L(g) : 0;
+    long GenderOf(long account) => Store.FindAccountJson(account)?["gender"] is { } g && Py.IsNum(g) ? Py.L(g) : 0;
 
-    long? FaceOfAccount(long account) => Store.AccountJson(account)["face"] is { } f && Py.IsNum(f) ? Py.L(f) : null;
+    long? FaceOfAccount(long account) => Store.FindAccountJson(account)?["face"] is { } f && Py.IsNum(f) ? Py.L(f) : null;
 
     /// <summary>The game's 3D faces: the 18 heads of the first series and the store's own head.</summary>
     static bool IsHead(long face) => face is >= DefaultAvatar and < DefaultAvatar + 18 or 1000024;

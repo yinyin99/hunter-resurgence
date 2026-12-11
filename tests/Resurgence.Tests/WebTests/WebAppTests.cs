@@ -32,6 +32,22 @@ public class WebAppTests(WebSite site) : IClassFixture<WebSite>
         Assert.Contains($"<html lang=\"{lang}\"", await Html(r));
     }
 
+    // #1610: the closed event's cookie reaches the first paint (App.razor, Routes, HostMode), so the page is drawn without its strip instead of drawing it and removing it
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("event_off=halloween_2026", false)]
+    [InlineData("event_off=easter_2027", true)]
+    public async Task TheFirstPaintDrawsTheEventStripUnlessTheBrowserClosedThatEvent(string? cookie, bool strip)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/feed?mode=web&mock=events:running");
+        if (cookie is not null) req.Headers.Add("Cookie", cookie);
+        using var r = await Client().SendAsync(req, TestContext.Current.CancellationToken);
+
+        var html = await Html(r);
+
+        Assert.Equal(strip, html.Contains("class=\"strip\"", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task TheLangQueryPicksTheLanguageAndRemembersItInASecureCookie()
     {
