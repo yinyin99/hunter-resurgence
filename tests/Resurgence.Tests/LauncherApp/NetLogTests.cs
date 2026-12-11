@@ -120,6 +120,21 @@ public sealed class NetLogTests : IDisposable
         Assert.Equal((true, 200), GameLog.Connect(Root, DateTimeOffset.UtcNow.AddMinutes(-5)));
     }
 
+    // the root file exists but stays locked: unknown, never the older archived file of the same name
+    [Fact]
+    public void ALockedRootNetlogIsNotReplacedByAnOlderArchivedOneOfTheSameName()
+    {
+        var ok = "Log initialized\nV1 -> POST https://host/api/connect\nV1 <- 200: https://host/api/connect | body: {}\n";
+        Make(Logs, "run.netlog", TimeSpan.FromHours(2), ok);
+        var path = Make(Root, "run.netlog", TimeSpan.FromSeconds(1), ok);
+        var since = DateTimeOffset.UtcNow.AddHours(-3);
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Delete))
+            Assert.Null(GameLog.Connect(Root, since));
+        Assert.Equal((true, 200), GameLog.Connect(Root, since)); // released: read
+        File.Delete(path); // gone: the archived file is the one
+        Assert.Equal((true, 200), GameLog.Connect(Root, since));
+    }
+
     [Fact]
     public void TheNewestNetlogIsReadFromTheRootOrFromLogs()
     {

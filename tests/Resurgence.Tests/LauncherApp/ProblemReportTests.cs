@@ -341,6 +341,22 @@ public class ProblemReportTests
         Assert.Equal(["game/inside.netlog"], files);
     }
 
+    // the root netlog is locked: the report says it is missing, it does not put the older archived file of the same name in its place
+    [Fact]
+    public void ALockedRootNetlogIsMissingNotReplacedByAnArchivedOneOfTheSameName()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        Files.Write(Path.Combine(g.Folder, "logs", "run.netlog"), "archived");
+        File.SetLastWriteTimeUtc(Path.Combine(g.Folder, "logs", "run.netlog"), DateTime.UtcNow.AddHours(-1));
+        var root = Path.Combine(g.Folder, "run.netlog");
+        Files.Write(root, "in the root");
+        using var hold = new FileStream(root, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var report = Make(temp, g.Install).Build("manual");
+        Assert.DoesNotContain("game/run.netlog", report.Files);
+        Assert.Contains("game/run.netlog", report.Missing);
+    }
+
     [Fact]
     public void TheZipHasNoSignInAndNoJwtFile()
     {

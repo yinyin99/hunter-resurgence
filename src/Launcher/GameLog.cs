@@ -190,6 +190,7 @@ static class GameLog
             if (newest is null || newest.LastWriteTimeUtc < since.UtcDateTime) return null;
             // moved by the tidy since it was listed: the same file is in the other place
             foreach (var path in new[] { newest.FullName, Alternate(folder, newest) })
+            {
                 for (var tries = 0; path is not null && tries < 5; tries++)
                     try
                     {
@@ -198,7 +199,9 @@ static class GameLog
                         return text.LastIndexOf(SessionStart, StringComparison.Ordinal) is var start and > 0 ? text[start..] : text;
                     }
                     catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { break; }
-                    catch (IOException) { Thread.Sleep(100); } // a tidy pass holds the file for a moment (a sharing violation): again, then the other place
+                    catch (IOException) { Thread.Sleep(100); } // a tidy pass holds the file for a moment (a sharing violation): again
+                if (File.Exists(path)) return null; // still held: unknown, never an older file of the same name from the other place
+            }
             return null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; } // an empty, missing or invalid folder: unknown, never a throw into the exit path
