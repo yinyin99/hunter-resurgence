@@ -506,10 +506,11 @@ public static class GameApi
             api.MapPost("/v1/harvest/{id}/taxidermize", harvest).ExcludeFromDescription();  // the current build's path of the same purchase
             // the in-game confirm-kill page asks whether the harvest on its screen is the player's own to taxidermize (#1042; the served client.js, Replay.TimerFix)
             api.MapGet("/v1/harvest/screen", Handle(game, r =>
-                r.Method != "GET" ? null : Own(game, r, a => new(200, JsonAnyOrigin(), Py.DumpBytes(new JsonObject { ["taxidermy"] = s.HarvestScreenOwn(a) }), "state"))))
+                r.Method != "GET" ? null : Own(game, r, a => new(200, JsonAnyOrigin(), Py.DumpBytes(s.HarvestScreen(a)), "state"))))
                .WithName("HarvestScreen").WithSummary("Whether the harvest on the confirm-kill screen is the player's to taxidermize")
                .WithDescription("`{taxidermy}`: false when the player's latest harvest counts for the session member who shot the animal or is already taxidermized, else true (also after a restart: the answer is kept in memory). "
-                                + "The served in-game page asks it to enable its Taxidermize button. Needs the player's token (`Authorization: Bearer`); without one, or with an unknown or expired one, the expired-token reply "
+                                + "`credited_to` (his handle) is added in the first case, and `bonus` `{multiplier, name}` (`name` null when the bonus has none) while a harvest gm$ bonus runs. "
+                                + "The served in-game page asks it to enable its Taxidermize button and to show those two lines. Needs the player's token (`Authorization: Bearer`); without one, or with an unknown or expired one, the expired-token reply "
                                 + "(HTTP 200 `{\"errorCode\": 5}`), which the page takes as yes.")
                .Produces(200, contentType: "application/json");
             // whether the player's game loads a lodge of another player's (#1311): the door page shows a joining player the tabs only when his launcher said so at the join (the served client.js, Replay.TimerFix)
