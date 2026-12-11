@@ -67,8 +67,8 @@ public class ProblemReportTests
     static readonly Dictionary<string, (long, string)> CleanTable = new() { ["steam_api.dll"] = (5, Convert.ToHexString(SHA256.HashData("steam"u8))) };
 
     static Diagnostics Direct(TempDir temp, GameInstall install, Func<IReadOnlyList<GameRun>>? runs = null, Func<string, IEnumerable<string>>? popups = null, Func<IReadOnlyList<InstallCheck>>? checks = null,
-        Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<MovedFiles?>? movedFiles = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null) =>
-        new(() => install, [], "1.2.3", runs ?? (() => []), Path.Combine(temp.Path, "out"), () => [], () => [], () => [], events ?? (_ => []), installChecks: checks, popups: popups, cleanDlls: CleanTable, movedFiles: movedFiles, modsAnswer: modsAnswer, webView2: webView2);
+        Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<MovedFiles?>? movedFiles = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null, Func<Prefs?>? launcherSettings = null) =>
+        new(() => install, [], "1.2.3", runs ?? (() => []), Path.Combine(temp.Path, "out"), () => [], () => [], () => [], events ?? (_ => []), installChecks: checks, popups: popups, cleanDlls: CleanTable, movedFiles: movedFiles, modsAnswer: modsAnswer, webView2: webView2, launcherSettings: launcherSettings);
 
     // #1342: support sees what the player answered when Play asked about the extra files
     [Fact]
@@ -79,6 +79,41 @@ public class ProblemReportTests
         Assert.DoesNotContain("extra files at Play", Read(Direct(temp, g.Install, modsAnswer: () => null).Build("manual").Path)["system.txt"]);
         var system = Read(Direct(temp, g.Install, modsAnswer: () => "2026-12-04 18:04 +00:00: started anyway: d3d9.dll, thpatch.asi").Build("manual").Path)["system.txt"];
         Assert.Single(system.Split('\n'), l => l.StartsWith("Last answer to the extra files at Play: 2026-12-04 18:04 +00:00: started anyway: d3d9.dll, thpatch.asi"));
+    }
+
+    // #1683: support sees the launcher's own settings: the allowlisted fields in a fixed order, no other field, the user name scrubbed
+    [Fact]
+    public void TheReportHasTheAllowlistedLauncherSettingsInAFixedOrder()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        var prefs = new Prefs
+        {
+            Language = "fr", GameFolder = @"C:\Users\someone\Games\hunter", StartWithSteam = false, MinimizeWhileRunning = false, Dxvk = true, DxvkFallback = "exit 5", DxvkWritten = new() { Folder = "dxvk-folder-secret" },
+            ModsIgnored = "d3d9.dll:1", ModsAnswer = "started anyway", DirectHost = "direct-host-secret", Compression = false, GameSettingsSaved = true, GameLanguage = "de", HostLanguage = "pt-BR", LastStart = new(3, 2, 14),
+            DisplayMode = DisplayMode.Fullscreen, SteamOptionSet = "/steam", SteamOptionBefore = "before-secret", SteamOptionFile = "file-secret", SteamOptionAsked = new(2026, 12, 3, 20, 0, 0, TimeSpan.Zero), SteamOptionNever = true,
+            ReportConsent = "ask", Window = new(11111, 22222, 33333, 44444, true), DisableGpu = true, OldSetupCleanup = new(true, ["old-setup-secret"]),
+        };
+        var system = Read(Direct(temp, g.Install, launcherSettings: () => prefs).Build("manual").Path)["system.txt"].Replace("\r", "").Split('\n');
+        var block = system.SkipWhile(l => l != "Launcher settings:").Skip(1).TakeWhile(l => l.StartsWith("  ")).ToList();
+        Assert.Equal([
+            "  language: fr", "  game_language: de", "  host_language: pt-BR", "  start_with_steam: false", "  minimize_while_running: false", "  dxvk_opt_in: true", "  dxvk_fallback: exit 5", "  dxvk_written: set",
+            "  display_mode: fullscreen", "  disable_gpu: true", "  compression: false", "  game_settings_saved: true", "  report_consent: ask", "  mods_answer: started anyway", "  mods_ignored: d3d9.dll:1",
+            "  steam_option_set: /steam", "  steam_option_never: true", "  steam_option_asked: 2026-12-03", @"  game_folder: C:\Users\<user>\Games\hunter", "  last_start: reserve 3, start 2, hour 14"], block);
+        var all = string.Join('\n', system);
+        foreach (var left in new[] { "direct-host-secret", "before-secret", "file-secret", "old-setup-secret", "dxvk-folder-secret", "11111", "44444" }) Assert.DoesNotContain(left, all);
+    }
+
+    [Fact]
+    public void TheLauncherSettingsBlockSaysWhenThereIsNoFileOrItCannotBeRead()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        Assert.DoesNotContain("Launcher settings", Read(Direct(temp, g.Install).Build("manual").Path)["system.txt"]);
+        Assert.Single(Read(Direct(temp, g.Install, launcherSettings: () => null).Build("manual").Path)["system.txt"].Split('\n'), l => l.TrimEnd('\r') == "Launcher settings: none saved");
+        var broken = Direct(temp, g.Install, launcherSettings: () => throw new IOException()).Build("manual");
+        Assert.Single(Read(broken.Path)["system.txt"].Split('\n'), l => l.TrimEnd('\r') == "Launcher settings: unknown");
+        Assert.Contains("launcher settings", Read(broken.Path)["report.json"]);
     }
 
     // #1256: support sees which WebView2 Runtime the launcher runs on

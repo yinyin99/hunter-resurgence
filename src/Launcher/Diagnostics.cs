@@ -35,11 +35,12 @@ namespace Resurgence.Launcher;
 /// <param name="clientCopies">The running copies of the game exe (<see cref="ClientCopies.Read"/> for the exe, with the overlay modules each holds), listed in system.txt: kind (<c>--type=</c> of a browser helper), parent, start, session, window, whether it is already exiting, command line (#1552). Null: no section.</param>
 /// <param name="renderer">The Vulkan renderer (DXVK, #1637) as the launcher decided it for the last start, or what the setting says before one (<see cref="Dxvk.Describe"/>): on, off or native or the fallback with its reason, and the Vulkan device and API version; a line in system.txt and <c>renderer</c> in report.json. Null: no line.</param>
 /// <param name="dxvkLogs">DXVK's log folder (<see cref="Dxvk.Logs"/>): its <c>*.log</c> files go into the zip as <c>dxvk/</c> (a game that dies in DXVK leaves its reason there, #1663); the shader cache next to them never does. Null: none.</param>
+/// <param name="launcherSettings">The launcher's own settings (<see cref="Prefs"/>, #1683): an allowlist of fields goes into system.txt as the "Launcher settings:" block. Null from it: no launcher.json, one line `none saved`; it throws: one line `unknown`, listed as missing. Null function: no block.</param>
 public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string> settingsFiles, string version, Func<IReadOnlyList<GameRun>> runs, string? outFolder = null,
     Func<IEnumerable<string>>? processes = null, Func<IEnumerable<string>>? antivirus = null, Func<IEnumerable<string>>? gpu = null, Func<IReadOnlyList<string>, IEnumerable<string>>? events = null, Func<IReadOnlyList<InstallCheck>>? installChecks = null,
     Func<string, IEnumerable<string>>? dumps = null, Func<string, IEnumerable<string>>? popups = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, string? launcherLog = null, Func<Connection?>? connection = null,
     Func<TimeSpan?>? clockOffset = null, Func<MovedFiles?>? movedFiles = null, Func<IReadOnlyList<string>, IEnumerable<Diagnostics.WinEvent>>? faults = null, Func<string?>? modsAnswer = null, Func<string?>? webView2 = null, Func<string, IReadOnlyList<ClientCopy>>? clientCopies = null,
-    Func<string?>? renderer = null, string? dxvkLogs = null)
+    Func<string?>? renderer = null, string? dxvkLogs = null, Func<Prefs?>? launcherSettings = null)
 {
     public const long Limit = 5 * 1024 * 1024;
     const int LogBytes = 2 * 1024 * 1024, NetLogs = 5, EventDays = 7, EventsMax = 20, EventChars = 2000;
@@ -337,7 +338,31 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         if (movedFiles is not null && Try(() => movedFiles() is { } m ? $"Files moved out of the game folder by the launcher on {m.At.ToString("yyyy-MM-dd HH:mm zzz", CultureInfo.InvariantCulture)}, not put back: {string.Join(", ", m.Names)}" : "", missing, "moved files") is { Length: > 0 } moved)
             sb.AppendLine(moved);
         if (modsAnswer?.Invoke() is { Length: > 0 } answer) sb.AppendLine("Last answer to the extra files at Play: " + answer);
+        foreach (var line in SettingsLines(missing)) sb.AppendLine(line);
         return sb.ToString();
+    }
+
+    /// <summary>The launcher settings block of system.txt: an allowlist of <see cref="Prefs"/> fields in a fixed order, by their <c>launcher.json</c> names (a field added to <see cref="Prefs"/> is not sent until it is added here on purpose; the screen position and the announced name, which report.json has, are left out). Null from the call: no launcher.json.</summary>
+    IEnumerable<string> SettingsLines(List<string> missing)
+    {
+        if (launcherSettings is null) return [];
+        Prefs? p;
+        try { p = launcherSettings(); }
+        catch (Exception) { missing.Add("launcher settings"); return ["Launcher settings: unknown"]; }
+        if (p is null) return ["Launcher settings: none saved"];
+        static string Text(string? v) => string.IsNullOrEmpty(v) ? "none" : v;
+        static string Flag(bool v) => v ? "true" : "false";
+        return ["Launcher settings:",
+            $"  language: {Text(p.Language)}", $"  game_language: {Text(p.GameLanguage)}", $"  host_language: {Text(p.HostLanguage)}",
+            $"  start_with_steam: {Flag(p.StartWithSteam)}", $"  minimize_while_running: {Flag(p.MinimizeWhileRunning)}",
+            $"  dxvk_opt_in: {Flag(p.Dxvk)}", $"  dxvk_fallback: {Text(p.DxvkFallback)}", $"  dxvk_written: {(p.DxvkWritten is null ? "not set" : "set")}",
+            $"  display_mode: {Text(p.DisplayModeText)}", $"  disable_gpu: {Flag(p.DisableGpu)}", $"  compression: {Flag(p.Compression)}",
+            $"  game_settings_saved: {Flag(p.GameSettingsSaved)}", $"  report_consent: {Text(p.ReportConsent)}",
+            $"  mods_answer: {Text(p.ModsAnswer)}", $"  mods_ignored: {Text(p.ModsIgnored)}",
+            $"  steam_option_set: {Text(p.SteamOptionSet)}", $"  steam_option_never: {Flag(p.SteamOptionNever)}",
+            $"  steam_option_asked: {(p.SteamOptionAsked is { } a ? a.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "never")}",
+            $"  game_folder: {Text(p.GameFolder)}",
+            $"  last_start: {(p.LastStart is { } s ? $"reserve {s.Reserve}, start {s.Start}, hour {s.Hour}" : "none")}"];
     }
 
     /// <summary>The executables whose crashes go into events.txt besides the game's: the launcher and WebView2, its browser.</summary>
