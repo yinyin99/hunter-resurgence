@@ -325,6 +325,22 @@ public class ProblemReportTests
         Assert.Equal("in the root", Read(twin.Path)["game/twin.netlog"]);
     }
 
+    // a logs junction leads out of the game folder: the report never reads through it
+    [Fact]
+    public void TheReportDoesNotReadNetlogsThroughALogsJunction()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        var elsewhere = Path.Combine(temp.Path, "elsewhere");
+        Files.Write(Path.Combine(elsewhere, "outside.netlog"), "not the game's");
+        Files.Write(Path.Combine(g.Folder, "inside.netlog"), "the game's");
+        var link = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{Path.Combine(g.Folder, "logs")}\" \"{elsewhere}\"") { CreateNoWindow = true, UseShellExecute = false })!;
+        link.WaitForExit();
+        Assert.Equal(0, link.ExitCode);
+        var files = Make(temp, g.Install).Build("manual").Files.Where(f => f.EndsWith(".netlog")).ToArray();
+        Assert.Equal(["game/inside.netlog"], files);
+    }
+
     [Fact]
     public void TheZipHasNoSignInAndNoJwtFile()
     {

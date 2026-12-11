@@ -137,9 +137,10 @@ static class GameLog
     public static List<FileInfo> NetLogs(string folder) =>
         [.. List(new DirectoryInfo(folder)).Concat(List(Archive(folder))).OrderByDescending(f => f.LastWriteTimeUtc).DistinctBy(f => f.Name, StringComparer.OrdinalIgnoreCase)];
 
-    /// <summary>Where <paramref name="f"/> is when <see cref="Tidy"/> has moved it since it was listed: the other of the root and <see cref="LogsFolder"/>.</summary>
-    public static string Alternate(string folder, FileInfo f) =>
-        string.Equals(f.DirectoryName, Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), StringComparison.OrdinalIgnoreCase) ? Path.Combine(folder, LogsFolder, f.Name) : Path.Combine(folder, f.Name);
+    /// <summary>Where <paramref name="f"/> is when <see cref="Tidy"/> has moved it since it was listed: the other of the root and <see cref="LogsFolder"/>; null when that is a <see cref="LogsFolder"/> that is not there or is a junction or link (never read through).</summary>
+    public static string? Alternate(string folder, FileInfo f) =>
+        !string.Equals(f.DirectoryName, Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), StringComparison.OrdinalIgnoreCase) ? Path.Combine(folder, f.Name)
+        : Archive(folder) is { } logs ? Path.Combine(logs.FullName, f.Name) : null;
 
     /// <summary>
     /// Moves the root's <c>*.netlog</c> files into <see cref="LogsFolder"/>, then deletes all but the newest <see cref="Keep"/> there (by write time). A file that is open (the game still runs, or another copy) or was written within
@@ -156,7 +157,8 @@ static class GameLog
             foreach (var f in new DirectoryInfo(folder).EnumerateFiles("*.netlog").ToList())
                 try
                 {
-                    // held without sharing read or write (a rename needs only delete): refused when anyone has it open for either; its write time is read under that hold
+                    if (f.LastWriteTimeUtc > DateTime.UtcNow - Settled) continue; // fresh: not even opened, so no reader is ever refused by this pass
+                    // held without sharing read or write (a rename needs only delete): refused when anyone has it open for either; its write time is read again under that hold
                     using var held = new FileStream(f.FullName, FileMode.Open, FileAccess.ReadWrite, FileShare.Delete);
                     f.Refresh();
                     if (f.LastWriteTimeUtc > DateTime.UtcNow - Settled) continue;
@@ -188,13 +190,15 @@ static class GameLog
             if (newest is null || newest.LastWriteTimeUtc < since.UtcDateTime) return null;
             // moved by the tidy since it was listed: the same file is in the other place
             foreach (var path in new[] { newest.FullName, Alternate(folder, newest) })
-                try
-                {
-                    using var r = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
-                    var text = r.ReadToEnd();
-                    return text.LastIndexOf(SessionStart, StringComparison.Ordinal) is var start and > 0 ? text[start..] : text;
-                }
-                catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { }
+                for (var tries = 0; path is not null && tries < 5; tries++)
+                    try
+                    {
+                        using var r = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                        var text = r.ReadToEnd();
+                        return text.LastIndexOf(SessionStart, StringComparison.Ordinal) is var start and > 0 ? text[start..] : text;
+                    }
+                    catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { break; }
+                    catch (IOException) { Thread.Sleep(100); } // a tidy pass holds the file for a moment (a sharing violation): again, then the other place
             return null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; } // an empty, missing or invalid folder: unknown, never a throw into the exit path

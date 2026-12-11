@@ -77,6 +77,50 @@ public sealed class NetLogTests : IDisposable
     }
 
     [Fact]
+    public void TidyReportsWhetherTheRootIsClear()
+    {
+        Make(Root, "a.netlog", TimeSpan.FromHours(1));
+        Assert.False(GameLog.Tidy(Root));
+        Make(Root, "b.netlog", TimeSpan.FromSeconds(5));
+        Assert.True(GameLog.Tidy(Root));
+    }
+
+    // a junction named logs leads out of the game folder: nothing is moved into it, pruned in it or read from it, by the tidy, GameLog or the report
+    [Fact]
+    public void ALogsJunctionIsNeverFollowed()
+    {
+        var elsewhere = Path.Combine(Root, "elsewhere");
+        var game = Path.Combine(Root, "game");
+        Directory.CreateDirectory(elsewhere);
+        Directory.CreateDirectory(game);
+        var others = Enumerable.Range(0, 55).Select(i => Make(elsewhere, $"o{i}.netlog", TimeSpan.FromHours(100 + i))).ToList();
+        var link = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{Path.Combine(game, "logs")}\" \"{elsewhere}\"") { CreateNoWindow = true, UseShellExecute = false })!;
+        link.WaitForExit();
+        Assert.Equal(0, link.ExitCode);
+        var mine = Make(game, "mine.netlog", TimeSpan.FromHours(1));
+
+        Assert.False(GameLog.Tidy(game));
+        Assert.True(File.Exists(mine));
+        Assert.All(others, f => Assert.True(File.Exists(f), f));
+
+        // a newer netlog behind the junction is not read, and the other-place lookup of a root file does not lead into it
+        Make(elsewhere, "newer.netlog", TimeSpan.Zero, "Log initialized\nV1 -> POST https://host/api/connect\nV1 <- 200: https://host/api/connect | body: {}\n");
+        Assert.Null(GameLog.Alternate(game, new FileInfo(mine)));
+        Assert.Equal(["mine.netlog"], GameLog.NetLogs(game).Select(f => f.Name));
+        Assert.Null(GameLog.Connect(game, DateTimeOffset.UtcNow.AddMinutes(-30)));
+    }
+
+    // a tidy pass (or a second launcher) holds a file for a moment: the exit reader waits that out instead of reporting an unknown run
+    [Fact]
+    public void TheReaderWaitsOutABriefSharingViolation()
+    {
+        var path = Make(Root, "run.netlog", TimeSpan.FromSeconds(1), "Log initialized\nV1 -> POST https://host/api/connect\nV1 <- 200: https://host/api/connect | body: {}\n");
+        using var held = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Delete);
+        _ = Task.Delay(250).ContinueWith(_ => held.Dispose());
+        Assert.Equal((true, 200), GameLog.Connect(Root, DateTimeOffset.UtcNow.AddMinutes(-5)));
+    }
+
+    [Fact]
     public void TheNewestNetlogIsReadFromTheRootOrFromLogs()
     {
         var session = "Log initialized at local time\nCGameStateInit::OnEnter()\n";
@@ -97,6 +141,7 @@ public sealed class NetLogTests : IDisposable
     [Fact]
     public void AMovedNetlogIsFoundAtItsOtherPlaceAndANameCountsOnce()
     {
+        Directory.CreateDirectory(Logs);
         var inRoot = new FileInfo(Path.Combine(Root, "a.netlog"));
         Assert.Equal(Path.Combine(Root, "logs", "a.netlog"), GameLog.Alternate(Root, inRoot));
         Assert.Equal(Path.Combine(Root, "a.netlog"), GameLog.Alternate(Root, new FileInfo(Path.Combine(Root, "logs", "a.netlog"))));
