@@ -874,6 +874,7 @@ public sealed partial class State
         this.baseUrl = baseUrl;
         this.iconUrl = iconUrl;
         this.application = application;
+        ItemTexts.NameSubcategories(application);
         foreach (var s in Arr(G(application, "species", null)))
         {
             species[Py.L(s!["id"])] = s.AsObject();

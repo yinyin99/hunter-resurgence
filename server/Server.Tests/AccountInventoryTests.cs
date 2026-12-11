@@ -49,6 +49,28 @@ public class AccountInventoryTests : StateTestBase
         Assert.DoesNotContain(theirs, i => (long)i!["id"]! is 0 or 2);
     }
 
+    // #1582: the original gave sub-category 117 no text, its title is its own key; the name comes from the define its items carry. A sub-category that has a title keeps it, one whose items have no define keeps its key.
+    [Fact]
+    public void ASubCategoryTitledByItsOwnKeyIsNamedFromItsDefineInTheInventoryAndTheStore()
+    {
+        var catalogue = (JsonObject)JsonNode.Parse("""
+            {"species": [], "reserves": [], "locations": [],
+             "items": [
+               {"id": 1183, "name": "Test Jacket", "subcat": {"id": 117, "define": "EVENT_ITEMS_WHITERIME_COMING", "name": "item_subCategory_117"}, "price": 5, "inventory": {}, "fit": {}},
+               {"id": 1226, "name": "Test Tent", "subcat": {"id": 117, "define": "EVENT_ITEMS_WHITERIME_COMING", "name": "item_subCategory_117"}, "price": 5, "inventory": {}, "fit": {}},
+               {"id": 57, "name": "Test Beard", "subcat": {"id": 57, "define": "MOVEMBER_ITEMS", "name": "Movember"}, "price": 5, "inventory": {}, "fit": {}},
+               {"id": 900, "name": "Test Nameless", "subcat": {"id": 118}, "price": 5, "inventory": {}, "fit": {}}],
+             "categories": [{"id": 11, "title": "Event Items", "default": 57, "subcategories": [{"id": 57, "title": "Movember"}, {"id": 117, "title": "item_subCategory_117"}, {"id": 118, "title": "item_subCategory_118"}]}],
+             "bundles": []}
+            """)!;
+        var s = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, catalogue, LOCALE, TEXTURES, offline: false);
+        foreach (var id in new long[] { 1183, 57, 900 })
+            Assert.True(s.GrantItems(ME, id));
+        var named = s.WebInventory(ME)["items"]!.AsArray().Where(i => (long)i!["id"]! is 1183 or 57 or 900).ToDictionary(i => (long)i!["id"]!, i => (string)i!["categoryName"]!);
+        Assert.Equal(new() { [1183] = "Whiterime Coming", [57] = "Movember", [900] = "item_subCategory_118" }, named);
+        Assert.Equal(["Movember", "Whiterime Coming", "item_subCategory_118"], s.StoreCatalogue()["categories"]!.AsArray().Single()!["children"]!.AsArray().Select(c => (string)c!["name"]!));
+    }
+
     // #1362: a restore brings the lodges and no lodge items; the store counts the inventory's rows of an item, so each lodge is a row (guid 0, no sale) of its item
     [Fact]
     public async Task ARestoredLodgeWithNoItemIsOneOwnedCopyOfItsItem()

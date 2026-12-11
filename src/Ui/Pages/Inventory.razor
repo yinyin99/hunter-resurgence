@@ -14,7 +14,7 @@
     @foreach (var g in groups)
     {
         <section class="group">
-            <h3>@(g.First().CategoryName is { Length: > 0 } title ? title : L["Inv.Other"].Value)</h3>
+            <h3>@Heading(g.First())</h3>
             <div class="grid">
                 @foreach (var i in g.Alphabetical(x => x.Name).ThenAlphabetical(x => x.Variant))
                 {
@@ -36,6 +36,9 @@
     IReadOnlyList<IGrouping<string, InventoryItem>> groups = [];
     bool loaded, hunting;
 
+    // the group's name in the language, as the store names the sub-category (MissionAmmo too), else the server's, else "Other" for an item of none
+    string Heading(InventoryItem i) => L["Store.Sub." + i.Category] is { ResourceNotFound: false } s ? s.Value : L["Store.Cat." + i.Category] is { ResourceNotFound: false } c ? c.Value : i.CategoryName is { Length: > 0 } n ? n : L["Inv.Other"].Value;
+
     static string Currency(SellOffer offer) => offer.Currency == "em" ? "em$" : "gm$";
 
     // read again on every open, so an item just bought shows; the groups follow the store's sub-categories, an item of none last
@@ -47,7 +50,7 @@
 
     async Task Load()
     {
-        var items = await Service.ItemsAsync();
+        var items = (await Service.ItemsAsync()).Where(i => i.Expires != 0);  // an unlimited license (expires 0: every player has them all, docs/server.md#licenses) is not an item to list
         hunting = Service.Hunting;
         var order = (await Store.CategoriesAsync()).SelectMany(c => c.Children).Select(c => c.Key).ToList();
         groups = [.. items.GroupBy(i => i.Category).OrderBy(g => order.IndexOf(g.Key) is var n && n >= 0 ? n : int.MaxValue)];
