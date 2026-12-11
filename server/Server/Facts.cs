@@ -350,8 +350,14 @@ public sealed class Facts
     {
         var types = Obj("types");
         var items = new JsonArray();
+        var byId = new Dictionary<long, JsonObject>();
+        foreach (var d in definitions.OfType<JsonObject>().Where(d => Py.IsNum(d["id"])))
+            byId[Py.L(d["id"])] = d;
         foreach (var d in definitions.OfType<JsonObject>())
         {
+            // the 7- and 28-day licenses carry no text, only the `translation_id` of the 1-day license of the species: its name and description are theirs, the variant says the length
+            var target = Py.IsNum(d["translation_id"]) ? byId.GetValueOrDefault(Py.L(d["translation_id"])) : null;
+            JsonNode? Text(string key) => (d[key] ?? target?[key])?.DeepClone();
             var type = types[(string?)d["type"] ?? ""] as JsonObject;
             var price = d["price"]?.DeepClone();
             var units = d["units"] is { } u && Py.IsNum(u) && Py.D(u) > 0
@@ -359,8 +365,8 @@ public sealed class Facts
             var weight = (d["inventory"] as JsonObject)?["weight"]?.DeepClone() ?? 0;
             var item = new JsonObject
             {
-                ["id"] = d["id"]!.DeepClone(), ["define"] = d["define"]?.DeepClone(), ["name"] = d["name"]?.DeepClone(),
-                ["description"] = d["description"]?.DeepClone(), ["variationname"] = d["variationname"]?.DeepClone(),
+                ["id"] = d["id"]!.DeepClone(), ["define"] = d["define"]?.DeepClone(), ["name"] = Text("name"),
+                ["description"] = Text("description"), ["variationname"] = Text("variationname") ?? (target is not null && units is not null && Py.IsStr(units["name"]) ? $"{Py.Str(units["count"])} {(string)units["name"]!}" : null),
                 ["shortname"] = d["shortname"]?.DeepClone(), ["image"] = d["image"]?.DeepClone(),
                 ["sponsor_image"] = d["sponsor_image"]?.DeepClone(),
                 ["type"] = type?["id"]?.DeepClone(),

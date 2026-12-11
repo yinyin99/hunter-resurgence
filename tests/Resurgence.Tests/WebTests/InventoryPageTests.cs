@@ -20,7 +20,7 @@ public sealed class InventoryPageTests : UiContext
     [Fact]
     public void ItemsShowGroupedWithTheirPictureSlotUnitsAndFlagItemZeroToo()
     {
-        Services.AddSingleton<IInventoryService>(new Items(new(0, "Made-up Rifle", "Blue", "4", "Rifles", null, true), new(9, "Made-up Refill", "", "5", "Refills", 3, false), new(7, "Made-up Loose", "", "", "", null, false)));
+        Services.AddSingleton<IInventoryService>(new Items(new(0, "Made-up Rifle", "Blue", "9004", "Rifles", null, true), new(9, "Made-up Refill", "", "9005", "Refills", 3, false), new(7, "Made-up Loose", "", "", "", null, false)));
 
         Services.GetRequiredService<HostMode>().Live = true;
         var cut = Render<Inventory>();
@@ -30,6 +30,29 @@ public sealed class InventoryPageTests : UiContext
         Assert.Contains("store-item-9", cut.Markup);
         Assert.Single(cut.FindAll(".equipped"));
         Assert.Contains("3", cut.Find(".units").TextContent);
+    }
+
+    // #1582: the heading is the launcher's own text of the sub-category, as in the store; a sub-category without one shows the server's name
+    [Fact]
+    public void AGroupIsNamedByTheStoresTextOfItsSubCategoryElseTheServersName()
+    {
+        Services.AddSingleton<IInventoryService>(new Items(new(1183, "Made-up Jacket", "", "117", "Whiterime Coming", null, false), new(1, "Made-up Rifle", "", "0", "Rifles", null, false), new(2, "Made-up Thing", "", "9004", "Made-up Name", null, false)));
+
+        var cut = Render<Inventory>();
+
+        Assert.Equal(["Long Night", "Made-up Name", "Rifles"], cut.FindAll(".group h3").Select(h => h.TextContent).Order());  // the order follows the store's
+    }
+
+    [Fact]
+    public void UnlimitedLicensesAreNotListedAndLeaveNoOtherGroupButATimedOneStays()
+    {
+        Services.AddSingleton<IInventoryService>(new Items(new(77, "Made-up License", "7 days", "", "", null, false, Expires: 0), new(78, "Made-up License", "28 days", "", "", null, false, Expires: 0),
+                                                          new(1, "Made-up Rifle", "", "9004", "Rifles", null, false), new(79, "Made-up Timed License", "7 days", "", "", null, false, Expires: 4102444800)));
+
+        var cut = Render<Inventory>();
+
+        Assert.Equal(["Rifles", Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<Strings>>()["Inv.Other"].Value], cut.FindAll(".group h3").Select(h => h.TextContent));
+        Assert.Equal(["Made-up Rifle", "Made-up Timed License"], cut.FindAll(".card .name").Select(n => n.TextContent).Order());
     }
 
     [Fact]

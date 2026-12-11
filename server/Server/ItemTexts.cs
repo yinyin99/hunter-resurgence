@@ -18,6 +18,20 @@ public sealed class ItemTexts(MissionTexts texts)
     string? Of(string? lang, string key, JsonNode? english) =>
         english is JsonValue v && v.TryGetValue<string>(out var text) ? texts.Text(lang, key, text) : null;
 
+    /// <summary>The titles of the catalogue's sub-categories, in place: one whose title is its own `item_subCategory_&lt;id&gt;` key (the original gave sub-category 117 no text) is named from the `define` its items carry,
+    /// `EVENT_ITEMS_WHITERIME_COMING` = "Whiterime Coming" (English like the other event names the store takes from the catalogue; the launcher has its own text per sub-category, `Store.Cat.&lt;id&gt;`). One without an item keeps its key.</summary>
+    public static void NameSubcategories(JsonObject catalogue)
+    {
+        var defines = new Dictionary<string, string>();
+        foreach (var sub in (catalogue["items"] as JsonArray ?? []).Select(i => i?["subcat"] as JsonObject))
+            if (sub is not null && sub["id"] is { } id && Py.IsStr(sub["define"]))
+                defines.TryAdd(Py.Str(id), (string)sub["define"]!);
+        foreach (var c in (catalogue["categories"] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var s in (c["subcategories"] as JsonArray ?? []).OfType<JsonObject>())
+                if (s["id"] is { } id && Py.IsStr(s["title"]) && string.Equals((string)s["title"]!, $"item_subCategory_{Py.Str(id)}", StringComparison.OrdinalIgnoreCase) && defines.TryGetValue(Py.Str(id), out var define))
+                    s["title"] = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(System.Text.RegularExpressions.Regex.Replace(define, "^EVENT_ITEMS_|_ITEMS$", "").Replace('_', ' ').ToLowerInvariant());
+    }
+
     /// <summary>The item's `name` in the language, as a new node (the English one, or null, when there is no text).</summary>
     public JsonNode? Name(string? lang, JsonObject item) => Node(lang, item, "i", "name", item["name"]);
 
