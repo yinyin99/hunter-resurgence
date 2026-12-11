@@ -2210,6 +2210,14 @@
   <data name="MI.NextIn" xml:space="preserve"><value>Următorul obiectiv: {0}</value></data>
   <data name="MI.Anywhere" xml:space="preserve"><value>oriunde</value></data>
   <data name="MI.AgendaAll" xml:space="preserve"><value>Nu aveți nicio misiune activă.</value></data>
+  <data name="MI.CollapseAll" xml:space="preserve"><value>Restrânge tot</value></data>
+  <data name="MI.ExpandAll" xml:space="preserve"><value>Extinde tot</value></data>
+  <data name="MI.AgendaWindow" xml:space="preserve"><value>Deschide pe pagina proprie</value></data>
+  <data name="MI.AgendaBack" xml:space="preserve"><value>Înapoi la Obiecte de misiune</value></data>
+  <data name="MI.PrevMission" xml:space="preserve"><value>Misiunea anterioară</value></data>
+  <data name="MI.NextMission" xml:space="preserve"><value>Misiunea următoare</value></data>
+  <data name="MI.Needed" xml:space="preserve"><value>Necesar în această rezervație</value></data>
+  <data name="MI.NeededAny" xml:space="preserve"><value>Necesar pentru aceste misiuni</value></data>
   <data name="MI.Live" xml:space="preserve"><value>Obiectele și progresul misiunilor se actualizează cât timp această pagină este deschisă.</value></data>
   <data name="MI.BestNext" xml:space="preserve"><value>Cea mai bună următoare achiziție: {0} (câștigă {1} gm$, costă {2} gm$)</value></data>
   <data name="Legacy.Title" xml:space="preserve"><value>Elimină configurarea veche a conexiunii</value></data>

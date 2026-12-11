@@ -69,17 +69,40 @@
 .chip.locked { background: none; color: var(--text-2); border: 1px solid #555; font-weight: 700; }
 .chip.next { background: none; color: var(--text-2); text-decoration: underline; border: 1px solid #555; }
 .agenda { margin: 12px 0; padding: 12px 20px; border: 2px solid #bbb; }
-.agenda h3, .agenda h4 { margin: 0 0 8px; font-weight: 400; color: #fff; }
-.agenda article { margin: 0 0 12px; }
-.agenda h4 span { margin-left: 10px; color: #6fcf6f; }
+.agenda h3, .agenda h4, .needed h4 { margin: 0 0 8px; font-weight: 400; color: #fff; }
+.agenda article { margin: 0 0 6px; }
+.agenda article.open { margin-bottom: 12px; }
+.agenda h4 { display: flex; align-items: center; gap: 6px; margin: 0; }
+.fold { font-size: 14px; display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; padding: 2px 0; border: 0; background: none; font-family: inherit; text-align: left; color: #fff; cursor: pointer; }
+.fold .ti { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fold .arrow { width: 1em; color: var(--text-2); }
+.fold .pk { color: var(--text-2); white-space: nowrap; }
+.fold .gms { color: #6fcf6f; white-space: nowrap; }
+.fold .prog { font-size: 13px; color: var(--text-4); font-variant-numeric: tabular-nums; }
+.step { display: flex; gap: 2px; }
+.step button { width: 24px; padding: 0; border: 1px solid #555; border-radius: 6px; background: none; font: inherit; color: var(--text-2); cursor: pointer; }
+.step button:disabled { opacity: .35; cursor: default; }
+.agendabar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: 0 0 8px; }
+.agendabtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: start; }
+.agendabtns a.btn { text-decoration: none; }
+.needed { margin: 12px 0; padding: 12px 20px; border: 2px solid #bbb; }
+.checklist { margin: 0; padding: 0; list-style: none; }
+.checklist li { display: flex; gap: 8px; align-items: center; margin: 0 0 3px; }
+.checklist .tick { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 16px; margin: 0; border: 1px solid #777; border-radius: 3px; }
+.checklist li.ok .tick { border-color: #6fcf6f; }
+.fullagenda { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 0 32px; align-items: start; font-size: 14px; color: var(--text-2); }
+.fullside { display: flex; flex-direction: column; gap: 16px; }
+.fullside .needed { margin: 0; }
+.fullagenda .agenda { margin: 0; font-size: 16px; }
+@media (max-width: 900px) { .fullagenda { grid-template-columns: minmax(0, 1fr); } }
 .guide { max-width: 760px; margin: 28px 0; color: var(--text-3); }
 .guide h4 { margin: 0 0 8px; color: #fff; }
 .guide ul { padding-left: 20px; }
 .guide li { margin: 0 0 8px; line-height: 20px; }
 .box { position: relative; overflow: hidden; }
-.box.act::after { content: ""; position: absolute; left: 3px; bottom: 2px; height: 3px; width: calc((100% - 6px) * var(--p, 0) / 100); min-width: 3px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
+.box.act::after, .chip.act::after { content: ""; position: absolute; left: 3px; bottom: 2px; height: 3px; width: var(--p, 0%); min-width: 3px; max-width: calc(100% - 6px); border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
 .box.avail { border: 1px dashed #aaa; }
-.chip.act { background: none; color: var(--text-2); border: 1px solid #555; border-bottom: 3px solid #fff; }
+.chip.act { position: relative; overflow: hidden; background: none; color: var(--text-2); border: 1px solid #555; padding-bottom: 6px; }
 .chip.avail { background: none; color: var(--text-2); border: 1px dashed #aaa; }
 .best { margin: 0 0 10px; padding: 4px 10px; border-radius: 6px; background: rgba(255, 190, 40, .18); color: #fff; }
 .livenote { margin: 0 0 12px; font-size: 13px; color: var(--text-4); }

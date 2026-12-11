@@ -13,19 +13,19 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
     static Mission Make(int id, string name, string state, int i, string? species = null) => new(id, name, state, $"A short briefing for {name}: find the animal, take your time and make a clean shot.",
         [new($"Harvest a {species ?? Names.Species[i % Names.Species.Length].Name}", state == "completed")], "100 gm$", Reserves[i % Reserves.Length], species ?? Names.Species[i % Names.Species.Length].Name, Weapons[i % Weapons.Length], state == "locked" ? [$"{name[..^2]}{int.Parse(name[^2..]) - 1:00}"] : null);
 
-    // a pack of a species has missions of that species; every fifth pack is finished
-    static MissionPack Pack(int id, string name, int total, string? species)
+    // a pack of a species has missions of that species; every fifth pack is finished; the mission items mock "missionitems:many" has the second mission of eight packs under way (a crowded agenda)
+    static MissionPack Pack(int id, string name, int total, string? species, bool crowded)
     {
         var done = id % 5 == 3;
         return new(id, name, done ? total : 0, total, false, $"Complete every mission of {name} to finish the pack.",
-            Enumerable.Range(1, total).Select(n => id is 1 or 2 && n == 2 ? Active(1000 + id * 20 + n, $"{name} {n:00}", id + n, species) : Make(1000 + id * 20 + n, $"{name} {n:00}", done ? "completed" : n == 1 ? "available" : "locked", id + n, species)).ToList());
+            Enumerable.Range(1, total).Select(n => (id is 1 or 2 || crowded && id <= 10 && id % 5 != 3) && n == 2 ? Active(1000 + id * 20 + n, $"{name} {n:00}", id + n, species, id is 1 or 2) : Make(1000 + id * 20 + n, $"{name} {n:00}", done ? "completed" : n == 1 ? "available" : "locked", id + n, species)).ToList());
     }
 
     // the second mission of the first two packs is under way, its first objective done (the mission items page shows the progress)
-    static Mission Active(int id, string name, int i, string? species)
+    static Mission Active(int id, string name, int i, string? species, bool firstDone)
     {
         var m = Make(id, name, "active", i, species);
-        return m with { Objectives = [new(m.Objectives[0].Title, true), new($"Harvest a second {species ?? "animal"}", false)] };
+        return m with { Objectives = [new(m.Objectives[0].Title, firstDone), new($"Harvest a second {species ?? "animal"}", false)] };
     }
 
     readonly List<Mission> missions =
@@ -36,7 +36,7 @@ public sealed class MockMissionsService(string? mock = null) : IMissionsService
     ];
 
     readonly List<MissionPack> packs = Names.Species.Select(s => (Name: s.Name + " Missions", Species: (string?)s.Name)).Concat(Enumerable.Range(1, 20).Select(n => (Name: $"Special Pack {n:00}", Species: (string?)null))).OrderBy(n => n.Name)
-        .Select((n, i) => Pack(i + 1, n.Name, i % 7 == 0 ? 5 : 10, n.Species)).ToList();
+        .Select((n, i) => Pack(i + 1, n.Name, i % 7 == 0 ? 5 : 10, n.Species, mock == "missionitems:many")).ToList();
 
     // the streak is active unless a mock breaks it: then it waits frozen for Resume (the item) or ACTIVATE
     bool auto, onlyFavourite, hideCompletedFavourite, broken = mock is "missions:resume" or "missions:noresume", frozen = mock is "missions:resume" or "missions:noresume";

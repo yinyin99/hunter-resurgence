@@ -57,7 +57,8 @@ public sealed class MissionNeeds
 
     public NeedMission? Mission(int id) => missionById.GetValueOrDefault(id);
 
-    IEnumerable<NeedItem> Of(Need n) => n.Ids.Select(i => byId.GetValueOrDefault(i)).OfType<NeedItem>();
+    /// <summary>The items one need accepts (its exact finishes and variants).</summary>
+    public IEnumerable<NeedItem> Of(Need n) => n.Ids.Select(i => byId.GetValueOrDefault(i)).OfType<NeedItem>();
 
     /// <summary>The items one need accepts, by name.</summary>
     public IEnumerable<ItemGroup> GroupsOf(Need need) => Of(need).Select(i => groups[(i.Kind, i.GroupKey)]).Distinct().Alphabetical(g => g.Name);
@@ -76,7 +77,8 @@ public sealed class MissionNeeds
     /// <summary>The ids of every finish and variant of the items: what choosing them adds to what the player has.</summary>
     public static IEnumerable<int> Ids(IEnumerable<ItemGroup> items) => items.SelectMany(g => g.Items.Select(i => i.Id));
 
-    bool Met(Need n, IReadOnlySet<int> have) => Of(n).Any(i => i.Unlimited || have.Contains(i.Id));
+    /// <summary>Whether the items <paramref name="have"/> (ids) meet the need: one of the items it accepts, or an ammunition everyone has.</summary>
+    public bool Met(Need n, IReadOnlySet<int> have) => Of(n).Any(i => i.Unlimited || have.Contains(i.Id));
 
     // the states of a pack's missions in order: after a mission whose needs are not all met the rest can only be Blocked (or worse), a completed one blocks nothing
     Dictionary<int, MissionState> PackStates(NeedPack pack, IReadOnlySet<int> have, IReadOnlySet<int> done)
