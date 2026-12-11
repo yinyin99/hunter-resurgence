@@ -158,6 +158,15 @@ public sealed class SheetTabTests : UiContext
         Assert.Empty(cut.FindAll(".mapbox"));
     }
 
+    // the map's plane is laid out at its zoom (--s), not scaled by a transform; the hit dots take their size from it (checked by eye on the rendered sheet, see #1713)
+    [Fact]
+    public void TheScoreSheetsMapCarriesItsZoomForTheHitDots()
+    {
+        var cut = Sheet("score", 100000060);
+        cut.Find("#scoremapbutton").Click();
+        Assert.StartsWith("--s:1.5;", cut.Find(".mapbox .plane").GetAttribute("style"));
+    }
+
     [Fact]
     public void TheMapButtonOpensAWideMapOfTheReserveWithEveryHitAndItsLine()
     {
@@ -177,7 +186,7 @@ public sealed class SheetTabTests : UiContext
         var map = cut.Find(".mapbox .map");
         Assert.Contains("wide", map.ClassList);
         Assert.Null(map.GetAttribute("style"));
-        Assert.Equal("transform:scale(1.5) translate(5%, -6%)", cut.Find(".mapbox .plane").GetAttribute("style")!.Split(';')[0]);
+        Assert.Equal("--s:1.5;--x:5%;--y:-6%", string.Join(';', cut.Find(".mapbox .plane").GetAttribute("style")!.Split(';')[..3]));
 
         cut.Find("#scoremapbutton").Click();
         Assert.Empty(cut.FindAll(".mapbox"));

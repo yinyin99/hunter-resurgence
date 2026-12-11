@@ -291,13 +291,13 @@ public sealed class MultiplayerPagesTests : UiContext
         var fake = new Fake { Games = [Open with { Roster = [new("HostOne", 1500, 40, 40)] }, Open with { Id = 4000000003, Name = "Other game", Roster = [new("HostTwo", 900, 80, 20)] }] };
         Services.AddSingleton<IServersService>(fake);
         var cut = Render<Servers>();
-        string Plane() => cut.Find("aside.preview .preview-map .plane").GetAttribute("style")!.Split(';')[0];
+        string Plane() => string.Join(';', cut.Find("aside.preview .preview-map .plane").GetAttribute("style")!.Split(';')[..3]);
 
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("table.tbl tbody tr").Count));
-        Assert.Equal("transform:scale(1) translate(0%, 10%)", Plane());
+        Assert.Equal("--s:1;--x:0%;--y:10%", Plane());
         Click(cut, "aside.preview .preview-map .zoom button");  // zoom in
         var viewed = Plane();
-        Assert.Equal("transform:scale(1.5) translate(0%, 10%)", viewed);
+        Assert.Equal("--s:1.5;--x:0%;--y:10%", viewed);
 
         fake.Games = [Open with { Roster = [new("HostOne", 1500, 70, 15)] }, fake.Games[1]];
         Click(cut, "#serverListRefresh");
@@ -305,7 +305,7 @@ public sealed class MultiplayerPagesTests : UiContext
         Assert.Equal(viewed, Plane());
 
         Click(cut, "table.tbl tbody tr:nth-child(2)");
-        Assert.Equal("transform:scale(1) translate(0%, 21.88%)", Plane());
+        Assert.Equal("--s:1;--x:0%;--y:21.88%", Plane());
     }
 
     [Fact]

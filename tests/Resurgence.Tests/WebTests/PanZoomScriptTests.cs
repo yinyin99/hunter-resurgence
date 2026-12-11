@@ -16,7 +16,7 @@ public sealed class PanZoomScriptTests
         const { panZoom } = await import(process.argv[2]);
 
         const on = {};
-        const plane = { style: { setProperty: (name, value) => { plane.style[name] = value; } }, offsetWidth: 800, offsetHeight: 800 };
+        const plane = { style: { setProperty: (name, value) => { plane.style[name] = value; } }, offsetWidth: 1600, offsetHeight: 1600 };  // laid out at the scale 2 of the drag below: not the map's 800, so a drag measured on the plane's own size is caught
         const map = {
             dataset: { s: '1', x: '0', y: '0', r: '1', m: '8', w: process.argv[3], c: '10,-10' },
             classList: { add: noop, remove: noop },
@@ -35,7 +35,7 @@ public sealed class PanZoomScriptTests
         on.pointerdown({ isPrimary: true, button: 0, pointerId: 1, clientX: 400, clientY: 400, target });
         on.pointermove({ pointerId: 1, clientX: 440, clientY: 400 });
         on.pointerup({ pointerId: 1 });
-        out.drag = plane.style.transform;
+        out.drag = plane.style['--s'] + ',' + plane.style['--x'] + ',' + plane.style['--y'];
         map.dataset.s = '1'; map.dataset.x = '0'; map.dataset.y = '0';
 
         on.keydown({ key: '+', preventDefault: noop });
@@ -82,7 +82,7 @@ public sealed class PanZoomScriptTests
     public void TheGesturesRunAndAMapWithAWorldViewStepsByAFactorAndStopsAtTheReserve()
     {
         var plain = Run("");
-        Assert.Contains("\"drag\":\"scale(2) translate(", plain);
+        Assert.Contains("\"drag\":\"2,2.5%,0%\"", plain);  // 40 px of an 800 px plane at the scale 2 is 2.5 % of the plane
         Assert.Contains("\"keyIn\":1.5", plain);
         Assert.Contains("\"steps\":7,", plain);
         Assert.Contains("\"keyInAt\":\"0.00,0.00\"", plain);  // no world view: no place to move to
