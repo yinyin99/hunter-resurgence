@@ -55,7 +55,7 @@ public static class Handles
         if (state.RenameBlock(account) is { } blocked) return (blocked, 0);
         if (state.Store.HandleOf(account) == handle) return ("same", 0);
         var now = (long)state.Clock();
-        var mine = handle.Equals(state.Store.HandleOf(account), StringComparison.OrdinalIgnoreCase) || handle.Equals(state.Store.FormerHandle(account, now, state.RenameCooldownDays), StringComparison.OrdinalIgnoreCase);  // a name he holds or left lately is his, archived or not
+        var mine = handle.Equals(state.Store.HandleOf(account), StringComparison.OrdinalIgnoreCase) || state.Store.ReservedFor(account, handle, now, state.RenameCooldownDays);  // a name he holds or left lately (any of his renames) is his, archived or not
         if (!mine && claims?.ArchivedNameOfAnother(account, handle) == true) return ("taken", 0);
         var (refusal, until) = state.Store.Rename(account, handle, apply, self: true, (long)state.Clock(), state.RenameCooldownDays);
         return (refusal == "reserved" ? "taken" : refusal ?? "ok", until);
@@ -493,8 +493,8 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
                     {
                         account = Store.NextServerId();
                         var name = handle;
-                        if (takesOld)  // the placeholder may be a player's name already (or reserved): a suffix until it is free
-                            for (int n = 1; Held(name = n == 1 ? $"Hunter_{account}" : $"Hunter_{account}_{n}"); n++) { }
+                        if (takesOld)  // the placeholder may be a player's name already, reserved or an archived player's: a suffix until it is free
+                            for (int n = 1; Held(name = n == 1 ? $"Hunter_{account}" : $"Hunter_{account}_{n}") || claims?.ArchivedNameOfAnother(0, name) == true; n++) { }
                         state.CreateAccount(account, name, steamId);
                     }
                     catch (SqliteException e) when (e.SqliteErrorCode == 19)  // taken between the check and the insert

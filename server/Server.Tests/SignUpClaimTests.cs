@@ -175,6 +175,26 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestAPlaceholderThatIsAnArchivedPlayersNameGetsASuffix()
+    {
+        var last = state.Store.NextServerId();
+        using (var con = new SqliteConnection($"Data Source={Path.Combine(tmp, "archive.db")};Pooling=False"))
+        {
+            con.Open();
+            using var cmd = con.CreateCommand();
+            cmd.CommandText = "INSERT INTO player VALUES (3999, $h, $l, 1)";  // the next account's placeholder is an archived name
+            cmd.Parameters.AddWithValue("$h", $"Hunter_{last + 1}");
+            cmd.Parameters.AddWithValue("$l", $"hunter_{last + 1}");
+            cmd.ExecuteNonQuery();
+        }
+        var login = await NewLogin("99999999999999978");
+        Assert.Equal(302, (await Post(login, "old=bravo&handle=")).Status);
+        var account = state.Store.AccountBySteam("99999999999999978")!.Value;
+        Assert.Equal(last + 1, account);
+        Assert.Equal($"Hunter_{account}_2", state.Store.HandleOf(account));
+    }
+
+    [Fact]
     public async Task TestAnApprovalKeepsThePlaceholderWhenTheArchivedNameWasTakenMeanwhile()
     {
         var login = await NewLogin("99999999999999983");

@@ -599,8 +599,10 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.Equal("ok", Handles.Own(state, held, "Alpha", apply: true, claims).Status);  // only the case changes
         Assert.Equal("Alpha", state.Store.HandleOf(held));
         var (leaver, _) = SignedIn("Charlie");  // another archived name, held without a restore
-        Assert.NotNull(AdminApi.Rename(state, leaver.ToString(CultureInfo.InvariantCulture), "Zed", apply: true).Done);  // the operator moves him; the name is reserved for him and his cooldown has not started
-        Assert.Equal("ok", Handles.Own(state, leaver, "Charlie", apply: false, claims).Status);  // he may take it back
+        foreach (var next in new[] { "Bravo", "Zed" })  // the operator moves him twice (Bravo is an archived name too); both names he left are reserved for him and his cooldown has not started
+            Assert.NotNull(AdminApi.Rename(state, leaver.ToString(CultureInfo.InvariantCulture), next, apply: true).Done);
+        Assert.Equal("ok", Handles.Own(state, leaver, "Charlie", apply: false, claims).Status);  // he may take back any of them
+        Assert.Equal("ok", Handles.Own(state, leaver, "Bravo", apply: false, claims).Status);
         var (stranger, _) = SignedIn("stranger");
         Assert.Equal("taken", Handles.Own(state, stranger, "Charlie", apply: false, claims).Status);
     }
