@@ -112,27 +112,9 @@ public sealed partial class State
         catch (Exception e) when (e is EncoderFallbackException or DecoderFallbackException) { return name; }
     }
 
-    /// <summary>A name stored before #1564 whose garbled `í` (`Ã` and a soft hyphen, U+00AD) lost the soft hyphen to the old cleaning: the soft hyphen put back after an `Ã` that follows a letter and is not followed by a continuation byte (`CaÃda`;
-    /// a word that starts with `Ã` is left alone: it may be a real name), and only when the name then reads as UTF-8. The name itself otherwise. The same loss of other characters (a three-byte one ending in the soft hyphen's byte) is not restored.</summary>
-    internal static string RestoreSoftHyphens(string name)
-    {
-        static bool Continuation(char c)
-        {
-            try { return Windows1252.GetBytes(c.ToString())[0] is >= 0x80 and <= 0xBF; }
-            catch (EncoderFallbackException) { return false; }
-        }
-        var o = new StringBuilder();
-        for (var i = 0; i < name.Length; i++)
-        {
-            o.Append(name[i]);
-            if (name[i] == '\u00C3' && i > 0 && char.IsLetter(name[i - 1]) && (i + 1 == name.Length || !Continuation(name[i + 1]))) o.Append('\u00AD');
-        }
-        return o.Length != name.Length && RepairShotName(o.ToString()) != o.ToString() ? o.ToString() : name;
-    }
-
-    /// <summary>A stored name as `admin shot-names` repairs it: its lost soft hyphens put back, then as a new file's name is (<see cref="CleanShotName"/>: read back, then without format characters, so a hidden character the garbled bytes held
+    /// <summary>A stored name as `admin shot-names` repairs it, as a new file's name is (<see cref="CleanShotName"/>: read back, then without format characters, so a hidden character the garbled bytes held
     /// never reaches the stored text). A name that then has a control character (a repair can make U+0080) stays as it is: nothing that parsed is made to fail.</summary>
-    internal static string RepairStoredName(string name) => CleanShotName(RestoreSoftHyphens(name)) is var cleaned && !cleaned.Any(char.IsControl) ? cleaned : name;
+    internal static string RepairStoredName(string name) => CleanShotName(name) is var cleaned && !cleaned.Any(char.IsControl) ? cleaned : name;
 
     static readonly Encoding Windows1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback)!;
 
@@ -386,14 +368,14 @@ public sealed partial class State
         return saved;
     }
 
+    /// <summary>Tests: runs after a row of <see cref="RepairShotNames"/> is judged and before it is written (the live server is another process and can change the row in between).</summary>
+    internal Action? ShotRepairBeforeWrite { get; set; }
+
     /// <summary>`admin shot-names` (#1564): repairs, for every account (or `only`), the names the game's ANSI file API garbled (<see cref="RepairStoredName"/>) in the kept files' `local_shots.name` and in the `animal` and `reserve` of the imported gallery
     /// pictures, adds to an imported picture the `species` its animal names in some language (so the gallery shows it in the visitor's language), and gives a file waiting for review that had no proposed kill the one its name fits now (the species in
     /// any language, a repaired name); a proposal that is set is never changed unless its name was repaired. One JSON line per changed row, ascending by account then id: {account, shot, name: {from, to}, proposed: {from, to}} or
     /// {account, photo, animal, reserve, species}; then a total line {shots, photos, skipped, applied}. Without `apply` nothing is written (and no write lock taken); `apply` changes each row in one statement that holds only while the row is as judged
     /// (a row that changed meanwhile gets a {account, skipped} line). A second run changes nothing.</summary>
-    /// <summary>Tests: runs after a row of <see cref="RepairShotNames"/> is judged and before it is written (the live server is another process and can change the row in between).</summary>
-    internal Action? ShotRepairBeforeWrite { get; set; }
-
     public List<string> RepairShotNames(bool apply, out int skipped, long? only = null)
     {
         var (lines, shots, photos, skips) = (new List<string>(), 0, 0, 0);

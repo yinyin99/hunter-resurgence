@@ -925,29 +925,27 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public void TestAStoredNameIsRepairedLikeANewOneNoHiddenCharacterComesBackAndASoftHyphenTheOldCleaningDroppedIsRestored()
+    public void TestAStoredNameIsRepairedLikeANewOneNoHiddenCharacterComesBack()
     {
         Assert.Equal("Élan", State.RepairStoredName("Ã‰lan"));
         Assert.Equal("Ab", State.RepairStoredName("Aâ€®b"));  // U+202E, the right-to-left override, once read back: removed as a new name's is
         Assert.Equal("Aâ€b", State.RepairStoredName("Aâ€b"));  // not a sequence the bytes make: as it is
-        Assert.Equal("Caída", State.RepairStoredName("CaÃda"));  // `í` is `Ã` and a soft hyphen, which the old cleaning removed
-        Assert.Equal("Caída", State.RepairStoredName("CaÃ\u00adda"));
+        Assert.Equal("Caída", State.RepairStoredName("CaÃ\u00adda"));  // `í` is `Ã` and a soft hyphen: read back before the cleaning removes it
+        Assert.Equal("CaÃda", State.RepairStoredName("CaÃda"));  // a soft hyphen the old cleaning dropped is not restored: it cannot be told from a real name (SÃO)
+        Assert.Equal("SÃO PAULO", State.RepairStoredName("SÃO PAULO"));
         Assert.Equal("Â€x", State.RepairStoredName("Â€x"));  // it would read as U+0080, a control character no file name has: left alone
-        Assert.Equal("ÃNIMO", State.RepairStoredName("ÃNIMO"));  // a word that starts with Ã may be a real name: left alone
-        Assert.Equal("Cerf Élan", State.RepairStoredName("Cerf Élan"));  // a capital that is a lead byte of Windows-1252 is no lost soft hyphen
         foreach (var right in new[] { "Élan", "Cervo Rosso", "Пума", "Cerf" }) Assert.Equal(right, State.RepairStoredName(right));
-        Assert.Equal(State.RepairStoredName("CaÃda"), State.RepairStoredName(State.RepairStoredName("CaÃda")));
     }
 
     [Fact]
-    public void TestRepairingStoredRowsNeverMakesAKeptNameFailParsingAndRestoresWhatTheOldCleaningDropped()
+    public void TestRepairingStoredRowsNeverMakesAKeptNameFailParsing()
     {
         string Garble(string animal) => $"2026-11-29 1852 - {Reserve} - {animal} (1.0).jpg";
         using (var con = state.Store.Open(A))
         {
             con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 1, 'c1', ?, 'review', 3)", Garble("Â€x"));
             con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 2, 'c2', ?, 'review', 3)", Garble("Aâ€®b"));
-            con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 3, 'c3', ?, 'review', 3)", Garble("CaÃda"));
+            con.Exec("INSERT INTO local_shots (account_id, ts, sha256, name, state, size) VALUES ($a, 3, 'c3', ?, 'review', 3)", Garble("CaÃ\u00adda"));
         }
         var lines = state.RepairShotNames(true, out var skipped);
         Assert.Equal(0, skipped);
