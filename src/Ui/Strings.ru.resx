@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Скачайте backup-win-x64.zip и распакуйте его. Держите backup.exe и settings.json в одной папке.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Запустите backup.exe. Для своей учётной записи откройте игру и начните охоту (инструмент можно открыть до или после); или выберите «Публичный профиль» и введите имя или id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Отметьте, что сохранить, и нажмите «Начать». Результат — папка резервной копии и zip-архив резервной копии в Documents\game-backup. Никому не передавайте этот архив.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>Exe-файл не подписан, поэтому Windows может показать «Система Windows защитила ваш компьютер / Неизвестный издатель». Нажмите «Подробнее», затем «Выполнить в любом случае».</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>Exe-файл подписан, но для новой версии Windows всё равно может показать «Система Windows защитила ваш компьютер». Нажмите «Подробнее», затем «Выполнить в любом случае».</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Скачать инструмент резервного копирования</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Конфиденциальность</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Условия использования</value></data>

@@ -1420,7 +1420,7 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         Assert.Contains("Open the new launcher", html);
         Assert.Contains("Open this page in the original launcher to open the new one.", html);
         Assert.Contains("ewlauncher.openURL('hunter-resurgence://open');ewlauncher.exitLauncher()", html);
-        Assert.Contains("href=\"https://github.com/yinyin99/hunter-resurgence/releases/latest\">Download it", html);
+        Assert.Contains("href=\"https://hunter-resurgence.com/download\">Download it", html);
     }
 
     [Fact]

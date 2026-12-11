@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Download backup-win-x64.zip en pak het uit. Houd backup.exe en settings.json in dezelfde map.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Start backup.exe. Voor je eigen account: open het spel en start een jacht (de back-uptool mag ervoor of erna open zijn); of kies "Public profile" en typ een handle of id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Vink aan wat je wilt bewaren en druk op "Start". Het resultaat is een back-upmap en een back-upzip in Documents\game-backup. Houd die back-upzip privé.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>De exe is niet ondertekend, dus Windows kan "Uw pc is beveiligd door Windows / Onbekende uitgever" tonen. Kies "Meer informatie" en dan "Toch uitvoeren".</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>De exe is ondertekend, maar Windows kan bij een nieuwe versie nog steeds "Uw pc is beveiligd door Windows" tonen. Kies "Meer informatie" en dan "Toch uitvoeren".</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Download de back-uptool</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Privacybeleid</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>

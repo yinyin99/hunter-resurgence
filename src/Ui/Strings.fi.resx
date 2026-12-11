@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Lataa backup-win-x64.zip ja pura se. Pidä backup.exe ja settings.json samassa kansiossa.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Käynnistä backup.exe. Omalle tilillesi: avaa peli ja aloita metsästys (työkalu voi olla auki ennen tai jälkeen); tai valitse ”Public profile” ja kirjoita käyttäjänimi tai id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Valitse tallennettavat kohteet ja paina ”Start”. Tuloksena on varmuuskopiokansio ja varmuuskopio-zip kansiossa Documents\game-backup. Pidä se zip yksityisenä.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>Exe-tiedostoa ei ole allekirjoitettu, joten Windows voi näyttää ”Windows suojasi tietokonettasi / Tuntematon julkaisija”. Valitse ”Lisätietoja” ja sitten ”Suorita silti”.</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>Exe-tiedosto on allekirjoitettu, mutta Windows voi silti näyttää uudesta versiosta ”Windows suojasi tietokonettasi”. Valitse ”Lisätietoja” ja sitten ”Suorita silti”.</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Lataa varmuuskopiotyökalu</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Tietosuojakäytäntö</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Käyttöehdot</value></data>

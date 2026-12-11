@@ -35,7 +35,7 @@ export function section(files) {
     return `- ${name}: VirusTotal: ${s.flagged}/${s.total}${s.flagged ? ` (${s.engines})` : ''}\n  https://www.virustotal.com/gui/file/${sha}`;
   });
   const anyFlag = files.some(({ analysis }) => summarize(analysis).flagged);
-  const why = anyFlag ? '\n\nNew unsigned files are often flagged by reputation-based engines until they are widely downloaded; the SHA-256 above matches what we built.' : '';
+  const why = anyFlag ? '\n\nA new file is often flagged by reputation-based engines until it is widely downloaded, even when it is signed; the SHA-256 above matches what we built.' : '';
   return `${MARKER}\n\n${lines.join('\n')}${why}\n`;
 }
 

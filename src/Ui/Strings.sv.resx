@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Ladda ned backup-win-x64.zip och packa upp den. Ha backup.exe och settings.json i samma mapp.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Starta backup.exe. För ditt eget konto: öppna spelet och starta en jakt (verktyget kan vara öppet före eller efter); eller välj ”Public profile” och skriv ett handle eller id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Kryssa i det som ska sparas och tryck på ”Start”. Resultatet är en säkerhetskopieringsmapp och en säkerhetskopierings-zip i Documents\game-backup. Håll den zip-filen privat.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>Exe-filen är inte kodsignerad, så Windows kan visa ”Windows skyddade datorn / Okänd utgivare”. Välj ”Mer information” och sedan ”Kör ändå”.</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>Exe-filen är kodsignerad, men Windows kan ändå visa ”Windows skyddade datorn” för en ny version. Välj ”Mer information” och sedan ”Kör ändå”.</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Ladda ned säkerhetskopieringsverktyget</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Integritetspolicy</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Användarvillkor</value></data>
