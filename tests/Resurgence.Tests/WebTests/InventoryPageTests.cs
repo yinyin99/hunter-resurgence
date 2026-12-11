@@ -40,7 +40,7 @@ public sealed class InventoryPageTests : UiContext
 
         var cut = Render<Inventory>();
 
-        Assert.Equal(["Made-up Name", "Rifles", "Whiterime Coming"], cut.FindAll(".group h3").Select(h => h.TextContent).Order());  // the order follows the store's
+        Assert.Equal(["Long Night", "Made-up Name", "Rifles"], cut.FindAll(".group h3").Select(h => h.TextContent).Order());  // the order follows the store's
     }
 
     [Fact]
