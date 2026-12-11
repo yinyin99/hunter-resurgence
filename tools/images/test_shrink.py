@@ -68,6 +68,31 @@ class Convert(unittest.TestCase):
         import io
         self.assertEqual(Image.open(io.BytesIO(data)).info.get("icc_profile"), icc)
 
+    def keyed(self, mode, size=(4, 4)):
+        f = Path(tempfile.mkdtemp()) / "p.png"
+        im = Image.new("RGB", size, (0, 0, 0))
+        im.paste((200, 30, 30), (size[0] // 2, 0, size[0], size[1]))
+        if mode == "P":
+            im = im.convert("P")
+            im.save(f, transparency=im.getpixel((0, 0)))
+        else:
+            im.save(f, transparency=(0, 0, 0))
+        return f
+
+    def test_a_colour_key_becomes_alpha_and_a_picture_without_one_stays_rgb(self):
+        import io
+        for mode in ("RGB", "P"):
+            for size, target in (((4, 4), None), ((400, 400), (100, 100))):  # the second is resized: the keyed colour must survive it
+                data, _, _ = shrink.convert(self.keyed(mode, size), target, 1, 85)
+                out = Image.open(io.BytesIO(data))
+                self.assertEqual(out.mode, "RGBA")
+                self.assertEqual(out.getpixel((0, 0))[3], 0)
+                self.assertEqual(out.getpixel((out.width - 1, 0))[3], 255)
+                if target:  # the resize blends the keyed side with the opaque one: a partial alpha at the boundary, which a resize before the conversion cannot give
+                    self.assertTrue(any(0 < out.getpixel((x, 0))[3] < 255 for x in range(out.width // 2 - 3, out.width // 2 + 3)))
+        data, _, _ = shrink.convert(self.make((4, 4)), None, 2, 85)
+        self.assertEqual(Image.open(io.BytesIO(data)).mode, "RGB")
+
     def test_an_unknown_size_keeps_the_pixels(self):
         _, before, after = shrink.convert(self.make((800, 400)), None, 2, 85)
         self.assertEqual(before, after)
