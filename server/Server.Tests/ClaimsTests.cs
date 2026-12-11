@@ -552,6 +552,54 @@ public class ClaimsTests : StateTestBase, IAsyncLifetime
         Assert.Equal("player", state.Store.HandleOf(player));
     }
 
+    // #1709: an archived player's name is taken only by the account that restored that profile; the others get `taken`, as for a held name
+    [Fact]
+    public void TestARenameToAnUnclaimedArchivedNameIsTakenAndTheAccountThatRestoredItMayTakeItAfterARenameAway()
+    {
+        var claims = Make();
+        var (stranger, _) = SignedIn("stranger");
+        var (owner, _) = SignedIn("owner");
+        Assert.Equal(("taken", 0), Handles.Own(state, stranger, "alpha", apply: false, claims));  // any case, as a held name answers
+        Assert.Equal(("taken", 0), Handles.Own(state, stranger, "Alpha", apply: true, claims));
+        Assert.Equal("stranger", state.Store.HandleOf(stranger));
+        Assert.Equal("ok", Handles.Own(state, stranger, "Alpha", apply: false).Status);  // without the archive the name is free, as before
+
+        Assert.Equal("restored", claims.Claim(owner, "alpha", useOldName: false, confirmOverwrite: true).Kind);
+        Assert.Equal("owner", state.Store.HandleOf(owner));  // the claim kept his name
+        Assert.Equal(("taken", 0), Handles.Own(state, stranger, "ALPHA", apply: true, claims));  // restored by another: still taken
+        Assert.Equal("ok", Handles.Own(state, owner, "Elsewhere", apply: true, claims).Status);
+        Assert.Equal("cooldown", Handles.Own(state, owner, "Alpha", apply: true, claims).Status);  // the archive does not refuse him: only his own cooldown waits
+
+        var later = state.Clock() + 40 * 86400;
+        state.Clock = () => later;  // the cooldown is over
+        Assert.Equal("ok", Handles.Own(state, owner, "Alpha", apply: true, claims).Status);
+        Assert.Equal("Alpha", state.Store.HandleOf(owner));
+    }
+
+    [Fact]
+    public void TestARestoredBackupOfTheUserIdAlsoAllowsTheArchivedName()
+    {
+        var claims = Make();
+        var (zipped, _) = SignedIn("zipped");
+        var (stranger, _) = SignedIn("stranger");
+        using (var con = state.Store.Open())
+            con.Exec("INSERT INTO restored_ids (user_id, account_id, ts) VALUES (3001, ?, ?)", zipped, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        Assert.Equal("ok", Handles.Own(state, zipped, "Alpha", apply: false, claims).Status);
+        Assert.Equal("taken", Handles.Own(state, stranger, "Alpha", apply: false, claims).Status);
+        Assert.Equal("ok", Handles.Own(state, stranger, "Nothing", apply: false, claims).Status);  // a name that is no archived player's
+    }
+
+    [Fact]
+    public void TestWithoutAnArchiveARenameIsNotRefusedAndTheOperatorsRenameIsFree()
+    {
+        var (stranger, _) = SignedIn("stranger");
+        var (other, _) = SignedIn("other");
+        Assert.Equal("ok", Handles.Own(state, stranger, "alpha", apply: false, Make(archive: Path.Combine(tmp, "none.db"))).Status);
+        var done = AdminApi.Rename(state, other.ToString(CultureInfo.InvariantCulture), "Alpha", apply: true);  // `admin rename` fixes cases: it never looks at the archive
+        Assert.Equal(200, done.Status);
+        Assert.Equal("Alpha", state.Store.HandleOf(other));
+    }
+
     [Fact]
     public void TestAClaimFromTenThousandWaitsForTheOperatorWhoApprovesOrRejects()
     {

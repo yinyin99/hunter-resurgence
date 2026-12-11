@@ -545,7 +545,7 @@ public static class AccountApi
                 var apply = !form.TryGetValue("check", out check) || check[0] != "1";
                 if (!state.RenameAllowed(account)) return Json(429, new JsonObject { ["status"] = "rate_limited" });
                 var old = state.Store.HandleOf(account);
-                var (status, until) = Handles.Own(state, account, handle[0], apply);
+                var (status, until) = Handles.Own(state, account, handle[0], apply, claims);
                 if (status != "ok") return Json(status == "invalid" ? 400 : 409, new JsonObject { ["status"] = status, ["until"] = status == "cooldown" ? until : (long?)null });
                 if (apply) Console.WriteLine($"rename: account {account} {old} is now {handle[0].Trim()}");
                 var days = state.RenameCooldownDays;

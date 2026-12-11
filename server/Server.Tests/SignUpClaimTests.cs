@@ -106,6 +106,31 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         Assert.Contains(state.Inventory(account), i => (string)i!["guid"]! == "9001");
     }
 
+    // #1709: a typed archived name without the claim of that profile is `taken`; with it, or as another player's name, the form works as before
+    [Fact]
+    public async Task TestATypedArchivedNameWithoutTheClaimIsTaken()
+    {
+        var login = await NewLogin("99999999999999997");
+        foreach (var typed in new[] { "Alpha", "ALPHA" })
+        {
+            Assert.Equal("/signin/handle", (await Post(login, $"handle={typed}")).Headers.Single(h => h.Name == "Location").Value);
+            var shown = JsonNode.Parse(Body(await server.SendAsync("GET", "web.test", "/auth/pending", [("Cookie", "hr_login=" + login), ("X-Requested-With", "XMLHttpRequest")])))!;
+            Assert.Equal(("taken", typed), ((string)shown["error"]!, (string)shown["handle"]!));
+        }
+        Assert.Null(state.Store.AccountBySteam("99999999999999997"));
+
+        Assert.Equal(302, (await Post(login, "old=ALPHA&handle=Alpha")).Status);  // with the claim the name is his
+        Assert.Equal("Alpha", state.Store.HandleOf(state.Store.AccountBySteam("99999999999999997")!.Value));
+    }
+
+    [Fact]
+    public async Task TestATypedArchivedNameOfAnotherProfileThanTheClaimedOneIsTaken()
+    {
+        var login = await NewLogin("99999999999999998");
+        Assert.Equal("/signin/handle", (await Post(login, $"old={LongName}&handle=Alpha")).Headers.Single(h => h.Name == "Location").Value);
+        Assert.Null(state.Store.AccountBySteam("99999999999999998"));
+    }
+
     [Fact]
     public async Task TestASteamIdThatDeletedItsAccountAndSignsUpAgainGetsNoArchivedProfileWithin24HoursAndTheInboxSaysWhy()
     {
@@ -160,7 +185,7 @@ public class SignUpClaimTests : StateTestBase, IAsyncLifetime
         Assert.Equal((true, "Alpha", 500L, true), ((bool)found["found"]!, (string)found["handle"]!, (long)found["hunterscore"]!, (bool)found["nameFree"]!));
         Assert.False((bool)JsonNode.Parse(Body(await Find(login, "old=nobody", extra: ("Origin", "https://web.test"))))!["found"]!);
 
-        await Post(await NewLogin("99999999999999997"), "handle=alpha");  // another account took the name
+        state.CreateAccount(state.Store.NextServerId(), "alpha", "99999999999999990");  // another account holds the name (a typed sign-up cannot take it any more, #1709)
         Assert.False((bool)JsonNode.Parse(Body(await Find(login, "old=Alpha", extra: ("Origin", "https://web.test"))))!["nameFree"]!);
 
         Assert.Equal(404, (await Find(login, "old=Alpha", "other", ("Origin", "https://web.test"))).Status);  // the step's own token only

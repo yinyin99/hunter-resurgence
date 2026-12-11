@@ -47,13 +47,14 @@ public static class Handles
 
     /// <summary>A player's own rename (`POST /account/rename`, #1268), the operator's code path (<see cref="Store.Rename"/>) with the cooldown: `ok` (done, or with <paramref name="apply"/> false, possible), or why not: `invalid` (not a handle as at sign-up),
     /// `banned`, `hunt` (a hunt of his is open), `claim` (his archive claim waits for the operator), `same`, `taken` (any case; also a handle another player left less than `rename_cooldown_days` days ago, so a probe never learns that a name was left lately) or `cooldown`
-    /// (Until: Unix seconds, when his next own rename is possible). The first rename is free of the cooldown.</summary>
-    public static (string Status, long Until) Own(State state, long account, string handle, bool apply)
+    /// (Until: Unix seconds, when his next own rename is possible). The first rename is free of the cooldown. An archived player's name is `taken` unless the account restored that profile (<see cref="Claims.ArchivedNameOfAnother"/>, #1709; no `claims`: no archive).</summary>
+    public static (string Status, long Until) Own(State state, long account, string handle, bool apply, Claims? claims = null)
     {
         handle = handle.Trim();
         if (Problem(handle) is not null) return ("invalid", 0);
         if (state.RenameBlock(account) is { } blocked) return (blocked, 0);
         if (state.Store.HandleOf(account) == handle) return ("same", 0);
+        if (claims?.ArchivedNameOfAnother(account, handle) == true) return ("taken", 0);
         var (refusal, until) = state.Store.Rename(account, handle, apply, self: true, (long)state.Clock(), state.RenameCooldownDays);
         return (refusal == "reserved" ? "taken" : refusal ?? "ok", until);
     }
@@ -481,7 +482,8 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         if (error is null)
             lock (create)
             {
-                if (Held(handle)) error = "taken";
+                // a typed archived name is taken only with the claim of that profile (`old`): else a stranger could take it (#1709)
+                if (Held(handle) || claims?.ArchivedNameOfAnother(0, handle) == true && !handle.Equals(player?.Handle, StringComparison.OrdinalIgnoreCase)) error = "taken";
                 else
                     try
                     {
