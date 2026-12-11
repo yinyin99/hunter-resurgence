@@ -123,6 +123,8 @@ public class MpHarvestTests : StateTestBase
         Assert.Equal((132.8, 0.0), (Py.D(screen["css"]), Py.D(screen["kill_id"])));  // what the shooter is paid: round(66.4 x 2) = 133 gm$, the bonus included
         Eq("""{"taxidermy": false, "credited_to": "guest", "bonus": {"multiplier": 2.0, "name": "Weekend"}}""", state.HarvestScreen(HOST));
         Eq("""{"taxidermy": true, "bonus": {"multiplier": 2.0, "name": "Weekend"}}""", state.HarvestScreen(GUEST));  // every confirm-kill page shows a running bonus; the shooter's own screen has no "Shot by"
+        Assert.Null(state.Store.Rename(GUEST, "guest2", true, false, (long)now, 0).Refusal);  // the shooter renames: the line names him as he is now
+        Eq("""{"taxidermy": false, "credited_to": "guest2", "bonus": {"multiplier": 2.0, "name": "Weekend"}}""", state.HarvestScreen(HOST));
         Beat(GUEST);
         Assert.Equal((33.0, 0L, 33.0 + 133, 1L), (Gm(HOST), Count(HOST, "wallet_log", "summary LIKE 'CSS Reward%'"), Gm(GUEST), Count(GUEST, "wallet_log", "summary LIKE 'CSS Reward%'")));  // paid once, to the shooter
         Beat(HOST, Skinned(461, 2));  // his own next harvest: no "Shot by", the bonus stays

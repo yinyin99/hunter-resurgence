@@ -2651,7 +2651,7 @@ public sealed partial class State
             Monitor.Enter(harvestGate);  // a harvest's owner is read from the players' stored events: two harvests of one animal at once must not both miss the other
         JsonArray updates;
         List<long> shooters = [];
-        var (harvested, creditedTo) = (false, (string?)null);  // the latest harvest counts for its shooter (his handle): noted once the heartbeat is committed
+        var (harvested, creditedTo) = (false, (long?)null);  // the latest harvest counts for its shooter (his account): noted once the heartbeat is committed
         try
         {
             var now = Clock();

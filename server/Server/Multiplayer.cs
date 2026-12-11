@@ -674,9 +674,9 @@ public sealed partial class State
         }
     }
 
-    /// <summary>The accounts whose latest harvest counts for the member who shot the animal (<see cref="TryCredit"/>), with that member's handle: their confirm-kill screen shows a harvest that is not theirs to taxidermize, and whose it is.
+    /// <summary>The accounts whose latest harvest counts for the member who shot the animal (<see cref="TryCredit"/>), with that member's account id: their confirm-kill screen shows a harvest that is not theirs to taxidermize, and whose it is.
     /// In memory only: a harvest's screen lasts seconds.</summary>
-    readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> creditedAway = new();
+    readonly System.Collections.Concurrent.ConcurrentDictionary<long, long> creditedAway = new();
 
     /// <summary>`GET /v1/harvest/screen`: whether the harvest on the account's confirm-kill screen (its latest) is its own to taxidermize: false when it counts for the member who shot the animal (#1042). The in-game page asks
     /// when the screen gets its score and keeps the Taxidermize button disabled until a true answer (<c>TimerFix</c>). Also false when that latest harvest is already taxidermized: the game reopens the same kill's page after
@@ -688,18 +688,18 @@ public sealed partial class State
     public JsonObject HarvestScreen(long account)
     {
         var screen = new JsonObject { ["taxidermy"] = HarvestScreenOwn(account) };
-        if (creditedAway.TryGetValue(account, out var shooter))
-            screen["credited_to"] = shooter;
+        if (creditedAway.TryGetValue(account, out var shooter) && Store.HandleOf(shooter) is { } handle)  // his handle now, after a rename too
+            screen["credited_to"] = handle;
         if (BonusAt(Clock()) is { } bonus)
             screen["bonus"] = new JsonObject { ["multiplier"] = bonus.Multiplier, ["name"] = bonus.Name };
         return screen;
     }
 
-    /// <summary>The account's latest harvest, once its heartbeat is committed: `shooter`, the handle of the member it counts for (<see cref="TryCredit"/>), null when it is the account's own.</summary>
-    void NoteHarvestScreen(long account, string? shooter)
+    /// <summary>The account's latest harvest, once its heartbeat is committed: `shooter`, the account of the member it counts for (<see cref="TryCredit"/>), null when it is the account's own.</summary>
+    void NoteHarvestScreen(long account, long? shooter)
     {
-        if (shooter is not null)
-            creditedAway[account] = shooter;
+        if (shooter is { } id)
+            creditedAway[account] = id;
         else
             creditedAway.TryRemove(account, out _);
     }
@@ -708,10 +708,10 @@ public sealed partial class State
     /// (<see cref="CreditHarvest"/> wrote it, and the shooter is added to `shooters`: its hunterscore follows after the commit; the harvester's mission objectives that ask for a harvest follow it, <see cref="HarvesterEvent"/>, their
     /// updates 15 added to `updates`, the heartbeat's reply, once the write is released). Once released, the reply also gets the harvester's update 6 for his confirm-kill screen: the shooter's score (score, its text and type,
     /// trophy shot) on his own `individual`, the `css` the shooter was paid for it (bonus included: the screen shows the amount, the original's way, #1441) and `kill_id` 0 (no harvest of his to taxidermize). Nothing is booked for him: the
-    /// amount is only in that reply, and nothing reads an update 6 back (the wallet follows update 15, which only the shooter gets, from <see cref="CreditHarvest"/>). `screen` is told, for every harvest, the handle of the shooter it is credited to, null when it is not (<see cref="NoteHarvestScreen"/>, after the commit).
+    /// amount is only in that reply, and nothing reads an update 6 back (the wallet follows update 15, which only the shooter gets, from <see cref="CreditHarvest"/>). `screen` is told, for every harvest, the account of the shooter it is credited to, null when it is not (<see cref="NoteHarvestScreen"/>, after the commit).
     /// When writing it for the shooter fails, that write is undone (a savepoint) with the harvester's objectives, the failure is logged
     /// and the harvest stays the harvester's (false): it is never lost, and nothing else of the heartbeat, the harvester's queued updates included, is undone; nothing of the undone write reaches the reply.</summary>
-    bool TryCredit(Db con, JsonObject e3, long eventId, JsonArray updates, List<long> shooters, Action<string?> screen)
+    bool TryCredit(Db con, JsonObject e3, long eventId, JsonArray updates, List<long> shooters, Action<long?> screen)
     {
         screen(null);
         if (CreditOf(con, e3, eventId) is not { } credit)
@@ -733,7 +733,7 @@ public sealed partial class State
                 Into(updates)(u.DeepClone().AsObject());
             score["kill_id"] = 0;
             updates.Add(score);
-            screen(Store.HandleOf(credit.Account) ?? "");
+            screen(credit.Account);
             return true;
         }
         catch (Exception ex)
