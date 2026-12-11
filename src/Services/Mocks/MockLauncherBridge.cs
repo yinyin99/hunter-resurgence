@@ -4,7 +4,7 @@ namespace Resurgence.Services.Mocks;
 
 /// <param name="mock">Development states of the "Game folder" window: "folder:two" (a second install seen), "folder:manual" (chosen by the player), "folder:gone" (the chosen folder lost the game), "folder:none" (no game; a start says so),
 /// "folder:refuse" (the picker refuses the folder). "licence:owned", "licence:not_owned" and "licence:unknown" (no game, and the Steam licence the server reports for the account), "licence:nosteam" (no game, no Steam). States of the game check (docs/website.md#the-game-check): "check:old", "check:updating", "check:newer", "check:files", "check:path", "check:steam",
-/// "check:windows", "check:disk", "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
+/// "check:windows", "check:disk", "check:systemdisk" (the system drive is low: the warning, and a dialog with "Start anyway" at Play), "check:running", "check:dlls" (one problem each) and "check:many" (an old game, a path and a disk warning). Opening Steam "fixes" the problem, as the player would in Steam.
 /// Steam states of a start (docs/website.md#starting-without-steam): "steam:none" (Steam is not installed: the start goes on without it at once) and "steam:wait" (Steam is not signed in: the start waits for it 20 seconds or until "Start without Steam"); "check:steam" is the first one.
 /// "launch:nodirect", "launch:unknown" and "launch:refused": the starts the direct connection refuses (no name announced, a copy of the game the launcher does not know, the host patch refused).
 /// States of a game that is closing (docs/website.md#the-game-check): "leftover:wait" (a start waits 10 seconds for the previous game, "Closing the previous game…", then goes on, without Steam as "steam:none"; Close the game works as slowly), and with the game running "close:slow" (Close the game
@@ -18,6 +18,9 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
 
     public Task<IReadOnlyList<InstallCheck>> CheckInstallAsync() => Task.FromResult(Checks());
 
+    static InstallCheck SystemDisk => new("disk", "warn", "Check.Disk.System", new Dictionary<string, string> { ["drive"] = @"C:\", ["free"] = "228 MB" });
+    public InstallCheck? LowSystemDisk() => check == "systemdisk" ? SystemDisk : null;
+
     IReadOnlyList<InstallCheck> Checks()
     {
         InstallCheck Ok(string id) => new(id, "ok", "Check.Ok");
@@ -26,7 +29,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
         var noSteam = Problem("steam", "warn", "Check.Steam.NotInstalled"); // not installed: nothing to open
         var old = Problem("version", "block", "Check.Version.Old", "open-steam");
         var path = Problem("path", "warn", "Check.Path.NonAscii", "choose-folder", ("path", @"C:\Users\Zoë\Games\Hunter"));
-        var disk = Problem("disk", "warn", "Check.Disk.Low", null, ("drive", "C:"), ("free", "600 MB"));
+        var disk = check == "systemdisk" ? SystemDisk : Problem("disk", "warn", "Check.Disk.Low", null, ("drive", "C:"), ("free", "600 MB"));
         IReadOnlyList<InstallCheck> all =
         [
             GameInstall.Folder is null ? Problem("game", "block", "Check.Game.NotFound", "choose-folder") : Ok("game"),
@@ -42,7 +45,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
             check is "path" or "many" ? path : Ok("path"),
             check == "steam" ? steam : check == "steam-none" ? noSteam : Ok("steam"),
             check == "windows" ? Problem("windows", "warn", "Check.Windows.Blocked", null, ("file", "crashreport.dll")) : Ok("windows"),
-            check is "disk" or "many" ? disk : Ok("disk"),
+            check is "disk" or "systemdisk" or "many" ? disk : Ok("disk"),
             check == "display" ? Problem("display", "warn", "Check.Display.Mode", "fix-display", ("mode", "1366x768 60 Hz")) : check == "virtual" ? Problem("display", "warn", "Check.Display.Virtual", null, ("adapter", "Remote Display Adapter")) : Ok("display"),
             check == "running" ? Problem("running", "block", "Check.Running", "close-game") : Ok("running"),
             check == "dlls" ? Problem("dlls", "warn", "Check.Dlls.Extra", "open-folder", ("files", "d3d9.dll")) : Ok("dlls"),

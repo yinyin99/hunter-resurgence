@@ -627,12 +627,17 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
     /// <summary>GET /auth/me: who the cookie is, with the hunterscore, the place on the board, the wallet (em, gm) and <c>steamLicence</c> (<see cref="SteamLicence"/>).</summary>
     public async Task<Reply> Me(Req r)
     {
-        if (Account(r) is not { } account) return Json(401, new JsonObject { ["error"] = "signed out" });
+        // one read of the account decides: a cookie that resolves to no account is not signed in, and a session whose account is gone (deleted before the lookup, or in between) is dropped; a banned account's session stays
+        if (Account(r) is not { } account || Store.FindAccountJson(account) is not { } own)
+        {
+            if (CookieOf(r, SessionCookie) is { } stale) Store.DeleteOrphanWebSession(stale);
+            return Json(401, new JsonObject { ["error"] = "signed out" });
+        }
         var wallet = state.Wallet(account);
         return Json(200, new JsonObject
         {
-            ["userId"] = account, ["handle"] = Store.HandleOf(account),
-            ["hunterscore"] = Store.AccountJson(account)["hunterscore"] is { } hs && Py.IsNum(hs) ? Py.L(hs) : 0,
+            ["userId"] = account, ["handle"] = (string?)own["handle"],
+            ["hunterscore"] = own["hunterscore"] is { } hs && Py.IsNum(hs) ? Py.L(hs) : 0,
             ["rank"] = Store.Rank(account, state.LocalAccount), ["avatar"] = state.AvatarUrl(account, siteHost is not null ? "https://" + siteHost : Origin(r)),
             ["steamLicence"] = Licence is null ? SteamLicence.Unknown : await Licence.OfAsync(account, Store.SteamId64(account)),
             ["ems"] = wallet["em"] is { } em && Py.IsNum(em) ? Py.L(em) : 0, ["gms"] = wallet["gm"] is { } gm && Py.IsNum(gm) ? Py.L(gm) : 0,

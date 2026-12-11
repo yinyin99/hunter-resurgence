@@ -1746,9 +1746,14 @@ public sealed partial class State
             using var host = Con(joined.Host);
             tent = host.Rows($"SELECT metadata FROM items WHERE account_id = $a AND guid = ? AND slot = {PLACED_SLOT}", hostGuid).FirstOrDefault() is { } theirs ? Parse(theirs[0]) : null;
         }
+        // the game reads its reserve as lodge / 100 and gets the animals of `reserve`: no start, one the catalogue does not list or one of another reserve (a hunt opened before #1706,
+        // whose pair crashed the game while it placed them) starts at the reserve's first location; a reserve with no data of its own gets the sample's animals and keeps its lodge
+        var inReserve = tutorial is null && tent is null && TryKey(reserve, out var hunted) && hunted is > 0 and <= int.MaxValue && reserveData.ContainsKey((int)hunted) ? hunted : (long?)null;
+        if (inReserve is { } rv && !(TryKey(locationId, out var listed) && locations.ContainsKey(listed) && listed / 100 == rv - 1))
+            locationId = (rv - 1) * 100;
         var (x, y, z) = tent?[POSITION] is JsonObject at ? TentStart(at, tent[DIRECTION] as JsonObject) : StartPosition(locationId);
         // a tent's `lodge` is its reserve's first location number: the game reads its reserve as lodge / 100
-        var lodgeOut = tent is not null || TryKey(locationId, out var lid) && locations.ContainsKey(lid) ? C(locationId) : C(connect["expedition"]!["lodge"]);
+        var lodgeOut = tent is not null || inReserve is not null || TryKey(locationId, out var lid) && locations.ContainsKey(lid) ? C(locationId) : C(connect["expedition"]!["lodge"]);
         // ponytail: dir_x/dir_z stay the sample lodge's; not in `locations`. A tent gives its own.
         var expedition = (JsonObject)connect["expedition"]!.DeepClone();
         expedition["expedition_id"] = expeditionId;
@@ -2707,7 +2712,9 @@ public sealed partial class State
         if (tent is not null || hostTent)
             location = (long.Parse(reserve) - 1) * 100;
         else if (!tentStart && Py.IsDigit(start) && long.TryParse(start, out var lodge))
-            location = lodge;
+            // the game loads the reserve of lodge / 100 and gets the animals of `reserve`: a lodge of another reserve (a launcher's start sent before its map had the new reserve's
+            // lodges) crashes the game while it places them (#1706), so the hunt starts at the reserve's first location, as a tent's does
+            location = Py.IsDigit(reserve) && long.TryParse(reserve, out var inReserve) && inReserve > 0 && lodge / 100 != inReserve - 1 ? (inReserve - 1) * 100 : lodge;
         con.Exec("INSERT INTO expeditions (account_id, reserve, location_id, start_ts, first_event, start_time, tent, host_tent, launcher, connection_why, country, ip, asn) VALUES ($a, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                  Py.IsDigit(reserve) ? long.Parse(reserve) : null, location, now, LastEvent(con),
                  Py.IsDigit(time) && long.TryParse(time, out var minutes) && minutes < 24 * 60 ? minutes : null, tent, hostTent ? 1 : null, launcher, why, from?.Country, from?.Ip, from?.Asn);  // out of one day: the recorded time stays; the request's country and address (#1613: the launcher's or the game's, the connect's replaces them)
