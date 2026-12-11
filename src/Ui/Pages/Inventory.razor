@@ -14,7 +14,7 @@
     @foreach (var g in groups)
     {
         <section class="group">
-            <h3>@(g.First().CategoryName is { Length: > 0 } title ? title : L["Inv.Other"].Value)</h3>
+            <h3>@Heading(g.First())</h3>
             <div class="grid">
                 @foreach (var i in g.Alphabetical(x => x.Name).ThenAlphabetical(x => x.Variant))
                 {
@@ -35,6 +35,9 @@
 @code {
     IReadOnlyList<IGrouping<string, InventoryItem>> groups = [];
     bool loaded, hunting;
+
+    // the group's name in the language, as the store names the sub-category (MissionAmmo too), else the server's, else "Other" for an item of none
+    string Heading(InventoryItem i) => L["Store.Sub." + i.Category] is { ResourceNotFound: false } s ? s.Value : L["Store.Cat." + i.Category] is { ResourceNotFound: false } c ? c.Value : i.CategoryName is { Length: > 0 } n ? n : L["Inv.Other"].Value;
 
     static string Currency(SellOffer offer) => offer.Currency == "em" ? "em$" : "gm$";
 
