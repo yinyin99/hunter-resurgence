@@ -68,7 +68,7 @@ public sealed class GameManagementPageTests : UiContext
     }
 
     [Fact]
-    public async Task AFeedersButtonsAreOffWhileItsRefillRunsAndASecondClickSendsNothing()
+    public async Task EveryRefillButtonIsOffWhileARefillRunsAndASecondClickSendsNothing()
     {
         var gate = new TaskCompletionSource<Result<RefillReply>>();
         var seen = new List<string>();
@@ -76,7 +76,8 @@ public sealed class GameManagementPageTests : UiContext
         var cut = Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites"));
 
         var click = cut.InvokeAsync(() => cut.FindAll("button.refill")[0].Click());
-        Assert.Equal([true, false], cut.FindAll("button.refill").Select(b => b.HasAttribute("disabled")));  // the running feeder's button only
+        Assert.Equal([true, true], cut.FindAll("button.refill").Select(b => b.HasAttribute("disabled")));
+        Assert.Empty(cut.FindAll("p.reason"));  // running is not "at the limit"
         cut.FindAll("button.refill")[0].Click();
         Assert.Equal(["a"], seen);
         gate.SetResult(Result<RefillReply>.Success(new(true, 0, 0, 50, null)));
