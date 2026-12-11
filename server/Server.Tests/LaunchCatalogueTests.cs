@@ -597,7 +597,7 @@ public class LaunchCatalogueTests : StateTestBase
         // the tent is picked up: the hunt starts at its location, which the catalogue does not list, so at the recorded start
         state.HeartbeatReply(ME, Events(O("""{"event": 8, "item": "501", "slot": 0}""")));
         var recorded = JsonNode.Parse(state.ConnectReply(ME))!["expedition"]!;
-        Eq("[0, -9150.0]", T(recorded["lodge"], recorded["x"]));  // still reserve 1: lodge 0, the sample's position
+        Eq("[100, -9150.0]", T(recorded["lodge"], recorded["x"]));
     }
 
     [Theory]
@@ -656,9 +656,12 @@ public class LaunchCatalogueTests : StateTestBase
     [InlineData(10, 999L, 900)]
     [InlineData(2, 11L, 100)]  // a lodge of reserve 1
     [InlineData(1, 11L, 11)]  // a lodge of the reserve stays
+    [InlineData(13, 11L, 11)]  // a reserve with no data of its own gets the sample's animals and keeps its start, never 1200
+    [InlineData(0, null, 100)]  // nor -100
     public void TheConnectsLodgeIsInTheHuntsReserve(long reserve, long? location, long lodge)
     {
-        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES);
+        var none = """{"populations": []}"""u8.ToArray();
+        state = new State(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES, reserveConnects: new() { [1] = none, [2] = none, [10] = none });
         state.NoteLaunch(ME, Encoding.ASCII.GetBytes($"reserve={reserve}"));
         using (var con = state.Store.Open(ME))
             con.Exec("UPDATE expeditions SET location_id = ? WHERE account_id = $a AND end_ts IS NULL", location);

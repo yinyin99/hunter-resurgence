@@ -1742,8 +1742,8 @@ public sealed partial class State
             tent = host.Rows($"SELECT metadata FROM items WHERE account_id = $a AND guid = ? AND slot = {PLACED_SLOT}", hostGuid).FirstOrDefault() is { } theirs ? Parse(theirs[0]) : null;
         }
         // the game reads its reserve as lodge / 100 and gets the animals of `reserve`: no start, one the catalogue does not list or one of another reserve (a hunt opened before #1706,
-        // whose pair crashed the game while it placed them) starts at the reserve's first location
-        var inReserve = tutorial is null && tent is null && TryKey(reserve, out var hunted) ? hunted : (long?)null;
+        // whose pair crashed the game while it placed them) starts at the reserve's first location; a reserve with no data of its own gets the sample's animals and keeps its lodge
+        var inReserve = tutorial is null && tent is null && TryKey(reserve, out var hunted) && hunted is > 0 and <= int.MaxValue && reserveData.ContainsKey((int)hunted) ? hunted : (long?)null;
         if (inReserve is { } rv && !(TryKey(locationId, out var listed) && locations.ContainsKey(listed) && listed / 100 == rv - 1))
             locationId = (rv - 1) * 100;
         var (x, y, z) = tent?[POSITION] is JsonObject at ? TentStart(at, tent[DIRECTION] as JsonObject) : StartPosition(locationId);
