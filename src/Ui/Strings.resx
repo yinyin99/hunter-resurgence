@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>The event is off for you: your hunts have none of its content. Turn on "Play seasonal events" to join it from your next hunt.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>The setting could not be saved. Try again.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Open the {0} event</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Open</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Hide the {0} banner</value></data>
   <data name="Events.Until" xml:space="preserve"><value>until {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Hunt Halloween Feral Hogs on any reserve, alone or with friends. Every hog counts for the whole community. Reach {0} hogs to qualify for the community prizes, which are given out when the event ends.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Community goal</value></data>

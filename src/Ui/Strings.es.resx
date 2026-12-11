@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>El evento está desactivado para ti: tus cacerías no tienen nada de su contenido. Activa «Jugar eventos de temporada» para participar desde tu próxima cacería.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>No se pudo guardar el ajuste. Inténtalo de nuevo.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Abrir el evento {0}</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Ocultar el banner de {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>hasta el {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Caza Halloween Feral Hogs en cualquier reserva, solo o con amigos. Cada cerdo cuenta para toda la comunidad. Consigue {0} cerdos para optar a los premios de la comunidad, que se entregan al terminar el evento.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Objetivo de la comunidad</value></data>

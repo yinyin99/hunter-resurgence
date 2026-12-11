@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>Etkinlik sizin için kapalı: avlarınızda içeriğinden hiçbir şey yok. Katılmak için "Sezonluk etkinlikleri oyna" seçeneğini açın; bir sonraki avdan itibaren geçerli olur.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Ayar kaydedilemedi. Tekrar deneyin.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>{0} etkinliğini aç</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Aç</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>{0} afişini gizle</value></data>
   <data name="Events.Until" xml:space="preserve"><value>{0} tarihine kadar</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Halloween Feral Hogs'u herhangi bir av sahasında, tek başına ya da arkadaşlarınla avla. Her domuz tüm topluluk için sayılır. Etkinlik bittiğinde verilecek topluluk ödüllerine hak kazanmak için {0} domuza ulaş.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Topluluk hedefi</value></data>

@@ -11,6 +11,7 @@
 @inject IRestoreOfferService RestoreOffer
 @inject Branding Brand
 @inject IAccountService Account
+@inject ISeasonalEventsService Events
 @inject CascadingValueSource<TimeZoneInfo> ZoneCascade
 
 @* the website's page picture (slot page-bg), as the original's body:not(.client): top centre, once, black below; the launcher shows it too *@
@@ -28,11 +29,14 @@
     {
         <StatusBar @key="eula" Session="session" Quick="quick" Minimal="eula" />
     }
+    @* nothing under the top bar until the session and the event are known (the launcher has no prerender to show meanwhile; the website's circuit starts with the prerender's answers, so it is loaded at once): what is drawn is never moved by the strip arriving (#1610) *@
+    @if (loaded)
+    {
     <div class="page @(isPublic ? "public" : "")">
         <MaintenanceBanner />
         @* the running event's banner: under the top bar, above the menu, on every page (docs/launcher.md#seasonal-events) *@
-        @* the event, like the store and the missions, is for signed-in players *@
-        @if (!eula && session is not null) { <EventPanel /> }
+        @* the event, like the store and the missions, is for signed-in players; read with the session, so the strip is in the render that shows the page and nothing moves when it arrives (#1610) *@
+        @if (!eula && session is not null && seasonal is not null) { <EventPanel Initial="seasonal" Dismissed="@Mode.DismissedEvent" /> }
         @if (!eula) { <MenuBar Quick="quick" SignedIn="session is not null" /> }
         <div class="body">
             @* a page for signed-in players only shows the sign-in prompt instead while signed out (nothing until the session is known): the page is not built, so it asks the server nothing *@
@@ -40,6 +44,7 @@
         </div>
         @if (!eula) { <Footer /> }
     </div>
+    }
     <ModalHost />
     @if (Mode.Launcher) { <PatchPanel /> }
 </div>
@@ -53,6 +58,10 @@
     readonly QuickNav quick = new();
     bool alerted, eula, offered, loaded;
     Session? session;
+    SeasonalEvents? seasonal;
+    /// <summary>What the website's prerender read, handed to the interactive circuit: its first render is then the prerender's again (with the strip, the signed-in bars and the menu in place) instead of a bare one that the answers fill in a moment later and push down (#1610). Null in the launcher and in a circuit that started without a prerender: the shell reads.</summary>
+    [PersistentState] public Boot? Prerendered { get; set; }
+    public sealed record Boot(Session? Session, SeasonalEvents Events);
     Action? changed;
     string? readAt;
     /// <summary>Read while rendering: the launcher's late list of pictures (<see cref="AssetImages.Replace"/>) changes <see cref="PicturesVersion"/>, which draws the shell again.</summary>
@@ -76,7 +85,12 @@
 
     protected override async Task OnInitializedAsync()
     {
-        session = await Sessions.CurrentAsync();
+        if (Prerendered is null)
+        {
+            var (read, events) = (Sessions.CurrentAsync(), Events.GetAsync());  // together: the banner must not wait for the session
+            Prerendered = new(await read, await events);
+        }
+        (session, seasonal) = (Prerendered.Session, Prerendered.Events);
         await SetZone(Fmt.Zone(session?.TimeZone, browserZone = Mode.Zone));
         (dateFormat, timeFormat) = (session?.DateFormat, session?.TimeFormat);
         readAt = Nav.Uri;
@@ -84,7 +98,8 @@
         if (pageBg is null) Images.NoteMissing("page-bg", new Uri(Nav.Uri).AbsolutePath);
         Sessions.Changed += changed = async () => await InvokeAsync(async () =>
         {
-            session = await Sessions.CurrentAsync();
+            var (read, events) = (Sessions.CurrentAsync(), Events.GetAsync());
+            (session, seasonal) = (await read, await events);
             await SetZone(Fmt.Zone(session?.TimeZone, browserZone));
             (dateFormat, timeFormat) = (session?.DateFormat, session?.TimeFormat);
             StateHasChanged();

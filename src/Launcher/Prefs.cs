@@ -43,6 +43,8 @@ public sealed class Prefs
     public string? HostLanguage { get; set; }
     /// <summary>The reserve, start and start time of the last hunt started (#1658), shared by the single-player and the multiplayer launch map; null until one was started.</summary>
     public LastStart? LastStart { get; set; }
+    /// <summary>The seasonal event whose banner the player closed (#1610), its name as the server gives it; a later event shows its banner again. Null: none closed.</summary>
+    public string? DismissedEvent { get; set; }
     /// <summary>The Game settings' display mode as stored (<c>borderless</c>, <c>fullscreen</c>, <c>windowed</c>): text, so a value this launcher does not know reads as no choice instead of damaging the whole file.</summary>
     [JsonPropertyName("display_mode")] public string? DisplayModeText { get; set; }
     /// <summary>The Game settings' display mode; null until chosen or until the first start (<see cref="GameSettingsService.Mode"/>). The game's own file only knows fullscreen on or off.</summary>
