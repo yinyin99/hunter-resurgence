@@ -300,6 +300,23 @@ public class ProblemReportTests
         Assert.Equal("older entry\n", entries["launcher.1.log"]);
     }
 
+    // #1725: the game's netlogs sit in logs\ except the current run's in the root; the report takes the 5 newest of both
+    [Fact]
+    public void TheReportTakesTheNewestNetlogsFromTheRootAndFromLogs()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        var names = new[] { ("logs", "a"), ("logs", "b"), ("logs", "c"), ("logs", "d"), ("logs", "e"), ("logs", "f"), ("", "now") };
+        for (var i = 0; i < names.Length; i++)
+        {
+            var path = Path.Combine(g.Folder, names[i].Item1, names[i].Item2 + ".netlog");
+            Files.Write(path, names[i].Item2);
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(i - 10));
+        }
+        var files = Make(temp, g.Install).Build("manual").Files.Where(f => f.EndsWith(".netlog")).Order();
+        Assert.Equal(["game/c.netlog", "game/d.netlog", "game/e.netlog", "game/f.netlog", "game/now.netlog"], files); // a and b are the oldest two
+    }
+
     [Fact]
     public void TheZipHasNoSignInAndNoJwtFile()
     {

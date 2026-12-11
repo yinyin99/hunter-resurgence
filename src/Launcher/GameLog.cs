@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace Resurgence.Launcher;
 
 /// <summary>Reads the game's newest <c>*.netlog</c> to tell a quit from a failure, and whether a direct session connected. The client logs <c>CGameStateRun::OnEnter()</c> when a hunt starts (it has no state for the main menu) and <c>CGameStatePause::OnEnter()</c> for the pause.</summary>
@@ -106,12 +108,53 @@ static class GameLog
     /// <summary>Each game process writes this line first: a netlog that more than one start wrote has an earlier session's lines before the last one.</summary>
     const string SessionStart = "Log initialized";
 
-    /// <summary>The text of the newest <c>*.netlog</c> in <paramref name="folder"/> when it was written since <paramref name="since"/>, from its last <see cref="SessionStart"/> line (the last session's); null otherwise or when it cannot be read.</summary>
+    /// <summary>The game writes one <c>*.netlog</c> per start into the root of its exe's folder (#1725); <see cref="Tidy"/> moves them into this folder under it.</summary>
+    public const string LogsFolder = "logs";
+
+    /// <summary>How many netlogs <see cref="Tidy"/> keeps in <see cref="LogsFolder"/>.</summary>
+    public const int Keep = 50;
+
+    /// <summary>A netlog written within this time is left where it is: its game may still be writing it.</summary>
+    public static readonly TimeSpan Settled = TimeSpan.FromMinutes(1);
+
+    /// <summary>The <c>*.netlog</c> files of <paramref name="folder"/> (the exe's folder) and of its <see cref="LogsFolder"/>, newest write first; the current run's is still in the root.</summary>
+    public static IEnumerable<FileInfo> NetLogs(string folder)
+    {
+        var logs = new DirectoryInfo(Path.Combine(folder, LogsFolder));
+        return new DirectoryInfo(folder).EnumerateFiles("*.netlog").Concat(logs.Exists ? logs.EnumerateFiles("*.netlog") : []).OrderByDescending(f => f.LastWriteTimeUtc);
+    }
+
+    /// <summary>
+    /// Moves the root's <c>*.netlog</c> files into <see cref="LogsFolder"/>, then deletes all but the newest <see cref="Keep"/> there (by write time). A file that is open (the game still runs, or another copy) or was written within
+    /// <see cref="Settled"/> stays for the next pass. Nothing but <c>*.netlog</c> is touched; a failure is logged, never thrown: it runs on the exit path and at the launcher's start.
+    /// </summary>
+    public static void Tidy(string folder, ILogger? log = null)
+    {
+        try
+        {
+            var logs = Path.Combine(folder, LogsFolder);
+            foreach (var f in new DirectoryInfo(folder).EnumerateFiles("*.netlog").ToList())
+                try
+                {
+                    if (f.LastWriteTimeUtc > DateTime.UtcNow - Settled) continue;
+                    using (new FileStream(f.FullName, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } // refused when anyone has it open
+                    Directory.CreateDirectory(logs);
+                    f.MoveTo(Path.Combine(logs, f.Name));
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // open or in the way: the next pass
+            if (!Directory.Exists(logs)) return;
+            foreach (var failed in Cleanup.Delete(new DirectoryInfo(logs).EnumerateFiles("*.netlog").OrderByDescending(f => f.LastWriteTimeUtc).Skip(Keep).Select(f => f.FullName), false))
+                log?.LogWarning("An old netlog could not be deleted: {Message}", failed);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { log?.LogWarning(e, "The game's netlogs could not be tidied"); }
+    }
+
+    /// <summary>The text of the newest <c>*.netlog</c> (<see cref="NetLogs"/>) of <paramref name="folder"/> when it was written since <paramref name="since"/>, from its last <see cref="SessionStart"/> line (the last session's); null otherwise or when it cannot be read.</summary>
     static string? Read(string folder, DateTimeOffset since)
     {
         try
         {
-            var newest = new DirectoryInfo(folder).EnumerateFiles("*.netlog").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault();
+            var newest = NetLogs(folder).FirstOrDefault();
             if (newest is null || newest.LastWriteTimeUtc < since.UtcDateTime) return null;
             using var r = new StreamReader(new FileStream(newest.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
             var text = r.ReadToEnd();

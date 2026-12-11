@@ -219,8 +219,8 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
                 AddFile("game/console.log", Path.Combine(folder, "console.log"));
                 AddFile("game/cef.log", Path.Combine(folder, "cef.log"));
                 AddFile("game/.sentry-native/last_crash", Path.Combine(folder, ".sentry-native", "last_crash"));
-                // netlogs carry tokens: only through the line scrub, and only the newest
-                var logs = Try(() => Directory.EnumerateFiles(folder, "*.netlog").OrderByDescending(File.GetLastWriteTimeUtc).Take(NetLogs).ToList(), missing, "game/*.netlog") ?? [];
+                // netlogs carry tokens: only through the line scrub, and only the newest (the current run's is in the root, the others in logs\)
+                var logs = Try(() => GameLog.NetLogs(folder).Take(NetLogs).Select(f => f.FullName).ToList(), missing, "game/*.netlog") ?? [];
                 if (logs.Count == 0 && !missing.Contains("game/*.netlog")) missing.Add("game/*.netlog");
                 foreach (var f in logs) AddFile("game/" + Path.GetFileName(f), f);
             }
