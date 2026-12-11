@@ -1275,6 +1275,16 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestMeOfADeletedAccountIsSignedOut()
+    {
+        var cookie = await SignIn();
+        Assert.NotNull(await Me(cookie));
+        state.Store.DeleteAccount((long)(await Me(cookie))!["userId"]!);
+        Assert.Equal(401, (await Get("web.test", "/auth/me", Ck("hr_session", cookie))).Status);  // not signed in, no exception
+        Assert.Null(state.Store.FindAccountJson(1_000_000));  // an account that is not there is null here, where AccountJson throws
+    }
+
+    [Fact]
     public async Task TestACookieIsTheSessionUntilSignOut()
     {
         var cookie = await SignIn();

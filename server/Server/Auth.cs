@@ -619,11 +619,16 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
     public async Task<Reply> Me(Req r)
     {
         if (Account(r) is not { } account) return Json(401, new JsonObject { ["error"] = "signed out" });
+        if (Store.FindAccountJson(account) is not { } own)  // the account went after the cookie was read (a deletion): not signed in, and the session goes
+        {
+            Store.DeleteWebSession(CookieOf(r, SessionCookie)!);
+            return Json(401, new JsonObject { ["error"] = "signed out" }, Clear(SessionCookie, "/"));
+        }
         var wallet = state.Wallet(account);
         return Json(200, new JsonObject
         {
             ["userId"] = account, ["handle"] = Store.HandleOf(account),
-            ["hunterscore"] = Store.AccountJson(account)["hunterscore"] is { } hs && Py.IsNum(hs) ? Py.L(hs) : 0,
+            ["hunterscore"] = own["hunterscore"] is { } hs && Py.IsNum(hs) ? Py.L(hs) : 0,
             ["rank"] = Store.Rank(account, state.LocalAccount), ["avatar"] = state.AvatarUrl(account, siteHost is not null ? "https://" + siteHost : Origin(r)),
             ["steamLicence"] = Licence is null ? SteamLicence.Unknown : await Licence.OfAsync(account, Store.SteamId64(account)),
             ["ems"] = wallet["em"] is { } em && Py.IsNum(em) ? Py.L(em) : 0, ["gms"] = wallet["gm"] is { } gm && Py.IsNum(gm) ? Py.L(gm) : 0,
