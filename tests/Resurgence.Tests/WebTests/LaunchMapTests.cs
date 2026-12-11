@@ -429,7 +429,8 @@ public sealed class LaunchMapTests : UiContext
 
     static readonly Dictionary<string, string> WorldPictures = new() { ["map-world.png"] = "1", ["map-02.png"] = "1", ["map-05.png"] = "1" };
 
-    // #1645: a lodge or tent clicked on the world view makes its reserve the current one like a badge (the title, the map picture) and is the start the hunt opens at
+    // #1645, #1686: a lodge or tent of another reserve clicked on the world picture makes its reserve the current one like a badge (the title, the map picture) and is the start the hunt opens at;
+    // the map then zooms into that reserve: its box fills the map (reserve 2 is 15.49 % of the world wide, reserve 5 12.46 %)
     [Theory]
     [InlineData("Lodge 2", 102)]
     [InlineData("Test Tent", -501)]
@@ -446,23 +447,22 @@ public sealed class LaunchMapTests : UiContext
         cut.WaitForAssertion(() => Assert.Null(cut.Find("button.go").GetAttribute("disabled")));
         Assert.Equal("true", cut.Find("button[data-reserve='2']").GetAttribute("aria-pressed"));
 
-        Click(cut, ".zoom button:last-child");
-        Assert.Equal("1", cut.Find(".map").GetAttribute("data-w"));
+        Assert.Equal("6.4555", cut.Find(".map").GetAttribute("data-s"));
         Assert.Equal(["Other Reserve: Lodge 1", "Other Reserve: Lodge 2", "Other Reserve: Test Tent"], cut.FindAll("button.marker[data-world-reserve='5']").Select(b => b.GetAttribute("aria-label")));
         Click(cut, $"button.marker[data-world-reserve='5'][aria-label$='{start}']");
 
         cut.WaitForAssertion(() => Assert.Equal("true", cut.Find("button[data-reserve='5']").GetAttribute("aria-pressed")));
         Assert.Equal("false", cut.Find("button[data-reserve='2']").GetAttribute("aria-pressed"));
         Assert.Equal("Other Reserve", cut.Find(".pane h3").TextContent);
-        Assert.Contains("/images/map-05.png", cut.Find(".plane").GetAttribute("style"));
-        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));  // back in the reserve's own view
+        Assert.Contains("/images/map-05.png", cut.Find(".frame").GetAttribute("style"));
+        Assert.Equal("8.0235", cut.Find(".map").GetAttribute("data-s"));  // zoomed into the reserve's box
         Assert.Equal($"Starting at {start}", cut.Find(".start-label").TextContent);
         cut.Find("button.go").Click();
         cut.WaitForAssertion(() => Assert.Equal((5, id), service.Started));
         cut.WaitForAssertion(() => Assert.Equal(new LastStart(5, id, 9), Services.GetRequiredService<IGameSettingsService>().LastStartAsync().Result));  // the start that was clicked is the one remembered
     }
 
-    // the map opens on the remembered reserve's own picture, not on the world view, and the world view's current reserve is that one
+    // the map opens on the remembered reserve's own picture filling the map, not on the whole world
     [Fact]
     public async Task TheMapOpensOnTheRememberedReserveNotOnTheWorld()
     {
@@ -472,26 +472,26 @@ public sealed class LaunchMapTests : UiContext
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
 
         cut.WaitForAssertion(() => Assert.Equal("Other Reserve", cut.Find(".pane h3").TextContent));
-        Assert.Contains("/images/map-05.png", cut.Find(".plane").GetAttribute("style"));
-        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));
+        Assert.Contains("/images/map-05.png", cut.Find(".frame").GetAttribute("style"));
+        Assert.Equal("8.0235", cut.Find(".map").GetAttribute("data-s"));
         Assert.Equal("Starting at Lodge 2", cut.Find(".start-label").TextContent);
     }
 
-    // a badge still works on the world view, and leaves it for the reserve
+    // a badge zooms into its reserve from wherever the view is, also from the whole world
     [Fact]
-    public void AReserveBadgeClickedOnTheWorldViewLeavesIt()
+    public void AReserveBadgeClickedOnTheWorldViewZoomsIntoItsReserve()
     {
         Services.AddSingleton<IServersService>(new Recording { Reserves = [new(2, "Test Reserve"), new(5, "Other Reserve")] });
         Services.AddSingleton(new AssetImages(WorldPictures));
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button[data-reserve]")));
-        Click(cut, ".zoom button:last-child");
-        Assert.Equal("1", cut.Find(".map").GetAttribute("data-w"));
+        for (var i = 0; i < 5; i++) Click(cut, ".zoom button:last-child");
+        Assert.Equal("1", cut.Find(".map").GetAttribute("data-s"));  // the whole world
 
         Click(cut, "button[data-reserve='5']");
 
         cut.WaitForAssertion(() => Assert.Equal("true", cut.Find("button[data-reserve='5']").GetAttribute("aria-pressed")));
-        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));
+        Assert.Equal("8.0235", cut.Find(".map").GetAttribute("data-s"));
     }
 
     // an event's reserve is picked from the world view like from the badges: its fixed start time shows and the box that switches the events stays
@@ -502,7 +502,6 @@ public sealed class LaunchMapTests : UiContext
         Services.AddSingleton(new AssetImages(WorldPictures));
         var cut = Render<LaunchMap>(p => p.Add(m => m.Kind, 1));
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button[data-reserve]")));
-        Click(cut, ".zoom button:last-child");
 
         Click(cut, "button.marker[data-world-reserve='9']");
 

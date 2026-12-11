@@ -2,31 +2,10 @@
 @inject IJSRuntime JS
 @inject AssetImages Images
 @inject NavigationManager Nav
-<div @ref="map" class="@Classes" tabindex="@(Zoom ? 0 : null)" role="@(Zoom ? "group" : null)" aria-label="@(Zoom ? L["Map.Label"].Value : null)" data-s="@Fmt.Num(scale, "0.####")" data-x="@Pc(panX)" data-y="@Pc(panY)" data-r="@(Wide ? Fmt.Num(WideRatio, "0.####") : "1")" data-w="@(CanWorld ? (Out ? "1" : "0") : null)" style="@BoxStyle">
-    @* the picture sits on the plane, so it zooms and pans with the markers and the layer over the map (the start label) *@
-    <div class="plane" style="transform:@Transform;@(Bg is { } u ? $"background:url('{u}') center / 100% 100% no-repeat" : "")">
-        @if (Out)
-        {
-            @* the world view: the current reserve's picture as a box, and every reserve's lodges and tents at their place on the world picture *@
-            @if (WorldMap.Box(Reserve ?? 0) is { } here)
-            {
-                <span class="here" style="left:@Pc(here.X)%;top:@Pc(here.Y)%;width:@Pc(here.Width)%;height:@Pc(here.Height)%"></span>
-            }
-            @foreach (var (reserve, starts) in World!)
-            {
-                @foreach (var m in starts)
-                {
-                    if (WorldMap.At(reserve, m.X, m.Y) is not { } at) continue;
-                    var slot = SlotOf(m, reserve == Reserve && m.Id == Selected);
-                    <button type="button" class="marker k-@Name(m.Kind) @(slot is null ? "" : "pic") @(reserve == Reserve && m.Id == Selected ? "selected" : "")" style="left:@Pc(at.X)%;top:@Pc(at.Y)%" data-tip="@m.Name" data-world-reserve="@reserve" aria-label="@m.Name" @onclick="() => PickWorld(reserve, m)">
-                        @if (slot is not null) { <AssetSlot Name="@slot" Width="@MarkerSize" Height="@MarkerSize" /> }
-                        else { <Icon Name="@IconOf(m.Kind)" /> }
-                    </button>
-                }
-            }
-        }
-        else
-        {
+<div @ref="map" class="@Classes" tabindex="@(Zoom ? 0 : null)" role="@(Zoom ? "group" : null)" aria-label="@(Zoom ? L["Map.Label"].Value : null)" data-s="@Fmt.Num(scale, "0.####")" data-x="@Pc(panX)" data-y="@Pc(panY)" data-r="@(Wide ? Fmt.Num(WideRatio, "0.####") : "1")" data-w="@(Fit is null ? null : Fmt.Num(Rest, "0.####"))" data-c="@(Fit is null ? null : $"{Pc(Home.X)},{Pc(Home.Y)}")" data-m="@Fmt.Num(Max, "0.####")" style="@BoxStyle">
+    @* the plane is the world picture when the map has a world view, else the reserve's own: it zooms and pans with the markers and the layer over the map (the start label). The frame is the reserve's picture, in its box on the world picture; the markers are percents of it *@
+    <div class="plane" style="transform:@(Transform + PlaneStyle)">
+        <div class="frame @(Fit is null ? "" : "boxed")" style="@FrameStyle">
             @foreach (var m in Markers)
             {
                 var pickable = !m.Only && m.Kind is MarkerKind.Lodge or MarkerKind.Tent;
@@ -49,13 +28,30 @@
                 <span class="popup" style="left:@Pc(at.X)%;top:@Pc(at.Y)%">@at.Name</span>
             }
             @ChildContent
+        </div>
+        @if (Fit is not null)
+        {
+            @* the lodges and tents of the other reserves at their place on the world picture, at their screen size, out of sight (scale 0 in the css) while the view is the reserve's *@
+            @foreach (var (reserve, starts) in World!)
+            {
+                if (reserve == Reserve) continue;
+                @foreach (var m in starts)
+                {
+                    if (WorldMap.At(reserve, m.X, m.Y) is not { } pos) continue;
+                    var slot = SlotOf(m, false);
+                    <button type="button" class="marker world k-@Name(m.Kind) @(slot is null ? "" : "pic")" style="left:@Pc(pos.X)%;top:@Pc(pos.Y)%" data-tip="@m.Name" data-world-reserve="@reserve" tabindex="@(scale < Rest * .99 ? null : -1)" aria-label="@m.Name" @onclick="() => PickWorld(reserve, m)">
+                        @if (slot is not null) { <AssetSlot Name="@slot" Width="@MarkerSize" Height="@MarkerSize" /> }
+                        else { <Icon Name="@IconOf(m.Kind)" /> }
+                    </button>
+                }
+            }
         }
     </div>
     @if (HoverTip is { } lodge)
     {
         @* over the map, not on the plane: the text keeps its size when the map is zoomed; the wrapper and its spacer give the box the room of the side it opens toward, see the css *@
-        var sx = Math.Clamp(50 + scale * (lodge.X - 50 + panX), 0, 100);
-        var sy = Math.Clamp(50 + scale * (lodge.Y - 50 + panY), 0, 100);
+        var (sx, sy) = Plane(lodge.X, lodge.Y);
+        (sx, sy) = (Math.Clamp(50 + scale * (sx - 50 + panX), 0, 100), Math.Clamp(50 + scale * (sy - 50 + panY), 0, 100));
         <div class="tipwrap @(sy < 50 ? "below" : "")" style="@(sy < 50 ? $"top:0;bottom:0;--room:calc({Pc(sy)}% + 18px)" : $"top:0;height:calc({Pc(sy)}% - 18px)")">
             <div class="tip" role="tooltip" style="margin-left:clamp(0px, calc(@(Pc(sx))% - var(--half)), calc(100% - 2 * var(--half)))">
                 <b class="head">@lodge.Name</b>
@@ -67,8 +63,8 @@
     @if (Zoom)
     {
     <div class="zoom">
-        <button type="button" data-tip="@L["Launch.ZoomIn"]" aria-label="@L["Launch.ZoomIn"]" disabled="@(!Out && scale >= MaxScale)" @onclick="ZoomIn"><Icon Name="plus" /></button>
-        <button type="button" data-tip="@L["Launch.ZoomOut"]" aria-label="@L["Launch.ZoomOut"]" disabled="@(Out || (scale <= 1 && !CanWorld))" @onclick="ZoomOut"><Icon Name="minus" /></button>
+        <button type="button" data-tip="@L["Launch.ZoomIn"]" aria-label="@L["Launch.ZoomIn"]" disabled="@(scale >= Max)" @onclick="ZoomIn"><Icon Name="plus" /></button>
+        <button type="button" data-tip="@L["Launch.ZoomOut"]" aria-label="@L["Launch.ZoomOut"]" disabled="@(scale <= 1)" @onclick="ZoomOut"><Icon Name="minus" /></button>
     </div>
     }
 </div>
@@ -78,7 +74,7 @@
     [CascadingParameter(Name = "Pictures")] int PicturesVersion { get; set; }
     const double MaxScale = 2, Step = .5;
     double scale = 1, panX, panY;
-    int? shown;
+    (int? Reserve, bool World)? shown;
     ElementReference map;
     IJSObjectReference? module;
     DotNetObjectReference<MapPlaceholder>? self;
@@ -107,16 +103,22 @@
     /// <summary>A place on the picture, in percent, to bring to the middle of the map, at <see cref="StartScale"/>, when it is given and each time it changes.</summary>
     [Parameter] public (double X, double Y)? Centre { get; set; }
     [Parameter] public double StartScale { get; set; } = 1;
-    /// <summary>The lodges and tents of every reserve by its id, each at its percent of its own reserve's picture (<see cref="IServersService.WorldStartsAsync"/>): with them and the picture <c>map-world</c>, zooming out past the reserve's picture shows the world view, the whole world with all of them on it. Without them or without the picture the map is the reserve's only.</summary>
+    /// <summary>The lodges and tents of every reserve by its id, each at its percent of its own reserve's picture (<see cref="IServersService.WorldStartsAsync"/>): with them and the picture <c>map-world</c> the map is the whole world, the reserve's picture drawn in its box on it, so zooming out from the reserve is a continuous movement to the world with all of them on it. Without them or without the picture the map is the reserve's only.</summary>
     [Parameter] public IReadOnlyDictionary<int, IReadOnlyList<MapMarker>>? World { get; set; }
     /// <summary>Raised when a lodge or tent is clicked on the world view: the reserve it is in and the start.</summary>
     [Parameter] public EventCallback<(int Reserve, MapMarker Start)> OnWorldPick { get; set; }
 
     const string WorldKey = "map-world";
-    bool world;
     bool CanWorld => World is { Count: > 0 } && Images.Url(WorldKey) is not null;
-    /// <summary>The world view is showing.</summary>
-    bool Out => world && CanWorld;
+    /// <summary>The reserve's picture on the world picture, in percent (<see cref="WorldMap.Box"/>), while the map has a world view; null: the plane is the reserve's own picture.</summary>
+    (double X, double Y, double Width, double Height)? Fit => CanWorld && Reserve is { } r ? WorldMap.Box(r) : null;
+    /// <summary>The scale at which the reserve's picture fills the map, the reserve's "scale 1" (1 without a world view); <see cref="MaxScale"/> times it is the most zoomed in.</summary>
+    double Rest => Fit is { } b ? 100 / b.Width : 1;
+    double Max => Rest * MaxScale;
+    /// <summary>The pan that puts the middle of the reserve's picture in the middle of the map.</summary>
+    (double X, double Y) Home => Fit is { } b ? (50 - (b.X + b.Width / 2), 50 - (b.Y + b.Height / 2)) : (0, 0);
+    /// <summary>A place given in percent of the reserve's picture, in percent of the plane.</summary>
+    (double X, double Y) Plane(double x, double y) => Fit is { } b ? (b.X + x / 100 * b.Width, b.Y + y / 100 * b.Height) : (x, y);
 
     /// <summary>The height of a wide map over the width of the square picture it shows.</summary>
     const double WideRatio = 9.0 / 16;
@@ -127,28 +129,38 @@
     static bool HasTip(MapMarker m) => m.Kind == MarkerKind.Lodge && !string.IsNullOrEmpty(m.Description);
 
     /// <summary>The lodge whose tooltip shows, in place of its name label: the one under the pointer, else the one <see cref="Hover"/> names (the list beside the map).</summary>
-    MapMarker? HoverTip => Out ? null : Markers.FirstOrDefault(m => HasTip(m) && m.Id == (over ?? Hover));
+    MapMarker? HoverTip => Markers.FirstOrDefault(m => HasTip(m) && m.Id == (over ?? Hover));
 
     string Classes => "map" + (Zoom ? " zoomable" : "") + (Wide ? " wide" : "");
     string? BoxStyle => Wide ? null : $"height:{Height}px";
     string Transform => $"scale({Fmt.Num(scale, "0.####")}) translate({Pc(panX)}%, {Pc(panY)}%)";
-    string? BgKey => Out ? WorldKey : Reserve is { } r ? $"map-{r:00}" : null;
+    /// <summary>With a world view the plane is the world picture, and --s and --r (the scale, and the reserve's scale) let the css keep the markers' screen size at every scale.</summary>
+    string PlaneStyle => Fit is null ? "" : $";--s:{Fmt.Num(scale, "0.####")};--r:{Fmt.Num(Rest, "0.####")};background:url('{Images.Url(WorldKey)}') center / 100% 100% no-repeat";
+    string FrameStyle => string.Join(';', new[] { Fit is { } b ? $"left:{Pc(b.X)}%;top:{Pc(b.Y)}%;width:{Pc(b.Width)}%;height:{Pc(b.Height)}%" : null, Bg is { } u ? $"background:url('{u}') center / 100% 100% no-repeat" : null }.Where(s => s is not null));
+    string? BgKey => Reserve is { } r ? $"map-{r:00}" : null;
     string? Bg => BgKey is null ? null : Images.Url(BgKey);
 
     protected override void OnParametersSet()
     {
         if (BgKey is not null && Bg is null) Images.NoteMissing(BgKey, new Uri(Nav.Uri).AbsolutePath);
         if (World is { Count: > 0 } && Images.Url(WorldKey) is null) Images.NoteMissing(WorldKey, new Uri(Nav.Uri).AbsolutePath);
-        if (Reserve != shown) (shown, panX, panY, world) = (Reserve, 0, 0, false);
-        if (Centre != centred) SetView(StartScale, 50 - (Centre?.X ?? 50), 50 - (Centre?.Y ?? 50));
+        // another reserve: its picture fills the map (the plane's transition makes it a zoom from where the view was); a map without a world view keeps its scale
+        if ((Reserve, Fit is not null) != shown)
+        {
+            shown = (Reserve, Fit is not null);
+            if (Fit is not null) SetView(Rest, Home.X, Home.Y);
+            else SetView(scale, 0, 0);
+        }
+        if (Centre != centred) { var c = Plane(Centre?.X ?? 50, Centre?.Y ?? 50); SetView(StartScale * Rest, 50 - c.X, 50 - c.Y); }
         centred = Centre;
     }
 
-    /// <summary>Brings a marker to the middle of the map (the click of the old marker lists), zooming in once if the map is not; the picture still reaches the edges. Every call centres again, also after the map was dragged away.</summary>
+    /// <summary>Brings a marker to the middle of the map (the click of the old marker lists), zooming in once if the map is on its reserve's whole picture or past it; the picture still reaches the edges. Every call centres again, also after the map was dragged away.</summary>
     public void CentreOn(int id)
     {
         if (!Zoom || Markers.FirstOrDefault(k => k.Id == id) is not { } m) return;
-        SetView(scale == 1 ? 1.5 : scale, 50 - m.X, 50 - m.Y);
+        var at = Plane(m.X, m.Y);
+        SetView(scale <= Rest * 1.01 ? Rest * 1.5 : scale, 50 - at.X, 50 - at.Y);
         StateHasChanged();
     }
 
@@ -156,31 +168,37 @@
     /// |pan y| ≤ 50·(1−r/scale) where r is the map's height over the plane's (1, or <see cref="WideRatio"/> in a wide map).</summary>
     void SetView(double s, double x, double y)
     {
-        scale = Math.Clamp(s, 1, MaxScale);
+        scale = Math.Clamp(s, 1, Max);
         var (limitX, limitY) = (50 * (scale - 1) / scale, 50 * (1 - (Wide ? WideRatio : 1) / scale));
         (panX, panY) = (Math.Clamp(x, 0 - limitX, limitX), Math.Clamp(y, 0 - limitY, limitY));
     }
 
-    /// <summary>Called by shell.js (panZoom) where the wheel or a key went past the reserve's picture (<paramref name="on"/>) or back into it: the world view.</summary>
-    [JSInvokable]
-    public void ShowWorld(bool on)
-    {
-        if (on && !CanWorld) return;
-        SetView(1, 0, 0);
-        world = on;
-        InvokeAsync(StateHasChanged);
-    }
-
-    // the button or marker that was clicked goes away (the "−" is off in the world view, the world's markers are replaced): the map takes the focus, so the keys go on working
+    // the button that was clicked is off at the end of the range: the map takes the focus, so the keys go on working
     bool refocus;
 
-    void ZoomIn() { if (world) (world, refocus) = (false, true); else SetView(scale + Step, panX, panY); }
-    void ZoomOut() { if (scale <= 1) { ShowWorld(true); refocus = true; } else SetView(scale - Step, panX, panY); }
+    /// <summary>The scale after a "+" or "−": a step of .5 on a reserve's own picture; ×1.5 with a world view, where the reserve's own scale is a stop on the way.</summary>
+    double Stepped(bool up)
+    {
+        if (Fit is null) return scale + (up ? Step : -Step);
+        var next = up ? scale * 1.5 : scale / 1.5;
+        return (up ? scale < Rest && next > Rest : scale > Rest && next < Rest) ? Rest : next;
+    }
 
-    /// <summary>A lodge or tent of the world view: its reserve becomes the current one, which is the reserve's own view again.</summary>
+    /// <summary>A "+" from outside the reserve moves the view to the reserve on the way, arriving with it at the reserve's scale: back in is the way out, not a zoom on the middle of the world.</summary>
+    (double X, double Y) Toward(double next)
+    {
+        if (Fit is null || scale >= Rest || next <= scale) return (panX, panY);
+        var t = Math.Log(Math.Min(next, Rest) / scale) / Math.Log(Rest / scale);
+        return (panX + (Home.X - panX) * t, panY + (Home.Y - panY) * t);
+    }
+
+    void ZoomIn() { var next = Stepped(true); var (x, y) = Toward(next); SetView(next, x, y); refocus |= scale >= Max; }
+    void ZoomOut() { SetView(Stepped(false), panX, panY); refocus |= scale <= 1; }
+
+    /// <summary>A lodge or tent of another reserve on the world picture: that reserve becomes the current one, as with a badge, and the view zooms into it.</summary>
     Task PickWorld(int reserve, MapMarker start)
     {
-        (world, refocus) = (false, true);
+        refocus = true;  // the clicked marker is replaced
         return OnWorldPick.InvokeAsync((reserve, start));
     }
 
@@ -201,7 +219,7 @@
         }
         if (!firstRender || !Zoom) return;
         module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
-        await module.InvokeVoidAsync("panZoom", map, self = DotNetObjectReference.Create(this), MaxScale);
+        await module.InvokeVoidAsync("panZoom", map, self = DotNetObjectReference.Create(this));
     }
 
     public async ValueTask DisposeAsync()

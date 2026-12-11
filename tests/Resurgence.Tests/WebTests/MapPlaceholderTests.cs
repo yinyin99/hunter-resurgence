@@ -89,31 +89,62 @@ public sealed class MapPlaceholderTests : UiContext
         return Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Reserve, reserve).Add(m => m.World, World));
     }
 
-    // "−" at the reserve's whole picture goes on into the world view: the world picture, every reserve's lodges and tents at their place on it (reserve 1 spans 0..23 % across and
-    // 56.25..79.25 % down, reserve 5 is centred at 78.84 and 51.19), the current reserve's picture as a box, and no marker of the reserve's own; "+" goes back
+    // with the world picture the plane is the world: the reserve's picture sits in its box on it (reserve 1 spans 0..23 % across and 56.25..79.25 % down), its markers are percents of that box, and the
+    // other reserves' starts are at their place on the world picture (reserve 5 is centred at 78.84 and 51.19). The map opens with the box filling it: scale 100 / 22.998, the box's middle in the middle
     [Fact]
-    public void ZoomingOutPastTheReserveShowsTheWorldWithTheStartsOfEveryReserve()
+    public void TheMapIsTheWorldWithTheReservesPictureInItsBoxAndOpensOnTheBox()
     {
         var cut = RenderWorld(picture: true);
-        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));
-        Assert.False(cut.Find(".zoom button:last-child").HasAttribute("disabled"));
-        Assert.Equal(4, cut.FindAll("button.marker").Count);  // the reserve's own markers
 
-        cut.Find(".zoom button:last-child").Click();
-        JSInterop.VerifyFocusAsyncInvoke();  // the "−" is off now: the map keeps the keys
-
-        Assert.Equal("1", cut.Find(".map").GetAttribute("data-w"));
+        Assert.Equal("transform:scale(4.3482) translate(38.5%, -17.75%)", Plane(cut));
+        Assert.Equal("4.3482", cut.Find(".map").GetAttribute("data-w"));  // shell.js steps and stops by it
+        Assert.Equal("8.6964", cut.Find(".map").GetAttribute("data-m"));  // twice the reserve's scale: the most zoomed in
+        Assert.Equal("38.5,-17.75", cut.Find(".map").GetAttribute("data-c"));  // the pan that centres the box
         Assert.Contains("/images/map-world.png", cut.Find(".plane").GetAttribute("style"));
-        Assert.Equal(["Lodge 1 left:0%;top:56.25%", "Lodge 2 left:23%;top:79.25%", "Tent left:78.84%;top:51.19%"],
-            cut.FindAll("button.marker").Select(b => $"{b.GetAttribute("aria-label")} {b.GetAttribute("style")}"));
-        Assert.Equal(["1", "1", "5"], cut.FindAll("button.marker").Select(b => b.GetAttribute("data-world-reserve")));
-        Assert.Equal("left:0%;top:56.25%;width:23%;height:23%", cut.Find(".here").GetAttribute("style"));
-        Assert.True(cut.Find(".zoom button:last-child").HasAttribute("disabled"));
+        Assert.Contains("--s:4.3482;--r:4.3482", cut.Find(".plane").GetAttribute("style"));
+        Assert.StartsWith("left:0%;top:56.25%;width:23%;height:23%;background:url('/images/map-01.png", cut.Find(".frame").GetAttribute("style"));
+        Assert.Equal(["Lodge 1 left:10.25%;top:79.5%"], cut.FindAll(".frame button.marker").Take(1).Select(b => $"{b.GetAttribute("aria-label")} {b.GetAttribute("style")}"));
+        Assert.Equal(4, cut.FindAll(".frame button.marker").Count);
+        Assert.Equal(["Tent left:78.84%;top:51.19%"], cut.FindAll("button.marker.world").Select(b => $"{b.GetAttribute("aria-label")} {b.GetAttribute("style")}"));  // not the current reserve's own
+        Assert.Equal(["5"], cut.FindAll("button.marker.world").Select(b => b.GetAttribute("data-world-reserve")));
+    }
 
-        cut.Find(".zoom button:first-child").Click();
-        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));
-        Assert.Equal(4, cut.FindAll("button.marker").Count);
-        Assert.Empty(cut.FindAll(".here"));
+    // "−" and "+" step the scale by 1.5 between the whole world (1) and twice the reserve's scale, and the reserve's own scale is a stop on the way back in; each step is a view
+    // the plane's transition moves to, none replaces a picture
+    [Fact]
+    public void TheButtonsStepFromTheReserveOutToTheWholeWorldAndBackStoppingAtTheReserve()
+    {
+        var cut = RenderWorld(picture: true);
+        string Scale() => cut.Find(".map").GetAttribute("data-s")!;
+        List<string> Steps(string button, int times) { var seen = new List<string>(); for (var i = 0; i < times; i++) { cut.Find(button).Click(); seen.Add(Scale()); } return seen; }
+
+        Assert.Equal(["2.8988", "1.9325", "1.2884", "1"], Steps(".zoom button:last-child", 4));
+        Assert.True(cut.Find(".zoom button:last-child").HasAttribute("disabled"));
+        Assert.Equal("transform:scale(1) translate(0%, 0%)", Plane(cut));  // the whole world fills the map
+        Assert.Equal(["1.5", "2.25", "3.375", "4.3482"], Steps(".zoom button:first-child", 4));  // 4.3482, the reserve's view, is a stop
+        Assert.Equal("transform:scale(4.3482) translate(38.5%, -17.75%)", Plane(cut));  // and the way in moved the view to the reserve: the same view as at the start
+        Assert.Equal(["6.5223", "8.6964"], Steps(".zoom button:first-child", 2));
+        Assert.True(cut.Find(".zoom button:first-child").HasAttribute("disabled"));
+        JSInterop.VerifyInvoke("Blazor._internal.domWrapper.focus", 2);  // the "−" went off at the whole world, the "+" at the end: the map keeps the keys
+        Assert.Equal(["5.7976", "4.3482", "2.8988"], Steps(".zoom button:last-child", 3));  // the way out stops at the reserve too
+    }
+
+    // another reserve: its picture fills the map in its box (reserve 5 is 12.46 % wide, scale 8.0235, centred at 78.84 and 51.19), however far out the view was; the pan can't take the world past the map's edges
+    [Fact]
+    public async Task AnotherReserveFillsTheMapWithItsBoxAndThePanStopsAtTheWorldsEdges()
+    {
+        var cut = RenderWorld(picture: true);
+        await cut.InvokeAsync(() => cut.Instance.View(1.5, 0, 0));
+
+        cut.Render(p => p.Add(m => m.Markers, Markers).Add(m => m.Reserve, 5).Add(m => m.World, World));
+
+        Assert.Equal("transform:scale(8.0235) translate(-28.84%, -1.19%)", Plane(cut));
+        Assert.Equal(["1", "1"], cut.FindAll("button.marker.world").Select(b => b.GetAttribute("data-world-reserve")));  // reserve 1's lodges are on the world now
+
+        await cut.InvokeAsync(() => cut.Instance.View(1, 30, -30));
+        Assert.Equal("transform:scale(1) translate(0%, 0%)", Plane(cut));
+        await cut.InvokeAsync(() => cut.Instance.View(99, 99, -99));
+        Assert.Equal("transform:scale(16.047) translate(46.88%, -46.88%)", Plane(cut));
     }
 
     // without the world picture the map is as it was: no step past the reserve, the picture is listed as missing; a map given no world (join map, score sheet) has no world view either
@@ -133,20 +164,18 @@ public sealed class MapPlaceholderTests : UiContext
         Assert.True(plain.Find(".zoom button:last-child").HasAttribute("disabled"));
     }
 
-    // a lodge or tent of the world view is handed over with its reserve, and the view is the reserve's again
+    // a lodge or tent of another reserve on the world picture is handed over with its reserve; the page then makes it the current one, which the map zooms into (the next test)
     [Fact]
-    public void ClickingAStartOnTheWorldViewReportsItsReserve()
+    public void ClickingAStartOnAnotherReserveReportsItsReserveAndKeepsTheKeysOnTheMap()
     {
         Services.AddSingleton(new AssetImages(new Dictionary<string, string> { ["map-world.png"] = "1", ["map-01.png"] = "1" }));
         (int Reserve, MapMarker Start)? picked = null;
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Reserve, 1).Add(m => m.World, World).Add(m => m.OnWorldPick, x => picked = x));
-        cut.Find(".zoom button:last-child").Click();
 
         cut.Find("button.marker[data-world-reserve='5']").Click();
 
-        JSInterop.VerifyInvoke("Blazor._internal.domWrapper.focus", 2);  // once for the "−", once more as the clicked marker is gone: the map keeps the keys
+        JSInterop.VerifyFocusAsyncInvoke();  // the clicked marker is replaced: the map keeps the keys
         Assert.Equal((5, World[5][0]), picked);
-        Assert.Equal("0", cut.Find(".map").GetAttribute("data-w"));
     }
 
     // where a drag, the wheel or a key ended: the pan stops where the picture's edge meets the map's (|pan| <= 50 (scale - 1) / scale), the scale between ×1 and ×2
