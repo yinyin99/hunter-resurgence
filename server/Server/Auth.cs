@@ -54,10 +54,10 @@ public static class Handles
         if (Problem(handle) is not null) return ("invalid", 0);
         if (state.RenameBlock(account) is { } blocked) return (blocked, 0);
         if (state.Store.HandleOf(account) == handle) return ("same", 0);
-        var now = (long)state.Clock();
-        var mine = handle.Equals(state.Store.HandleOf(account), StringComparison.OrdinalIgnoreCase) || state.Store.ReservedFor(account, handle, now, state.RenameCooldownDays);  // a name he holds or left lately (any of his renames) is his, archived or not
+        var (now, days) = ((long)state.Clock(), state.RenameCooldownDays);  // one time and one setting for the archive check and the rename's own checks
+        var mine = handle.Equals(state.Store.HandleOf(account), StringComparison.OrdinalIgnoreCase) || state.Store.ReservedFor(account, handle, now, days);  // a name he holds or left lately (any of his renames) is his, archived or not
         if (!mine && claims?.ArchivedNameOfAnother(account, handle) == true) return ("taken", 0);
-        var (refusal, until) = state.Store.Rename(account, handle, apply, self: true, (long)state.Clock(), state.RenameCooldownDays);
+        var (refusal, until) = state.Store.Rename(account, handle, apply, self: true, now, days);
         return (refusal == "reserved" ? "taken" : refusal ?? "ok", until);
     }
 }
