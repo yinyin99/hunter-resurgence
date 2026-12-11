@@ -1925,16 +1925,21 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Spremembe ni bilo mogoče shraniti. Poskusite znova.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Trenutno nimate nobene krmilnice v svetu</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Napolni krmilnico do:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>V inventarju imate še {0} polnitev krmilnic</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>V inventarju imate še {0} polnitev krmilnic (polnitev plača samo storitev, ne vabe)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Napolni</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Napolni za {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Napolni za {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Napolni +{0} (kupi {1} {2} za {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Napolni za {0} em$ +{1} (kupi {2} {3} za {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Napolni za {0} gm$ +{1} (kupi {2} {3} za {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Krmilnice ni bilo mogoče napolniti. Poskusite znova.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktivna</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Neaktivna</value></data>
   <data name="GM.Status.penalty" xml:space="preserve"><value>Kazen</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Krmilnica bo prazna {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Vaša krmilnica je polna</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Že vsebuje {0}; povečajte "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Aktivna od {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Vaba</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stanje</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONIRAJ</value></data>

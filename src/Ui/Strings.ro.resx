@@ -1925,16 +1925,21 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Modificarea nu a putut fi salvată. Încearcă din nou.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>În prezent nu ai niciun hrănitor în lume</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Umple hrănitorul până la:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Mai ai {0} reumpleri de hrănitor în inventar</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Mai ai {0} reumpleri de hrănitor în inventar (o reumplere plătește doar serviciul, nu momeala)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Reumple</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Reumple pentru {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Reumple pentru {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Reumple +{0} (cumpără {1} {2} pentru {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Reumple pentru {0} em$ +{1} (cumpără {2} {3} pentru {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Reumple pentru {0} gm$ +{1} (cumpără {2} {3} pentru {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Hrănitorul nu a putut fi reumplut. Încearcă din nou.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Activ</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inactiv</value></data>
   <data name="GM.Status.penalty" xml:space="preserve"><value>Penalizare</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Hrănitorul va fi gol pe {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Hrănitorul tău este plin</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Conține deja {0}; mărește "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Activ de la {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Momeală</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stare</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONEAZĂ</value></data>

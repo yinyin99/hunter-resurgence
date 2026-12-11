@@ -1925,16 +1925,21 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Ändringen kunde inte sparas. Försök igen.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Du har för närvarande inga foderautomater i världen</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Fyll foderautomaten upp till:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Du har {0} påfyllningar kvar i ditt förråd</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Du har {0} påfyllningar kvar i ditt förråd (en påfyllning betalar bara tjänsten, inte betet)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Fyll på</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Fyll på för {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Fyll på för {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Fyll på +{0} (köp {1} {2} för {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Fyll på för {0} em$ +{1} (köp {2} {3} för {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Fyll på för {0} gm$ +{1} (köp {2} {3} för {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Foderautomaten kunde inte fyllas på. Försök igen.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktiv</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inaktiv</value></data>
   <data name="GM.Status.penalty" xml:space="preserve"><value>Straff</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Foderautomaten är tom den {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Din foderautomat är full</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Innehåller redan {0}; höj "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Aktiv från {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Bete</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONERA</value></data>

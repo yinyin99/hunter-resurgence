@@ -8,7 +8,7 @@ public class ServerGameManagementServiceTests
 {
     const string Lodges = """{"lodges": [{"id": "l1", "name": "Test Lodge", "locked": false, "lodge_type": "Test Cabin"}, {"id": "l 2", "name": "Test Hideaway", "locked": true, "lodge_type": null}]}""";
     const string Feeders = """
-        {"feeders": [{"id": "f1", "item_id": 101, "name": "Test Feeder", "reserve": 1, "reserve_name": "Test Reserve", "x": 41.5, "y": 62.25, "bait_amount": 25, "bait_max": 50, "status": "active", "empty_at": 1900000000, "bait_owned": 30}],
+        {"feeders": [{"id": "f1", "item_id": 101, "name": "Test Feeder", "reserve": 1, "reserve_name": "Test Reserve", "x": 41.5, "y": 62.25, "bait_amount": 25, "bait_max": 50, "status": "active", "empty_at": 1900000000, "bait_owned": 30, "bait_name": "Test Bait", "bait_units": 50, "bait_price": {"em": 30, "gm": 510}}],
          "packs": 2, "refill_price": {"em": 5, "gm": 500}}
         """;
 
@@ -66,6 +66,7 @@ public class ServerGameManagementServiceTests
         var feeders = await Make(new Canned(HttpStatusCode.OK, Feeders).Client()).FeedersAsync();
 
         Assert.Equal(("f1", 25, 50, 30, 1900000000L), (feeders.Feeders[0].Id, feeders.Feeders[0].BaitAmount, feeders.Feeders[0].BaitMax, feeders.Feeders[0].BaitOwned, feeders.Feeders[0].EmptyAt));
+        Assert.Equal(("Test Bait", 50, new RefillPrice(30, 510)), (feeders.Feeders[0].BaitName, feeders.Feeders[0].BaitUnits, feeders.Feeders[0].BaitPrice));
         Assert.Equal((2, 5, 500), (feeders.Packs, feeders.RefillPrice.Em, feeders.RefillPrice.Gm));
     }
 
@@ -94,14 +95,14 @@ public class ServerGameManagementServiceTests
     [Fact]
     public async Task ARefillSendsTheCurrencyAndTheLimitAndReturnsThePriceAndTheNewAmount()
     {
-        var fake = new Canned(HttpStatusCode.OK, """{"success": true, "price": 5, "bait_amount": 50, "empty_at": 1900000500}""");
+        var fake = new Canned(HttpStatusCode.OK, """{"success": true, "price": 5, "bait_price": 30, "bait_amount": 50, "empty_at": 1900000500}""");
 
-        var result = await Make(fake.Client()).RefillAsync("f1", "em", 50);
+        var result = await Make(fake.Client()).RefillAsync("f1", "em", 50, baitCost: 30);
 
         Assert.True(result.Ok);
-        Assert.Equal(new RefillReply(true, 5, 50, 1900000500), result.Value);
+        Assert.Equal(new RefillReply(true, 5, 30, 50, 1900000500), result.Value);
         var seen = Assert.Single(fake.Requests);
-        Assert.Equal((HttpMethod.Post, "/account/feeders/f1/refill", true, """{"currency":"em","max_amount":50}"""), (seen.Method, seen.Path, seen.Marked, seen.Body));
+        Assert.Equal((HttpMethod.Post, "/account/feeders/f1/refill", true, """{"currency":"em","max_amount":50,"buy_bait":true,"max_bait_price":30}"""), (seen.Method, seen.Path, seen.Marked, seen.Body));
     }
 
     [Theory]
@@ -134,7 +135,7 @@ public class ServerGameManagementServiceTests
         Assert.True((await service.SaveLodgeAsync(new("l1", "Test Lodge", false, null), "Renamed", true)).Ok);
         Assert.Equal(25, (await service.FeedersAsync()).Feeders[0].BaitAmount);
         var refill = await service.RefillAsync("f1", "pack", 50);
-        Assert.Equal(new RefillReply(true, 0, 50, null), refill.Value);
+        Assert.Equal(new RefillReply(true, 0, 0, 50, null), refill.Value);
         Assert.Equal(Result.Fail("GM.SaveFailed"), await service.SaveLodgeAsync(new("nope", "A", false, null), "B", false));
 
         Assert.Equal([false, true, false, true, true], server.Requests.Select(r => r.Marked));

@@ -23,7 +23,10 @@
                         <h5>@kind.First().Name</h5>
                         @foreach (var f in kind)
                         {
-                            var canFill = f.BaitAmount < topUp && f.BaitOwned > 0;
+                            var canFill = f.BaitAmount < topUp;
+                            var missing = Math.Max(0, topUp - f.BaitAmount - f.BaitOwned);  // the bait the refill would have to buy, in whole stacks
+                            var stacks = f.BaitUnits > 0 ? (missing + f.BaitUnits - 1) / f.BaitUnits : 0;
+                            var (units, name) = (stacks * f.BaitUnits, f.BaitName);
                             <article class="feeder">
                                 <AssetSlot Name="@Mode.ItemSlot(f.ItemId)" Width="75" Height="110" Class="pic" />
                                 <div class="where"><b>@f.ReserveName</b><span>x: @f.X.ToString("0.###", Inv)</span><span>y: @f.Y.ToString("0.###", Inv)</span></div>
@@ -31,16 +34,17 @@
                                     <dt>@L["GM.Bait"]</dt>
                                     <dd><span class="gauge" title="@Tip(f)"><span class="fill" style="width:@(f.BaitMax > 0 ? f.BaitAmount * 100 / f.BaitMax : 0)%"></span><span class="num">@f.BaitAmount/@f.BaitMax</span></span></dd>
                                     <dt>@L["GM.Status"]</dt>
-                                    <dd><span class="status @f.Status">@L["GM.Status." + f.Status]</span></dd>
+                                    <dd><span class="status @f.Status" title="@ActiveTip(f)">@L["GM.Status." + f.Status]</span></dd>
                                 </dl>
                                 <span class="buttons">
-                                    @if (feeders.Packs > 0) { <button type="button" class="btn btn-inverse refill" disabled="@(!canFill)" @onclick='() => Refill(f, "pack")'>@L["GM.Refill"]</button> }
+                                    @if (feeders.Packs > 0) { <button type="button" class="btn btn-inverse refill" disabled="@(busy || !canFill || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "pack", missing > 0 ? stacks * f.BaitPrice.Gm : null)'>@(missing > 0 ? L["GM.RefillBuy", topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Gm] : L["GM.Refill"])</button> }
                                     else
                                     {
-                                        <button type="button" class="btn btn-inverse refill em" disabled="@(!canFill || feeders.RefillPrice.Em <= 0)" @onclick='() => Refill(f, "em")'>@L["GM.RefillEm", feeders.RefillPrice.Em]</button>
-                                        <button type="button" class="btn btn-inverse refill gm" disabled="@(!canFill || feeders.RefillPrice.Gm <= 0)" @onclick='() => Refill(f, "gm")'>@L["GM.RefillGm", feeders.RefillPrice.Gm]</button>
+                                        <button type="button" class="btn btn-inverse refill em" disabled="@(busy || !canFill || feeders.RefillPrice.Em <= 0 || missing > 0 && f.BaitPrice.Em <= 0)" @onclick='() => Refill(f, "em", missing > 0 ? stacks * f.BaitPrice.Em : null)'>@(missing > 0 ? L["GM.RefillEmBuy", feeders.RefillPrice.Em, topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Em] : L["GM.RefillEm", feeders.RefillPrice.Em])</button>
+                                        <button type="button" class="btn btn-inverse refill gm" disabled="@(busy || !canFill || feeders.RefillPrice.Gm <= 0 || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "gm", missing > 0 ? stacks * f.BaitPrice.Gm : null)'>@(missing > 0 ? L["GM.RefillGmBuy", feeders.RefillPrice.Gm, topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Gm] : L["GM.RefillGm", feeders.RefillPrice.Gm])</button>
                                     }
                                 </span>
+                                @if (!canFill && f.BaitAmount < f.BaitMax) { <p class="reason">@L["GM.AtLimit", f.BaitAmount, L["GM.FillTo"].Value.TrimEnd(':', ' ', '\u00a0')]</p> }
                             </article>
                         }
                     </section>
@@ -102,6 +106,7 @@
     bool? shown;  // the tab last loaded: the shell sets the parameters again whenever it renders
     int topUp = 50;
     string? error, renaming, draft;
+    bool busy;  // a refill is running: every Refill button is off
 
     bool onBait => Tab == "bait-sites";
 
@@ -128,7 +133,12 @@
 
     // the deadline on the clock of the pages' zone, named; a full feeder has none, an empty or never filled one has no deadline to name
     string? Tip(FeederRow f) => f.BaitAmount >= f.BaitMax ? L["GM.Full"]
-        : f.EmptyAt is { } t && f.BaitAmount > 0 ? L["GM.EmptyOn", Fmt.ClockLong(DateTimeOffset.FromUnixTimeSeconds(t).UtcDateTime, Zone, DateFormat, TimeFormat)] : null;
+        : f.EmptyAt is { } t && f.BaitAmount > 0 ? L["GM.EmptyOn", At(t)] : null;
+
+    // a feeder with bait is inactive while it warms up: say when it turns active
+    string? ActiveTip(FeederRow f) => f.Status == "inactive" && f.BaitAmount > 0 && f.ActiveAt is { } t ? L["GM.ActiveFrom", At(t)] : null;
+
+    string At(long unix) => Fmt.ClockLong(DateTimeOffset.FromUnixTimeSeconds(unix).UtcDateTime, Zone, DateFormat, TimeFormat);
 
     async Task Save(LodgeRow l, string name, bool locked)
     {
@@ -145,10 +155,17 @@
         return e.Key == "Enter" ? Rename(l) : Task.CompletedTask;
     }
 
-    async Task Refill(FeederRow f, string currency)
+    /// <param name="baitCost">The cost of the bait the button showed (null: it buys none): the server refuses a bait that costs more now.</param>
+    async Task Refill(FeederRow f, string currency, int? baitCost)
     {
-        var r = await Service.RefillAsync(f.Id, currency, topUp);
-        error = r.Error;
-        if (r.Ok) feeders = await Service.FeedersAsync();
+        if (busy) return;
+        busy = true;
+        try
+        {
+            var r = await Service.RefillAsync(f.Id, currency, topUp, baitCost);
+            error = r.Error;
+            feeders = await Service.FeedersAsync();  // also after a refusal: the button then shows the cost now
+        }
+        finally { busy = false; }
     }
 }

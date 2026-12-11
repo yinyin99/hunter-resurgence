@@ -1925,16 +1925,21 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Não foi possível guardar a alteração. Tente novamente.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Neste momento não tem nenhum comedouro no mundo</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Encher comedouro até:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Tem {0} recargas de comedouro no inventário</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Tem {0} recargas de comedouro no inventário (uma recarga paga apenas o serviço, não a isca)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Reabastecer</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Reabastecer por {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Reabastecer por {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Reabastecer +{0} (comprar {1} {2} por {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Reabastecer por {0} em$ +{1} (comprar {2} {3} por {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Reabastecer por {0} gm$ +{1} (comprar {2} {3} por {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Não foi possível reabastecer o comedouro. Tente novamente.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Ativo</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inativo</value></data>
   <data name="GM.Status.penalty" xml:space="preserve"><value>Penalização</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>O comedouro ficará vazio a {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>O seu comedouro está cheio</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Já tem {0}; aumente "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Ativo a partir de {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Isco</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Estado</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DOAR</value></data>

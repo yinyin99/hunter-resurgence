@@ -182,6 +182,19 @@ public class MockSmallServicesTests
         Assert.Equal(Result<RefillReply>.Fail("GM.RefillFailed"), await feeders.RefillAsync(feeder.Id, "pack", feeder.BaitAmount + 10));
     }
 
+    [Fact]
+    public async Task ARefillThatBuysBaitTakesWholeStacksAtTheStorePriceAndKeepsTheSurplus()
+    {
+        var feeders = new MockGameManagementService();
+        var empty = (await feeders.FeedersAsync()).Feeders[1];  // 0 of 50, no bait owned
+
+        Assert.False((await feeders.RefillAsync(empty.Id, "gm", 20)).Ok);
+        var refill = await feeders.RefillAsync(empty.Id, "gm", 20, baitCost: 510);
+
+        Assert.Equal((500, empty.BaitPrice.Gm, 20), (refill.Value!.Price, refill.Value.BaitPrice, refill.Value.BaitAmount));
+        Assert.Equal(empty.BaitUnits - 20, (await feeders.FeedersAsync()).Feeders[1].BaitOwned);
+    }
+
     [Theory]
     [InlineData("em", 5)]
     [InlineData("gm", 500)]

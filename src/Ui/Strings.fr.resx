@@ -1925,16 +1925,21 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>La modification n'a pas pu être enregistrée. Réessayez.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Vous n'avez actuellement aucun agrainoir dans le monde</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Remplir l'agrainoir jusqu'à :</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Il vous reste {0} recharges d'agrainoir dans votre inventaire</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Il vous reste {0} recharges d'agrainoir dans votre inventaire (une recharge ne paie que le service, pas l'appât)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Remplir</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Remplir pour {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Remplir pour {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Remplir +{0} (acheter {1} {2} pour {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Remplir pour {0} em$ +{1} (acheter {2} {3} pour {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Remplir pour {0} gm$ +{1} (acheter {2} {3} pour {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>L'agrainoir n'a pas pu être rempli. Réessayez.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Actif</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inactif</value></data>
   <data name="GM.Status.penalty" xml:space="preserve"><value>Pénalité</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>L'agrainoir sera vide le {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Votre agrainoir est plein</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>En contient déjà {0} ; augmentez « {1} ».</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Actif à partir de {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Appât</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Statut</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DON</value></data>

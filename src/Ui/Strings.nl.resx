@@ -1925,16 +1925,21 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>De wijziging kon niet worden opgeslagen. Probeer het opnieuw.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Je hebt momenteel geen voerbakken in de wereld</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Vul voerbak tot:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Je hebt nog {0} voerbakvullingen in je inventaris</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Je hebt nog {0} voerbakvullingen in je inventaris (een vulling betaalt alleen de service, niet het lokaas)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Vullen</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Vullen voor {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Vullen voor {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Vullen +{0} (koop {1} {2} voor {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Vullen voor {0} em$ +{1} (koop {2} {3} voor {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Vullen voor {0} gm$ +{1} (koop {2} {3} voor {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>De voerbak kon niet worden gevuld. Probeer het opnieuw.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Actief</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inactief</value></data>
   <data name="GM.Status.penalty" xml:space="preserve"><value>Straf</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>De voerbak is leeg op {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Je voerbak is vol</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Bevat al {0}; verhoog "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Actief vanaf {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Aas</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONEREN</value></data>

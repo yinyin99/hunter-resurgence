@@ -14,7 +14,7 @@ public class FeederTests : StateTestBase
     {
         var app = APP;
         app["items"]!.AsArray().Add(O("""{"id": 136, "name": "Test Barrel", "define": "TEST_BARREL", "type": 12, "bait_item": "TEST_BAIT", "units": null}"""));
-        app["items"]!.AsArray().Add(O("""{"id": 137, "name": "Test Bait", "define": "TEST_BAIT", "type": 4, "units": {"count": 50, "name": "uses"}}"""));
+        app["items"]!.AsArray().Add(O("""{"id": 137, "name": "Test Bait", "define": "TEST_BAIT", "type": 4, "units": {"count": 50, "name": "uses"}, "price": 30, "silver_price": 510, "notbuyable": 0}"""));
         app["items"]!.AsArray().Add(O("""{"id": 787, "name": "Test Refill Pack", "define": "TEST_PACK", "type": 38, "units": {"count": 25, "name": "units"}, "price": 105, "silver_price": 1785, "notbuyable": 0}"""));
         app["items"]!.AsArray().Add(O("""{"id": 791, "name": "Bait Site Refill", "define": "FEEDER_REFILL", "type": 37, "units": {"count": 1, "name": "uses"}, "price": 5, "silver_price": 85, "notbuyable": 0, "sellable": null}"""));
         foreach (var item in app["items"]!.AsArray().OfType<JsonObject>().Where(i => (long)i["id"]! is 136 or 137 or 787 or 791))  // what a built item definition reads
@@ -31,7 +31,15 @@ public class FeederTests : StateTestBase
         return app;
     }
 
-    State Open(double clock) => new(Db, Py.DumpBytes(CONNECT), BASE, ICON, Catalogue(), LOCALE, TEXTURES) { Clock = () => clock };
+    State Open(double clock, long? baitLimit = null, bool hiddenBait = false)
+    {
+        var catalogue = Catalogue();
+        if (baitLimit is { } limit)
+            catalogue["items"]!.AsArray().OfType<JsonObject>().Single(i => (long)i["id"]! == 137)["ownLimit"] = limit;
+        if (hiddenBait)
+            catalogue["items"]!.AsArray().OfType<JsonObject>().Single(i => (long)i["id"]! == 137)["hidden"] = 1;
+        return new(Db, Py.DumpBytes(CONNECT), BASE, ICON, catalogue, LOCALE, TEXTURES) { Clock = () => clock };
+    }
 
     public FeederTests()
     {
@@ -274,8 +282,21 @@ public class FeederTests : StateTestBase
         con.Exec("UPDATE wallet SET amount = ? WHERE account_id = $a AND currency = 'gm'", amount);
     }
 
-    byte[] Refill(string currency, long max = 50, long barrel = Barrel) =>
-        state.RefillBarrelReply(ME, Encoding.UTF8.GetBytes($$"""{"oauth_access_token": "x", "barrel_id": {{barrel}}, "currency": "{{currency}}", "max_amount": {{max}}}"""));
+    byte[] Refill(string currency, long max = 50, long barrel = Barrel, bool buy = false, long? cost = null) =>
+        state.RefillBarrelReply(ME, Encoding.UTF8.GetBytes($$"""{"oauth_access_token": "x", "barrel_id": {{barrel}}, "currency": "{{currency}}", "max_amount": {{max}}}"""), buy, cost);
+
+    /// <summary>The gm$ wallet, every item row and the barrel's fields: what a refill that fails must leave as it was.</summary>
+    string Snapshot()
+    {
+        using var con = state.Store.Open(ME);
+        return $"{state.Wallet(ME)["gm"]} {state.Wallet(ME)["em"]} {string.Join(';', con.Rows("SELECT guid, item_id, slot, units FROM items WHERE account_id = $a ORDER BY guid").Select(r => string.Join(',', r)))} {Meta().ToJsonString()}";
+    }
+
+    long BaitOwned()
+    {
+        using var con = state.Store.Open(ME);
+        return Convert.ToInt64(con.Scalar("SELECT COALESCE(SUM(units), 0) FROM items WHERE account_id = $a AND item_id = 137"));
+    }
 
     [Fact]
     public void TheBaitSitesRefillMovesTheBaitIntoTheFeederAndCharges()
@@ -321,5 +342,167 @@ public class FeederTests : StateTestBase
         Eq("""["Inactive", 0, 0, 0]""", Shown(Meta()));
         using var con = state.Store.Open(ME);
         Eq("[20, 84.0]", T(Py.FromSql(con.Scalar("SELECT units FROM items WHERE account_id = $a AND guid = 301")), Py.FromSql(con.Scalar("SELECT amount FROM wallet WHERE account_id = $a AND currency = 'gm'"))));
+    }
+
+    [Fact]
+    public void ARefillThatBuysBaitBuysWholeStacksAndLeavesTheSurplus()
+    {
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);  // the stack used up earlier: a row at 0 units
+        var before = Snapshot();
+        Eq("""{"success": false}""", Reply(Refill("silver", max: 20)));  // without buy_bait a refill with no bait is refused as before
+        Assert.Equal(before, Snapshot());
+        var reply = Reply(Refill("silver", max: 20, buy: true));
+        Eq("[85.0, 510.0, true, 20]", T(reply["price"], reply["bait_price"], reply["success"], reply["metadata"]!["bait_amount"]));
+        Eq("""["Inactive", 20, 0, 0]""", Shown(Meta()));
+        Eq("405", state.Wallet(ME)["gm"]);  // the service and one stack
+        Assert.Equal(30, BaitOwned());  // a 50-unit stack, 20 moved
+        using var con = state.Store.Open(ME);
+        Assert.Equal(1L, con.Rows("SELECT guid FROM items WHERE account_id = $a AND item_id = 137 AND units > 0").Count);
+    }
+
+    [Fact]
+    public void ARefillUsesTheBaitOwnedFirstAndBuysOnlyWhatIsMissing()
+    {
+        Place(Filled(30, Start));
+        Stock(units: 20, amount: 1000);
+        var enough = Reply(Refill("silver", buy: true));  // 20 needed, 20 owned
+        Eq("[85.0, 0.0, 50]", T(enough["price"], enough["bait_price"], enough["metadata"]!["bait_amount"]));
+        Eq("915", state.Wallet(ME)["gm"]);
+        Assert.Equal(0, BaitOwned());
+
+        Place(Filled(25, Start), guid: 310);
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE items SET units = 5 WHERE account_id = $a AND guid = 301");
+        var missing = Reply(Refill("silver", barrel: 310, buy: true));  // 25 needed, 5 owned: one stack of 50 bought
+        Eq("[85.0, 510.0, 50]", T(missing["price"], missing["bait_price"], missing["metadata"]!["bait_amount"]));
+        Eq("320", state.Wallet(ME)["gm"]);
+        Assert.Equal(30, BaitOwned());  // 5 + 50 - 25
+    }
+
+    [Fact]
+    public void AHalfUsedFeederTakesOnlyWhatItNeedsAndBuysOnlyWhatIsMissing()
+    {
+        Place(Filled(25, Start));  // 25 of 50
+        Stock(units: 30, amount: 1000);
+        var owned = Reply(Refill("silver", buy: true));  // 25 needed, 30 owned: no purchase, 5 stay
+        Eq("[85.0, 0.0, 50]", T(owned["price"], owned["bait_price"], owned["metadata"]!["bait_amount"]));
+        Eq("915", state.Wallet(ME)["gm"]);
+        Assert.Equal(5, BaitOwned());
+
+        Place(Filled(25, Start), guid: 310);
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE items SET units = 0 WHERE account_id = $a AND guid = 301");
+        var bought = Reply(Refill("silver", barrel: 310, buy: true));  // owns none: one stack of 50, only the 25 needed go in
+        Eq("[85.0, 510.0, 50]", T(bought["price"], bought["bait_price"], bought["metadata"]!["bait_amount"]));
+        Eq("320", state.Wallet(ME)["gm"]);
+        Assert.Equal(25, BaitOwned());
+    }
+
+    [Fact]
+    public void ABoughtBaitStackIsAPurchaseLikeTheStoresSoARestoreKeepsIt()
+    {
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);
+        Reply(Refill("silver", max: 20, buy: true));
+        using var con = state.Store.Open(ME);
+        var rows = con.Rows("SELECT item_id, currency, paid FROM purchases WHERE account_id = $a AND item_id = 137");
+        Eq("[[137, \"gm\", 510]]", new JsonArray(rows.Select(r => (JsonNode?)T(Convert.ToInt64(r[0]), (string)r[1], Convert.ToInt64(r[2]))).ToArray()));
+    }
+
+    [Fact]
+    public void ABaitThatCostsMoreThanThePageShowedIsRefusedAndNothingIsCharged()
+    {
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);
+        var before = Snapshot();
+        Eq("""{"success": false}""", Reply(Refill("silver", max: 20, buy: true, cost: 509)));
+        Assert.Equal(before, Snapshot());
+        var reply = Reply(Refill("silver", max: 20, buy: true, cost: 510));  // the cost it showed is what it is now
+        Eq("[85.0, 510.0, true]", T(reply["price"], reply["bait_price"], reply["success"]));
+    }
+
+    [Fact]
+    public void ABaitTheWebsiteStoreHidesIsNotBoughtButTheOwnedOneStillFills()
+    {
+        state = Open(Start, hiddenBait: true);
+        Place(O(Broken));
+        Stock(units: 5, amount: 1000);
+        var before = Snapshot();
+        Eq("""{"success": false}""", Reply(Refill("silver", buy: true)));  // 5 owned, 45 more would have to be bought
+        Assert.Equal(before, Snapshot());
+        Assert.True((bool)Reply(Refill("silver", max: 5, buy: true))["success"]!);
+    }
+
+    [Fact]
+    public void APackPaysTheServiceAndTheBaitIsBoughtInGm()
+    {
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);
+        using (var con = state.Store.Open(ME))
+            PlayerRows.AddItem(con, Pack, 787, 0, 2, new JsonObject());
+        var reply = Reply(Refill("pack", max: 20, buy: true));
+        Eq("[0.0, 510.0, true]", T(reply["price"], reply["bait_price"], reply["success"]));
+        Eq("490", state.Wallet(ME)["gm"]);  // the stack only: the pack paid the service
+        using var con2 = state.Store.Open(ME);
+        Eq("[1, 30]", T(Py.FromSql(con2.Scalar("SELECT units FROM items WHERE account_id = $a AND guid = 302")), BaitOwned()));
+    }
+
+    [Fact]
+    public void AnEmRefillBuysTheBaitForEm()
+    {
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE wallet SET amount = 100 WHERE account_id = $a AND currency = 'em'");
+        var reply = Reply(Refill("gold", max: 20, buy: true));
+        Eq("[5.0, 30.0, true]", T(reply["price"], reply["bait_price"], reply["success"]));
+        Eq("[65, 1000]", T(state.Wallet(ME)["em"], state.Wallet(ME)["gm"]));  // the service and one stack, em$ only
+        Assert.Equal(30, BaitOwned());
+    }
+
+    [Fact]
+    public void ABaitOnSaleIsBoughtAtTheSalePrice()
+    {
+        state.LoadStoreSales(SALES(137, 50, "[\"gm\"]"));  // the bait at half price in gm$
+        Place(O(Broken));
+        Stock(units: 0, amount: 1000);
+        var before = Snapshot();
+        Eq("""{"success": false}""", Reply(Refill("silver", max: 20, buy: true, cost: 254)));  // the sale is 255
+        Assert.Equal(before, Snapshot());
+        var reply = Reply(Refill("silver", max: 20, buy: true, cost: 255));
+        Eq("[85.0, 255.0, true]", T(reply["price"], reply["bait_price"], reply["success"]));
+        Eq("660", state.Wallet(ME)["gm"]);
+    }
+
+    [Fact]
+    public void ARefillThatBuysBaitAndFailsChangesNothing()
+    {
+        Place(O(Broken));
+        Stock(units: 0, amount: 594);  // the service (85) and a stack (510) cost 595
+        using (var con = state.Store.Open(ME))
+            PlayerRows.AddItem(con, Pack, 787, 0, 2, new JsonObject());
+        var before = Snapshot();
+        Eq("""{"success": false}""", Reply(Refill("silver", buy: true)));
+        Assert.Equal(before, Snapshot());
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE wallet SET amount = 509 WHERE account_id = $a AND currency = 'gm'");
+        before = Snapshot();
+        Eq("""{"success": false}""", Reply(Refill("pack", buy: true)));  // the pack pays the service, the stack is gm$ and 509 is short
+        Assert.Equal(before, Snapshot());
+    }
+
+    [Fact]
+    public void ARefillThatWouldPassTheBaitsOwnLimitChangesNothing()
+    {
+        state = Open(Start, baitLimit: 1);
+        Place(O(Broken));
+        Stock(units: 5, amount: 1000);  // one row is the limit: a bought stack is a second
+        var before = Snapshot();
+        Eq("""{"success": false}""", Reply(Refill("silver", buy: true)));
+        Assert.Equal(before, Snapshot());
+        var reply = Reply(Refill("silver", max: 5, buy: true));  // the 5 owned still fill it, nothing is bought
+        Eq("[85.0, 0.0, true]", T(reply["price"], reply["bait_price"], reply["success"]));
+        Eq("915", state.Wallet(ME)["gm"]);
     }
 }

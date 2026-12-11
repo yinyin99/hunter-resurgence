@@ -1925,16 +1925,21 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Değişiklik kaydedilemedi. Tekrar deneyin.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Şu anda dünyada hiç yemlikiniz yok</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Yemliği şu seviyeye kadar doldur:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Envanterinizde {0} yemlik doldurma hakkı kaldı</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Envanterinizde {0} yemlik doldurma hakkı kaldı (doldurma hakkı yalnızca hizmeti öder, yemi değil)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Doldur</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>{0} em$ karşılığında doldur</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>{0} gm$ karşılığında doldur</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Doldur +{0} (satın al: {1} {2}, {3} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>{0} em$ karşılığında doldur +{1} (satın al: {2} {3}, {4} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>{0} gm$ karşılığında doldur +{1} (satın al: {2} {3}, {4} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Yemlik doldurulamadı. Tekrar deneyin.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktif</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Pasif</value></data>
   <data name="GM.Status.penalty" xml:space="preserve"><value>Ceza</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Yemlik {0} tarihinde boş olacak</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Yemliğiniz dolu</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Zaten {0} içeriyor; "{1}" değerini artırın.</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>{0} tarihinden itibaren etkin</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Yem</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Durum</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>BAĞIŞ</value></data>
