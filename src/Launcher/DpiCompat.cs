@@ -32,4 +32,24 @@ static class DpiCompat
         }
         catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return e.Message; }
     }
+
+    static readonly string[] Unaware = ["DPIUNAWARE", "GDIDPISCALING"];
+
+    /// <summary>
+    /// Whether Windows will treat <paramref name="exe"/> as DPI-aware: <c>HIGHDPIAWARE</c> is in its flags (HKCU or HKLM) and neither <c>DPIUNAWARE</c> nor <c>GDIDPISCALING</c> is (a choice of the player's that <see cref="Set"/> leaves alone).
+    /// A key that cannot be read, or no flag at all (a write that failed), is false.
+    /// </summary>
+    public static bool Aware(RegistryKey user, RegistryKey machine, string exe)
+    {
+        try
+        {
+            var all = new[] { machine, user }.SelectMany(root =>
+            {
+                using var k = root.OpenSubKey(Path);
+                return (k?.GetValue(exe) as string ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            }).ToList();
+            return all.Contains("HIGHDPIAWARE", StringComparer.OrdinalIgnoreCase) && !all.Any(f => Unaware.Contains(f, StringComparer.OrdinalIgnoreCase));
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return false; }
+    }
 }

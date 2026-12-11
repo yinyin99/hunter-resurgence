@@ -19,7 +19,7 @@ public class FramelessStartTests
     public static IEnumerable<object[]> CheckNumbers => Enumerable.Range(1, FramelessStart.Known.Checks.Length).Select(n => new object[] { n });
     public static IEnumerable<object[]> EveryCheckFirstAndLastByte => CheckNumbers.SelectMany(n => new[] { false, true }.Select(last => new[] { n[0], last }));
 
-    // the style the game passes now (overlapped: caption, sizing border, system menu, both buttons) and the one written (popup, no frame)
+    // the style the game passes now (overlapped, with a caption, a system menu and the minimize box: no sizing border, no maximize box) and the one written (popup, no frame)
     const uint Framed = 113901568u, Popup = 2248802304u;
 
     [Fact]

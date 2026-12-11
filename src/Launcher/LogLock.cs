@@ -1589,7 +1589,7 @@ public sealed record SpawnFuel(string ExeSha256, uint Site, uint Back, uint Calc
 }
 
 /// <summary>
-/// In the Borderless display mode the game's window used to start with the game's framed style, which Windows clamps to the work area, so the game made its graphics device 9 rows shorter than the monitor (1080p: 1071); the launcher then made
+/// In the Borderless display mode the game's window used to start with the game's framed style, which Windows limits to about the desktop plus its frame, so the game made its graphics device 9 rows shorter than the monitor (1080p: 1071); the launcher then made
 /// the window monitor-sized and the game reset the device (#1650), after which one of its quarter-size effects kept the old size and a shaded band showed in the last rows of the picture (#1689). At a Borderless start of the known exe
 /// (<see cref="GameProcess.Patch"/>, only then), while the game is suspended, the launcher changes the window style the game passes at the two places of its start-up code that size and create its window, from the framed style to a popup style
 /// (no title bar, no border; the other style flags stay): the window is made monitor-sized at once, so the device starts at the monitor's size and no reset follows. The full-screen branch of the start-up code is not touched, so exclusive
