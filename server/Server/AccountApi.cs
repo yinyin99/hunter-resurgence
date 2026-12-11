@@ -448,8 +448,8 @@ public static class AccountApi
                 var (status, reply) = long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var guid) ? state.AccountRefill(account, guid, body.ToArray()) : (404, null);
                 return reply is not null ? Json(200, reply) : Refuse(status, status == 404 ? "unknown" : "invalid", status == 404 ? "No such feeder." : "The currency or amount is not valid.");
             })
-            .WithName("AccountFeederRefill").WithSummary("Refill one of the player's placed feeders (JSON `{currency: pack|em|gm, max_amount, buy_bait?}`)")
-            .WithDescription("What `POST /game/Inventory/refillBarrel` does, with the website's `X-Requested-With` header: `200` `{success, price, bait_price, bait_amount, empty_at}` (`success` false when there is no bait (and `buy_bait` is not true), room, pack or money), `400` for a currency, amount (0 to 50) or `buy_bait` that is not valid, `404` for a feeder the player does not have.")
+            .WithName("AccountFeederRefill").WithSummary("Refill one of the player's placed feeders (JSON `{currency: pack|em|gm, max_amount, buy_bait?, max_bait_price?}`)")
+            .WithDescription("What `POST /game/Inventory/refillBarrel` does, with the website's `X-Requested-With` header: `200` `{success, price, bait_price, bait_amount, empty_at}` (`success` false when there is no bait (and `buy_bait` is not true), room, pack or money), `400` for a currency, amount (0 to 50), `buy_bait` or `max_bait_price` that is not valid, `404` for a feeder the player does not have.")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/events", (HttpContext ctx) => Account(ctx) is { } account

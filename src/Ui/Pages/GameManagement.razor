@@ -23,7 +23,7 @@
                         <h5>@kind.First().Name</h5>
                         @foreach (var f in kind)
                         {
-                            var canFill = f.BaitAmount < topUp;
+                            var canFill = f.BaitAmount < topUp && busy != f.Id;  // off while its own refill runs
                             var missing = Math.Max(0, topUp - f.BaitAmount - f.BaitOwned);  // the bait the refill would have to buy, in whole stacks
                             var stacks = f.BaitUnits > 0 ? (missing + f.BaitUnits - 1) / f.BaitUnits : 0;
                             var (units, name) = (stacks * f.BaitUnits, f.BaitName);
@@ -37,11 +37,11 @@
                                     <dd><span class="status @f.Status" title="@ActiveTip(f)">@L["GM.Status." + f.Status]</span></dd>
                                 </dl>
                                 <span class="buttons">
-                                    @if (feeders.Packs > 0) { <button type="button" class="btn btn-inverse refill" disabled="@(!canFill || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "pack", missing > 0)'>@(missing > 0 ? L["GM.RefillBuy", topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Gm] : L["GM.Refill"])</button> }
+                                    @if (feeders.Packs > 0) { <button type="button" class="btn btn-inverse refill" disabled="@(!canFill || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "pack", missing > 0 ? stacks * f.BaitPrice.Gm : null)'>@(missing > 0 ? L["GM.RefillBuy", topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Gm] : L["GM.Refill"])</button> }
                                     else
                                     {
-                                        <button type="button" class="btn btn-inverse refill em" disabled="@(!canFill || feeders.RefillPrice.Em <= 0 || missing > 0 && f.BaitPrice.Em <= 0)" @onclick='() => Refill(f, "em", missing > 0)'>@(missing > 0 ? L["GM.RefillEmBuy", feeders.RefillPrice.Em, topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Em] : L["GM.RefillEm", feeders.RefillPrice.Em])</button>
-                                        <button type="button" class="btn btn-inverse refill gm" disabled="@(!canFill || feeders.RefillPrice.Gm <= 0 || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "gm", missing > 0)'>@(missing > 0 ? L["GM.RefillGmBuy", feeders.RefillPrice.Gm, topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Gm] : L["GM.RefillGm", feeders.RefillPrice.Gm])</button>
+                                        <button type="button" class="btn btn-inverse refill em" disabled="@(!canFill || feeders.RefillPrice.Em <= 0 || missing > 0 && f.BaitPrice.Em <= 0)" @onclick='() => Refill(f, "em", missing > 0 ? stacks * f.BaitPrice.Em : null)'>@(missing > 0 ? L["GM.RefillEmBuy", feeders.RefillPrice.Em, topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Em] : L["GM.RefillEm", feeders.RefillPrice.Em])</button>
+                                        <button type="button" class="btn btn-inverse refill gm" disabled="@(!canFill || feeders.RefillPrice.Gm <= 0 || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "gm", missing > 0 ? stacks * f.BaitPrice.Gm : null)'>@(missing > 0 ? L["GM.RefillGmBuy", feeders.RefillPrice.Gm, topUp - f.BaitAmount, units, name, stacks * f.BaitPrice.Gm] : L["GM.RefillGm", feeders.RefillPrice.Gm])</button>
                                     }
                                 </span>
                                 @if (!canFill && f.BaitAmount < f.BaitMax) { <p class="reason">@L["GM.AtLimit", f.BaitAmount, L["GM.FillTo"].Value.TrimEnd(':', ' ', '\u00a0')]</p> }
@@ -105,7 +105,7 @@
     bool loaded, topUpRead;
     bool? shown;  // the tab last loaded: the shell sets the parameters again whenever it renders
     int topUp = 50;
-    string? error, renaming, draft;
+    string? error, renaming, draft, busy;  // busy: the id of the feeder whose refill is running
 
     bool onBait => Tab == "bait-sites";
 
@@ -154,10 +154,17 @@
         return e.Key == "Enter" ? Rename(l) : Task.CompletedTask;
     }
 
-    async Task Refill(FeederRow f, string currency, bool buyBait)
+    /// <param name="baitCost">The cost of the bait the button showed (null: it buys none): the server refuses a bait that costs more now.</param>
+    async Task Refill(FeederRow f, string currency, int? baitCost)
     {
-        var r = await Service.RefillAsync(f.Id, currency, topUp, buyBait);
-        error = r.Error;
-        if (r.Ok) feeders = await Service.FeedersAsync();
+        if (busy is not null) return;
+        busy = f.Id;
+        try
+        {
+            var r = await Service.RefillAsync(f.Id, currency, topUp, baitCost);
+            error = r.Error;
+            if (r.Ok) feeders = await Service.FeedersAsync();
+        }
+        finally { busy = null; }
     }
 }

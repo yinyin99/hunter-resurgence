@@ -21,12 +21,12 @@ public sealed class MockGameManagementService : IGameManagementService
 
     public Task<FeederList> FeedersAsync() => Task.FromResult(new FeederList([.. feeders], packs, new(5, 500)));
 
-    public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, bool buyBait = false)
+    public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, int? baitCost = null)
     {
         var i = feeders.FindIndex(f => f.Id == id);
-        if (i < 0 || feeders[i].BaitOwned == 0 && !buyBait || feeders[i].BaitAmount >= maxAmount || currency == "pack" && packs == 0) return Task.FromResult(Result<RefillReply>.Fail("GM.RefillFailed"));
+        if (i < 0 || feeders[i].BaitOwned == 0 && baitCost is null || feeders[i].BaitAmount >= maxAmount || currency == "pack" && packs == 0) return Task.FromResult(Result<RefillReply>.Fail("GM.RefillFailed"));
         var f = feeders[i];
-        var stacks = buyBait ? Math.Max(0, maxAmount - f.BaitAmount - f.BaitOwned + f.BaitUnits - 1) / f.BaitUnits : 0;  // whole stacks of the bait that is missing
+        var stacks = baitCost is not null ? Math.Max(0, maxAmount - f.BaitAmount - f.BaitOwned + f.BaitUnits - 1) / f.BaitUnits : 0;  // whole stacks of the bait that is missing
         var added = Math.Min(f.BaitOwned + stacks * f.BaitUnits, maxAmount - f.BaitAmount);
         if (currency == "pack") packs--;
         feeders[i] = f with { BaitAmount = f.BaitAmount + added, BaitOwned = f.BaitOwned + stacks * f.BaitUnits - added, Status = "active", ActiveAt = null, EmptyAt = DateTimeOffset.UtcNow.AddSeconds(8640L * (f.BaitAmount + added)).ToUnixTimeSeconds() };

@@ -10,11 +10,11 @@ public sealed class GameManagementPageTests : UiContext
     sealed class Fake(FeederList feeders, bool refuse = false, string firstName = "Made-up Lodge") : IGameManagementService
     {
         public readonly List<(string Name, bool Locked)> Saved = [];
-        public readonly List<(string Id, string Currency, int Max, bool Buy)> Refills = [];
+        public readonly List<(string Id, string Currency, int Max, int? Cost)> Refills = [];
         public Task<IReadOnlyList<LodgeRow>> LodgesAsync() => Task.FromResult<IReadOnlyList<LodgeRow>>([new("1", firstName, false, "Cabin"), new("2", "Made-up Hideaway", true, null)]);
         public Task<Result> SaveLodgeAsync(LodgeRow lodge, string name, bool locked) { Saved.Add((name, locked)); return Task.FromResult(Result.Success); }
         public Task<FeederList> FeedersAsync() => Task.FromResult(feeders);
-        public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, bool buyBait = false) { Refills.Add((id, currency, maxAmount, buyBait)); return Task.FromResult(refuse ? Result<RefillReply>.Fail("GM.RefillFailed") : Result<RefillReply>.Success(new(true, 0, 0, maxAmount, null))); }
+        public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, int? baitCost = null) { Refills.Add((id, currency, maxAmount, baitCost)); return Task.FromResult(refuse ? Result<RefillReply>.Fail("GM.RefillFailed") : Result<RefillReply>.Success(new(true, 0, 0, maxAmount, null))); }
     }
 
     static FeederRow Feeder(string id, int amount, int owned) => new(id, 1, "Made-up Feeder " + id, 1, "Made-up Reserve", 1.5, 2, amount, 50, "active", null, null, owned, "Made-up Bait", 50, new(30, 510));
@@ -49,7 +49,7 @@ public sealed class GameManagementPageTests : UiContext
         Assert.Equal(["Refill", "Refill +40 (buy 50 Made-up Bait for 510 gm$)", "Refill +40 (buy 50 Made-up Bait for 510 gm$)", "Refill"], buttons.Select(b => b.TextContent));
         buttons[1].Click();
         cut.FindAll("button.refill")[3].Click();
-        Assert.Equal([("b", "pack", 50, true), ("d", "pack", 50, false)], fake.Refills);
+        Assert.Equal([("b", "pack", 50, 510), ("d", "pack", 50, null)], fake.Refills);
     }
 
     [Fact]
@@ -64,7 +64,32 @@ public sealed class GameManagementPageTests : UiContext
         // a owns enough (25 needed, 30 owned): nothing is bought; b and c lack bait: one 50-unit stack, but only the 25 that are needed go in
         Assert.Equal(["Refill", "Refill +25 (buy 50 Made-up Bait for 510 gm$)", "Refill +25 (buy 50 Made-up Bait for 510 gm$)"], buttons.Select(b => b.TextContent));
         buttons[1].Click();
-        Assert.Equal([("b", "pack", 50, true)], fake.Refills);
+        Assert.Equal([("b", "pack", 50, 510)], fake.Refills);
+    }
+
+    [Fact]
+    public async Task AFeedersButtonsAreOffWhileItsRefillRunsAndASecondClickSendsNothing()
+    {
+        var gate = new TaskCompletionSource<Result<RefillReply>>();
+        var seen = new List<string>();
+        Services.AddSingleton<IGameManagementService>(new Slow(new([Feeder("a", 10, 5), Feeder("b", 10, 5)], 1, new(1, 2)), gate.Task, seen));
+        var cut = Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites"));
+
+        var click = cut.InvokeAsync(() => cut.FindAll("button.refill")[0].Click());
+        Assert.Equal([true, false], cut.FindAll("button.refill").Select(b => b.HasAttribute("disabled")));  // the running feeder's button only
+        cut.FindAll("button.refill")[0].Click();
+        Assert.Equal(["a"], seen);
+        gate.SetResult(Result<RefillReply>.Success(new(true, 0, 0, 50, null)));
+        await click;
+        cut.WaitForAssertion(() => Assert.Equal([false, false], cut.FindAll("button.refill").Select(b => b.HasAttribute("disabled"))));
+    }
+
+    sealed class Slow(FeederList feeders, Task<Result<RefillReply>> reply, List<string> seen) : IGameManagementService
+    {
+        public Task<IReadOnlyList<LodgeRow>> LodgesAsync() => Task.FromResult<IReadOnlyList<LodgeRow>>([]);
+        public Task<Result> SaveLodgeAsync(LodgeRow lodge, string name, bool locked) => Task.FromResult(Result.Success);
+        public Task<FeederList> FeedersAsync() => Task.FromResult(feeders);
+        public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, int? baitCost = null) { seen.Add(id); return reply; }
     }
 
     [Fact]
@@ -113,7 +138,7 @@ public sealed class GameManagementPageTests : UiContext
 
         Assert.Contains("1 em$", cut.Find("button.em").TextContent);
         cut.Find("button.gm").Click();
-        Assert.Equal([("c", "gm", 50, true)], fake.Refills);
+        Assert.Equal([("c", "gm", 50, 510)], fake.Refills);
     }
 
     [Fact]

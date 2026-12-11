@@ -27,6 +27,6 @@ public interface IGameManagementService
     /// <summary>The player's placed feeders, the refills in the inventory and the price of a paid refill; never throws: signed out or no answer is none.</summary>
     Task<FeederList> FeedersAsync();
 
-    /// <summary>Refills a feeder up to <paramref name="maxAmount"/> paying with <paramref name="currency"/> (pack, em or gm), buying the bait that is missing with <paramref name="buyBait"/>; <see cref="Result{T}.Error"/> is a localisation key.</summary>
-    Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, bool buyBait = false);
+    /// <summary>Refills a feeder up to <paramref name="maxAmount"/> paying with <paramref name="currency"/> (pack, em or gm), buying the bait that is missing when <paramref name="baitCost"/> (the gm$ or em$ the page showed for it) is set: the server refuses a bait that costs more now; <see cref="Result{T}.Error"/> is a localisation key.</summary>
+    Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, int? baitCost = null);
 }

@@ -194,6 +194,8 @@ public class GameManagementTests : StateTestBase
         var refill = $"/account/feeders/{Barrel}/refill";
         Assert.Contains("\"success\": false", (await Call(server, "POST", refill, me, """{"currency": "gm", "max_amount": 50}""")).Text);
         Assert.Equal(400, (await Call(server, "POST", refill, me, """{"currency": "gm", "max_amount": 50, "buy_bait": "yes"}""")).Status);
+        Assert.Equal(400, (await Call(server, "POST", refill, me, """{"currency": "gm", "max_amount": 50, "buy_bait": true, "max_bait_price": -1}""")).Status);
+        Assert.Contains("\"success\": false", (await Call(server, "POST", refill, me, """{"currency": "gm", "max_amount": 50, "buy_bait": true, "max_bait_price": 509}""")).Text);  // dearer than the page showed
         Assert.Equal("1000", state.Wallet(ME)["gm"]!.ToString());
 
         var (status, text) = await Call(server, "POST", refill, me, """{"currency": "gm", "max_amount": 50, "buy_bait": true}""");  // 30 needed: one 50-unit stack

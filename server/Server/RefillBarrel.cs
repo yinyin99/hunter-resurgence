@@ -16,9 +16,9 @@ public sealed partial class State
     /// <summary>The catalogue rows of the bait a feeder takes (the items whose `define` is its `bait_item`).</summary>
     IEnumerable<JsonObject> BaitItems(JsonObject feeder) => items.Values.Where(i => Py.IsStr(i["define"]) && Py.Str(i["define"]) == Py.Str(feeder["bait_item"]));
 
-    /// <summary>The store's offer of the feeder's bait in a currency (`price` em$, `silver_price` gm$): the catalogue row, the units of one stack and the stack's price; null when it is not sold in that currency.</summary>
+    /// <summary>The store's offer of the feeder's bait in a currency (`price` em$, `silver_price` gm$): the catalogue row, the units of one stack and the stack's price; null when the website's store does not sell it in that currency (<see cref="StoreSells"/>: a hidden item is not sold).</summary>
     (JsonObject Item, long Units, long Price)? BaitSale(JsonObject feeder, string key) =>
-        BaitItems(feeder).FirstOrDefault(i => Sellable(i, key) && Listed(i, key) > 0) is { } i && Box(Py.L(i["id"])) is { } units ? (i, units, Price(i, key)) : null;
+        BaitItems(feeder).FirstOrDefault(i => StoreSells(i, key)) is { } i && Box(Py.L(i["id"])) is { } units ? (i, units, Price(i, key)) : null;
 
     /// <summary>The catalogue ids of the refill packs, as an SQL list.</summary>
     string PackIds => string.Join(',', items.Values.Where(i => Is(i["type"], RefillPackType)).Select(i => Py.L(i["id"])).Append(-1));
@@ -28,9 +28,9 @@ public sealed partial class State
     /// `gold` (em$) or `silver` (gm$) the price of the refill service (item 791), which leaves no item; the new balance (update 15) comes with the next heartbeat. The bait leaves the stacks at once, a running hunt sees it at its next connect.
     /// `{price, success: true, metadata}` with the feeder's new `start_attr_ts`, `bait_attractiveness`, `feeder_status`, `bait_amount`, `start_bait_ts` and `bait_amount_org`; `price` is 0 for a pack.
     /// With <paramref name="buyBait"/> (the website's page; the game's own call never sets it) the bait the account lacks for the fill is bought in the same transaction: whole stacks of the bait item at the store's price, in the currency of the service (gm$ for a pack),
-    /// and the reply adds `bait_price` (0 when none was bought). The bait already owned is used first.
+    /// and the reply adds `bait_price` (0 when none was bought). The bait already owned is used first. Each bought stack is a purchase like the store's (`purchases`, so a restore keeps it, #1473). With <paramref name="maxBaitPrice"/> (the cost the page showed) a bait that costs more now is refused, nothing charged.
     /// `{"success": false}` for a request that is not valid, a feeder that is not the account's, no bait (and none bought) or room, no pack, an unknown service, a bait that is not sold in the currency, over the bait's own limit or too little currency: nothing changes.</summary>
-    public byte[] RefillBarrelReply(long account, byte[] body, bool buyBait = false)
+    public byte[] RefillBarrelReply(long account, byte[] body, bool buyBait = false, long? maxBaitPrice = null)
     {
         JsonObject? request;
         try { request = JsonNode.Parse(body) as JsonObject; }
@@ -75,10 +75,11 @@ public sealed partial class State
                 return BUY_FAILED;
             var stacks = (int)((needed - owned + sale.Units - 1) / sale.Units);
             var id = Py.L(sale.Item["id"]);
-            if (OverOwnLimit(con, id, stacks) || AddCurrency(con, wallet, -(baitPrice = stacks * sale.Price), PAYMENT, [.. Enumerable.Repeat(id, stacks)]) is not { } charged)
+            if (maxBaitPrice < stacks * sale.Price || OverOwnLimit(con, id, stacks) || AddCurrency(con, wallet, -(baitPrice = stacks * sale.Price), PAYMENT, [.. Enumerable.Repeat(id, stacks)]) is not { } charged)
                 return BUY_FAILED;
             (paid, balance) = (wallet, charged);
-            Give(con, Enumerable.Repeat(id, stacks));
+            foreach (var guid in Give(con, Enumerable.Repeat(id, stacks)))
+                PlayerRows.MarkBought(con, guid, id, wallet, sale.Price, (long)Py.Now());
             stock = BaitStock(con, feeder);
         }
         if (paid is not null)
@@ -164,13 +165,14 @@ public sealed partial class State
         };
     }
 
-    /// <summary>`POST /account/feeders/&lt;guid&gt;/refill` `{currency: pack|em|gm, max_amount, buy_bait?}`: <see cref="RefillBarrelReply"/> for the account's feeder (`buy_bait` true: it buys the bait that is missing); `{success, price, bait_price, bait_amount, empty_at}` (the feeder as it is after).
-    /// 400 for a currency, amount or `buy_bait` that is not valid, 404 for a feeder the account has not; a refill that cannot be made is 200 with `success` false.</summary>
+    /// <summary>`POST /account/feeders/&lt;guid&gt;/refill` `{currency: pack|em|gm, max_amount, buy_bait?, max_bait_price?}`: <see cref="RefillBarrelReply"/> for the account's feeder (`buy_bait` true: it buys the bait that is missing, refused when it costs more than `max_bait_price`, the cost the page showed); `{success, price, bait_price, bait_amount, empty_at}` (the feeder as it is after).
+    /// 400 for a currency, amount, `buy_bait` or `max_bait_price` that is not valid, 404 for a feeder the account has not; a refill that cannot be made is 200 with `success` false.</summary>
     public (int Status, JsonObject? Body) AccountRefill(long account, long guid, byte[] body)
     {
         string? currency;
         long amount;
         bool buy;
+        long? maxBait;
         try
         {
             var sent = JsonNode.Parse(body) as JsonObject;
@@ -178,6 +180,9 @@ public sealed partial class State
             if (currency is not ("pack" or "em" or "gm") || sent?["max_amount"] is not JsonValue m || !m.TryGetValue(out amount) || amount is < 0 or > Feeders.MaxAmount)
                 return (400, null);
             buy = sent["buy_bait"]?.GetValue<bool>() ?? false;
+            maxBait = sent["max_bait_price"]?.GetValue<long>();
+            if (maxBait < 0)
+                return (400, null);
         }
         catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException)
         {
@@ -187,7 +192,7 @@ public sealed partial class State
             if (PlacedFeeder(con, guid) is null)
                 return (404, null);
         var reply = (JsonObject)JsonNode.Parse(RefillBarrelReply(account, Py.DumpBytes(new JsonObject
-        { ["barrel_id"] = guid, ["currency"] = currency == "em" ? "gold" : currency == "gm" ? "silver" : "pack", ["max_amount"] = amount }), buy))!;
+        { ["barrel_id"] = guid, ["currency"] = currency == "em" ? "gold" : currency == "gm" ? "silver" : "pack", ["max_amount"] = amount }), buy, maxBait))!;
         using var after = Con(account);
         var md = PlacedFeeder(after, guid)!.Value.Md;
         return (200, new JsonObject
