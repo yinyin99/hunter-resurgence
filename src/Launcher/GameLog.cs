@@ -189,8 +189,10 @@ static class GameLog
             var newest = NetLogs(folder).FirstOrDefault();
             if (newest is null || newest.LastWriteTimeUtc < since.UtcDateTime) return null;
             // moved by the tidy since it was listed: the same file is in the other place
-            foreach (var path in new[] { newest.FullName, Alternate(folder, newest) })
+            // the other place is resolved only when the file is found gone: a tidy that creates logs\ meanwhile is seen then
+            foreach (var place in new Func<string?>[] { () => newest.FullName, () => Alternate(folder, newest) })
             {
+                var path = place();
                 for (var tries = 0; path is not null && tries < 5; tries++)
                     try
                     {

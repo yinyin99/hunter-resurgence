@@ -199,12 +199,12 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
                 s.Write(enc.GetBytes(scrub ? Scrub(text) : text));
                 if (!files.Contains(name)) files.Add(name);
             }
-            void AddFile(string name, string path, string? alternate = null)
+            void AddFile(string name, string path, Func<string?>? alternate = null)
             {
                 var read = Tail(path, cap);
                 // a file the tidy holds for a moment is tried again; the other place only when the file is gone (never an older file of the same name)
                 for (var tries = 0; read is null && alternate is not null && tries < 5 && File.Exists(path); tries++) { Thread.Sleep(100); read = Tail(path, cap); }
-                if (read is null && alternate is not null && !File.Exists(path)) read = Tail(alternate, cap);
+                if (read is null && alternate is not null && !File.Exists(path) && alternate() is { } other) read = Tail(other, cap);
                 if (read is not null) Add(name, read.Value.Text, read.Value.Encoding);
                 else missing.Add(name);
             }
@@ -227,7 +227,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
                 // one name once; a file the tidy moves while the report is built is read at its other place
                 var logs = Try(() => GameLog.NetLogs(folder).Take(NetLogs).ToList(), missing, "game/*.netlog") ?? [];
                 if (logs.Count == 0 && !missing.Contains("game/*.netlog")) missing.Add("game/*.netlog");
-                foreach (var f in logs) AddFile("game/" + f.Name, f.FullName, GameLog.Alternate(folder, f));
+                foreach (var f in logs) AddFile("game/" + f.Name, f.FullName, () => GameLog.Alternate(folder, f));
             }
             else missing.Add("game folder");
             // the player's own text, through the line scrub (a path holds the Windows user name); the shader cache in the same folder is binary and large: only *.log
