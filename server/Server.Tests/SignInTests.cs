@@ -1275,15 +1275,28 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task TestMeOfADeletedAccountIsSignedOut()
+    public async Task TestMeOfASessionWithoutItsAccountIsSignedOutAndTheSessionGoes()
     {
         var cookie = await SignIn();
+        var account = (long)(await Me(cookie))!["userId"]!;
+        using (var con = state.Store.Open())
+        {
+            con.Script("PRAGMA foreign_keys = OFF");  // the state the cascade normally prevents: the session row stays, its account is gone
+            con.Exec("DELETE FROM accounts WHERE id = ?", account);
+        }
+        Assert.Equal(401, (await Get("web.test", "/auth/me", Ck("hr_session", cookie))).Status);  // not signed in, no exception
+        using var check = state.Store.Open();
+        Assert.Equal(0L, check.Scalar("SELECT COUNT(*) FROM web_sessions WHERE account_id = ?", account));
+    }
+
+    [Fact]
+    public async Task TestMeOfABannedAccountKeepsItsSessionForTheUnban()
+    {
+        var cookie = await SignIn("99999999999999991");
+        state.Store.Ban("99999999999999991", "test", 1);
+        Assert.Null(await Me(cookie));
+        state.Store.Unban("99999999999999991", 2);
         Assert.NotNull(await Me(cookie));
-        state.Store.DeleteAccount((long)(await Me(cookie))!["userId"]!);
-        var gone = await Get("web.test", "/auth/me", Ck("hr_session", cookie));
-        Assert.Equal(401, gone.Status);  // not signed in, no exception
-        Assert.Contains(gone.Headers, h => h.Name == "Set-Cookie" && h.Value.StartsWith("hr_session=; ") && h.Value.Contains("Max-Age=0"));  // the client's cookie is expired
-        Assert.DoesNotContain(((await Get("web.test", "/auth/me")).Headers), h => h.Name == "Set-Cookie");  // no cookie, nothing to expire
     }
 
     [Fact]

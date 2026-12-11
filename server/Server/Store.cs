@@ -1615,6 +1615,13 @@ public sealed class Store
                           + " WHERE s.hash = ? AND s.expires_ts > ? AND a.banned = 0", Hash(cookie), Now()) as long?;
     }
 
+    /// <summary>Drop the session of a cookie whose account no longer exists; a session of an account that is there (a banned one too) stays.</summary>
+    public void DeleteOrphanWebSession(string cookie)
+    {
+        using var con = Open();
+        con.Exec("DELETE FROM web_sessions WHERE hash = ? AND NOT EXISTS (SELECT 1 FROM accounts WHERE id = account_id)", Hash(cookie));
+    }
+
     public void DeleteWebSession(string cookie)
     {
         using var con = Open();
