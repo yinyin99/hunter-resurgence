@@ -2811,11 +2811,15 @@ public sealed partial class State
         [.. con.Rows("SELECT a.guid, a.item_id, w.item_id, a.slot FROM items a JOIN items w ON w.account_id = $a AND w.slot = a.slot - IIF(a.slot < 40, 6, 38) WHERE a.account_id = $a AND a.slot IN (8, 9, 10, 40, 41, 42) ORDER BY a.slot, a.guid, w.guid")
             .Select(r => (Convert.ToInt64(r[0]), Convert.ToInt64(r[1]), Convert.ToInt64(r[2]), Convert.ToInt64(r[3]))).Where(m => !Suits(m.Item3, m.Item2, m.Item4)).GroupBy(m => m.Item1).Select(g => g.First())];
 
-    /// <summary>Moves every ammunition stack beside a weapon or barrel it does not fit (<see cref="Misfits"/>) to the lodge (slot 0), whole, inside the account's transaction: what a heartbeat's move or an inventory save leaves in the equipped slots (#1680).</summary>
+    /// <summary>Moves every ammunition stack of the account that sits beside a weapon or barrel it does not fit (<see cref="Misfits"/>, anywhere on the account, not only what the request moved) to the lodge (slot 0), whole, inside the account's transaction,
+    /// after an inventory save or a heartbeat's item move (#1680). One console line per stack: account, slot and item id.</summary>
     void ParkMisfits(Db con)
     {
         foreach (var m in Misfits(con))
+        {
             con.Exec("UPDATE items SET slot = 0 WHERE account_id = $a AND guid = ?", m.Guid);
+            Console.WriteLine($"ammunition parked in the lodge: account {con.Account} slot {m.Slot} item {m.Ammo}");
+        }
     }
 
     /// <summary>Puts the equipped slots of the account in order (#1009), inside its transaction, and returns how many items it moved to the lodge (slot 0), each once. One weapon to a weapon slot (2 to 4): the one with the highest guid,
