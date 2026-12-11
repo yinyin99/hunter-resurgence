@@ -54,27 +54,27 @@ public sealed class MapPlaceholderTests : UiContext
         finally { (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (culture, ui); }
     }
 
-    static string Plane(IRenderedComponent<MapPlaceholder> cut) => cut.Find(".plane").GetAttribute("style")!.Split(';')[0];
+    static string Plane(IRenderedComponent<MapPlaceholder> cut) => string.Join(';', cut.Find(".plane").GetAttribute("style")!.Split(';')[..3]);
 
     // the buttons and the wheel/keys share one view: + and − step by half, stop at ×1 and ×2, and a zoom out pulls the pan back inside the picture
     [Fact]
     public async Task TheZoomButtonsStepAndStopAtTheLimitsAndKeepThePanInsideThePicture()
     {
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers));
-        Assert.Equal("transform:scale(1) translate(0%, 0%)", Plane(cut));
+        Assert.Equal("--s:1;--x:0%;--y:0%", Plane(cut));
         Assert.True(cut.Find(".zoom button:last-child").HasAttribute("disabled"));
 
         cut.Find(".zoom button:first-child").Click();
         cut.Find(".zoom button:first-child").Click();
-        Assert.Equal("transform:scale(2) translate(0%, 0%)", Plane(cut));
+        Assert.Equal("--s:2;--x:0%;--y:0%", Plane(cut));
         Assert.True(cut.Find(".zoom button:first-child").HasAttribute("disabled"));
 
         await cut.InvokeAsync(() => cut.Instance.View(2, 25, -25));
-        Assert.Equal("transform:scale(2) translate(25%, -25%)", Plane(cut));
+        Assert.Equal("--s:2;--x:25%;--y:-25%", Plane(cut));
         cut.Find(".zoom button:last-child").Click();
-        Assert.Equal("transform:scale(1.5) translate(16.67%, -16.67%)", Plane(cut));
+        Assert.Equal("--s:1.5;--x:16.67%;--y:-16.67%", Plane(cut));
         cut.Find(".zoom button:last-child").Click();
-        Assert.Equal("transform:scale(1) translate(0%, 0%)", Plane(cut));
+        Assert.Equal("--s:1;--x:0%;--y:0%", Plane(cut));
     }
 
     static readonly Dictionary<int, IReadOnlyList<MapMarker>> World = new()
@@ -96,12 +96,12 @@ public sealed class MapPlaceholderTests : UiContext
     {
         var cut = RenderWorld(picture: true);
 
-        Assert.Equal("transform:scale(4.3482) translate(38.5%, -17.75%)", Plane(cut));
+        Assert.Equal("--s:4.3482;--x:38.5%;--y:-17.75%", Plane(cut));
         Assert.Equal("4.3482", cut.Find(".map").GetAttribute("data-w"));  // shell.js steps and stops by it
         Assert.Equal("8.6964", cut.Find(".map").GetAttribute("data-m"));  // twice the reserve's scale: the most zoomed in
         Assert.Equal("38.5,-17.75", cut.Find(".map").GetAttribute("data-c"));  // the pan that centres the box
         Assert.Contains("/images/map-world.png", cut.Find(".plane").GetAttribute("style"));
-        Assert.Contains("--s:4.3482;--r:4.3482", cut.Find(".plane").GetAttribute("style"));
+        Assert.Contains("--r:4.3482", cut.Find(".plane").GetAttribute("style"));
         Assert.StartsWith("left:0%;top:56.25%;width:23%;height:23%;background:url('/images/map-01.png", cut.Find(".frame").GetAttribute("style"));
         Assert.Equal(["Lodge 1 left:10.25%;top:79.5%"], cut.FindAll(".frame button.marker").Take(1).Select(b => $"{b.GetAttribute("aria-label")} {b.GetAttribute("style")}"));
         Assert.Equal(4, cut.FindAll(".frame button.marker").Count);
@@ -120,9 +120,9 @@ public sealed class MapPlaceholderTests : UiContext
 
         Assert.Equal(["2.8988", "1.9325", "1.2884", "1"], Steps(".zoom button:last-child", 4));
         Assert.True(cut.Find(".zoom button:last-child").HasAttribute("disabled"));
-        Assert.Equal("transform:scale(1) translate(0%, 0%)", Plane(cut));  // the whole world fills the map
+        Assert.Equal("--s:1;--x:0%;--y:0%", Plane(cut));  // the whole world fills the map
         Assert.Equal(["1.5", "2.25", "3.375", "4.3482"], Steps(".zoom button:first-child", 4));  // 4.3482, the reserve's view, is a stop
-        Assert.Equal("transform:scale(4.3482) translate(38.5%, -17.75%)", Plane(cut));  // and the way in moved the view to the reserve: the same view as at the start
+        Assert.Equal("--s:4.3482;--x:38.5%;--y:-17.75%", Plane(cut));  // and the way in moved the view to the reserve: the same view as at the start
         Assert.Equal(["6.5223", "8.6964"], Steps(".zoom button:first-child", 2));
         Assert.True(cut.Find(".zoom button:first-child").HasAttribute("disabled"));
         JSInterop.VerifyInvoke("Blazor._internal.domWrapper.focus", 2);  // the "−" went off at the whole world, the "+" at the end: the map keeps the keys
@@ -168,13 +168,13 @@ public sealed class MapPlaceholderTests : UiContext
 
         cut.Render(p => p.Add(m => m.Markers, Markers).Add(m => m.Reserve, 5).Add(m => m.World, World));
 
-        Assert.Equal("transform:scale(8.0235) translate(-28.84%, -1.19%)", Plane(cut));
+        Assert.Equal("--s:8.0235;--x:-28.84%;--y:-1.19%", Plane(cut));
         Assert.Equal(["1", "1"], cut.FindAll("button.marker.world").Select(b => b.GetAttribute("data-world-reserve")));  // reserve 1's lodges are on the world now
 
         await cut.InvokeAsync(() => cut.Instance.View(1, 30, -30));
-        Assert.Equal("transform:scale(1) translate(0%, 0%)", Plane(cut));
+        Assert.Equal("--s:1;--x:0%;--y:0%", Plane(cut));
         await cut.InvokeAsync(() => cut.Instance.View(99, 99, -99));
-        Assert.Equal("transform:scale(16.047) translate(46.88%, -46.88%)", Plane(cut));
+        Assert.Equal("--s:16.047;--x:46.88%;--y:-46.88%", Plane(cut));
     }
 
     // without the world picture the map is as it was: no step past the reserve, the picture is listed as missing; a map given no world (join map, score sheet) has no world view either
@@ -215,25 +215,25 @@ public sealed class MapPlaceholderTests : UiContext
 
     // where a drag, the wheel or a key ended: the pan stops where the picture's edge meets the map's (|pan| <= 50 (scale - 1) / scale), the scale between ×1 and ×2
     [Theory]
-    [InlineData(1, 30, 30, "scale(1) translate(0%, 0%)")]
-    [InlineData(1.5, -99, 5, "scale(1.5) translate(-16.67%, 5%)")]
-    [InlineData(2, 99, -99, "scale(2) translate(25%, -25%)")]
-    [InlineData(7, 0, 0, "scale(2) translate(0%, 0%)")]
-    [InlineData(.2, 3, 3, "scale(1) translate(0%, 0%)")]
+    [InlineData(1, 30, 30, "--s:1;--x:0%;--y:0%")]
+    [InlineData(1.5, -99, 5, "--s:1.5;--x:-16.67%;--y:5%")]
+    [InlineData(2, 99, -99, "--s:2;--x:25%;--y:-25%")]
+    [InlineData(7, 0, 0, "--s:2;--x:0%;--y:0%")]
+    [InlineData(.2, 3, 3, "--s:1;--x:0%;--y:0%")]
     public async Task TheViewOfAGestureIsClampedToThePicture(double scale, double x, double y, string expected)
     {
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers));
         await cut.InvokeAsync(() => cut.Instance.View(scale, x, y));
-        Assert.Equal("transform:" + expected, Plane(cut));
-        Assert.Equal(expected.Contains("scale(2)") ? "2" : expected.Contains("1.5") ? "1.5" : "1", cut.Find(".map").GetAttribute("data-s"));
+        Assert.Equal(expected, Plane(cut));
+        Assert.Equal(expected.StartsWith("--s:2;") ? "2" : expected.StartsWith("--s:1.5;") ? "1.5" : "1", cut.Find(".map").GetAttribute("data-s"));
     }
 
     // a wide map is a 16:9 box (no fixed height) over a square picture that fills its width: the picture's top and bottom reach past the box, so the vertical pan may go to
     // |pan y| <= 50 (1 - 9/16 / scale) where the horizontal one stops at |pan x| <= 50 (scale - 1) / scale
     [Theory]
-    [InlineData(1, 30, 30, "scale(1) translate(0%, 21.88%)")]
-    [InlineData(1, -30, -30, "scale(1) translate(0%, -21.88%)")]
-    [InlineData(2, 99, -99, "scale(2) translate(25%, -35.94%)")]
+    [InlineData(1, 30, 30, "--s:1;--x:0%;--y:21.88%")]
+    [InlineData(1, -30, -30, "--s:1;--x:0%;--y:-21.88%")]
+    [InlineData(2, 99, -99, "--s:2;--x:25%;--y:-35.94%")]
     public async Task TheViewOfAWideMapMayPanAlongTheHiddenPartOfThePictureAtOne(double scale, double x, double y, string expected)
     {
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Wide, true));
@@ -241,7 +241,7 @@ public sealed class MapPlaceholderTests : UiContext
         Assert.Null(cut.Find(".map").GetAttribute("style"));  // the box's height comes from its 16:9 shape
         Assert.Equal("0.5625", cut.Find(".map").GetAttribute("data-r"));  // shell.js limits its drag by it as well
         await cut.InvokeAsync(() => cut.Instance.View(scale, x, y));
-        Assert.Equal("transform:" + expected, Plane(cut));
+        Assert.Equal(expected, Plane(cut));
     }
 
     // Centre brings a place of the picture to the middle at the start scale, once, and again each time it changes; a map without it opens at the middle
@@ -249,10 +249,10 @@ public sealed class MapPlaceholderTests : UiContext
     public void ACentreOpensTheMapOnThatPlaceAndAMapWithoutOneOnTheMiddle()
     {
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Wide, true).Add(m => m.StartScale, 1.5).Add(m => m.Centre, (45, 56)));
-        Assert.Equal("transform:scale(1.5) translate(5%, -6%)", Plane(cut));
+        Assert.Equal("--s:1.5;--x:5%;--y:-6%", Plane(cut));
         cut.Render(p => p.Add(m => m.Centre, (50, 10)));
-        Assert.Equal("transform:scale(1.5) translate(0%, 31.25%)", Plane(cut));  // 40 is past what the picture's top allows at ×1.5
-        Assert.Equal("transform:scale(1) translate(0%, 0%)", Plane(Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Wide, true))));
+        Assert.Equal("--s:1.5;--x:0%;--y:31.25%", Plane(cut));  // 40 is past what the picture's top allows at ×1.5
+        Assert.Equal("--s:1;--x:0%;--y:0%", Plane(Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers).Add(m => m.Wide, true))));
         Assert.Equal("height:750px", Render<MapPlaceholder>(p => p.Add(m => m.Markers, Markers)).Find(".map").GetAttribute("style"));  // another map keeps its height
     }
 
@@ -265,23 +265,23 @@ public sealed class MapPlaceholderTests : UiContext
         MapMarker? picked = null;
         var cut = Render<MapPlaceholder>(p => p.Add(m => m.Markers, markers).Add(m => m.OnPick, m => picked = m));
         await cut.InvokeAsync(() => cut.Instance.CentreOn(1));
-        Assert.Equal("transform:scale(1.5) translate(5%, -5%)", Plane(cut));
+        Assert.Equal("--s:1.5;--x:5%;--y:-5%", Plane(cut));
 
         await cut.InvokeAsync(() => cut.Instance.View(1.5, -10, 10));
         cut.Render(p => p.Add(m => m.Markers, markers).Add(m => m.OnPick, m => picked = m).Add(m => m.Hover, 2));
-        Assert.Equal("transform:scale(1.5) translate(-10%, 10%)", Plane(cut));
+        Assert.Equal("--s:1.5;--x:-10%;--y:10%", Plane(cut));
 
         await cut.InvokeAsync(() => cut.Instance.CentreOn(1));
-        Assert.Equal("transform:scale(1.5) translate(5%, -5%)", Plane(cut));
+        Assert.Equal("--s:1.5;--x:5%;--y:-5%", Plane(cut));
 
         // a click on a marker only selects it: the view stays where the player put it
         await cut.InvokeAsync(() => cut.Instance.View(1.5, -10, 10));
         cut.Find("button.k-lodge").Click();
-        Assert.Equal("transform:scale(1.5) translate(-10%, 10%)", Plane(cut));
+        Assert.Equal("--s:1.5;--x:-10%;--y:10%", Plane(cut));
         Assert.Equal(1, picked?.Id);
 
         await cut.InvokeAsync(() => cut.Instance.CentreOn(2));
-        Assert.Equal("transform:scale(1.5) translate(16.67%, 16.67%)", Plane(cut));
+        Assert.Equal("--s:1.5;--x:16.67%;--y:16.67%", Plane(cut));
     }
 
     // a map without the zoom buttons (join map, score sheet, server list) is no pan/zoom surface; the layer over the map moves with the picture

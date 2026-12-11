@@ -181,23 +181,26 @@ export function timeZones() {
 
 // Pan and zoom of a map with the zoom buttons (MapPlaceholder): drag (mouse, pen, one finger), wheel around the cursor, arrow keys and +/- while the map has focus.
 // The view lives in map.dataset (s: scale 1..m, x/y: pan in percent of the map, applied before the scale; the picture's edge can't pass the map's edge)
-// and the plane is moved at once; ref.View(s, x, y) tells the component where a gesture ended (a round trip per pointer move would lag on the website).
+// and the plane is moved at once (its css variables --s, --x, --y: the css lays the plane out at the scale and eases the change, so a zoom is never a scaled raster); ref.View(s, x, y) tells the component where a gesture ended (a round trip per pointer move would lag on the website).
 // A map with a world view (w: the scale at which the reserve's picture fills the map, c: the pan that centres it) is the world picture at scale 1; the keys step by x1.5 with w as a stop,
 // and a step in from below w moves the view to c on the way.
-// --s on the plane is the scale for the css, which keeps the markers' screen size.
+// The css keeps the markers' screen size from --s.
 export function panZoom(map, ref) {
     const plane = map.querySelector('.plane');
     let down, moved, wait;
     const get = () => ({ s: +map.dataset.s, x: +map.dataset.x, y: +map.dataset.y });
     const ratio = +(map.dataset.r || 1); // the map's height over the plane's: a wide map shows a strip of its square picture
+    // the plane's size at the scale 1: the map's, or a square of the map's width in a wide map (the plane itself is laid out at the scale)
+    const base = () => { const r = map.getBoundingClientRect(); return [r.width, ratio < 1 ? r.width : r.height]; };
     const set = (s, x, y) => {
         s = Math.min(+map.dataset.m, Math.max(1, s));
         const limit = 50 * (s - 1) / s, limitY = 50 * (1 - ratio / s);
         x = Math.min(limit, Math.max(-limit, x));
         y = Math.min(limitY, Math.max(-limitY, y));
         Object.assign(map.dataset, { s, x, y });
-        plane.style.transform = `scale(${s}) translate(${x}%, ${y}%)`;
         plane.style.setProperty('--s', s);
+        plane.style.setProperty('--x', x + '%');
+        plane.style.setProperty('--y', y + '%');
     };
     // the scale after a key: a step of .5, or x1.5 with a world view, where the reserve's scale w is a stop on the way
     const stepped = (s, up) => {
@@ -232,8 +235,8 @@ export function panZoom(map, ref) {
             map.setPointerCapture(e.pointerId);
             map.classList.add('dragging');
         }
-        const v = get();
-        set(v.s, v.x + (e.clientX - down.x) / (plane.offsetWidth * v.s) * 100, v.y + (e.clientY - down.y) / (plane.offsetHeight * v.s) * 100);
+        const v = get(), [w, h] = base();
+        set(v.s, v.x + (e.clientX - down.x) / (w * v.s) * 100, v.y + (e.clientY - down.y) / (h * v.s) * 100);
         down.x = e.clientX;
         down.y = e.clientY;
     });
@@ -257,7 +260,8 @@ export function panZoom(map, ref) {
         const r = map.getBoundingClientRect(), v = get();
         const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
         const s = Math.min(+map.dataset.m, Math.max(1, v.s * Math.exp(-dy * .002)));
-        const px = (e.clientX - r.left - r.width / 2) / plane.offsetWidth * 100, py = (e.clientY - r.top - r.height / 2) / plane.offsetHeight * 100;
+        const [w, h] = base();
+        const px = (e.clientX - r.left - r.width / 2) / w * 100, py = (e.clientY - r.top - r.height / 2) / h * 100;
         // the point under the cursor stays under it: its screen place is 50 + s * (its place on the plane - 50 + pan)
         set(s, v.x + px * (1 / s - 1 / v.s), v.y + py * (1 / s - 1 / v.s));
         sync(150);

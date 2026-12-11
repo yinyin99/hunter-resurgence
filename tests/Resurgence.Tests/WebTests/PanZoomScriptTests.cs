@@ -35,7 +35,7 @@ public sealed class PanZoomScriptTests
         on.pointerdown({ isPrimary: true, button: 0, pointerId: 1, clientX: 400, clientY: 400, target });
         on.pointermove({ pointerId: 1, clientX: 440, clientY: 400 });
         on.pointerup({ pointerId: 1 });
-        out.drag = plane.style.transform;
+        out.drag = plane.style['--s'] + ',' + plane.style['--x'] + ',' + plane.style['--y'];
         map.dataset.s = '1'; map.dataset.x = '0'; map.dataset.y = '0';
 
         on.keydown({ key: '+', preventDefault: noop });
@@ -82,7 +82,7 @@ public sealed class PanZoomScriptTests
     public void TheGesturesRunAndAMapWithAWorldViewStepsByAFactorAndStopsAtTheReserve()
     {
         var plain = Run("");
-        Assert.Contains("\"drag\":\"scale(2) translate(", plain);
+        Assert.Contains("\"drag\":\"2,2.5%,0%\"", plain);  // 40 px of an 800 px plane at the scale 2 is 2.5 % of the plane
         Assert.Contains("\"keyIn\":1.5", plain);
         Assert.Contains("\"steps\":7,", plain);
         Assert.Contains("\"keyInAt\":\"0.00,0.00\"", plain);  // no world view: no place to move to

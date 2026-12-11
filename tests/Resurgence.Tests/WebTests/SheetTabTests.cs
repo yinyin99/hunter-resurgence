@@ -177,7 +177,7 @@ public sealed class SheetTabTests : UiContext
         var map = cut.Find(".mapbox .map");
         Assert.Contains("wide", map.ClassList);
         Assert.Null(map.GetAttribute("style"));
-        Assert.Equal("transform:scale(1.5) translate(5%, -6%)", cut.Find(".mapbox .plane").GetAttribute("style")!.Split(';')[0]);
+        Assert.Equal("--s:1.5;--x:5%;--y:-6%", string.Join(';', cut.Find(".mapbox .plane").GetAttribute("style")!.Split(';')[..3]));
 
         cut.Find("#scoremapbutton").Click();
         Assert.Empty(cut.FindAll(".mapbox"));

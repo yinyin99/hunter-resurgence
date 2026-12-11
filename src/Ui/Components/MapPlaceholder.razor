@@ -4,7 +4,7 @@
 @inject NavigationManager Nav
 <div @ref="map" class="@Classes" tabindex="@(Zoom ? 0 : null)" role="@(Zoom ? "group" : null)" aria-label="@(Zoom ? L["Map.Label"].Value : null)" data-s="@Fmt.Num(scale, "0.####")" data-x="@Pc(panX)" data-y="@Pc(panY)" data-r="@(Wide ? Fmt.Num(WideRatio, "0.####") : "1")" data-w="@(Fit is null ? null : Fmt.Num(Rest, "0.####"))" data-c="@(Fit is null ? null : $"{Pc(Home.X)},{Pc(Home.Y)}")" data-m="@Fmt.Num(Max, "0.####")" style="@BoxStyle">
     @* the plane is the world picture when the map has a world view, else the reserve's own: it zooms and pans with the markers and the layer over the map (the start label). The frame is the reserve's picture, in its box on the world picture; the markers are percents of it *@
-    <div class="plane" style="transform:@(Transform + PlaneStyle)">
+    <div class="plane" style="@(PlaneView + PlaneStyle)">
         <div class="frame @(Fit is null ? "" : "boxed")" style="@FrameStyle">
             @foreach (var m in Markers)
             {
@@ -133,9 +133,10 @@
 
     string Classes => "map" + (Zoom ? " zoomable" : "") + (Wide ? " wide" : "");
     string? BoxStyle => Wide ? null : $"height:{Height}px";
-    string Transform => $"scale({Fmt.Num(scale, "0.####")}) translate({Pc(panX)}%, {Pc(panY)}%)";
-    /// <summary>With a world view the plane is the world picture, and --s and --r (the scale, and the reserve's scale) let the css keep the markers' screen size at every scale.</summary>
-    string PlaneStyle => Fit is null ? "" : $";--s:{Fmt.Num(scale, "0.####")};--r:{Fmt.Num(Rest, "0.####")};background:url('{Images.Url(WorldKey)}') center / 100% 100% no-repeat";
+    /// <summary>The view as the plane's css variables (see the css: its size is laid out at the scale, so every frame of a zoom is drawn at its own size; the pan is a percent of the plane's own size).</summary>
+    string PlaneView => $"--s:{Fmt.Num(scale, "0.####")};--x:{Pc(panX)}%;--y:{Pc(panY)}%";
+    /// <summary>With a world view the plane is the world picture, and --r (the reserve's scale) lets the css keep the markers' screen size at every scale.</summary>
+    string PlaneStyle => Fit is null ? "" : $";--r:{Fmt.Num(Rest, "0.####")};background:url('{Images.Url(WorldKey)}') center / 100% 100% no-repeat";
     string FrameStyle => string.Join(';', new[] { Fit is { } b ? $"left:{Pc(b.X)}%;top:{Pc(b.Y)}%;width:{Pc(b.Width)}%;height:{Pc(b.Height)}%" : null, Bg is { } u ? $"background:url('{u}') center / 100% 100% no-repeat" : null }.Where(s => s is not null));
     string? BgKey => Reserve is { } r ? $"map-{r:00}" : null;
     string? Bg => BgKey is null ? null : Images.Url(BgKey);
@@ -164,7 +165,7 @@
         StateHasChanged();
     }
 
-    /// <summary>The view, applied as the plane's <c>scale</c> then <c>translate</c>: the pan is a percent of the plane before the scale. The picture's edge can't pass the map's edge: |pan x| ≤ 50·(scale−1)/scale, and
+    /// <summary>The view: the plane is laid out at <c>scale</c> times the map's size and moved by the pan, a percent of the plane's own size. The picture's edge can't pass the map's edge: |pan x| ≤ 50·(scale−1)/scale, and
     /// |pan y| ≤ 50·(1−r/scale) where r is the map's height over the plane's (1, or <see cref="WideRatio"/> in a wide map).</summary>
     void SetView(double s, double x, double y)
     {
