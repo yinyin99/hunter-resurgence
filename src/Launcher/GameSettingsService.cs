@@ -10,7 +10,7 @@ namespace Resurgence.Launcher;
 /// (<see cref="SteamProbes.PlannedMode"/>: "nosteam" or null). With <see cref="Prefs.StartWithSteam"/> off only the no-Steam file counts. The display mode is <see cref="Prefs.DisplayMode"/>: the file only knows fullscreen on or off, and Borderless writes it windowed at the size of
 /// <paramref name="monitor"/> (the primary display's mode, where the game starts). <paramref name="clientExe"/> and <paramref name="compat"/> and <paramref name="machineCompat"/> (HKCU and HKLM in the launcher) say whose compatibility flags <see cref="DpiCompat"/> sets.
 /// <paramref name="vulkan"/> is the PC's Vulkan check (<see cref="Vulkan.ProbeOnce"/> in the launcher): when it says no, <see cref="RendererAsync"/> says why. Null: the dialog says nothing of it (a test needs no child process).
-/// <paramref name="dxvkOn"/> says whether the coming start runs on DXVK (<see cref="Dxvk.Last"/>): <see cref="PrepareStart"/> then writes at most <see cref="GameOptions.MaxMsaaWithDxvk"/> as the file's MSAA (#1679). Null: never.
+/// <paramref name="dxvkOn"/> says whether the coming start goes through a DXVK <c>d3d9.dll</c> (<see cref="DxvkPlan.RunsOnDxvk"/> of <see cref="Dxvk.Last"/>: the launcher's or the player's identical one): <see cref="PrepareStart"/> then writes at most <see cref="GameOptions.MaxMsaaWithDxvk"/> as the file's MSAA (#1679). Null: never.
 /// </summary>
 public sealed class GameSettingsService(Settings settings, Prefs prefs, string appData, Action savePrefs, Func<string?>? plannedMode = null, Func<(int W, int H, int Hz)?>? monitor = null, Func<string?>? clientExe = null, RegistryKey? compat = null, RegistryKey? machineCompat = null, ILogger? log = null, Func<string?, bool>? clientBlocks = null, Func<VulkanCheck>? vulkan = null, Func<bool>? dxvkOn = null) : IGameSettingsService
 {
@@ -87,7 +87,7 @@ public sealed class GameSettingsService(Settings settings, Prefs prefs, string a
 
     public async Task<Result> SaveAsync(GameOptions options)
     {
-        // the client reads the files once at start and rewrites them itself; the check queries WMI while a game runs: off the dialog's thread
+        // the client reads the files once at start; the check queries WMI while a game runs: off the dialog's thread
         return await Task.Run(() => (clientBlocks ?? (e => GameFiles.ClientBlocks(e, log)))(settings.ClientExe)) ? Result.Fail("GameSettings.ClientRunning") : Save(options);
     }
 

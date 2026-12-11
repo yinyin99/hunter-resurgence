@@ -413,6 +413,22 @@ public class GameSettingsServiceTests
         Assert.Equal(written, GameFiles.ReadGraphics(g).Value!.Msaa);
     }
 
+    // #1679 end to end with the real decision: a PC that opted in but that the Vulkan check rejects starts native and keeps 8x on disk; one the check accepts is held to 4x
+    [Theory]
+    [InlineData(false, 3)]
+    [InlineData(true, 2)]
+    public void TheFileIsCappedOnlyWhenTheStartReallyRunsOnDxvk(bool pcCanRunIt, int written)
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = Path.Combine(temp.Path, "g.cfg");
+        Write(g, "129\n0\n1920 1080 60\n2\n0\n0\n3\n0\n0\n");
+        var prefs = new Prefs { Dxvk = true, DisplayMode = DisplayMode.Windowed };
+        var dxvk = DxvkTests.Make(prefs, temp.Path, vulkan: () => pcCanRunIt ? DxvkTests.Gpu : new(null, 0, "no Vulkan 1.4 GPU (found: Old GPU 1.3.215)"));
+        dxvk.Prepare(Path.Combine(temp.Path, "game"));
+        new GameSettingsService(Config(), prefs, temp.Path, () => { }, monitor: Monitor, dxvkOn: () => dxvk.Last is { RunsOnDxvk: true }).PrepareStart(true);
+        Assert.Equal(written, GameFiles.ReadGraphics(g).Value!.Msaa);
+    }
+
     // #825: the game's language is the player's choice; before one, the launcher's language when the game has it, else English
     [Theory]
     [InlineData("fr", "fr_FR")]

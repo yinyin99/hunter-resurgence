@@ -4,7 +4,11 @@ using Microsoft.Extensions.Logging;
 namespace Resurgence.Launcher;
 
 /// <summary>What <see cref="Dxvk.Prepare"/> decided for one start: <paramref name="On"/> the game runs on DXVK, <paramref name="Text"/> the state and why, for launcher.log, runs.json and the problem report; <paramref name="Blocked"/> the game must not start (the player is told to try again).</summary>
-public sealed record DxvkPlan(bool On, string Text, bool Blocked = false);
+public sealed record DxvkPlan(bool On, string Text, bool Blocked = false, bool PlayersDll = false)
+{
+    /// <summary>The game goes through a DXVK <c>d3d9.dll</c> at this start: the launcher's (<c>On</c>), or the player's own identical one that stays in the game folder (<c>PlayersDll</c>, in a plan that is <c>On</c> false). #1679 holds the graphics file to 4x MSAA then.</summary>
+    public bool RunsOnDxvk => On || PlayersDll;
+}
 
 /// <summary>
 /// The Vulkan renderer (docs/launcher.md#vulkan-renderer-dxvk, #1637): DXVK's 32-bit <c>d3d9.dll</c> next to the game's exe replaces the game's Direct3D 9, which keeps a system-memory copy of every texture inside the 4 GB of the 32-bit game.
@@ -191,7 +195,8 @@ public sealed class Dxvk(Prefs prefs, Action save, string source, string data, F
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
                 return new(true, $"on, DXVK {Version} ({text}; the d3d9.dll the launcher wrote could not be removed, this start runs on DXVK)");
             }
-            return new(false, Matches(dll) ? $"{text}; a d3d9.dll identical to DXVK's that the launcher did not write stays in the game folder, the game runs on it" : text);
+            var players = Matches(dll);
+            return new(false, players ? $"{text}; a d3d9.dll identical to DXVK's that the launcher did not write stays in the game folder, the game runs on it" : text, PlayersDll: players);
         }
         if (!prefs.Dxvk) return Native(prefs.DxvkFallback is { } r ? $"off, fallback: {r}" : "off, the setting is off");
         if (!Matches(from)) return Native(File.Exists(from) ? "native: the d3d9.dll shipped with this launcher is not the expected one" : "native: this launcher has no DXVK to install");
