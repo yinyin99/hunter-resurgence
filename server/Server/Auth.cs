@@ -479,16 +479,18 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         }
         long account = 0;
         error ??= Handles.Problem(handle) is null ? null : "invalid";
+        // the name of the claimed profile: the account is made under a placeholder and the claim gives it the name only when it is restored (#1709)
+        var takesOld = player is not null && handle.Equals(player.Handle, StringComparison.OrdinalIgnoreCase);
         if (error is null)
             lock (create)
             {
                 // a typed archived name is taken only with the claim of that profile (`old`): else a stranger could take it (#1709)
-                if (Held(handle) || claims?.ArchivedNameOfAnother(0, handle) == true && !handle.Equals(player?.Handle, StringComparison.OrdinalIgnoreCase)) error = "taken";
+                if (Held(handle) || !takesOld && claims?.ArchivedNameOfAnother(0, handle) == true) error = "taken";
                 else
                     try
                     {
                         account = Store.NextServerId();
-                        state.CreateAccount(account, handle, steamId);
+                        state.CreateAccount(account, takesOld ? $"Hunter_{account}" : handle, steamId);
                     }
                     catch (SqliteException e) when (e.SqliteErrorCode == 19)  // taken between the check and the insert
                     {
@@ -504,7 +506,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         string? claimed = null;
         if (player is not null)  // restored or kept for review: the player's inbox says which
         {
-            var o = claims!.Claim(account, old, useOldName: handle == player.Handle, confirmOverwrite: true);
+            var o = claims!.Claim(account, old, useOldName: takesOld, confirmOverwrite: true);
             claimed = $"{Alerts.Handle(player.Handle)}, hunterscore {player.Hunterscore}";
             outcome = o.Kind == "restored" ? "claim restored" : o.Kind == "review" ? "claim waiting for review" : $"claim refused ({o.Kind})";
             if (o.Kind == "refused")  // any refused claim (the cooldown after a delete, an empty archive, an unreadable profile): the player's inbox says why
@@ -513,7 +515,7 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
                 Uploads.Notify(con, o.Message);
             }
         }
-        signupAlert?.Invoke(Alerts.Text("\U0001F195", "New account", null, ("handle", Alerts.Handle(handle)), ("account", account), ("steam", Alerts.Steam(steamId)),
+        signupAlert?.Invoke(Alerts.Text("\U0001F195", "New account", null, ("handle", Alerts.Handle(Store.HandleOf(account)!)), ("account", account), ("steam", Alerts.Steam(steamId)),
             ("archived", claimed), ("outcome", outcome)));
         return Finish(r, login, account);
     }
