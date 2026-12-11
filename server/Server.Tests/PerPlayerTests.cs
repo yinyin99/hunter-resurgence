@@ -410,7 +410,7 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
         Task<Reply> Bare(string pathAndQuery, string host = "web.test") => community.SendAsync("GET", host, pathAndQuery);
         string PathOf(JsonNode? url) => new Uri((string)url!).PathAndQuery;
 
-        // signed out: the gallery and a bare link of a picture answer 401
+        // signed out: the gallery and the stored file's name answer 401
         Assert.Equal(401, (await Bare("/hunters/second/gallery")).Status);
         Assert.Equal(401, (await Bare(path)).Status);
 
@@ -431,14 +431,11 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
         var link = PathOf(rows[0]!["url"]);
         Assert.DoesNotContain(Path.GetFileNameWithoutExtension(path), link);  // the game's host serves the original by its name without a session: the link never tells it
         Assert.NotEqual("state", (await Bare(link[..link.IndexOf('?')], "gameserver.test")).Source);
-        Assert.Equal(wide, (await Bare(link)).Body);  // the launcher's pages send no cookie: the keyed link is enough
-        Assert.Equal(401, (await Bare(link.Replace($"viewer={ME}", "viewer=8"))).Status);  // a key is its viewer's
-        state.Clock = () => Py.Now() + 3 * 86400;
-        Assert.Equal(401, (await Bare(link)).Status);
-        state.Clock = Py.Now;
+        Assert.Equal(wide, (await Bare(link)).Body);  // the launcher's pages send no cookie, and nobody needs one for a picture's link (#1573)
+        Assert.Equal(wide, (await Bare(link[..link.IndexOf('?')])).Body);  // nor its key
         Assert.NotNull(JsonNode.Parse((await Web("/hunters/second/gallery", 8)).Body)!["rows"]![0]!["share"]);  // the owner's own row has it
         var share = PathOf(JsonNode.Parse((await Web("/hunters/second/gallery", 8)).Body)!["rows"]![0]!["share"]);
-        Assert.Equal(401, (await Bare(share)).Status);
+        Assert.Equal(wide, (await Bare(share)).Body);  // the bare link the Share window hands out opens signed out
         Assert.Equal(wide, (await Web(share, ME)).Body);
 
         // every read of another player's picture counts in the reader's picture limit, which is not the profile read limit

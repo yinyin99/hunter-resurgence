@@ -1,7 +1,7 @@
 // The account's gallery: the photos the game uploaded (Heartbeat event 4, UploadReply), listed by Gallery/list and the website's gallery tab,
 // deleted by their owner, and the picture a kill links. Only a camera photo and a trophy shot (GalleryTypes), and a picture a restore unpacked (a saved gallery entry,
 // whatever its saved type), are gallery pictures; the game's other photos (its automatic screenshots, the avatar picture) are stored and never listed or linked, and every file name carries a token nobody can guess.
-// On the website's host a picture is served to a signed-in player only (<see cref="WebPhoto"/>): the original, whoever owns it.
+// On the website's host a picture's link (its opaque display name) opens for anyone who has it, signed in or not (<see cref="WebPhoto"/>, #1573); the original file names are served to a signed-in player only.
 using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
@@ -246,18 +246,25 @@ public sealed partial class State
         && key is { Length: 32 } && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(ViewKey(v, name, u)), Encoding.ASCII.GetBytes(key))
             ? v : null;
 
-    /// <summary>GET of the website's `/photos/&lt;account&gt;/&lt;name&gt;` by `viewer` (the session's account, else the one the link names): the status and the file to send. 401 without a viewer. The original, for every signed-in player. Every read of another player's picture counts in
-    /// <see cref="PictureAllowed"/> (429 past it). The imported avatar stays everyone's. 404 for no such picture.</summary>
-    public (int Status, string? File) WebPhoto(string name, long? viewer)
+    /// <summary>GET of the website's `/photos/&lt;account&gt;/&lt;name&gt;` by `viewer` (the session's account, else the one the link names): the status and the file to send. `Public` says anyone may keep the answer. A gallery picture's display name (<see cref="DisplayName"/>) opens for anyone who has the link, signed in or not (#1573): 404 for a deleted picture, a wrong name
+    /// or a banned owner. The original file names need a viewer (401 without). Every signed-in read of another player's picture counts in <see cref="PictureAllowed"/> (429 past it); a signed-out read has no account to count.
+    /// The imported avatar stays everyone's. 404 for no such picture.</summary>
+    public (int Status, string? File, bool Public) WebPhoto(string name, long? viewer)
     {
         var file = PhotoFile(PHOTO_PREFIX + name);
-        if (file is not null && Path.GetFileName(file) == ImportedAvatar) return (200, file);
-        if (viewer is not { } v) return (401, null);
+        if (file is not null && Path.GetFileName(file) == ImportedAvatar) return (200, file, true);
         var slash = name.IndexOf('/');
-        if (slash < 0 || !long.TryParse(name[..slash], NumberStyles.None, CultureInfo.InvariantCulture, out var owner)) return (404, null);
-        if (owner != v && !PictureAllowed(v)) return (429, null);  // every read of another player's picture counts, a refused or missing one too
-        if (file is not null) return (200, file);
-        return DisplayedPicture(owner, name[(slash + 1)..]) is { } original ? (200, original) : (404, null);
+        long owner = 0;
+        var parsed = slash >= 0 && long.TryParse(name[..slash], NumberStyles.None, CultureInfo.InvariantCulture, out owner);
+        if (parsed && name.AsSpan(slash + 1).StartsWith("display-", StringComparison.Ordinal))
+        {
+            if (viewer is { } reader && owner != reader && !PictureAllowed(reader)) return (429, null, false);  // every read of another player's picture counts, a refused or missing one too
+            return Store.Listed(owner, null) is not null && DisplayedPicture(owner, name[(slash + 1)..]) is { } original ? (200, original, true) : (404, null, false);
+        }
+        if (viewer is not { } v) return (401, null, false);
+        if (!parsed) return (404, null, false);
+        if (owner != v && !PictureAllowed(v)) return (429, null, false);
+        return file is not null ? (200, file, false) : (404, null, false);
     }
 
     /// <summary>The stored file of the gallery picture, or of the restored kill photo (`kills_*`, which has no row: <see cref="LinkPhotos"/>), whose opaque name is `name`; null for none. ponytail: one HMAC per gallery picture per request; keep a name column if galleries grow past a few thousand.</summary>
