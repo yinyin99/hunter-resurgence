@@ -9,6 +9,8 @@ public interface IGameWindow
     nint Find(int pid);
     /// <summary>True while the window has a title bar or a sizing border or does not cover its monitor exactly; false while it is minimized.</summary>
     bool Framed(nint window);
+    /// <summary>True while the window is not minimized, has no title bar or sizing border and covers its monitor exactly (a monitor Windows does not describe: false).</summary>
+    bool Covers(nint window);
     /// <summary>Removes WS_CAPTION and WS_THICKFRAME from the window's style and places it over its whole monitor (SWP_FRAMECHANGED), and tells the shell it is a full-screen window.
     /// With <paramref name="resize"/> the game is also told that its window was resized (WM_ENTERSIZEMOVE before, WM_EXITSIZEMOVE after, as when the player drags its border): it then resets its
     /// graphics device at the new size. Without that its picture keeps the size of the framed window it was made for, stretched over the monitor, which DXVK draws blurred.</summary>
@@ -53,8 +55,14 @@ public static class Borderless
                 else if (foreground)
                 {
                     if (windows.Framed(w)) Unframe();
-                    // a window that was already frameless and monitor-sized (the frameless start patch, or a work area equal to the monitor) is marked full screen at its first sighting and counts as told: a frame it gets back later is removed without a resize
-                    else if (back || !sized) { windows.Fullscreen(w); sized = true; }
+                    else
+                    {
+                        // a window that is frameless, monitor-sized and shown (the frameless start patch, or a work area equal to the monitor) has nothing to remove: at its first sighting it is marked full screen and counts as told,
+                        // so a frame it gets back later is removed without a resize message. A minimized window, or one on a monitor Windows does not describe, is not taken for that: it is judged again.
+                        var told = !sized && windows.Covers(w);
+                        if (back || told) windows.Fullscreen(w);
+                        if (told) sized = true;
+                    }
                     back = false;
                 }
                 else
@@ -99,6 +107,9 @@ public static class Borderless
         // a monitor Windows does not describe leaves the window alone (it would be sized to nothing)
         public bool Framed(nint window) => PerMonitor(() =>
             Monitor(window) is var m && m != default && !IsIconic(window) && ((GetWindowLongPtr(window, GwlStyle) & Frame) != 0 || !GetWindowRect(window, out var r) || r != m));
+
+        public bool Covers(nint window) => PerMonitor(() =>
+            Monitor(window) is var m && m != default && !IsIconic(window) && (GetWindowLongPtr(window, GwlStyle) & Frame) == 0 && GetWindowRect(window, out var r) && r == m);
 
         public void Unframe(nint window, bool resize)
         {
