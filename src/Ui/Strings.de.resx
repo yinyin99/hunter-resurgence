@@ -1925,7 +1925,7 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Die Änderung konnte nicht gespeichert werden. Versuche es erneut.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Du hast derzeit keine Futterstellen in der Welt</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Futterstelle auffüllen bis:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Du hast noch {0} Futter-Nachfüllungen in deinem Inventar</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Du hast noch {0} Futter-Nachfüllungen in deinem Inventar (eine Nachfüllung bezahlt nur den Service, nicht den Köder)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Auffüllen</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Auffüllen für {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Auffüllen für {0} gm$</value></data>
@@ -1938,6 +1938,8 @@
   <data name="GM.Status.penalty" xml:space="preserve"><value>Strafe</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Die Futterstelle ist am {0} leer</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Deine Futterstelle ist voll</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Enthält bereits {0}; erhöhe "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Aktiv ab {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Köder</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>SPENDEN</value></data>

@@ -1925,7 +1925,7 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Endringen kunne ikke lagres. Prøv igjen.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Du har for øyeblikket ingen fôrautomater i verden</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Fyll fôrautomaten opp til:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Du har {0} påfyllinger igjen i inventaret</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Du har {0} påfyllinger igjen i inventaret (en påfylling betaler bare tjenesten, ikke åten)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Fyll på</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Fyll på for {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Fyll på for {0} gm$</value></data>
@@ -1938,6 +1938,8 @@
   <data name="GM.Status.penalty" xml:space="preserve"><value>Straff</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Fôrautomaten er tom {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Fôrautomaten din er full</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Inneholder allerede {0}; øk "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Aktiv fra {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Fôr</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONER</value></data>

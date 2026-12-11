@@ -108,6 +108,10 @@ public sealed partial class State
     static long? EmptyAt(JsonObject md) =>
         md["start_bait_ts"] is { } start && Py.IsNum(start) && md["bait_amount_org"] is { } org && Py.IsNum(org) ? Py.L(start) + Feeders.UnitSeconds * Py.L(org) : null;
 
+    /// <summary>The unix second an inactive feeder that holds bait turns active (its `delay_start_ts` plus the warm-up); null for any other.</summary>
+    static long? ActiveAt(JsonObject md, string status, long left) =>
+        status == "inactive" && left > 0 && md["delay_start_ts"] is { } delay && Py.IsNum(delay) ? Py.L(delay) + Feeders.WarmupSeconds : null;
+
     /// <summary>The catalogue item and refreshed metadata of the account's placed feeder `guid` (a placed item whose catalogue item takes bait); null for any other.</summary>
     (long ItemId, JsonObject Item, JsonObject Md)? PlacedFeeder(Db con, long guid)
     {
@@ -139,12 +143,14 @@ public sealed partial class State
             if (!owned.TryGetValue(define, out var have))
                 owned[define] = have = BaitStock(con, item).Sum(r => (long)r[1]);
             var at = md[POSITION] as JsonObject;
+            var left = Feeders.Left(md, now);
+            var status = (Py.IsStr(md["feeder_status"]) ? (string)md["feeder_status"]! : "Inactive").ToLowerInvariant();
             list.Add(new JsonObject
             {
                 ["id"] = guid.ToString(), ["item_id"] = itemId, ["name"] = Py.IsStr(item["name"]) ? (string)item["name"]! : "", ["reserve"] = reserve, ["reserve_name"] = reserves.GetValueOrDefault(reserve, ""),
                 ["x"] = at is null ? 0 : Math.Round(Py.D(at["x"]) / 1000, 1), ["y"] = at is null ? 0 : Math.Round(Py.D(at["z"]) / 1000, 1),  // metres (millimetres stored)
-                ["bait_amount"] = Feeders.Left(md, now), ["bait_max"] = Feeders.MaxAmount, ["status"] = (Py.IsStr(md["feeder_status"]) ? (string)md["feeder_status"]! : "Inactive").ToLowerInvariant(),
-                ["empty_at"] = EmptyAt(md), ["bait_owned"] = have,
+                ["bait_amount"] = left, ["bait_max"] = Feeders.MaxAmount, ["status"] = status,
+                ["empty_at"] = EmptyAt(md), ["active_at"] = ActiveAt(md, status, left), ["bait_owned"] = have,
                 ["bait_name"] = BaitItems(item).Select(i => Py.IsStr(i["name"]) ? (string)i["name"]! : "").FirstOrDefault(""), ["bait_units"] = BaitSale(item, "price")?.Units ?? BaitSale(item, "silver_price")?.Units ?? 0,
                 ["bait_price"] = new JsonObject { ["em"] = BaitSale(item, "price")?.Price ?? 0, ["gm"] = BaitSale(item, "silver_price")?.Price ?? 0 },
             });

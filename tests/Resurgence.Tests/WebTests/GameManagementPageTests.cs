@@ -17,7 +17,7 @@ public sealed class GameManagementPageTests : UiContext
         public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, bool buyBait = false) { Refills.Add((id, currency, maxAmount, buyBait)); return Task.FromResult(refuse ? Result<RefillReply>.Fail("GM.RefillFailed") : Result<RefillReply>.Success(new(true, 0, 0, maxAmount, null))); }
     }
 
-    static FeederRow Feeder(string id, int amount, int owned) => new(id, 1, "Made-up Feeder " + id, 1, "Made-up Reserve", 1.5, 2, amount, 50, "active", null, owned, "Made-up Bait", 50, new(30, 510));
+    static FeederRow Feeder(string id, int amount, int owned) => new(id, 1, "Made-up Feeder " + id, 1, "Made-up Reserve", 1.5, 2, amount, 50, "active", null, null, owned, "Made-up Bait", 50, new(30, 510));
 
     [Fact]
     public void LodgesAreListedAndRenameAndLockCallTheService()
@@ -50,6 +50,32 @@ public sealed class GameManagementPageTests : UiContext
         buttons[1].Click();
         cut.FindAll("button.refill")[3].Click();
         Assert.Equal([("b", "pack", 50, true), ("d", "pack", 50, false)], fake.Refills);
+    }
+
+    [Fact]
+    public void AFeederAtTheLimitSaysWhyItsButtonIsOffAndOneWithRoomSaysNothing()
+    {
+        Services.AddSingleton<IGameManagementService>(new Fake(new([Feeder("a", 30, 10), Feeder("b", 10, 5), Feeder("c", 50, 0)], 1, new(1, 2))));
+        var cut = Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites"));
+        cut.Find("h4.bar input[type=number]").Change("30");
+
+        var cards = cut.FindAll("article.feeder");
+        Assert.Equal("Already holds 30; raise \"Fill feeder up to\".", cards[0].QuerySelector("p.reason")!.TextContent);
+        Assert.Null(cards[1].QuerySelector("p.reason"));
+        Assert.Null(cards[2].QuerySelector("p.reason"));  // a full feeder cannot be raised
+    }
+
+    [Fact]
+    public void AnInactiveFeederWithBaitSaysWhenItTurnsActive()
+    {
+        var at = new DateTimeOffset(2030, 5, 1, 12, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        Services.AddSingleton<IGameManagementService>(new Fake(new([Feeder("a", 20, 0) with { Status = "inactive", ActiveAt = at }, Feeder("b", 0, 0) with { Status = "inactive" }, Feeder("c", 20, 0)], 0, new(1, 2))));
+        var cut = Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites"));
+
+        var titles = cut.FindAll("article.feeder").Select(a => a.QuerySelector(".status")!.GetAttribute("title")).ToArray();
+        Assert.StartsWith("Active from ", titles[0]);
+        Assert.Contains("2030", titles[0]);
+        Assert.Equal([null, null], titles[1..]);
     }
 
     [Fact]
@@ -129,6 +155,6 @@ public sealed class GameManagementPageTests : UiContext
     public void TheMockShowsBothTabsWithTheirEmptyTextsAbsent()
     {
         Assert.Equal(2, Render<GameManagement>().FindAll("li.lodge").Count);
-        Assert.Equal(2, Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites")).FindAll("article.feeder").Count);
+        Assert.Equal(3, Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites")).FindAll("article.feeder").Count);
     }
 }

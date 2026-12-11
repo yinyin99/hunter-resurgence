@@ -1925,7 +1925,7 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Změnu se nepodařilo uložit. Zkuste to znovu.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Momentálně nemáte ve světě žádné krmítko</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Doplnit krmítko až na:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>V inventáři vám zbývá doplnění krmítek: {0}</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>V inventáři vám zbývá doplnění krmítek: {0} (doplnění platí jen službu, ne návnadu)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Doplnit</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Doplnit za {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Doplnit za {0} gm$</value></data>
@@ -1938,6 +1938,8 @@
   <data name="GM.Status.penalty" xml:space="preserve"><value>Penalizace</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Krmítko bude prázdné {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Vaše krmítko je plné</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Již obsahuje {0}; zvyšte „{1}“.</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Aktivní od {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Návnada</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stav</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>PODPOŘIT</value></data>

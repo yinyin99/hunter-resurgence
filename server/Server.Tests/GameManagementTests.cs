@@ -50,7 +50,7 @@ public class GameManagementTests : StateTestBase
 
     /// <summary>The numbers the contract calls int are written without a fraction (`12.0` is refused by an int field).</summary>
     static void AssertIntegers(string text) =>
-        Assert.DoesNotMatch(new Regex("\"(id|item_id|reserve|bait_amount|bait_max|bait_owned|bait_units|empty_at|packs|em|gm|price)\": ?-?\\d+\\.\\d"), text);
+        Assert.DoesNotMatch(new Regex("\"(id|item_id|reserve|bait_amount|bait_max|bait_owned|bait_units|active_at|empty_at|packs|em|gm|price)\": ?-?\\d+\\.\\d"), text);
 
     [Fact]
     public async Task LodgesAreListedWithTheirTypeAndEditedByTheirOwner()
@@ -101,15 +101,15 @@ public class GameManagementTests : StateTestBase
         Assert.Equal("My Cabin", JsonNode.Parse((await Call(server, "GET", "/account/lodges", me)).Text)!["lodges"]![0]!["name"]!.GetValue<string>());
     }
 
-    void Place(long amount = 20)
+    void Place(long amount = 20, long at = Start, long guid = Barrel)
     {
         var md = new JsonObject();
-        foreach (var (key, value) in Feeders.Refill(md, amount, Start)!)
+        foreach (var (key, value) in Feeders.Refill(md, amount, at)!)
             md[key] = value!.DeepClone();
         md[State.RESERVE] = 77;
         md[State.POSITION] = O("""{"x": 12345, "y": 0, "z": -2500}""");
         using var con = state.Store.Open(ME);
-        PlayerRows.AddItem(con, Barrel, 136, 23, null, md);
+        PlayerRows.AddItem(con, guid, 136, 23, null, md);
     }
 
     void Stock(long units = 20, long gm = 500, bool pack = false)
@@ -166,6 +166,20 @@ public class GameManagementTests : StateTestBase
         Restock(10);
         var gold = JsonNode.Parse((await Call(server, "POST", $"/account/feeders/{Barrel}/refill", me, """{"currency": "em", "max_amount": 50}""")).Text)!;
         Assert.Equal("true 5 50 95", $"{gold["success"]} {gold["price"]} {gold["bait_amount"]} {state.Wallet(ME)["em"]}");
+    }
+
+    [Fact]
+    public async Task OnlyAnInactiveFeederWithBaitHasTheTimeItTurnsActive()
+    {
+        await using var server = await Start_();
+        Place();  // filled now: warming up
+        Place(20, Start - 86400, guid: 310);  // filled a day ago: active
+        using (var con = state.Store.Open(ME))
+            PlayerRows.AddItem(con, 320, 136, 23, null, new JsonObject { [State.RESERVE] = 77 });  // never filled
+        var feeders = JsonNode.Parse((await Call(server, "GET", "/account/feeders", Cookie(ME))).Text)!["feeders"]!.AsArray();
+
+        Assert.Equal(["inactive 1800014400", "active ", "inactive "], feeders.Select(f => $"{f!["status"]} {f["active_at"]}"));
+        AssertIntegers(feeders.ToJsonString());
     }
 
     [Fact]
@@ -244,7 +258,7 @@ public class GameManagementTests : StateTestBase
 
         var feeders = await service.FeedersAsync();
         Assert.Equal((2, 5, 85), (feeders.Packs, feeders.RefillPrice.Em, feeders.RefillPrice.Gm));
-        Assert.Equal(new Resurgence.Services.FeederRow("300", 136, "Test Barrel", 77, "Test Reserve", 12.3, -2.5, 20, 50, "inactive", Start + 8640 * 20, 20, "Test Bait", 50, new(30, 510)), Assert.Single(feeders.Feeders));
+        Assert.Equal(new Resurgence.Services.FeederRow("300", 136, "Test Barrel", 77, "Test Reserve", 12.3, -2.5, 20, 50, "inactive", Start + 8640 * 20, Start + 14400, 20, "Test Bait", 50, new(30, 510)), Assert.Single(feeders.Feeders));
 
         var refill = await service.RefillAsync("300", "gm", 50);
         Assert.True(refill.Ok);

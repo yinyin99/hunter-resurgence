@@ -1925,7 +1925,7 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Muutosta ei voitu tallentaa. Yritä uudelleen.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Sinulla ei ole tällä hetkellä ruokintalaitteita maailmassa</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Täytä ruokintalaite tasolle:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Varastossasi on {0} ruokintalaitteen täyttöä jäljellä</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Varastossasi on {0} ruokintalaitteen täyttöä jäljellä (täyttö maksaa vain palvelun, ei syöttiä)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Täytä</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Täytä hintaan {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Täytä hintaan {0} gm$</value></data>
@@ -1938,6 +1938,8 @@
   <data name="GM.Status.penalty" xml:space="preserve"><value>Rangaistus</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Ruokintalaite tyhjenee {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Ruokintalaitteesi on täynnä</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Sisältää jo {0}; nosta kohtaa "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Aktiivinen alkaen {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Syötti</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Tila</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>LAHJOITA</value></data>

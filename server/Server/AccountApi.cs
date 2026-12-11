@@ -434,8 +434,8 @@ public static class AccountApi
                 ? Json(200, state.AccountFeeders(account))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountFeeders").WithSummary("The player's placed bait feeders, for Settings, Game Management")
-            .WithDescription("`{feeders: [{id, item_id, name, reserve, reserve_name, x, y, bait_amount, bait_max, status, empty_at, bait_owned}], packs, refill_price: {em, gm}}` by reserve then id: `status` `active`, `inactive` or `penalty`, `empty_at` unix seconds (null for a feeder never filled), "
-                             + "`bait_owned` the units of its bait the player holds, `packs` the refill-pack uses held (docs/server.md#game-management).")
+            .WithDescription("`{feeders: [{id, item_id, name, reserve, reserve_name, x, y, bait_amount, bait_max, status, empty_at, active_at, bait_owned, bait_name, bait_units, bait_price: {em, gm}}], packs, refill_price: {em, gm}}` by reserve then id: `status` `active`, `inactive` or `penalty`, `empty_at` unix seconds (null for a feeder never filled), `active_at` unix seconds an inactive feeder with bait turns active (else null), "
+                             + "`bait_owned` the units of its bait the player holds, `bait_units` and `bait_price` the stack and the price of a stack the store sells (0: not sold in that currency), `packs` the refill-pack uses held (docs/server.md#game-management).")
             .Produces(200, contentType: "application/json");
 
         group.MapPost("/feeders/{id}/refill", async (HttpContext ctx, string id) =>
@@ -448,8 +448,8 @@ public static class AccountApi
                 var (status, reply) = long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var guid) ? state.AccountRefill(account, guid, body.ToArray()) : (404, null);
                 return reply is not null ? Json(200, reply) : Refuse(status, status == 404 ? "unknown" : "invalid", status == 404 ? "No such feeder." : "The currency or amount is not valid.");
             })
-            .WithName("AccountFeederRefill").WithSummary("Refill one of the player's placed feeders (JSON `{currency: pack|em|gm, max_amount}`)")
-            .WithDescription("What `POST /game/Inventory/refillBarrel` does, with the website's `X-Requested-With` header: `200` `{success, price, bait_amount, empty_at}` (`success` false when there is no bait, room, pack or money), `400` for a currency or amount (0 to 50) that is not valid, `404` for a feeder the player does not have.")
+            .WithName("AccountFeederRefill").WithSummary("Refill one of the player's placed feeders (JSON `{currency: pack|em|gm, max_amount, buy_bait?}`)")
+            .WithDescription("What `POST /game/Inventory/refillBarrel` does, with the website's `X-Requested-With` header: `200` `{success, price, bait_price, bait_amount, empty_at}` (`success` false when there is no bait (and `buy_bait` is not true), room, pack or money), `400` for a currency, amount (0 to 50) or `buy_bait` that is not valid, `404` for a feeder the player does not have.")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/events", (HttpContext ctx) => Account(ctx) is { } account

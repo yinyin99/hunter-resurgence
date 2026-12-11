@@ -1925,7 +1925,7 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Не удалось сохранить изменение. Попробуйте ещё раз.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>У вас пока нет кормушек в мире</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Заполнить кормушку до:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>В вашем инвентаре осталось пополнений кормушек: {0}</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>В вашем инвентаре осталось пополнений кормушек: {0} (пополнение оплачивает только услугу, а не приманку)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Пополнить</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Пополнить за {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Пополнить за {0} gm$</value></data>
@@ -1938,6 +1938,8 @@
   <data name="GM.Status.penalty" xml:space="preserve"><value>Штраф</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Кормушка опустеет {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Ваша кормушка полна</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Уже содержит {0}; увеличьте "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Активна с {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Приманка</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Статус</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>ПОЖЕРТВОВАНИЯ</value></data>

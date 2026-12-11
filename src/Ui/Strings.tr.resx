@@ -1925,7 +1925,7 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Değişiklik kaydedilemedi. Tekrar deneyin.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Şu anda dünyada hiç yemlikiniz yok</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Yemliği şu seviyeye kadar doldur:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Envanterinizde {0} yemlik doldurma hakkı kaldı</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Envanterinizde {0} yemlik doldurma hakkı kaldı (doldurma hakkı yalnızca hizmeti öder, yemi değil)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Doldur</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>{0} em$ karşılığında doldur</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>{0} gm$ karşılığında doldur</value></data>
@@ -1938,6 +1938,8 @@
   <data name="GM.Status.penalty" xml:space="preserve"><value>Ceza</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>Yemlik {0} tarihinde boş olacak</value></data>
   <data name="GM.Full" xml:space="preserve"><value>Yemliğiniz dolu</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Zaten {0} içeriyor; "{1}" değerini artırın.</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>{0} tarihinden itibaren etkin</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Yem</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Durum</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>BAĞIŞ</value></data>

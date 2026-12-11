@@ -1925,7 +1925,7 @@
   <data name="GM.SaveFailed" xml:space="preserve"><value>Impossibile salvare la modifica. Riprova.</value></data>
   <data name="GM.NoFeeders" xml:space="preserve"><value>Al momento non hai mangiatoie nel mondo</value></data>
   <data name="GM.FillTo" xml:space="preserve"><value>Riempi la mangiatoia fino a:</value></data>
-  <data name="GM.Packs" xml:space="preserve"><value>Hai {0} ricariche di mangiatoia nell'inventario</value></data>
+  <data name="GM.Packs" xml:space="preserve"><value>Hai {0} ricariche di mangiatoia nell'inventario (una ricarica paga solo il servizio, non l'esca)</value></data>
   <data name="GM.Refill" xml:space="preserve"><value>Riempi</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Riempi per {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Riempi per {0} gm$</value></data>
@@ -1938,6 +1938,8 @@
   <data name="GM.Status.penalty" xml:space="preserve"><value>Penalità</value></data>
   <data name="GM.EmptyOn" xml:space="preserve"><value>La mangiatoia sarà vuota il {0}</value></data>
   <data name="GM.Full" xml:space="preserve"><value>La tua mangiatoia è piena</value></data>
+  <data name="GM.AtLimit" xml:space="preserve"><value>Ne contiene già {0}; aumenta "{1}".</value></data>
+  <data name="GM.ActiveFrom" xml:space="preserve"><value>Attivo da {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Esca</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Stato</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONA</value></data>
