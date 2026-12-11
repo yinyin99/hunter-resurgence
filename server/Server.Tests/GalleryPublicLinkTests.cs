@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Nodes;
 using Resurgence.Server;
 using static Resurgence.Server.Tests.Fixtures;
@@ -76,13 +78,32 @@ public class GalleryPublicLinkTests : StateTestBase, IAsyncLifetime
     }
 
     [Fact]
-    public async Task AnAutomaticScreenshotHasNoPublicLink()
+    public async Task AnAutomaticScreenshotIsNotServedEvenUnderTheNameAGalleryPictureWouldHave()
     {
         var shot = Photo(type: 14);
         using var con = state.Store.Open(Owner);
         var stored = (string)con.Scalar("SELECT file FROM photos WHERE account_id = $a AND id = ?", shot)!;
-        var viaGallery = JsonNode.Parse((await Get("/hunters/second/gallery", ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(Owner, TimeSpan.FromHours(1))}"))).Body)!["rows"]!.AsArray();
-        Assert.Empty(viaGallery);
-        Assert.Equal(401, (await Get("/photos/8/" + stored)).Status);
+        var name = "display-" + Convert.ToHexStringLower(HMACSHA256.HashData(state.Store.JwtKey, Encoding.UTF8.GetBytes($"photo-display:{Owner}/{stored}")))[..32] + ".jpg";
+        Assert.Equal(404, (await Get($"/photos/8/{name}")).Status);  // no gallery row links it, so its display link opens nothing
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(Owner, TimeSpan.FromHours(1))}");
+        Assert.Empty(JsonNode.Parse((await Get("/hunters/second/gallery", cookie)).Body)!["rows"]!.AsArray());
+        Assert.Equal(401, (await Get("/photos/8/" + stored)).Status);  // the stored name still needs a session
+    }
+
+    [Fact]
+    public async Task ADeletedAccountsPhotoLinkIs404()
+    {
+        var link = await Link(Photo());
+        Assert.Equal(200, (await Get(link)).Status);
+        state.Store.DeleteAccount(Owner);
+        Assert.Equal(404, (await Get(link)).Status);
+    }
+
+    [Fact]
+    public async Task APhotoLinkOpensWithoutTheOldKeyedQueryAndIgnoresOne()
+    {
+        var link = await Link(Photo());
+        Assert.DoesNotContain("?", link);
+        Assert.Equal(200, (await Get(link + "?viewer=1&until=1&key=old")).Status);
     }
 }

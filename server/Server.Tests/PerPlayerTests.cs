@@ -313,7 +313,7 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
         var first = await Page("?page=1");
         Eq("[1, 1, 2, [3, 1]]", T(first["page"], first["pages"], first["total"], Ids(first["rows"]!)));
         var (cameraFile, trophyFile) = (cameraUrl[photos.Length..], trophyUrl[photos.Length..]);
-        Assert.Matches($@"\Ahttps://web\.test/photos/8/display-[0-9a-f]{{32}}\.jpg\?viewer={ME}&until=[0-9]+&key=[0-9a-f]{{32}}\z", (string)first["rows"]![0]!["url"]!);  // the website's own host: the game's is no host a browser reaches; the original, by a name that is not its own
+        Assert.Matches($@"\Ahttps://web\.test/photos/8/display-[0-9a-f]{{32}}\.jpg\z", (string)first["rows"]![0]!["url"]!);  // the website's own host: the game's is no host a browser reaches; the original, by a name that is not its own
         Eq("[3, 1]", Ids(first["rows"]!));
         Assert.All(first["rows"]!.AsArray(), r => Assert.Equal((string?)r!["url"], (string?)r["thumbnail"]));  // the grid scales the picture: the game's square crop (the trophy has one) is not the tile
         Assert.StartsWith("https://web.test/photos/8/display-", (string)JsonNode.Parse((await Web("/hunters/second/gallery", 8)).Body)!["rows"]![0]!["url"]!);  // the owner's too
@@ -430,19 +430,23 @@ public class PerPlayerTests : StateTestBase, IAsyncLifetime
         Assert.All(rows, r => Assert.Null(r!["share"]));
         var link = PathOf(rows[0]!["url"]);
         Assert.DoesNotContain(Path.GetFileNameWithoutExtension(path), link);  // the game's host serves the original by its name without a session: the link never tells it
-        Assert.NotEqual("state", (await Bare(link[..link.IndexOf('?')], "gameserver.test")).Source);
+        Assert.NotEqual("state", (await Bare(link, "gameserver.test")).Source);
         Assert.Equal(wide, (await Bare(link)).Body);  // the launcher's pages send no cookie, and nobody needs one for a picture's link (#1573)
-        Assert.Equal(wide, (await Bare(link[..link.IndexOf('?')])).Body);  // nor its key
+        Assert.Equal(wide, (await Bare(link + "?viewer=1&until=1&key=old")).Body);  // an older link's query is ignored
         Assert.NotNull(JsonNode.Parse((await Web("/hunters/second/gallery", 8)).Body)!["rows"]![0]!["share"]);  // the owner's own row has it
         var share = PathOf(JsonNode.Parse((await Web("/hunters/second/gallery", 8)).Body)!["rows"]![0]!["share"]);
         Assert.Equal(wide, (await Bare(share)).Body);  // the bare link the Share window hands out opens signed out
         Assert.Equal(wide, (await Web(share, ME)).Body);
 
-        // every read of another player's picture counts in the reader's picture limit, which is not the profile read limit
+        // every read of another player's stored file counts in the reader's picture limit, which is not the profile read limit; a display link counts nowhere
         var third = PathOf(state.PublicGallery(8, 1, "https://web.test", 9)["rows"]![0]!["url"]);
+        var cookie = ("Cookie", "hr_session=" + state.Store.CreateWebSession(9, TimeSpan.FromHours(1)));
+        for (var n = 0; n < State.PicturesPerMinute + 5; n++)
+            Assert.Equal(200, (await community.SendAsync("GET", "web.test", third, [cookie])).Status);
         for (var n = 0; n < State.PicturesPerMinute; n++)
-            Assert.Equal(200, (await Bare(third)).Status);
-        Assert.Equal(429, (await Bare(third)).Status);
+            Assert.Equal(200, (await community.SendAsync("GET", "web.test", path, [cookie])).Status);
+        Assert.Equal(429, (await community.SendAsync("GET", "web.test", path, [cookie])).Status);
+        Assert.Equal(200, (await community.SendAsync("GET", "web.test", third, [cookie])).Status);  // the display link still opens
         Assert.True(state.ReadAllowed(9));  // a gallery page full of pictures leaves the profile reads alone
     }
 

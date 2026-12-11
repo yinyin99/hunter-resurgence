@@ -174,7 +174,7 @@ public sealed partial class State
     }
 
     /// <summary>What a profile page's gallery tab shows of an account to `viewer`: one page of its gallery, `{page, pages, total, rows: [{id, type, url, thumbnail, label, animal, kill, hunter, share}]}`; `url` and `thumbnail` are both
-    /// the viewer's link of the picture (<see cref="ViewLink"/>): the original under its opaque name. `hunter` (a trophy shot of another member's kill only) is that member's handle. `share` (the owner's rows only) is its bare link: it shows to a signed-in player.</summary>
+    /// the picture's link (<see cref="DisplayLink"/>): the original under its opaque name, which anyone who has it opens (#1573). `hunter` (a trophy shot of another member's kill only) is that member's handle. `share` (the owner's rows only) is the same link, for the Share window.</summary>
     public JsonObject PublicGallery(long account, int page, string site, long viewer)
     {
         var all = GalleryRows(account, site, kills: true);
@@ -184,10 +184,10 @@ public sealed partial class State
         foreach (var (owner, r) in rows)  // the game's square crop is not the tile: the page scales the picture, as for a restored one
         {
             var file = Path.GetFileName((string)r["url"]!);
-            var link = ViewLink(viewer, owner, file, site);
+            var link = DisplayLink(owner, file, site);
             r["url"] = link;
             r["thumbnail"] = link;
-            if (viewer == owner) r["share"] = PhotoUrl(owner, DisplayName(owner, file), site);
+            if (viewer == owner) r["share"] = link;
         }
         return new JsonObject { ["page"] = page, ["pages"] = pages, ["total"] = all.Count, ["rows"] = new JsonArray([.. rows.Select(r => (JsonNode?)r.Row)]) };
     }
@@ -222,32 +222,16 @@ public sealed partial class State
         return ms.ToArray();
     }
 
+    /// <summary>The website's link of a picture: the original under its opaque name (<see cref="DisplayName"/>), which anyone who has it opens (#1573).</summary>
+    string DisplayLink(long account, string file, string site) => PhotoUrl(account, DisplayName(account, file), site);
+
     /// <summary>The website's name of a picture: `display-&lt;32 hex digits&gt;.jpg`, an HMAC-SHA256 of the picture keyed with the server's secret, so a link given to a player never tells the original's name
     /// (the game's host serves the original by its name, without a session or a read limit).</summary>
     string DisplayName(long account, string file) =>
         "display-" + Convert.ToHexStringLower(HMACSHA256.HashData(Store.JwtKey, Encoding.UTF8.GetBytes($"photo-display:{account}/{file}")))[..32] + ".jpg";
 
-    /// <summary>The website's link of a picture for `viewer`: the original under its opaque name (<see cref="DisplayName"/>). Its key (<see cref="ViewKey"/>) names the viewer and holds until the end of
-    /// tomorrow (UTC), so the launcher's pages, which send no cookie, load it, and a bare link answers 401.</summary>
-    string ViewLink(long viewer, long account, string file, string site)
-    {
-        var until = ((long)Clock() / 86400 + 2) * 86400;
-        var name = DisplayName(account, file);
-        return PhotoUrl(account, name, site) + $"?viewer={viewer}&until={until}&key={ViewKey(viewer, $"{account}/{name}", until)}";
-    }
-
-    /// <summary>The first 32 hex digits of an HMAC-SHA256 of the viewer, the picture (`&lt;account&gt;/&lt;name&gt;`) and the link's end, keyed with the server's secret.</summary>
-    string ViewKey(long viewer, string name, long until) =>
-        Convert.ToHexStringLower(HMACSHA256.HashData(Store.JwtKey, Encoding.UTF8.GetBytes($"photo-view:{viewer}:{name}:{until}")))[..32];
-
-    /// <summary>The viewer a picture link names (<see cref="ViewLink"/>): null for a missing, wrong or expired key.</summary>
-    public long? LinkViewer(string name, string? viewer, string? until, string? key) =>
-        long.TryParse(viewer, NumberStyles.None, CultureInfo.InvariantCulture, out var v) && long.TryParse(until, NumberStyles.None, CultureInfo.InvariantCulture, out var u) && u > Clock()
-        && key is { Length: 32 } && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(ViewKey(v, name, u)), Encoding.ASCII.GetBytes(key))
-            ? v : null;
-
-    /// <summary>GET of the website's `/photos/&lt;account&gt;/&lt;name&gt;` by `viewer` (the session's account, else the one the link names): the status and the file to send. `Public` says anyone may keep the answer. A gallery picture's display name (<see cref="DisplayName"/>) opens for anyone who has the link, signed in or not (#1573): 404 for a deleted picture, a wrong name
-    /// or a banned owner. The original file names need a viewer (401 without). Every signed-in read of another player's picture counts in <see cref="PictureAllowed"/> (429 past it); a signed-out read has no account to count.
+    /// <summary>GET of the website's `/photos/&lt;account&gt;/&lt;name&gt;` by `viewer` (the session's account, if any): the status and the file to send. `Public` says anyone may keep the answer. A gallery picture's display name (<see cref="DisplayName"/>) opens for anyone who has the link, signed in or not (#1573): 404 for a deleted picture, a wrong name
+    /// or a banned owner. The stored file names need a viewer (401 without) and every read of another player's counts in <see cref="PictureAllowed"/> (429 past it); a display-link read is not counted (the gallery and hunt reads that hand the names out are limited, and a signed-out read has no account).
     /// The imported avatar stays everyone's. 404 for no such picture.</summary>
     public (int Status, string? File, bool Public) WebPhoto(string name, long? viewer)
     {
@@ -258,16 +242,15 @@ public sealed partial class State
         var parsed = slash >= 0 && long.TryParse(name[..slash], NumberStyles.None, CultureInfo.InvariantCulture, out owner);
         if (parsed && name.AsSpan(slash + 1).StartsWith("display-", StringComparison.Ordinal))
         {
-            if (viewer is { } reader && owner != reader && !PictureAllowed(reader)) return (429, null, false);  // every read of another player's picture counts, a refused or missing one too
             return Store.Listed(owner, null) is not null && DisplayedPicture(owner, name[(slash + 1)..]) is { } original ? (200, original, true) : (404, null, false);
         }
         if (viewer is not { } v) return (401, null, false);
         if (!parsed) return (404, null, false);
-        if (owner != v && !PictureAllowed(v)) return (429, null, false);
+        if (owner != v && !PictureAllowed(v)) return (429, null, false);  // a refused or missing one counts too
         return file is not null ? (200, file, false) : (404, null, false);
     }
 
-    /// <summary>The stored file of the gallery picture, or of the restored kill photo (`kills_*`, which has no row: <see cref="LinkPhotos"/>), whose opaque name is `name`; null for none. ponytail: one HMAC per gallery picture per request; keep a name column if galleries grow past a few thousand.</summary>
+    /// <summary>The stored file of the gallery picture, or of the restored kill photo (`kills_*`, which has no row: <see cref="LinkPhotos"/>), whose opaque name is `name`; null for none. ponytail: one HMAC per gallery picture per request; keep a name column if galleries grow past a few thousand. The lookup is open to anyone (#1573), so a signed-out walk of wrong names costs that scan each; the 128-bit name stops a guess, and the proxy's rate limit is the cap on volume.</summary>
     string? DisplayedPicture(long account, string name)
     {
         if (!name.StartsWith("display-", StringComparison.Ordinal)) return null;
@@ -278,10 +261,10 @@ public sealed partial class State
         return files.FirstOrDefault(f => DisplayName(account, f) == name) is { } file ? PhotoFile($"{PHOTO_PREFIX}{account}/{file}") : null;
     }
 
-    /// <summary>The keyed website link of a kill's photo (<see cref="ViewLink"/>) for `viewer`; null without a viewer, and for a photo that is not one of this account's stored pictures (a restored kill's picture the zip did not hold keeps its link on the official host).</summary>
+    /// <summary>The website link of a kill's photo (<see cref="DisplayLink"/>) for a signed-in `viewer`; null without a viewer, and for a photo that is not one of this account's stored pictures (a restored kill's picture the zip did not hold keeps its link on the official host).</summary>
     string? KillPhotoLink(JsonNode? photo, long account, long viewer, string site) =>
         viewer != 0 && Py.IsStr(photo) && ((string)photo!).Contains($"{PHOTO_PREFIX}{account}/", StringComparison.Ordinal)
-            ? ViewLink(viewer, account, Path.GetFileName((string)photo!), site) : null;
+            ? DisplayLink(account, Path.GetFileName((string)photo!), site) : null;
 
     /// <summary>SQL of the spawn (event 7) of a kill's animal: the latest of its individual before the kill's event 3, as <see cref="KillHits"/> bounds its hits.</summary>
     static string KillSpawn(string individual, string harvest) =>
