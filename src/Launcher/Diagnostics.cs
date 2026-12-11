@@ -350,7 +350,7 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         try { p = launcherSettings(); }
         catch (Exception) { missing.Add("launcher settings"); return ["Launcher settings: unknown"]; }
         if (p is null) return ["Launcher settings: none saved"];
-        static string Text(string? v) => string.IsNullOrEmpty(v) ? "none" : v;
+        static string Text(string? v) => string.IsNullOrEmpty(v) ? "none" : v.ReplaceLineEndings(" "); // one line per field: a value cannot add fields
         static string Flag(bool v) => v ? "true" : "false";
         return ["Launcher settings:",
             $"  language: {Text(p.Language)}", $"  game_language: {Text(p.GameLanguage)}", $"  host_language: {Text(p.HostLanguage)}",

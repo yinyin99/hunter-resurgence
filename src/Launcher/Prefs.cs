@@ -71,8 +71,15 @@ public sealed class Prefs
 
     public static Prefs Load(string path)
     {
-        try { return JsonSerializer.Deserialize<Prefs>(FileSwap.ReadAll(path), J) ?? new(); }
+        try { return Read(path) ?? new(); }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return new(); }
+    }
+
+    /// <summary>The file as it is: null when there is none; throws when it cannot be read or is not a settings object (<see cref="Load"/> turns that into the defaults). The problem report uses it to tell "no launcher.json" from "unreadable".</summary>
+    public static Prefs? Read(string path)
+    {
+        try { return JsonSerializer.Deserialize<Prefs>(FileSwap.ReadAll(path), J) ?? throw new JsonException("no settings object"); }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return null; }
     }
 
     public void Save(string path)

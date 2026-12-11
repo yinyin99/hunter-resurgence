@@ -60,6 +60,24 @@ public class PrefsTests
         Assert.DoesNotContain("close_on_game_start", File.ReadAllText(path));
     }
 
+    // #1683: the problem report tells "no launcher.json" from "unreadable"; Load still falls back to the defaults
+    [Fact]
+    public void ReadTellsAMissingFileFromAnUnreadableOne()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var path = Path.Combine(temp.Path, "launcher.json");
+        Assert.Null(Prefs.Read(path));
+        Assert.Null(Prefs.Read(Path.Combine(temp.Path, "no-folder", "launcher.json")));
+        File.WriteAllText(path, "{ \"language\": \"fr\" }");
+        Assert.Equal("fr", Prefs.Read(path)!.Language);
+        foreach (var damaged in new[] { "{ not json", "null", "[]" })
+        {
+            File.WriteAllText(path, damaged);
+            Assert.ThrowsAny<System.Text.Json.JsonException>(() => Prefs.Read(path));
+            Assert.Equal("", Prefs.Load(path).Language);
+        }
+    }
+
     // #1149: a second launcher reading launcher.json at its start, an antivirus scan, the search indexer: readers share write and delete
     [Fact]
     public void ASaveIsKeptWhileAReaderHoldsTheFileOpen()
