@@ -618,16 +618,17 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
     /// <summary>GET /auth/me: who the cookie is, with the hunterscore, the place on the board, the wallet (em, gm) and <c>steamLicence</c> (<see cref="SteamLicence"/>).</summary>
     public async Task<Reply> Me(Req r)
     {
-        if (Account(r) is not { } account) return Json(401, new JsonObject { ["error"] = "signed out" });
-        if (Store.FindAccountJson(account) is not { } own)  // the account went after the cookie was read (a deletion): not signed in, and the session goes
+        // one read of the account decides: a cookie whose account is gone (deleted before the lookup, or in between) is not signed in, the session goes and the cookie is expired
+        if (Account(r) is not { } account || Store.FindAccountJson(account) is not { } own)
         {
-            Store.DeleteWebSession(CookieOf(r, SessionCookie)!);
+            if (CookieOf(r, SessionCookie) is not { } stale) return Json(401, new JsonObject { ["error"] = "signed out" });
+            Store.DeleteWebSession(stale);
             return Json(401, new JsonObject { ["error"] = "signed out" }, Clear(SessionCookie, "/"));
         }
         var wallet = state.Wallet(account);
         return Json(200, new JsonObject
         {
-            ["userId"] = account, ["handle"] = Store.HandleOf(account),
+            ["userId"] = account, ["handle"] = (string?)own["handle"],
             ["hunterscore"] = own["hunterscore"] is { } hs && Py.IsNum(hs) ? Py.L(hs) : 0,
             ["rank"] = Store.Rank(account, state.LocalAccount), ["avatar"] = state.AvatarUrl(account, siteHost is not null ? "https://" + siteHost : Origin(r)),
             ["steamLicence"] = Licence is null ? SteamLicence.Unknown : await Licence.OfAsync(account, Store.SteamId64(account)),

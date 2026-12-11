@@ -1280,8 +1280,10 @@ public class SignInFlowTests : StateTestBase, IAsyncLifetime
         var cookie = await SignIn();
         Assert.NotNull(await Me(cookie));
         state.Store.DeleteAccount((long)(await Me(cookie))!["userId"]!);
-        Assert.Equal(401, (await Get("web.test", "/auth/me", Ck("hr_session", cookie))).Status);  // not signed in, no exception
-        Assert.Null(state.Store.FindAccountJson(1_000_000));  // an account that is not there is null here, where AccountJson throws
+        var gone = await Get("web.test", "/auth/me", Ck("hr_session", cookie));
+        Assert.Equal(401, gone.Status);  // not signed in, no exception
+        Assert.Contains(gone.Headers, h => h.Name == "Set-Cookie" && h.Value.StartsWith("hr_session=; ") && h.Value.Contains("Max-Age=0"));  // the client's cookie is expired
+        Assert.DoesNotContain(((await Get("web.test", "/auth/me")).Headers), h => h.Name == "Set-Cookie");  // no cookie, nothing to expire
     }
 
     [Fact]
