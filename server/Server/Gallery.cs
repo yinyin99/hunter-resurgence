@@ -250,7 +250,7 @@ public sealed partial class State
         return file is not null ? (200, file, false) : (404, null, false);
     }
 
-    /// <summary>The stored file of the gallery picture, or of the restored kill photo (`kills_*`, which has no row: <see cref="LinkPhotos"/>), whose opaque name is `name`; null for none. ponytail: one HMAC per gallery picture per request; keep a name column if galleries grow past a few thousand. The lookup is open to anyone (#1573), so a signed-out walk of wrong names costs that scan each; the 128-bit name stops a guess, and the proxy's rate limit is the cap on volume.</summary>
+    /// <summary>The stored file of the gallery picture, or of the restored kill photo (`kills_*`, which has no row: <see cref="LinkPhotos"/>), whose opaque name is `name`; null for none. ponytail: one HMAC per gallery picture per request; keep a name column if galleries grow past a few thousand. The lookup is open to anyone (#1573), so a signed-out walk of wrong names costs that scan each; the 128-bit name stops a guess, but nothing caps the volume today (no proxy or Cloudflare rule covers `/photos/`): add a per-IP limit at the proxy or Cloudflare if a walk of wrong names shows in the logs.</summary>
     string? DisplayedPicture(long account, string name)
     {
         if (!name.StartsWith("display-", StringComparison.Ordinal)) return null;
