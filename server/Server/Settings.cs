@@ -187,6 +187,8 @@ public sealed class Settings
         cfg["archive_db"] = Path_("archive_db", Path.Combine(dataDir, "archive.db"));  // the operator's archive of public profiles (Archive.cs); a missing file turns claims off
         cfg["avatar_uploads_dir"] = Path_("avatar_uploads_dir", "avatar-uploads");  // the saved copies of the players' uploaded avatars, `242/<uid>.jpg`: a restore reads one before it asks `avatar_uploads` (PictureLinks.LocalAvatar)
         cfg["mission_texts_dir"] = Path_("mission_texts_dir", Path.Combine(dataDir, "mission-texts"));  // the missions' texts per language: game text, so not in the repository (MissionTexts.Load); a missing folder or file means English
+        var mirrorDir = Path_("mirror_dir", "mirror");
+        cfg["mirror_dir"] = mirrorDir;  // the original's files: State reads the locale scripts' species names from it (SpeciesNames.Load)
         cfg["item_texts_dir"] = Path_("item_texts_dir", Path.Combine(dataDir, "item-texts"));  // the items' names, variants and descriptions per language: game text, so not in the repository (ItemTexts.Load); a missing folder or file means English
         cfg["page_texts_dir"] = Path_("page_texts_dir", Path.Combine(dataDir, "page-texts"));  // the in-game pages' words where the original left English: game text, so not in the repository (PageTexts.Load); a missing folder or file means the original's words
         cfg["images_dir"] = Path_("images_dir", "images");  // the operator's pictures: the game's avatars are `avatar-<id>.png` there (Replay.Game.AvatarPicture), the website's slots too (docs/images.md)
@@ -194,7 +196,7 @@ public sealed class Settings
         {
             Cfg = cfg,
             DataDir = dataDir,
-            MirrorDir = Path_("mirror_dir", "mirror"),
+            MirrorDir = mirrorDir,
             VariantsFile = Text(root, "variants_file") is { } v ? Path.GetFullPath(v, baseDir) : null,
             Listeners = listeners,
             TrustedProxies = proxies,

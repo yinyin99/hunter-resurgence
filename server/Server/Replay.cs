@@ -254,6 +254,7 @@ public static class Replay
             CatalogueFile = catalogue, AvatarsFile = avatarsFile, ChallengesFile = challengesFile,
             Texts = cfg["mission_texts_dir"] is JsonValue texts ? MissionTexts.Load((string)texts!, log) : MissionTexts.None,
             ItemTexts = cfg["item_texts_dir"] is JsonValue items ? ItemTexts.Load((string)items!, log) : ItemTexts.None,
+            LocaleSpecies = cfg["mirror_dir"] is JsonValue mirror ? SpeciesNames.Load((string)mirror!, S(cfg, "game_web_host"), log) : SpeciesNames.None,
             CommunityDivisor = cfg["event_community_divisor"] is { } divisor ? (int)Py.L(divisor) : 20, AllLicenses = (bool?)cfg["all_licenses"] ?? false,
             UnlimitedAmmo = (bool?)cfg["unlimited_ammo"] ?? false, UnlimitedFuel = (bool?)cfg["unlimited_fuel"] ?? false, InventoryCapacity = cfg["default_inventory_capacity"] is { } capacity ? Py.L(capacity) : State.DefaultInventoryCapacity,
             Collectables = Install.CollectableDefinitions(S(cfg, "install_dir")), AvatarUploads = (string?)cfg["avatar_uploads"], AvatarSite = offline ? null : $"https://{S(cfg, "web_host")}",

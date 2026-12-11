@@ -146,6 +146,7 @@ public sealed partial class State
                 {
                     row["imported"] = true;
                     row["label"] = "";
+                    if (Py.IsStr(saved?["species"]) && ShotSpeciesName((string)saved!["species"]!) is { } english) row["animal"] = english;  // the species' name the pages translate; else the uploader's text as stored
                     row["reserve"] = C(saved?["reserve"]) ?? "";
                     row["date"] = C(saved?["date"]) ?? "";
                 }
