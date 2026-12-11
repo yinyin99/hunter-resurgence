@@ -90,12 +90,12 @@ def convert(path, size, scale, quality):
     icc = im.info.get("icc_profile")
     if im.mode == "CMYK":  # the profile describes the inks, not the RGB the conversion makes
         im, icc = im.convert("RGB"), None
+    if im.mode not in ("RGB", "RGBA") or "transparency" in im.info:  # a colour key (tRNS) is dropped by WEBP: make it alpha, before the resize blurs the keyed colour
+        im = im.convert("RGBA" if "transparency" in im.info or im.mode in ("LA", "PA", "P") else "RGB")
     if size:
         limit = min(1.0, scale * size[0] / w, scale * size[1] / h)
         if limit < 1:
             im = im.resize((max(1, round(w * limit)), max(1, round(h * limit))), Image.LANCZOS)
-    if im.mode not in ("RGB", "RGBA"):
-        im = im.convert("RGBA" if "transparency" in im.info or im.mode in ("LA", "PA", "P") else "RGB")
     out = io.BytesIO()
     im.save(out, "WEBP", quality=quality, method=4, icc_profile=icc)  # the colour profile travels with the picture, so the colours do not shift
     return out.getvalue(), (w, h), im.size
