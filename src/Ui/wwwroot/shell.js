@@ -180,22 +180,37 @@ export function timeZones() {
 }
 
 // Pan and zoom of a map with the zoom buttons (MapPlaceholder): drag (mouse, pen, one finger), wheel around the cursor, arrow keys and +/- while the map has focus.
-// The view lives in map.dataset (s: scale 1..max, x/y: pan in percent of the map, applied before the scale; the picture's edge can't pass the map's edge)
+// The view lives in map.dataset (s: scale 1..m, x/y: pan in percent of the map, applied before the scale; the picture's edge can't pass the map's edge)
 // and the plane is moved at once; ref.View(s, x, y) tells the component where a gesture ended (a round trip per pointer move would lag on the website).
-// A map with a world view (w: "0" the reserve's view, "1" the world's) goes one step further than scale 1 on zoom out: ref.ShowWorld(true), and back with zoom in.
-export function panZoom(map, ref, max) {
+// A map with a world view (w: the scale at which the reserve's picture fills the map, c: the pan that centres it) is the world picture at scale 1; the keys step by x1.5 with w as a stop,
+// and a step in from below w moves the view to c on the way.
+// --s on the plane is the scale for the css, which keeps the markers' screen size.
+export function panZoom(map, ref) {
     const plane = map.querySelector('.plane');
     let down, moved, wait;
-    const toWorld = (on) => ref.invokeMethodAsync('ShowWorld', on).catch(() => { });
     const get = () => ({ s: +map.dataset.s, x: +map.dataset.x, y: +map.dataset.y });
     const ratio = +(map.dataset.r || 1); // the map's height over the plane's: a wide map shows a strip of its square picture
     const set = (s, x, y) => {
-        s = Math.min(max, Math.max(1, s));
+        s = Math.min(+map.dataset.m, Math.max(1, s));
         const limit = 50 * (s - 1) / s, limitY = 50 * (1 - ratio / s);
         x = Math.min(limit, Math.max(-limit, x));
         y = Math.min(limitY, Math.max(-limitY, y));
         Object.assign(map.dataset, { s, x, y });
         plane.style.transform = `scale(${s}) translate(${x}%, ${y}%)`;
+        plane.style.setProperty('--s', s);
+    };
+    // the scale after a key: a step of .5, or x1.5 with a world view, where the reserve's scale w is a stop on the way
+    const stepped = (s, up) => {
+        const w = +map.dataset.w;
+        if (!w) return s + (up ? .5 : -.5);
+        const next = up ? s * 1.5 : s / 1.5;
+        return (up ? s < w && next > w : s > w && next < w) ? w : next;
+    };
+    const toward = (s, next, x, y) => {
+        const w = +map.dataset.w, c = (map.dataset.c ?? '').split(',').map(Number);
+        if (!w || s >= w || next <= s) return [x, y];
+        const t = Math.log(Math.min(next, w) / s) / Math.log(w / s);
+        return [x + (c[0] - x) * t, y + (c[1] - y) * t];
     };
     const sync = (delay) => {
         clearTimeout(wait);
@@ -241,9 +256,7 @@ export function panZoom(map, ref, max) {
         e.preventDefault();
         const r = map.getBoundingClientRect(), v = get();
         const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
-        if (map.dataset.w === '1') { if (dy < 0) toWorld(false); return; }
-        if (map.dataset.w === '0' && v.s <= 1 && dy > 0) { toWorld(true); return; }
-        const s = Math.min(max, Math.max(1, v.s * Math.exp(-dy * .002)));
+        const s = Math.min(+map.dataset.m, Math.max(1, v.s * Math.exp(-dy * .002)));
         const px = (e.clientX - r.left - r.width / 2) / plane.offsetWidth * 100, py = (e.clientY - r.top - r.height / 2) / plane.offsetHeight * 100;
         // the point under the cursor stays under it: its screen place is 50 + s * (its place on the plane - 50 + pan)
         set(s, v.x + px * (1 / s - 1 / v.s), v.y + py * (1 / s - 1 / v.s));
@@ -254,12 +267,11 @@ export function panZoom(map, ref, max) {
         if (e.ctrlKey || e.altKey || e.metaKey) return;
         const v = get(), step = 10 / v.s;
         const pan = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
-        const zoom = { '+': .5, '=': .5, '-': -.5, '_': -.5 }[e.key];
-        if (!pan && !zoom) return;
+        const zoom = { '+': true, '=': true, '-': false, '_': false }[e.key];
+        if (!pan && zoom === undefined) return;
         e.preventDefault();
-        if (map.dataset.w === '1') { if (zoom > 0) toWorld(false); return; }
-        if (map.dataset.w === '0' && zoom < 0 && v.s <= 1) { toWorld(true); return; }
-        set(v.s + (zoom ?? 0), v.x + (pan?.[0] ?? 0), v.y + (pan?.[1] ?? 0));
+        const next = zoom === undefined ? v.s : stepped(v.s, zoom), [x, y] = zoom ? toward(v.s, next, v.x, v.y) : [v.x, v.y];
+        set(next, x + (pan?.[0] ?? 0), y + (pan?.[1] ?? 0));
         sync(150);
     });
 }
