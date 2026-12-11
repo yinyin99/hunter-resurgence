@@ -1978,7 +1978,7 @@ When the game fails on a player's PC the launcher builds one zip (its contents: 
 | `401` | Not signed in |
 | `400` | A trigger that is none of the five above, a request from no page of this server, or a body that is no readable zip (the zip is opened, not unpacked) |
 | `413` | Over 6 MiB (`Content-Length` over it is refused unread; a chunked body stops at the limit) |
-| `429` | A report of the account is being received (one at a time, from the start of the request to the end), or the account sent 5 in the last 24 hours |
+| `429` | A report of the account is being received (one at a time, from the start of the request to the end), or the account sent 10 in the last 24 hours |
 | `507` | The data disk would have less than `upload_min_free_bytes` free after it (the setting of [Upload a backup zip](#upload-a-backup-zip), counting the declared size) |
 
 A report is `reports/<account id>/<reference>.zip` with `<reference>.json` beside it (`{ts, trigger, size}`, `ts` in epoch seconds); the 24-hour limit counts those notes. It is only read by the operator: never through `/account/restore/*`, never restored. It is deleted 30 days after `ts` (a zip without a note, by its file time), at server start and once a day, and with the account (`POST /account/delete`). When a new report is kept the server posts one `Problem report` alert to the `review_webhook` (see [Discord alerts](#discord-alerts)).
