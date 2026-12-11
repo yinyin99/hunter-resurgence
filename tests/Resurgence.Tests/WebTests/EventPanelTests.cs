@@ -30,6 +30,7 @@ public sealed class EventPanelTests : UiContext
     sealed class Fake(EventPanelData? panel, bool play = true) : ISeasonalEventsService
     {
         public int Panels { get; private set; }
+        public TaskCompletionSource Read { get; } = new();
         public List<bool> Asked { get; } = [];
         public Task<EventPanelData?> PanelAsync(bool fresh = false)
         {
@@ -38,7 +39,12 @@ public sealed class EventPanelTests : UiContext
             return Task.FromResult(panel);
         }
 
-        public Task<SeasonalEvents> GetAsync() => Task.FromResult(new SeasonalEvents(play, "halloween_2026", []));
+        public Task<SeasonalEvents> GetAsync()
+        {
+            Read.TrySetResult();
+            return Task.FromResult(new SeasonalEvents(play, "halloween_2026", []));
+        }
+
         public Task<Result> SetAsync(bool play) => Task.FromResult(Result.Success);
     }
 
@@ -57,6 +63,13 @@ public sealed class EventPanelTests : UiContext
         var cut = Render<EventModal>();
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".content")));
         return cut;
+    }
+
+    // the banner as the shell makes it: with the event it read together with the session
+    async Task<IRenderedComponent<EventPanel>> Banner(string? dismissed = null)
+    {
+        var seasonal = await Services.GetRequiredService<ISeasonalEventsService>().GetAsync();
+        return Render<EventPanel>(p => p.Add(x => x.Initial, seasonal).Add(x => x.Dismissed, dismissed));
     }
 
     IRenderedComponent<ShellLayout> Shell(bool launcher)
@@ -101,13 +114,153 @@ public sealed class EventPanelTests : UiContext
         Assert.Empty(cut.FindAll(".banner"));
     }
 
+    // the visibility rule: an event runs, and it is not the one the player closed on this device; opting out, or being on the website, changes nothing
+    [Theory]
+    [InlineData("events:running", true, null, true)]
+    [InlineData("events:running", false, null, true)]               // opted out: still there (#1205)
+    [InlineData("events:running", true, "halloween_2026", false)]   // closed
+    [InlineData("events:running", false, "halloween_2026", false)]
+    [InlineData("events:running", true, "easter_2027", true)]       // an earlier event's close does not hide this one
+    [InlineData(null, true, null, false)]                           // none runs
+    [InlineData(null, true, "halloween_2026", false)]
+    public async Task TheStripShowsWhileAnEventRunsUnlessThePlayerClosedThatEvent(string? mock, bool play, string? dismissed, bool shown)
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service(mock, play));
+
+        var cut = await Banner(dismissed);
+
+        Assert.Equal(shown, cut.FindAll(".banner").Count == 1);
+        Assert.Equal(shown, cut.FindAll(".hide").Count == 1);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheShellShowsNoBannerForAClosedEventWhateverTheHostAndAnotherEventsCloseDoesNotHideIt(bool launcher)
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+        Services.GetRequiredService<HostMode>().DismissedEvent = "halloween_2026";
+
+        var closed = Shell(launcher);
+        closed.WaitForAssertion(() => Assert.NotEmpty(closed.FindAll(".page")));
+        Assert.Empty(closed.FindAll(".banner"));
+        Assert.Empty(closed.FindAll("[hidden] .asset-slot"));  // and no picture is preloaded for it
+
+        Services.GetRequiredService<HostMode>().DismissedEvent = "easter_2027";
+        var other = Shell(launcher);
+        other.WaitForAssertion(() => Assert.Single(other.FindAll(".banner")));
+    }
+
     [Fact]
-    public void ThePanelIsNotReadAheadForAPlayerWhoOptedOut()
+    public async Task TheStripIsLabelledWithTheEventAndHasANameableCloseButton()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+
+        var cut = await Banner();
+
+        Assert.Equal("Open the Halloween 2026 event", cut.Find(".banner").GetAttribute("aria-label"));  // the picture carries the name
+        Assert.Equal("Open", cut.Find(".banner .open").TextContent);
+        Assert.Equal("Hide the Halloween 2026 banner", cut.Find(".hide").GetAttribute("aria-label"));
+        Assert.Empty(cut.Find(".banner").QuerySelectorAll("button"));  // the close button is beside the banner, not inside it
+    }
+
+    [Fact]
+    public async Task ClosingTheBannerOnTheWebsiteHidesItAtOnceKeepsTheNameInTheCookieAndInTheHost()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        shell.SetupVoid("dismissEvent", "halloween_2026").SetVoidResult();
+        var cut = await Banner();
+
+        cut.Find(".hide").Click();
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".banner")));
+        Assert.Single(shell.Invocations["dismissEvent"]);
+        Assert.Equal("halloween_2026", Services.GetRequiredService<HostMode>().DismissedEvent);  // the next shell of this circuit starts closed
+        Assert.Empty(cut.FindAll("[hidden] .asset-slot"));
+    }
+
+    [Fact]
+    public async Task ClosingTheBannerWhileTheConnectionIsGoneStillHidesItAndDoesNotThrow()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        shell.SetupVoid("dismissEvent", "halloween_2026").SetException(new Microsoft.JSInterop.JSDisconnectedException("gone"));
+        var cut = await Banner();
+
+        await cut.InvokeAsync(() => cut.Find(".hide").Click());
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".banner")));
+    }
+
+    [Fact]
+    public async Task ClosingTheBannerInTheLauncherIsKeptInTheLauncherSettingsNotInTheBrowser()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+        Services.GetRequiredService<HostMode>().Launcher = true;
+        var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
+        var cut = await Banner();
+
+        cut.Find(".hide").Click();
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".banner")));
+        Assert.Equal("halloween_2026", ((MockGameSettingsService)Services.GetRequiredService<IGameSettingsService>()).DismissedEvent);
+        Assert.Empty(shell.Invocations);
+    }
+
+    [Fact]
+    public async Task AClosedBannerStaysClosedOnTheNextPage()
+    {
+        Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
+        var cut = await Banner();
+        cut.Find(".hide").Click();
+
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("/store");
+        await cut.InvokeAsync(() => Task.Delay(50, Xunit.TestContext.Current.CancellationToken));
+
+        Assert.Empty(cut.FindAll(".banner"));
+    }
+
+    // the event is asked while the session is, not after it: the strip arrives with the page (#1610)
+    sealed class Slow(ISessionService inner, TaskCompletionSource gate) : ISessionService
+    {
+        public async Task<Session?> CurrentAsync()
+        {
+            await gate.Task;
+            return await inner.CurrentAsync();
+        }
+
+        public event Action? Changed { add => inner.Changed += value; remove => inner.Changed -= value; }
+        public Task SignOutAsync() => inner.SignOutAsync();
+        public Task<Result> SetHandleAsync(string handle) => inner.SetHandleAsync(handle);
+        public Task<StartOutcome> StartAsync() => inner.StartAsync();
+        public Task<bool> LicenseAcceptedAsync() => inner.LicenseAcceptedAsync();
+        public Task AcceptLicenseAsync() => inner.AcceptLicenseAsync();
+    }
+
+    [Fact]
+    public async Task TheEventIsAskedAtTheSameTimeAsTheSessionAndTheStripComesInTheRenderThatHasThePage()
+    {
+        var gate = new TaskCompletionSource();
+        var events = new Fake(null);
+        Services.AddSingleton<ISeasonalEventsService>(events);
+        Services.AddSingleton<ISessionService>(new Slow(new MockSessionService(), gate));
+
+        var cut = Shell(launcher: true);
+
+        await events.Read.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Empty(cut.FindAll("div.page"));  // the session is still out: nothing is drawn under the bar that the strip would later push down
+        gate.SetResult();
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".page > .strip > .banner")));
+    }
+
+    [Fact]
+    public async Task ThePanelIsNotReadAheadForAPlayerWhoOptedOut()
     {
         var opted = new Fake(null, play: false);
         Services.AddSingleton<ISeasonalEventsService>(opted);
 
-        var banner = Render<EventPanel>();
+        var banner = await Banner();
 
         banner.WaitForAssertion(() => Assert.Single(banner.FindAll(".banner")));
         Assert.Equal(0, opted.Panels);
@@ -141,7 +294,7 @@ public sealed class EventPanelTests : UiContext
         var events = new Fake(await Data());
         Services.AddSingleton<ISeasonalEventsService>(events);
 
-        var banner = Render<EventPanel>();
+        var banner = await Banner();
 
         banner.WaitForAssertion(() => Assert.Equal("event-halloween_2026-banner", banner.Find(".banner .asset-slot").GetAttribute("aria-label")));
         Assert.Equal("Open the Halloween 2026 event", banner.Find(".banner").GetAttribute("aria-label"));
@@ -176,10 +329,10 @@ public sealed class EventPanelTests : UiContext
     }
 
     [Fact]
-    public void TheBannerTriggersOneRequestAndTheWindowOpensAtOnceAndFillsWhenItIsAnswered()
+    public async Task TheBannerTriggersOneRequestAndTheWindowOpensAtOnceAndFillsWhenItIsAnswered()
     {
         var server = RealService();
-        var banner = Render<EventPanel>();
+        var banner = await Banner();
         banner.WaitForAssertion(() => Assert.Equal(1, server.Panels));
         Assert.Single(banner.FindAll(".banner"));
 
@@ -218,7 +371,7 @@ public sealed class EventPanelTests : UiContext
     {
         var server = RealService();
         server.Gate.SetResult();
-        var banner = Render<EventPanel>();
+        var banner = await Banner();
         banner.WaitForAssertion(() => Assert.Equal(1, server.Panels));
         await Services.GetRequiredService<ISeasonalEventsService>().PanelAsync();  // the banner's read is done
         server.Title = "Halloween 2026 (new)";
@@ -340,9 +493,9 @@ public sealed class EventPanelTests : UiContext
 
         var cut = Shell(launcher: true);
 
-        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".page > .banner")));
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".page > .strip > .banner")));
         var children = cut.Find(".page").Children.Select(c => c.LocalName + "." + c.ClassName).ToList();
-        Assert.True(children.FindIndex(c => c.StartsWith("button.banner")) < children.FindIndex(c => c.StartsWith("nav.menu")), string.Join(" ", children));
+        Assert.True(children.FindIndex(c => c.StartsWith("div.strip")) < children.FindIndex(c => c.StartsWith("nav.menu")), string.Join(" ", children));
         Assert.Equal("event-halloween_2026-banner", cut.Find(".banner .asset-slot").GetAttribute("aria-label"));
     }
 
@@ -363,8 +516,8 @@ public sealed class EventPanelTests : UiContext
     public async Task AClickOnTheBannerOpensTheWindow()
     {
         Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
-        var cut = Render<EventPanel>();
-        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".banner")));
+        var cut = await Banner();
+        Assert.Single(cut.FindAll(".banner"));
 
         cut.Find(".banner").Click();
 

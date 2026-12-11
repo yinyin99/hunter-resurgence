@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>Het evenement staat voor jou uit: je jachten hebben niets van de inhoud ervan. Zet "Seizoensevenementen spelen" aan om vanaf je volgende jacht mee te doen.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>De instelling kon niet worden opgeslagen. Probeer het opnieuw.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Evenement {0} openen</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Openen</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Banner {0} verbergen</value></data>
   <data name="Events.Until" xml:space="preserve"><value>tot {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Schiet Halloween Feral Hogs op elk reservaat, alleen of met vrienden. Elk varken telt mee voor de hele community. Haal {0} varkens om je te kwalificeren voor de communityprijzen, die aan het einde van het evenement worden uitgereikt.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Communitydoel</value></data>

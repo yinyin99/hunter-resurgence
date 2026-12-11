@@ -105,6 +105,8 @@
   <data name="Events.Off" xml:space="preserve"><value>Событие для вас отключено: в ваших охотах нет ничего из его содержимого. Включите «Участвовать в сезонных событиях», чтобы участвовать со следующей охоты.</value></data>
   <data name="Events.Failed" xml:space="preserve"><value>Не удалось сохранить настройку. Попробуйте ещё раз.</value></data>
   <data name="Events.Open" xml:space="preserve"><value>Открыть событие {0}</value></data>
+  <data name="Events.Show" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Events.Hide" xml:space="preserve"><value>Скрыть баннер {0}</value></data>
   <data name="Events.Until" xml:space="preserve"><value>до {0}</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Охотьтесь на Halloween Feral Hogs в любых угодьях, в одиночку или с друзьями. Каждая свинья идёт в зачёт всему сообществу. Добудьте {0} свиней, чтобы претендовать на призы сообщества, которые вручаются по окончании события.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Цель сообщества</value></data>
