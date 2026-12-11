@@ -74,7 +74,7 @@ public static class AuthPages
               """)}
         <p id="code"></p><p id="msg"></p>
         <div class="more"><p><button id="new" class="btn alt" type="button">Open the new launcher</button></p>
-        <p><a href="https://github.com/yinyin99/hunter-resurgence/releases/latest">Download it</a></p></div>
+        <p><a href="https://hunter-resurgence.com/download">Download it</a></p></div>
         </div><script>var LANG='{lang}';
         {Script}</script></body></html>
         """;

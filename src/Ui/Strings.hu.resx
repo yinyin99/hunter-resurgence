@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Töltsd le a backup-win-x64.zip fájlt, és csomagold ki. A backup.exe és a settings.json maradjon ugyanabban a mappában.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Indítsd el a backup.exe fájlt. A saját fiókodhoz nyisd meg a játékot, és kezdj egy vadászatot (a mentőeszköz lehet nyitva előtte vagy utána); vagy válaszd a „Public profile” lehetőséget, és írj be egy nevet vagy id-t.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Jelöld be, mit mentesz, és nyomd meg a „Start” gombot. Az eredmény egy mentési mappa és egy mentési zip a Documents\game-backup mappában. Ezt a zipet ne oszd meg senkivel.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>Az exe nincs kódaláírással ellátva, ezért a Windows ezt mutathatja: „Windows protected your PC / Unknown publisher”. Válaszd a „More info”, majd a „Run anyway” lehetőséget.</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>Az exe kódaláírással van ellátva, de a Windows új verziónál még mindig mutathatja ezt: „A Windows megvédte a számítógépét”. Válaszd a „További információ”, majd a „Futtatás mindenképpen” lehetőséget.</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Mentőeszköz letöltése</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Adatvédelmi irányelvek</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Felhasználási feltételek</value></data>

@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Prenesite backup-win-x64.zip in ga razširite. Datoteki backup.exe in settings.json naj bosta v isti mapi.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Zaženite backup.exe. Za svoj račun odprite igro in začnite lov (orodje je lahko odprto prej ali pozneje); ali izberite „Public profile“ in vpišite vzdevek ali id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Označite, kaj želite shraniti, in pritisnite „Start“. Rezultat je mapa varnostne kopije in zip varnostne kopije v Documents\game-backup. Ta zip obdržite zase.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>Datoteka exe ni podpisana, zato lahko Windows prikaže „Windows protected your PC / Unknown publisher“. Izberite „More info“ in nato „Run anyway“.</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>Datoteka exe je podpisana, vendar lahko Windows pri novi različici še vedno prikaže „Windows protected your PC“. Izberite „More info“ in nato „Run anyway“.</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Prenesite orodje za varnostno kopiranje</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Pravilnik o zasebnosti</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Pogoji uporabe</value></data>

@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Stáhněte backup-win-x64.zip a rozbalte ho. Nechte backup.exe a settings.json ve stejné složce.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Spusťte backup.exe. Pro vlastní účet otevřete hru a začněte lov (nástroj může být otevřený předtím i potom); nebo zvolte „Public profile“ a zadejte přezdívku nebo id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Zaškrtněte, co uložit, a stiskněte „Start“. Výsledkem je složka zálohy a zip zálohy v Documents\game-backup. Ten zip zálohy nikomu nedávejte.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>Soubor exe není podepsaný, takže Windows může zobrazit „Systém Windows ochránil váš počítač / Neznámý vydavatel“. Zvolte „Další informace“ a pak „Přesto spustit“.</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>Soubor exe je podepsaný, ale Windows může u nové verze stále zobrazit „Systém Windows ochránil váš počítač“. Zvolte „Další informace“ a pak „Přesto spustit“.</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Stáhnout zálohovací nástroj</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Zásady ochrany soukromí</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Podmínky použití</value></data>

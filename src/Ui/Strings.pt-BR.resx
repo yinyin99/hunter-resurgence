@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Baixe backup-win-x64.zip e descompacte. Mantenha backup.exe e settings.json na mesma pasta.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Inicie backup.exe. Para a sua própria conta, abra o jogo e comece uma caçada (a ferramenta pode ser aberta antes ou depois); ou escolha “Perfil público” e digite um nome de usuário ou id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Marque o que salvar e clique em “Iniciar”. O resultado é uma pasta de backup e um zip de backup em Documents\game-backup. Não compartilhe esse zip.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>O exe não tem assinatura de código, então o Windows pode mostrar “O Windows protegeu o computador / Editor desconhecido”. Escolha “Mais informações” e depois “Executar assim mesmo”.</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>O exe tem assinatura de código, mas o Windows ainda pode mostrar “O Windows protegeu o computador” em uma versão nova. Escolha “Mais informações” e depois “Executar assim mesmo”.</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Baixar a ferramenta de backup</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Política de Privacidade</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Termos de uso</value></data>

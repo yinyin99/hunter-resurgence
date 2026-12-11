@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Download backup-win-x64.zip and unpack it. Keep backup.exe and settings.json in the same folder.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Start backup.exe. For your own account, open the game and start a hunt (the backup tool can be open before or after); or choose "Public profile" and type a handle or id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Tick what to save, press Start. The result is a backup folder and a backup zip in Documents\game-backup. Keep that backup zip private.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>The exe is not code-signed, so Windows may show "Windows protected your PC / Unknown publisher". Choose "More info", then "Run anyway".</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>The exe is code-signed, but Windows may still show "Windows protected your PC" for a new version. Choose "More info", then "Run anyway".</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Download the backup tool</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Terms of use</value></data>

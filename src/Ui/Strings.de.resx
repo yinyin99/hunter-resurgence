@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Laden Sie backup-win-x64.zip herunter und entpacken Sie es. Lassen Sie backup.exe und settings.json im selben Ordner.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Starten Sie backup.exe. Für Ihr eigenes Konto öffnen Sie das Spiel und starten eine Jagd (das Backup-Tool kann vorher oder nachher geöffnet werden); oder wählen Sie „Öffentliches Profil“ und geben Sie einen Handle oder eine ID ein.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Haken Sie an, was gesichert werden soll, und klicken Sie auf „Starten“. Das Ergebnis ist ein Backup-Ordner und ein Backup-Zip in Documents\game-backup. Behalten Sie dieses Backup-Zip für sich.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>Die exe ist nicht code-signiert, daher zeigt Windows eventuell „Der Computer wurde durch Windows geschützt / Unbekannter Herausgeber“. Wählen Sie „Weitere Informationen“, dann „Trotzdem ausführen“.</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>Die exe ist code-signiert, aber Windows kann bei einer neuen Version trotzdem „Der Computer wurde durch Windows geschützt“ anzeigen. Wählen Sie „Weitere Informationen“, dann „Trotzdem ausführen“.</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Backup-Tool herunterladen</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Datenschutzerklärung</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>

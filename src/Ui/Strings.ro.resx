@@ -177,7 +177,7 @@
   <data name="Backup.Step1" xml:space="preserve"><value>Descărcați backup-win-x64.zip și dezarhivați-l. Păstrați backup.exe și settings.json în același folder.</value></data>
   <data name="Backup.Step2" xml:space="preserve"><value>Porniți backup.exe. Pentru contul propriu, deschideți jocul și începeți o vânătoare (instrumentul poate fi deschis înainte sau după); sau alegeți „Public profile” și tastați un nume sau un id.</value></data>
   <data name="Backup.Step3" xml:space="preserve"><value>Bifați ce doriți să salvați și apăsați „Start”. Rezultatul este un folder de backup și un zip de backup în Documents\game-backup. Păstrați acel zip privat.</value></data>
-  <data name="Backup.SmartScreen" xml:space="preserve"><value>Fișierul exe nu este semnat, așa că Windows poate afișa „Windows protected your PC / Unknown publisher”. Alegeți „More info”, apoi „Run anyway”.</value></data>
+  <data name="Backup.SmartScreen" xml:space="preserve"><value>Fișierul exe este semnat, dar Windows poate afișa totuși „Windows protected your PC” pentru o versiune nouă. Alegeți „More info”, apoi „Run anyway”.</value></data>
   <data name="Backup.Download" xml:space="preserve"><value>Descărcați instrumentul de backup</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Politica de confidențialitate</value></data>
   <data name="Footer.Terms" xml:space="preserve"><value>Termenii de utilizare</value></data>
