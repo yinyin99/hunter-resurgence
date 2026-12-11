@@ -100,12 +100,14 @@ public class AllLicensesTests : StateTestBase
         var defs = (JsonArray)JsonNode.Parse("""
             [{"id": 9076, "define": "TEST_LICENSE_1", "cat": "LICENSE", "group": "ITEM_GROUP_LICENSE", "type": "LICENSE", "name": "Test Species License", "description": "A made-up license.", "units": 1, "unit_name": "day", "price": 45},
              {"id": 9077, "define": "TEST_LICENSE_7", "cat": "LICENSE", "group": "ITEM_GROUP_LICENSE", "type": "LICENSE", "units": 7, "unit_name": "days", "price": 95, "translation_id": 9076},
-             {"id": 9078, "define": "OTHER_LICENSE_7", "cat": "LICENSE", "group": "ITEM_GROUP_LICENSE", "type": "LICENSE", "units": 7, "unit_name": "days", "price": 95}]
+             {"id": 9078, "define": "OTHER_LICENSE_7", "cat": "LICENSE", "group": "ITEM_GROUP_LICENSE", "type": "LICENSE", "units": 7, "unit_name": "days", "price": 95},
+             {"id": 9079, "define": "NAMED_LICENSE_7", "cat": "LICENSE", "group": "ITEM_GROUP_LICENSE", "type": "LICENSE", "name": "Named License", "units": 7, "unit_name": "days", "price": 95, "translation_id": 9076}]
             """)!;
         var s = new State(Path.Combine(tmp, "install.db"), Py.DumpBytes(CONNECT), BASE, ICON, APP, LOCALE, TEXTURES, itemDefs: defs) { AllLicenses = true };
-        var rows = s.WebInventory(ME)["items"]!.AsArray().Where(i => (long)i!["id"]! is 9076 or 9077 or 9078).ToDictionary(i => (long)i!["id"]!, i => i!);
+        var rows = s.WebInventory(ME)["items"]!.AsArray().Where(i => (long)i!["id"]! is 9076 or 9077 or 9078 or 9079).ToDictionary(i => (long)i!["id"]!, i => i!);
         Eq("""["Test Species License", ""]""", new JsonArray(rows[9076]["name"]!.DeepClone(), rows[9076]["variant"]!.DeepClone()));
         Eq("""["Test Species License", "7 days"]""", new JsonArray(rows[9077]["name"]!.DeepClone(), rows[9077]["variant"]!.DeepClone()));
         Eq("""["", ""]""", new JsonArray(rows[9078]["name"]!.DeepClone(), rows[9078]["variant"]!.DeepClone()));
+        Eq("""["Named License", "7 days"]""", new JsonArray(rows[9079]["name"]!.DeepClone(), rows[9079]["variant"]!.DeepClone()));  // its own name stays; with no variant of its own it gets the length as well
     }
 }
