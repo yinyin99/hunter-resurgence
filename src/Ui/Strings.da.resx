@@ -1929,6 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Fyld op</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Fyld op for {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Fyld op for {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Fyld op (køb {0} {1} for {2} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Fyld op for {0} em$ (køb {1} {2} for {3} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Fyld op for {0} gm$ (køb {1} {2} for {3} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Foderautomaten kunne ikke fyldes op. Prøv igen.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktiv</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inaktiv</value></data>

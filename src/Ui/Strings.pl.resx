@@ -1929,6 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Napełnij</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Napełnij za {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Napełnij za {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Napełnij (kup {0} {1} za {2} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Napełnij za {0} em$ (kup {1} {2} za {3} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Napełnij za {0} gm$ (kup {1} {2} za {3} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Nie udało się napełnić paśnika. Spróbuj ponownie.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktywny</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Nieaktywny</value></data>

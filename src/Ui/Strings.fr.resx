@@ -1929,6 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Remplir</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Remplir pour {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Remplir pour {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Remplir (acheter {0} {1} pour {2} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Remplir pour {0} em$ (acheter {1} {2} pour {3} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Remplir pour {0} gm$ (acheter {1} {2} pour {3} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>L'agrainoir n'a pas pu être rempli. Réessayez.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Actif</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inactif</value></data>

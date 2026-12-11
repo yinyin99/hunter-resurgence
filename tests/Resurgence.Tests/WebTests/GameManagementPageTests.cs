@@ -10,14 +10,14 @@ public sealed class GameManagementPageTests : UiContext
     sealed class Fake(FeederList feeders, bool refuse = false, string firstName = "Made-up Lodge") : IGameManagementService
     {
         public readonly List<(string Name, bool Locked)> Saved = [];
-        public readonly List<(string Id, string Currency, int Max)> Refills = [];
+        public readonly List<(string Id, string Currency, int Max, bool Buy)> Refills = [];
         public Task<IReadOnlyList<LodgeRow>> LodgesAsync() => Task.FromResult<IReadOnlyList<LodgeRow>>([new("1", firstName, false, "Cabin"), new("2", "Made-up Hideaway", true, null)]);
         public Task<Result> SaveLodgeAsync(LodgeRow lodge, string name, bool locked) { Saved.Add((name, locked)); return Task.FromResult(Result.Success); }
         public Task<FeederList> FeedersAsync() => Task.FromResult(feeders);
-        public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount) { Refills.Add((id, currency, maxAmount)); return Task.FromResult(refuse ? Result<RefillReply>.Fail("GM.RefillFailed") : Result<RefillReply>.Success(new(true, 0, maxAmount, null))); }
+        public Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, bool buyBait = false) { Refills.Add((id, currency, maxAmount, buyBait)); return Task.FromResult(refuse ? Result<RefillReply>.Fail("GM.RefillFailed") : Result<RefillReply>.Success(new(true, 0, 0, maxAmount, null))); }
     }
 
-    static FeederRow Feeder(string id, int amount, int owned) => new(id, 1, "Made-up Feeder " + id, 1, "Made-up Reserve", 1.5, 2, amount, 50, "active", null, owned);
+    static FeederRow Feeder(string id, int amount, int owned) => new(id, 1, "Made-up Feeder " + id, 1, "Made-up Reserve", 1.5, 2, amount, 50, "active", null, owned, "Made-up Bait", 50, new(30, 510));
 
     [Fact]
     public void LodgesAreListedAndRenameAndLockCallTheService()
@@ -37,16 +37,30 @@ public sealed class GameManagementPageTests : UiContext
     }
 
     [Fact]
-    public void AFeederThatIsFullOrHasNoBaitCannotBeRefilledAndAPackPaysWhenThePlayerHasOne()
+    public void OnlyAFullFeederCannotBeRefilledAndAMissingBaitIsBoughtWithTheRefill()
     {
-        var fake = new Fake(new([Feeder("a", 50, 10), Feeder("b", 10, 0), Feeder("c", 10, 5)], 2, new(1, 2)));
+        var fake = new Fake(new([Feeder("a", 50, 10), Feeder("b", 10, 0), Feeder("c", 10, 5), Feeder("d", 10, 40)], 2, new(1, 2)));
         Services.AddSingleton<IGameManagementService>(fake);
         var cut = Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites"));
 
         var buttons = cut.FindAll("button.refill");
-        Assert.Equal([true, true, false], buttons.Select(b => b.HasAttribute("disabled")));
-        buttons[2].Click();
-        Assert.Equal([("c", "pack", 50)], fake.Refills);
+        Assert.Equal([true, false, false, false], buttons.Select(b => b.HasAttribute("disabled")));
+        // 40 are missing for b (none owned) and 35 for c (5 owned): one whole stack of 50 either way; d has enough
+        Assert.Equal(["Refill", "Refill (buy 50 Made-up Bait for 510 gm$)", "Refill (buy 50 Made-up Bait for 510 gm$)", "Refill"], buttons.Select(b => b.TextContent));
+        buttons[1].Click();
+        cut.FindAll("button.refill")[3].Click();
+        Assert.Equal([("b", "pack", 50, true), ("d", "pack", 50, false)], fake.Refills);
+    }
+
+    [Fact]
+    public void ABaitThatIsNotSoldInTheCurrencyKeepsItsButtonOff()
+    {
+        Services.AddSingleton<IGameManagementService>(new Fake(new([Feeder("b", 10, 0) with { BaitPrice = new(30, 0) }], 0, new(1, 2))));
+        var cut = Render<GameManagement>(p => p.Add(g => g.Tab, "bait-sites"));
+
+        Assert.False(cut.Find("button.em").HasAttribute("disabled"));
+        Assert.True(cut.Find("button.gm").HasAttribute("disabled"));
+        Assert.Equal("Refill for 1 em$ (buy 50 Made-up Bait for 30 em$)", cut.Find("button.em").TextContent);
     }
 
     [Fact]
@@ -58,7 +72,7 @@ public sealed class GameManagementPageTests : UiContext
 
         Assert.Contains("1 em$", cut.Find("button.em").TextContent);
         cut.Find("button.gm").Click();
-        Assert.Equal([("c", "gm", 50)], fake.Refills);
+        Assert.Equal([("c", "gm", 50, true)], fake.Refills);
     }
 
     [Fact]

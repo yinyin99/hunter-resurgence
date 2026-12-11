@@ -1929,6 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Feltöltés</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Feltöltés {0} em$-ért</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Feltöltés {0} gm$-ért</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Feltöltés ({0} {1} vásárlása {2} gm$-ért)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Feltöltés {0} em$-ért ({1} {2} vásárlása {3} em$-ért)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Feltöltés {0} gm$-ért ({1} {2} vásárlása {3} gm$-ért)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Az etetőt nem sikerült feltölteni. Próbáld újra.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktív</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inaktív</value></data>

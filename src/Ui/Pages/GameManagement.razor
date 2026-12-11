@@ -23,7 +23,10 @@
                         <h5>@kind.First().Name</h5>
                         @foreach (var f in kind)
                         {
-                            var canFill = f.BaitAmount < topUp && f.BaitOwned > 0;
+                            var canFill = f.BaitAmount < topUp;
+                            var missing = Math.Max(0, topUp - f.BaitAmount - f.BaitOwned);  // the bait the refill would have to buy, in whole stacks
+                            var stacks = f.BaitUnits > 0 ? (missing + f.BaitUnits - 1) / f.BaitUnits : 0;
+                            var (units, name) = (stacks * f.BaitUnits, f.BaitName);
                             <article class="feeder">
                                 <AssetSlot Name="@Mode.ItemSlot(f.ItemId)" Width="75" Height="110" Class="pic" />
                                 <div class="where"><b>@f.ReserveName</b><span>x: @f.X.ToString("0.###", Inv)</span><span>y: @f.Y.ToString("0.###", Inv)</span></div>
@@ -34,11 +37,11 @@
                                     <dd><span class="status @f.Status">@L["GM.Status." + f.Status]</span></dd>
                                 </dl>
                                 <span class="buttons">
-                                    @if (feeders.Packs > 0) { <button type="button" class="btn btn-inverse refill" disabled="@(!canFill)" @onclick='() => Refill(f, "pack")'>@L["GM.Refill"]</button> }
+                                    @if (feeders.Packs > 0) { <button type="button" class="btn btn-inverse refill" disabled="@(!canFill || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "pack", missing > 0)'>@(missing > 0 ? L["GM.RefillBuy", units, name, stacks * f.BaitPrice.Gm] : L["GM.Refill"])</button> }
                                     else
                                     {
-                                        <button type="button" class="btn btn-inverse refill em" disabled="@(!canFill || feeders.RefillPrice.Em <= 0)" @onclick='() => Refill(f, "em")'>@L["GM.RefillEm", feeders.RefillPrice.Em]</button>
-                                        <button type="button" class="btn btn-inverse refill gm" disabled="@(!canFill || feeders.RefillPrice.Gm <= 0)" @onclick='() => Refill(f, "gm")'>@L["GM.RefillGm", feeders.RefillPrice.Gm]</button>
+                                        <button type="button" class="btn btn-inverse refill em" disabled="@(!canFill || feeders.RefillPrice.Em <= 0 || missing > 0 && f.BaitPrice.Em <= 0)" @onclick='() => Refill(f, "em", missing > 0)'>@(missing > 0 ? L["GM.RefillEmBuy", feeders.RefillPrice.Em, units, name, stacks * f.BaitPrice.Em] : L["GM.RefillEm", feeders.RefillPrice.Em])</button>
+                                        <button type="button" class="btn btn-inverse refill gm" disabled="@(!canFill || feeders.RefillPrice.Gm <= 0 || missing > 0 && f.BaitPrice.Gm <= 0)" @onclick='() => Refill(f, "gm", missing > 0)'>@(missing > 0 ? L["GM.RefillGmBuy", feeders.RefillPrice.Gm, units, name, stacks * f.BaitPrice.Gm] : L["GM.RefillGm", feeders.RefillPrice.Gm])</button>
                                     }
                                 </span>
                             </article>
@@ -145,9 +148,9 @@
         return e.Key == "Enter" ? Rename(l) : Task.CompletedTask;
     }
 
-    async Task Refill(FeederRow f, string currency)
+    async Task Refill(FeederRow f, string currency, bool buyBait)
     {
-        var r = await Service.RefillAsync(f.Id, currency, topUp);
+        var r = await Service.RefillAsync(f.Id, currency, topUp, buyBait);
         error = r.Error;
         if (r.Ok) feeders = await Service.FeedersAsync();
     }

@@ -1929,6 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Reumple</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Reumple pentru {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Reumple pentru {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Reumple (cumpără {0} {1} pentru {2} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Reumple pentru {0} em$ (cumpără {1} {2} pentru {3} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Reumple pentru {0} gm$ (cumpără {1} {2} pentru {3} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Hrănitorul nu a putut fi reumplut. Încearcă din nou.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Activ</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Inactiv</value></data>

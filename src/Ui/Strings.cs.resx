@@ -1929,6 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Doplnit</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Doplnit za {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Doplnit za {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Doplnit (koupit {0} {1} za {2} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Doplnit za {0} em$ (koupit {1} {2} za {3} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Doplnit za {0} gm$ (koupit {1} {2} za {3} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Krmítko se nepodařilo doplnit. Zkuste to znovu.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktivní</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Neaktivní</value></data>

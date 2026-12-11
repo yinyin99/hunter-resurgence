@@ -17,11 +17,11 @@ public sealed class ServerGameManagementService(HttpClient http, ServerCookie co
     public async Task<Result> SaveLodgeAsync(LodgeRow lodge, string name, bool locked) =>
         await SendAsync(HttpMethod.Put, $"{ServerAccountApi.Lodges}/{Uri.EscapeDataString(lodge.Id)}/settings", new { name, locked }) is not null ? Result.Success : Result.Fail("GM.SaveFailed");
 
-    public async Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount)
+    public async Task<Result<RefillReply>> RefillAsync(string id, string currency, int maxAmount, bool buyBait = false)
     {
         try
         {
-            if (await SendAsync(HttpMethod.Post, $"{ServerAccountApi.Feeders}/{Uri.EscapeDataString(id)}/refill", new { currency, max_amount = maxAmount }) is { } json
+            if (await SendAsync(HttpMethod.Post, $"{ServerAccountApi.Feeders}/{Uri.EscapeDataString(id)}/refill", new { currency, max_amount = maxAmount, buy_bait = buyBait }) is { } json
                 && System.Text.Json.JsonSerializer.Deserialize<RefillReply>(json, Web) is { Success: true } reply)
                 return Result<RefillReply>.Success(reply);
         }

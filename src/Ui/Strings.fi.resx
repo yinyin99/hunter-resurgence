@@ -1929,6 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Täytä</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Täytä hintaan {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Täytä hintaan {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Täytä (osta {0} {1} hintaan {2} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Täytä hintaan {0} em$ (osta {1} {2} hintaan {3} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Täytä hintaan {0} gm$ (osta {1} {2} hintaan {3} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Ruokintalaitetta ei voitu täyttää. Yritä uudelleen.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Aktiivinen</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Ei aktiivinen</value></data>

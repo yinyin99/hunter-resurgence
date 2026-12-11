@@ -1929,6 +1929,9 @@
   <data name="GM.Refill" xml:space="preserve"><value>Пополнить</value></data>
   <data name="GM.RefillEm" xml:space="preserve"><value>Пополнить за {0} em$</value></data>
   <data name="GM.RefillGm" xml:space="preserve"><value>Пополнить за {0} gm$</value></data>
+  <data name="GM.RefillBuy" xml:space="preserve"><value>Пополнить (купить {0} {1} за {2} gm$)</value></data>
+  <data name="GM.RefillEmBuy" xml:space="preserve"><value>Пополнить за {0} em$ (купить {1} {2} за {3} em$)</value></data>
+  <data name="GM.RefillGmBuy" xml:space="preserve"><value>Пополнить за {0} gm$ (купить {1} {2} за {3} gm$)</value></data>
   <data name="GM.RefillFailed" xml:space="preserve"><value>Не удалось пополнить кормушку. Попробуйте ещё раз.</value></data>
   <data name="GM.Status.active" xml:space="preserve"><value>Активна</value></data>
   <data name="GM.Status.inactive" xml:space="preserve"><value>Неактивна</value></data>

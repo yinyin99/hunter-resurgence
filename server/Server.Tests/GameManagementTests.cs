@@ -17,7 +17,7 @@ public class GameManagementTests : StateTestBase
         var app = APP;
         app["reserves"]!.AsArray().Add(O("""{"id": 77, "name": "Test Reserve"}"""));
         app["items"]!.AsArray().Add(O("""{"id": 136, "name": "Test Barrel", "define": "TEST_BARREL", "type": 12, "bait_item": "TEST_BAIT", "units": null}"""));
-        app["items"]!.AsArray().Add(O("""{"id": 137, "name": "Test Bait", "define": "TEST_BAIT", "type": 4, "units": {"count": 50, "name": "uses"}}"""));
+        app["items"]!.AsArray().Add(O("""{"id": 137, "name": "Test Bait", "define": "TEST_BAIT", "type": 4, "units": {"count": 50, "name": "uses"}, "price": 30, "silver_price": 510, "notbuyable": 0}"""));
         app["items"]!.AsArray().Add(O("""{"id": 787, "name": "Test Refill Pack", "define": "TEST_PACK", "type": 38, "units": {"count": 25, "name": "units"}, "price": 105, "silver_price": 1785, "notbuyable": 0}"""));
         app["items"]!.AsArray().Add(O("""{"id": 791, "name": "Bait Site Refill", "define": "FEEDER_REFILL", "type": 37, "units": {"count": 1, "name": "uses"}, "price": 5, "silver_price": 85, "notbuyable": 0, "sellable": null}"""));
         foreach (var item in app["items"]!.AsArray().OfType<JsonObject>().Where(i => (long)i["id"]! is 136 or 137 or 787 or 791))
@@ -50,7 +50,7 @@ public class GameManagementTests : StateTestBase
 
     /// <summary>The numbers the contract calls int are written without a fraction (`12.0` is refused by an int field).</summary>
     static void AssertIntegers(string text) =>
-        Assert.DoesNotMatch(new Regex("\"(id|item_id|reserve|bait_amount|bait_max|bait_owned|empty_at|packs|em|gm|price)\": ?-?\\d+\\.\\d"), text);
+        Assert.DoesNotMatch(new Regex("\"(id|item_id|reserve|bait_amount|bait_max|bait_owned|bait_units|empty_at|packs|em|gm|price)\": ?-?\\d+\\.\\d"), text);
 
     [Fact]
     public async Task LodgesAreListedWithTheirTypeAndEditedByTheirOwner()
@@ -145,6 +145,7 @@ public class GameManagementTests : StateTestBase
         Assert.Equal($"300 136 Test Barrel 77 Test Reserve 12.3 -2.5 20 50 inactive {Start + 8640 * 20} 20",
             $"{f["id"]} {f["item_id"]} {f["name"]} {f["reserve"]} {f["reserve_name"]} {f["x"]} {f["y"]} {f["bait_amount"]} {f["bait_max"]} {f["status"]} {f["empty_at"]} {f["bait_owned"]}");
         Assert.Equal("2 5 85", $"{list["packs"]} {list["refill_price"]!["em"]} {list["refill_price"]!["gm"]}");
+        Assert.Equal("Test Bait 50 30 510", $"{f["bait_name"]} {f["bait_units"]} {f["bait_price"]!["em"]} {f["bait_price"]!["gm"]}");
 
         // gm$: the bait owned (20) fills the feeder from 20 to 40 and the service costs 85 gm$
         var (ok, reply) = await Call(server, "POST", $"/account/feeders/{Barrel}/refill", me, """{"currency": "gm", "max_amount": 50}""");
@@ -165,6 +166,29 @@ public class GameManagementTests : StateTestBase
         Restock(10);
         var gold = JsonNode.Parse((await Call(server, "POST", $"/account/feeders/{Barrel}/refill", me, """{"currency": "em", "max_amount": 50}""")).Text)!;
         Assert.Equal("true 5 50 95", $"{gold["success"]} {gold["price"]} {gold["bait_amount"]} {state.Wallet(ME)["em"]}");
+    }
+
+    [Fact]
+    public async Task ARefillBuysTheMissingBaitOnlyWhenAsked()
+    {
+        await using var server = await Start_();
+        Place();
+        Stock(units: 0, gm: 1000);
+        var me = Cookie(ME);
+        var feeder = JsonNode.Parse((await Call(server, "GET", "/account/feeders", me)).Text)!["feeders"]![0]!;
+        Assert.Equal("0", feeder["bait_owned"]!.ToString());
+        var refill = $"/account/feeders/{Barrel}/refill";
+        Assert.Contains("\"success\": false", (await Call(server, "POST", refill, me, """{"currency": "gm", "max_amount": 50}""")).Text);
+        Assert.Equal(400, (await Call(server, "POST", refill, me, """{"currency": "gm", "max_amount": 50, "buy_bait": "yes"}""")).Status);
+        Assert.Equal("1000", state.Wallet(ME)["gm"]!.ToString());
+
+        var (status, text) = await Call(server, "POST", refill, me, """{"currency": "gm", "max_amount": 50, "buy_bait": true}""");  // 30 needed: one 50-unit stack
+        Assert.Equal(200, status);
+        AssertIntegers(text);
+        var reply = JsonNode.Parse(text)!;
+        Assert.Equal("true 85 510 50", $"{reply["success"]!.ToString().ToLowerInvariant()} {reply["price"]} {reply["bait_price"]} {reply["bait_amount"]}");
+        Assert.Equal("405", state.Wallet(ME)["gm"]!.ToString());
+        Assert.Equal("20", JsonNode.Parse((await Call(server, "GET", "/account/feeders", me)).Text)!["feeders"]![0]!["bait_owned"]!.ToString());
     }
 
     [Fact]
@@ -220,11 +244,11 @@ public class GameManagementTests : StateTestBase
 
         var feeders = await service.FeedersAsync();
         Assert.Equal((2, 5, 85), (feeders.Packs, feeders.RefillPrice.Em, feeders.RefillPrice.Gm));
-        Assert.Equal(new Resurgence.Services.FeederRow("300", 136, "Test Barrel", 77, "Test Reserve", 12.3, -2.5, 20, 50, "inactive", Start + 8640 * 20, 20), Assert.Single(feeders.Feeders));
+        Assert.Equal(new Resurgence.Services.FeederRow("300", 136, "Test Barrel", 77, "Test Reserve", 12.3, -2.5, 20, 50, "inactive", Start + 8640 * 20, 20, "Test Bait", 50, new(30, 510)), Assert.Single(feeders.Feeders));
 
         var refill = await service.RefillAsync("300", "gm", 50);
         Assert.True(refill.Ok);
-        Assert.Equal(new Resurgence.Services.RefillReply(true, 85, 40, Start + 8640 * 40), refill.Value);
+        Assert.Equal(new Resurgence.Services.RefillReply(true, 85, 0, 40, Start + 8640 * 40), refill.Value);
         var refused = await service.RefillAsync("300", "gm", 50);  // no bait left: the server answers `success: false`
         Assert.Equal((false, "GM.RefillFailed"), (refused.Ok, refused.Error));
     }
