@@ -300,6 +300,63 @@ public class ProblemReportTests
         Assert.Equal("older entry\n", entries["launcher.1.log"]);
     }
 
+    // #1725: the game's netlogs sit in logs\ except the current run's in the root; the report takes the 5 newest of both
+    [Fact]
+    public void TheReportTakesTheNewestNetlogsFromTheRootAndFromLogs()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        var names = new[] { ("logs", "a"), ("logs", "b"), ("logs", "c"), ("logs", "d"), ("logs", "e"), ("logs", "f"), ("", "now") };
+        for (var i = 0; i < names.Length; i++)
+        {
+            var path = Path.Combine(g.Folder, names[i].Item1, names[i].Item2 + ".netlog");
+            Files.Write(path, names[i].Item2);
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(i - 10));
+        }
+        var files = Make(temp, g.Install).Build("manual").Files.Where(f => f.EndsWith(".netlog")).Order();
+        Assert.Equal(["game/c.netlog", "game/d.netlog", "game/e.netlog", "game/f.netlog", "game/now.netlog"], files); // a and b are the oldest two
+
+        // the same name in both places: one entry, the newer file's text
+        Files.Write(Path.Combine(g.Folder, "logs", "twin.netlog"), "archived");
+        Files.Write(Path.Combine(g.Folder, "twin.netlog"), "in the root");
+        File.SetLastWriteTimeUtc(Path.Combine(g.Folder, "logs", "twin.netlog"), DateTime.UtcNow.AddMinutes(-30));
+        var twin = Make(temp, g.Install).Build("manual");
+        Assert.Single(twin.Files, "game/twin.netlog");
+        Assert.Equal("in the root", Read(twin.Path)["game/twin.netlog"]);
+    }
+
+    // a logs junction leads out of the game folder: the report never reads through it
+    [Fact]
+    public void TheReportDoesNotReadNetlogsThroughALogsJunction()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        var elsewhere = Path.Combine(temp.Path, "elsewhere");
+        Files.Write(Path.Combine(elsewhere, "outside.netlog"), "not the game's");
+        Files.Write(Path.Combine(g.Folder, "inside.netlog"), "the game's");
+        var link = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{Path.Combine(g.Folder, "logs")}\" \"{elsewhere}\"") { CreateNoWindow = true, UseShellExecute = false })!;
+        link.WaitForExit();
+        Assert.Equal(0, link.ExitCode);
+        var files = Make(temp, g.Install).Build("manual").Files.Where(f => f.EndsWith(".netlog")).ToArray();
+        Assert.Equal(["game/inside.netlog"], files);
+    }
+
+    // the root netlog is locked: the report says it is missing, it does not put the older archived file of the same name in its place
+    [Fact]
+    public void ALockedRootNetlogIsMissingNotReplacedByAnArchivedOneOfTheSameName()
+    {
+        using var temp = new TempDir("resurgence-test-");
+        var g = NewGame(temp);
+        Files.Write(Path.Combine(g.Folder, "logs", "run.netlog"), "archived");
+        File.SetLastWriteTimeUtc(Path.Combine(g.Folder, "logs", "run.netlog"), DateTime.UtcNow.AddHours(-1));
+        var root = Path.Combine(g.Folder, "run.netlog");
+        Files.Write(root, "in the root");
+        using var hold = new FileStream(root, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var report = Make(temp, g.Install).Build("manual");
+        Assert.DoesNotContain("game/run.netlog", report.Files);
+        Assert.Contains("game/run.netlog", report.Missing);
+    }
+
     [Fact]
     public void TheZipHasNoSignInAndNoJwtFile()
     {

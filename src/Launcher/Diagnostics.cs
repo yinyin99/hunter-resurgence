@@ -199,9 +199,18 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
                 s.Write(enc.GetBytes(scrub ? Scrub(text) : text));
                 if (!files.Contains(name)) files.Add(name);
             }
-            void AddFile(string name, string path)
+            void AddFile(string name, string path, Func<string?>? alternate = null)
             {
-                if (Tail(path, cap) is { } read) Add(name, read.Text, read.Encoding);
+                // a file the tidy holds for a moment is tried again; the other place only when the file is gone (never an older file of the same name), and tried again the same way
+                (string Text, Encoding Encoding)? Held(string p)
+                {
+                    var r = Tail(p, cap);
+                    for (var tries = 0; r is null && tries < 5 && File.Exists(p); tries++) { Thread.Sleep(100); r = Tail(p, cap); }
+                    return r;
+                }
+                var read = alternate is null ? Tail(path, cap) : Held(path);
+                if (read is null && alternate is not null && !File.Exists(path) && alternate() is { } other) read = Held(other);
+                if (read is not null) Add(name, read.Value.Text, read.Value.Encoding);
                 else missing.Add(name);
             }
 
@@ -219,10 +228,11 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
                 AddFile("game/console.log", Path.Combine(folder, "console.log"));
                 AddFile("game/cef.log", Path.Combine(folder, "cef.log"));
                 AddFile("game/.sentry-native/last_crash", Path.Combine(folder, ".sentry-native", "last_crash"));
-                // netlogs carry tokens: only through the line scrub, and only the newest
-                var logs = Try(() => Directory.EnumerateFiles(folder, "*.netlog").OrderByDescending(File.GetLastWriteTimeUtc).Take(NetLogs).ToList(), missing, "game/*.netlog") ?? [];
+                // netlogs carry tokens: only through the line scrub, and only the newest (the current run's is in the root, the others in logs\)
+                // one name once; a file the tidy moves while the report is built is read at its other place
+                var logs = Try(() => GameLog.NetLogs(folder).Take(NetLogs).ToList(), missing, "game/*.netlog") ?? [];
                 if (logs.Count == 0 && !missing.Contains("game/*.netlog")) missing.Add("game/*.netlog");
-                foreach (var f in logs) AddFile("game/" + Path.GetFileName(f), f);
+                foreach (var f in logs) AddFile("game/" + f.Name, f.FullName, () => GameLog.Alternate(folder, f));
             }
             else missing.Add("game folder");
             // the player's own text, through the line scrub (a path holds the Windows user name); the shader cache in the same folder is binary and large: only *.log
