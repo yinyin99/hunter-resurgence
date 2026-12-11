@@ -152,13 +152,13 @@ public sealed class EventPanelTests : UiContext
     }
 
     [Fact]
-    public async Task TheStripNamesTheEventAndHasANameableCloseButton()
+    public async Task TheStripIsLabelledWithTheEventAndHasANameableCloseButton()
     {
         Services.AddSingleton<ISeasonalEventsService>(await Service("events:running", true));
 
         var cut = await Banner();
 
-        Assert.Equal("Halloween 2026", cut.Find(".banner .title").TextContent);
+        Assert.Equal("Open the Halloween 2026 event", cut.Find(".banner").GetAttribute("aria-label"));  // the picture carries the name
         Assert.Equal("Open", cut.Find(".banner .open").TextContent);
         Assert.Equal("Hide the Halloween 2026 banner", cut.Find(".hide").GetAttribute("aria-label"));
         Assert.Empty(cut.Find(".banner").QuerySelectorAll("button"));  // the close button is beside the banner, not inside it

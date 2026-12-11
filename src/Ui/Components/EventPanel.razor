@@ -6,7 +6,7 @@
 @inject ModalService Modal
 @inject NavigationManager Nav
 
-@* the running event's banner, a slim strip drawn by the shell between the top bar and the menu; a click opens its window (EventModal). The shell reads the event with the session and hands it over, so the strip
+@* the running event's banner, a strip 112 px high (the picture's own lettering shows whole; the name is its label) drawn by the shell between the top bar and the menu; a click opens its window (EventModal). The shell reads the event with the session and hands it over, so the strip
    is in the first render that has the page, never inserted later. It shows to every signed-in player, the one who opted out too (the window offers the switch), unless the player closed it for this event on this
    device. Once it shows for a player who plays events in the live page it also starts the panel's read and the window's picture (kept by the service and the browser), so the window opens with both. *@
 @if (Shown)
@@ -14,7 +14,6 @@
     <div class="strip">
         <button type="button" class="banner" aria-label="@L["Events.Open", Title]" @onclick="() => Modal.Show<EventModal>()">
             <AssetSlot Name="@($"event-{name}-banner")" Width="1220" Height="220" Eager />
-            <span class="title">@Title</span>
             <span class="open" aria-hidden="true">@L["Events.Show"]</span>
         </button>
         <button type="button" class="hide" aria-label="@L["Events.Hide", Title]" title="@L["Events.Hide", Title]" @onclick="Dismiss">&times;</button>
