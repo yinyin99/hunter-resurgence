@@ -15,7 +15,7 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     static readonly DateTime Rabbit = new(2026, 11, 29, 17, 52, 1, DateTimeKind.Utc), Dog = new(2026, 11, 29, 20, 10, 40, DateTimeKind.Utc);
     static readonly JsonObject Cfg = new(HostKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(k[..^"_host".Length] + ".test")))) { ["upload_min_free_bytes"] = 0L };
     /// <summary>The names of the test catalogue's rabbit and dog in other languages (what the locale scripts carry).</summary>
-    static readonly SpeciesNames Names = new([("cottontail", "Test Rabbit"), ("cottontail", "Lapin à queue blanche"), ("cottontail", "Minilepre"), ("cottontail", "Кролик"), ("dog", "Chien"), ("mule_deer", "Test Deer"), ("mule_deer", "Cerf mulet"), ("dog", "Machin"), ("cottontail", "Machin")]);  // the rabbit's code is not the catalogue's (COTTONTAIL_RABBIT); "Machin" is two species
+    static readonly SpeciesNames Names = new([("cottontail", "Test Rabbit"), ("cottontail", "Lapin à queue blanche"), ("cottontail", "Minilepre"), ("cottontail", "Кролик"), ("dog", "Chien"), ("mule_deer", "Test Deer"), ("mule_deer", "Cerf mulet"), ("dog", "Machin"), ("cottontail", "Machin")], [(2, "Riserva di Prova"), (2, "Тестовый заповедник"), (3, "Altra Riserva")]);  // the rabbit's code is not the catalogue's (COTTONTAIL_RABBIT); "Machin" is two species
     /// <summary>The catalogue with a non-typical rack for the test deer (a deer has two species in the catalogue and one in the locale scripts).</summary>
     static JsonObject WithDeer(JsonObject app)
     {
@@ -915,11 +915,14 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
     {
         var locale = Path.Combine(tmp, "web.test", "static", "app", "9.9.9", "locale");
         Directory.CreateDirectory(locale);
-        File.WriteAllText(Path.Combine(locale, "fr_fr.js"), "hunterSetLocale({\n\"animal_name_moose\": \"\\u00c9lan\",\n\"hun_species_red_deer\": \"Cerf \\u00e9laphe\",\n\"gohunting_tab_gohunting\": \"Chasser\"\n});\n");
+        File.WriteAllText(Path.Combine(locale, "fr_fr.js"), "hunterSetLocale({\n\"animal_name_moose\": \"\\u00c9lan\",\n\"hun_species_red_deer\": \"Cerf \\u00e9laphe\",\n\"hun_reserve_1\": \"Logger's Point\",\n\"hun_reserve_2\": \"R\\u00e9serve de Logger\",\n\"hun_reserve_text\": \"Reserve:\",\n\"gohunting_tab_gohunting\": \"Chasser\"\n});\n");
         File.WriteAllText(Path.Combine(locale, "bad.js"), "not a script");
         var log = new StringWriter();
         var names = SpeciesNames.Load(tmp, "WEB.test", log);
         Assert.Equal(("moose", "red_deer", null), (names.Define("élan"), names.Define("cerfélaphe"), names.Define("chasser")));
+        Assert.Equal([2L], names.ReserveIds("logger'spoint".Replace("'", "")));  // hun_reserve_1 is the server's reserve 2
+        Assert.Equal((1, 2, 2, 1), (names.Scripts, names.Species, names.Reserves, names.ReserveIds("réservedelogger").Count()));
+        Assert.Empty(names.ReserveIds("hun_reserve_text"));
         Assert.Contains("bad.js is not read", log.ToString());
         Assert.Same(SpeciesNames.None, SpeciesNames.Load(tmp, "nothing.test"));
     }
@@ -1026,5 +1029,15 @@ public class LocalShotTests : StateTestBase, IAsyncLifetime
         Assert.Contains("\"skipped\"", lines[0]);
         using var check = state.Store.Open(A);
         Assert.Equal((Name(Rabbit, FrenchRabbit), "removed", DBNull.Value), ((string)check.Rows("SELECT name, state, proposed FROM local_shots WHERE sha256 = 'aa'")[0][0], (string)check.Rows("SELECT name, state, proposed FROM local_shots WHERE sha256 = 'aa'")[0][1], check.Rows("SELECT proposed FROM local_shots WHERE sha256 = 'aa'")[0][0]));
+    }
+
+    [Fact]
+    public void TestAFileNamedInItalianOrRussianWithItsReserveInThatLanguageIsProposedForTheKill()
+    {
+        Kill(A, 1, 17, Rabbit);  // the test reserve is the server's reserve 2
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Minilepre", reserve: "Riserva di Prova"), Jpeg(fill: 1)));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Кролик", reserve: "Тестовый заповедник"), Jpeg(fill: 2)));
+        Assert.Equal((200, "review"), Send(A, Name(Rabbit, "Test Rabbit", reserve: "Altra Riserva"), Jpeg(fill: 3)));  // another reserve (3): no kill
+        Assert.Equal([1L, 1L, null], state.ListShots(null).Select(Proposed));
     }
 }

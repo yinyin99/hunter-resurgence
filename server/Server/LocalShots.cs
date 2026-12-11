@@ -132,7 +132,7 @@ public sealed partial class State
     /// <summary>The species a name can mean: all of it, and without a trailing bracket ("Mule Deer (Typical)" is "Mule Deer" in a file's name).</summary>
     static string[] ShotSpecies(string name) => name.IndexOf('(') is > 0 and var cut && ShotKey(name[..cut]) is { Length: > 0 } plain ? [ShotKey(name), plain] : [ShotKey(name)];
 
-    /// <summary>The names of the species in every language, from the locale scripts (`mirror_dir`): a file named in any of them fits the kills of that species (<see cref="FittingKills"/>). None: only English names match.</summary>
+    /// <summary>The names of the species and reserves in every language, from the locale scripts (`mirror_dir`): a file named in any of them fits the kills of that species and reserve (<see cref="FittingKills"/>). None: only English names match.</summary>
     public SpeciesNames LocaleSpecies { get; init; } = Resurgence.Server.SpeciesNames.None;
 
     /// <summary>The species (define, lower case) a kill's name says in some language, as <see cref="SpeciesNames.Define"/> takes it (the name, or without a trailing bracket: both racks of a deer are the locale scripts' one species); null for none.</summary>
@@ -273,7 +273,9 @@ public sealed partial class State
     {
         var wanted = ShotSpecies(shot.Species);
         var defines = wanted.SelectMany(LocaleSpecies.Defines).ToHashSet();  // the file may name the species in any language
-        return [.. ShotKills(con, account).Where(k => ShotDelay(shot.Local, k.Ts) is not null && k.Reserve == ShotKey(shot.Reserve) && (k.Species.Intersect(wanted).Any() || k.Defines.Intersect(defines).Any()))];
+        var reserve = ShotKey(shot.Reserve);
+        var reserves = LocaleSpecies.ReserveIds(reserve).Select(id => ShotKey(ReserveName(JsonValue.Create(id)))).Append(reserve).ToHashSet();  // the file may name the reserve in any language too
+        return [.. ShotKills(con, account).Where(k => ShotDelay(shot.Local, k.Ts) is not null && reserves.Contains(k.Reserve) && (k.Species.Intersect(wanted).Any() || k.Defines.Intersect(defines).Any()))];
     }
 
     /// <summary>Whether the account already has this very picture among its stored photos (same bytes): only the photos of the size of the file are read, so it costs a few reads however many photos there are.</summary>
