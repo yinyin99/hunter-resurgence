@@ -111,7 +111,7 @@ public class ReplayTests : IAsyncLifetime
         Same(("a({timer:e[4]});b({timer:e[4]});b({timer:e[2]});"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.7/client.js"));
         Same(("unrelated script"u8.ToArray(), "mirror"), await R("GET", "game_web.test", "/static/app/9.9.8/client.js"));
         var page = await R("GET", "game_web.test", "/client");
-        Assert.Contains("client.js?t=page10", Encoding.UTF8.GetString(page.Body));
+        Assert.Contains("client.js?t=page11", Encoding.UTF8.GetString(page.Body));
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public class ReplayTests : IAsyncLifetime
         var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
         Assert.Contains("\"google_tag_manager_id\": \"\"", page);
         Assert.Contains("\"google_analytics_id\": \"\"", page);
-        Assert.Contains("client.js?t=page10", page);
+        Assert.Contains("client.js?t=page11", page);
     }
 
     // #1320: the in-game page's texts follow its local storage's `locale` (its configuration is replaced by the page's own script), never the game's language: the served head writes the game's language there, and the loader holds the start page's scripts for it
@@ -360,12 +360,19 @@ public class ReplayTests : IAsyncLifetime
         var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.8/client.js");
         Directory.CreateDirectory(Path.GetDirectoryName(f)!);
         // the two scripts' minified names: 3.0.81 (e, g) and 3.0.62 (e, f)
-        foreach (var (a, g) in new[] { ("e", "g"), ("e", "f") })
+        foreach (var (a, g, loc) in new[] { ("e", "g", "n"), ("e", "f", "null") })
         {
-            File.WriteAllText(f, $"function u(e){{h&&(clearTimeout(h),h=null),{a}.ethical?{g}(!0,{a}):{g}(!1),s(\"#confirm-kill-score\")}}");
+            var localization = loc == "null" ? "" : $"var {loc}=e(\"localization\"),l=t(\"confirmkill/confirmkill_main\");";  // the module's own localization function, whose name the script's minifier chooses
+            File.WriteAllText(f, $"{localization}function u(e){{h&&(clearTimeout(h),h=null),{a}.ethical?{g}(!0,{a}):{g}(!1),s(\"#confirm-kill-score\")}}");
             var text = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body);
-            Assert.Contains($"{a}.ethical?({g}(!1),Promise.resolve({ProtocolLiterals.PageBridge}.getAccessToken()).then(function(t){{return fetch(\"/v1/harvest/screen\"", text);  // disabled until the answer
-            Assert.Contains($".then(function(x){{x&&x.taxidermy===false||{g}(!0,{a})}},function(){{{g}(!0,{a})}})):{g}(!1),s(", text);  // enabled unless the server says no, and when the call fails
+            Assert.Contains($"({g}(!1),Promise.resolve({ProtocolLiterals.PageBridge}.getAccessToken()).then(function(t){{return fetch(\"/v1/harvest/screen\"", text);  // disabled until the answer
+            Assert.Contains($".then(function(x){{x&&x.taxidermy===false||!{a}.ethical||{g}(!0,{a});!function(L){{", text);  // enabled unless the server says no
+            Assert.Contains($"}},function(){{{a}.ethical&&{g}(!0,{a})}})),s(", text);  // and when the call fails
+            Assert.Contains($"q.textContent=s;b.appendChild(q)}}", text);  // the notes carry text only
+            Assert.Contains("x.credited_to)A(T(\"hr_shot_by\",\"Shot by {name}: the reward goes to him.\"", text);
+            Assert.Contains("T(\"hr_harvest_bonus_named\",\"Harvest bonus x{multiplier}: {name}\"", text);
+            Assert.Contains("T(\"hr_harvest_bonus\",\"Harvest bonus x{multiplier}\"", text);
+            Assert.Contains($"}}({loc})}},function()", text);  // read with the module's localization function (English when not found)
         }
         File.WriteAllText(f, "a.ethical?f(!0,a):f(!1);b.ethical?f(!0,b):f(!1)");  // found twice: left as it is
         Assert.DoesNotContain("/v1/harvest/screen", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/static/app/9.9.8/client.js")).Body));
@@ -452,14 +459,14 @@ public class ReplayTests : IAsyncLifetime
         Assert.DoesNotMatch(new System.Text.RegularExpressions.Regex(@"<link\b[^>]*rel=[""']?stylesheet|<script\b[^>]*\ssrc=", System.Text.RegularExpressions.RegexOptions.IgnoreCase), page);  // nothing the page's own load waits for
         Assert.Contains("<link rel=\"icon\" href=\"/favicon.ico\">", page);
         // every file is still named, in its place and order, so the window-fitting style after the sheets still wins and the scripts run as before
-        string[] order = ["href='https://fonts.example.test/css' rel='hr-defer'", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/libs.css?t=page10\">", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page10\">",
-            "<style>html body#lodge_edit", Inline, "<script data-hr-src=\"/static/app/9.9.9/libs.js?t=v1\"></script>", "<script data-hr-src=\"/static/app/9.9.9/client.js?t=page10\"></script>"];
+        string[] order = ["href='https://fonts.example.test/css' rel='hr-defer'", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/libs.css?t=page11\">", "<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page11\">",
+            "<style>html body#lodge_edit", Inline, "<script data-hr-src=\"/static/app/9.9.9/libs.js?t=v1\"></script>", "<script data-hr-src=\"/static/app/9.9.9/client.js?t=page11\"></script>"];
         var at = order.Select(s => page.IndexOf(s, StringComparison.Ordinal)).ToArray();
         Assert.DoesNotContain(-1, at);
         Assert.Equal(at.Order().ToArray(), at);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(page, "addEventListener\\(\"load\""));  // the loader that puts them back after the load event, once (run in a browser: PR #1233)
         File.WriteAllText(f, "<html><body><script src=\"/static/app/9.9.9/client.js\"></script></body></html>");  // a page without a head has no place for the loader: served as it is
-        Assert.Contains("<script src=\"/static/app/9.9.9/client.js?t=page10\">", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
+        Assert.Contains("<script src=\"/static/app/9.9.9/client.js?t=page11\">", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
     }
 
     [Fact]
@@ -468,7 +475,7 @@ public class ReplayTests : IAsyncLifetime
         var f = Path.Combine(mirror, "game_web.test", "static/app/9.9.9/client.js");
         Directory.CreateDirectory(Path.GetDirectoryName(f)!);
         File.WriteAllText(f, "a({timer:e[4]});b({timer:e[2]});");
-        const string Script = "/static/app/9.9.9/client.js?t=page10";
+        const string Script = "/static/app/9.9.9/client.js?t=page11";
         var full = await R("GET", "game_web.test", Script);
         Assert.Contains(("Cache-Control", "no-cache"), full.Headers);
         var tag = full.Headers.Single(h => h.Name == "ETag").Value;
@@ -509,7 +516,7 @@ public class ReplayTests : IAsyncLifetime
         Assert.DoesNotContain("googleapis", page);
         Assert.DoesNotContain("gstatic", page);
         Assert.DoesNotContain("dns-prefetch", page);
-        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page10\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
+        Assert.DoesNotContain("<style>@font-face", page[..page.IndexOf("<link rel=\"hr-defer\" href=\"/static/app/9.9.9/client.css?t=page11\">", StringComparison.Ordinal)]);  // the link is dropped, not replaced: client.css declares the Roboto that wins
         Assert.Contains(("Cache-Control", "no-cache"), reply.Headers);
         Put("client/index.html", "<html><head>" + Sheet + "</head><body></body></html>");  // a page without the two prefetch links keeps its Google link (and is still fitted to the window)
         Assert.Contains("googleapis", Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body));
@@ -581,9 +588,9 @@ public class ReplayTests : IAsyncLifetime
         // #465: the game's browser kept the sheet it fetched before the pictures moved (Cloudflare gives every .css file max-age=14400), so the page names the sheet under the token that changed with it
         PutMirror("game_web.test", "client/index.html", "<head><link rel=\"stylesheet\" href=\"/static/app/9.9.9/libs.css?t=old\"><link rel=\"stylesheet\" href=\"/static/app/9.9.9/client.css?t=old\"><script src=\"/static/app/9.9.9/client.js\"></script></head>");
         var page = Encoding.UTF8.GetString((await R("GET", "game_web.test", "/client")).Body);
-        Assert.Contains("href=\"/static/app/9.9.9/client.css?t=page10\"", page);
-        Assert.Contains("src=\"/static/app/9.9.9/client.js?t=page10\"", page);
-        Assert.Contains("href=\"/static/app/9.9.9/libs.css?t=page10\"", page);  // libs.css is rewritten the same way
+        Assert.Contains("href=\"/static/app/9.9.9/client.css?t=page11\"", page);
+        Assert.Contains("src=\"/static/app/9.9.9/client.js?t=page11\"", page);
+        Assert.Contains("href=\"/static/app/9.9.9/libs.css?t=page11\"", page);  // libs.css is rewritten the same way
     }
 
     [Fact]
@@ -727,10 +734,10 @@ public class ReplayTests : IAsyncLifetime
         Put("fr_fr.js", "hunterSetLocale({\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n");
         Put("xx_xx.js", "hunterSetLocale({\n\"a\": \"A\"\n});\n");
         Put("yy_yy.js", "something else");
-        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\"hr_players_lodges\": \"Players Lodges\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\n\"a\": \"A\"\n});\n"), await Get("en_us"));
-        Assert.Equal(("patch", "hunterSetLocale({\n\"hr_players_lodges\": \"\\u0417\\u0430\\u043b\\u044b \\u0438\\u0433\\u0440\\u043e\\u043a\\u043e\\u0432\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\n\"hun_web_gui_hide\": \"X\",\n\"a\": \"A\"\n});\n"), await Get("ru_ru"));  // the language's own words, as escapes
-        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\n\"hr_players_lodges\": \"Y\",\n\"a\": \"A\"\n});\n"), await Get("de_de"));  // an existing label stays
-        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n"), await Get("fr_fr"));  // only the label it lacks is added
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\"hr_players_lodges\": \"Players Lodges\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\"hr_shot_by\": \"Shot by {name}: the reward goes to him.\",\"hr_harvest_bonus\": \"Harvest bonus x{multiplier}\",\"hr_harvest_bonus_named\": \"Harvest bonus x{multiplier}: {name}\",\n\"a\": \"A\"\n});\n"), await Get("en_us"));
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hr_players_lodges\": \"\\u0417\\u0430\\u043b\\u044b \\u0438\\u0433\\u0440\\u043e\\u043a\\u043e\\u0432\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\"hr_shot_by\": \"Shot by {name}: the reward goes to him.\",\"hr_harvest_bonus\": \"Harvest bonus x{multiplier}\",\"hr_harvest_bonus_named\": \"Harvest bonus x{multiplier}: {name}\",\n\"hun_web_gui_hide\": \"X\",\n\"a\": \"A\"\n});\n"), await Get("ru_ru"));  // the language's own words, as escapes
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_web_gui_hide\": \"Hide\",\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\"hr_shot_by\": \"Shot by {name}: the reward goes to him.\",\"hr_harvest_bonus\": \"Harvest bonus x{multiplier}\",\"hr_harvest_bonus_named\": \"Harvest bonus x{multiplier}: {name}\",\n\"hr_players_lodges\": \"Y\",\n\"a\": \"A\"\n});\n"), await Get("de_de"));  // an existing label stays
+        Assert.Equal(("patch", "hunterSetLocale({\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"{name} doesn't own any lodges yet.\",\"hr_shot_by\": \"Shot by {name}: the reward goes to him.\",\"hr_harvest_bonus\": \"Harvest bonus x{multiplier}\",\"hr_harvest_bonus_named\": \"Harvest bonus x{multiplier}: {name}\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\"\n});\n"), await Get("fr_fr"));  // only the label it lacks is added
         Assert.Contains("\"hr_players_lodges\": \"Players Lodges\"", (await Get("xx_xx")).Text);  // an unknown language: English
         Assert.Equal("mirror", (await Get("yy_yy")).Source);
         // every page language has its own text
@@ -754,7 +761,7 @@ public class ReplayTests : IAsyncLifetime
             Directory.CreateDirectory(Path.GetDirectoryName(f)!);
             File.WriteAllText(f, text);
         }
-        const string French = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\"\n});\n";
+        const string French = "hunterSetLocale({\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\",\n\"hr_shot_by\": \"S\",\n\"hr_harvest_bonus\": \"B\",\n\"hr_harvest_bonus_named\": \"N\"\n});\n";
         Put("fr_fr.js", French);
         Put("cs_cz.js", French.Replace("Cach\\u00e9s", "Done"));
         var folder = Path.Combine(tmp, "page-texts");
@@ -772,9 +779,9 @@ public class ReplayTests : IAsyncLifetime
         File.WriteAllText(Path.Combine(folder, "fr.mt.json"), "{\"filter\": \"Filtre \u00e9\", \"done\": \"Fait\"}");
         await using var own = await Loopback.StartAsync(new Game(Cfg, null, mirror) { PageTexts = PageTexts.Load(folder) });
         var fr = Encoding.Latin1.GetString(await Body(own, "fr_fr"));
-        Assert.Equal("hunterSetLocale({\n\"filter\": \"Filtre \\u00e9\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\"\n});\n", fr);  // the English one is ours, the original's text stays
+        Assert.Equal("hunterSetLocale({\n\"filter\": \"Filtre \\u00e9\",\n\"done\": \"Cach\\u00e9s\",\n\"hun_web_gui_hide\": \"X\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\",\n\"hr_shot_by\": \"S\",\n\"hr_harvest_bonus\": \"B\",\n\"hr_harvest_bonus_named\": \"N\"\n});\n", fr);  // the English one is ours, the original's text stays
         var parsed = PageTexts.ReadScript(fr);
-        Assert.Equal(["filter", "done", "hun_web_gui_hide", "hr_players_lodges", "hun_webgui_trophy_lodge_selector_no_lodges_other"], parsed.Keys);
+        Assert.Equal(["filter", "done", "hun_web_gui_hide", "hr_players_lodges", "hun_webgui_trophy_lodge_selector_no_lodges_other", "hr_shot_by", "hr_harvest_bonus", "hr_harvest_bonus_named"], parsed.Keys);
         Assert.Equal("Hotovo", PageTexts.ReadScript(Encoding.Latin1.GetString(await Body(own, "cs_cz")))["done"]);  // Czech is served the same way
         Assert.Equal(await Body(plain, "cs_cz"), await Body(without, "cs_cz"));
     }
@@ -788,7 +795,7 @@ public class ReplayTests : IAsyncLifetime
             Directory.CreateDirectory(Path.GetDirectoryName(f)!);
             File.WriteAllText(f, text);
         }
-        string Script(string show) => $"hunterSetLocale({{\n\"hun_web_gui_show\": \"{show}\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\"\n}});\n";
+        string Script(string show) => $"hunterSetLocale({{\n\"hun_web_gui_show\": \"{show}\",\n\"hr_players_lodges\": \"Y\",\n\"hun_webgui_trophy_lodge_selector_no_lodges_other\": \"Z\",\n\"hr_shot_by\": \"S\",\n\"hr_harvest_bonus\": \"B\",\n\"hr_harvest_bonus_named\": \"N\"\n}});\n";
         Put("en_us.js", Script("Hide/Show Lodge in Multiplayer"));
         Put("fr_fr.js", Script("Masquer/Afficher le Lodge en multijoueur"));
         Put("de_de.js", Script("Lodge im Mehrspielermodus ein-/ausblenden"));

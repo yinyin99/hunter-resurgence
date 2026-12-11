@@ -835,9 +835,14 @@ public sealed partial class State
     /// A harvest takes `now` once and both values from here, so a boundary or a reload between two lookups cannot pay one bonus and log another.</summary>
     public (double Multiplier, long? Event) GmAt(double now)
     {
-        var running = Array.Find(scheduled, s => s.Bonus.From <= now && now < s.Bonus.Until);
+        var running = Running(now);
         return (running?.Bonus.Multiplier ?? 1, running?.Event);
     }
+
+    ScheduledBonus? Running(double now) => Array.Find(scheduled, s => s.Bonus.From <= now && now < s.Bonus.Until);
+
+    /// <summary>The harvest gm$ bonus running at `now` that multiplies (a multiplier other than 1), for the confirm-kill page's bonus line (#1441): its multiplier and the setting's `name` (null when it has none); null when none runs.</summary>
+    public (double Multiplier, string? Name)? BonusAt(double now) => Running(now) is { Bonus: { Multiplier: not 1 } b } ? (b.Multiplier, b.Name) : null;
 
     /// <summary>The original's default backpack capacity in grams is 10000; this community server gives everyone 20000.</summary>
     public const long DefaultInventoryCapacity = 20000;
@@ -2646,7 +2651,7 @@ public sealed partial class State
             Monitor.Enter(harvestGate);  // a harvest's owner is read from the players' stored events: two harvests of one animal at once must not both miss the other
         JsonArray updates;
         List<long> shooters = [];
-        bool? away = null;  // the latest harvest counts for its shooter: noted once the heartbeat is committed
+        var (harvested, creditedTo) = (false, (string?)null);  // the latest harvest counts for its shooter (his handle): noted once the heartbeat is committed
         try
         {
             var now = Clock();
@@ -2654,9 +2659,9 @@ public sealed partial class State
             updates = Heartbeat(con, now, events, UploadUrl, HarvestPage, Trophy, AmmoCheck, SkillUpdates, G(connect, "dog_skills", null),
                                 id => items.GetValueOrDefault(id) is { } item && Is(G(item, "cat", null), DogCategory) && Is(G(item, "type", null), DogType),
                                 (c, e, u) => { MissionEvent(c, e, u); ChallengeEvent(c, e); }, PickupScore, Box, gm.Multiplier, position, gm.Event,
-                                (c, e, id, u) => TryCredit(c, e, id, u, shooters, x => away = x), id => items.GetValueOrDefault(id)?["bait_item"] is not null, ParkMisfits);
-            if (away is { } latest)
-                NoteHarvestScreen(account, latest);
+                                (c, e, id, u) => TryCredit(c, e, id, u, shooters, x => (harvested, creditedTo) = (true, x)), id => items.GetValueOrDefault(id)?["bait_item"] is not null, ParkMisfits);
+            if (harvested)
+                NoteHarvestScreen(account, creditedTo);
         }
         finally
         {

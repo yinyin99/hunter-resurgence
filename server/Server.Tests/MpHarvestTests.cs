@@ -90,25 +90,50 @@ public class MpHarvestTests : StateTestBase
         Beat(GUEST, Shot(460));
         var mine = Beat(HOST, Skinned(460));
         Assert.DoesNotContain(mine, u => Py.Eq(u!["update"], 15));
-        var screen = Assert.Single(mine, u => Py.Eq(u!["update"], 6))!;  // the harvester's confirm-kill screen shows the shooter's score, pays nothing and has nothing to taxidermize
-        Eq("""[460, 1, 168.8186, "Score: 168.8186", 0.0, 0]""", T(screen["individual"], screen["trophy_shot"], screen["score"], screen["score_text"], screen["css"], screen["kill_id"]));
+        var screen = Assert.Single(mine, u => Py.Eq(u!["update"], 6))!;  // the harvester's confirm-kill screen shows the shooter's score and the reward he was paid (#1441), and has nothing to taxidermize
+        Eq("""[460, 1, 168.8186, "Score: 168.8186", 66.4, 0]""", T(screen["individual"], screen["trophy_shot"], screen["score"], screen["score_text"], screen["css"], screen["kill_id"]));
         Assert.DoesNotContain(mine, u => Py.Eq(u!["update"], 3));  // no notice
         Assert.False(state.HarvestScreenOwn(HOST));  // the page keeps Taxidermize disabled
         Assert.Equal(404, state.Taxidermize(HOST, 0, State.TAXIDERMY, "em").Status);
         Assert.Empty(Beat(HOST));  // nothing more is queued for him
         Assert.Equal((0L, 0L, 33.0), (Count(HOST, "kills"), Count(HOST, "harvests"), Gm(HOST)));
+        Assert.Equal((0L, 0L), (Count(HOST, "wallet_log", "summary LIKE 'CSS Reward%'"), Count(HOST, "pending")));  // the amount on his screen is no payment of his
         Assert.Equal(0L, Count(HOST, "events", "event = 3"));  // not in the harvester's events: no statistic, no mission replay
         Assert.Null(state.HarvestReply(HOST, 1));
 
         var next = Beat(GUEST);  // the shooter's running hunt gets the gold with its next heartbeat, but no update 6: its game never opened a confirm-kill screen for it
         Assert.DoesNotContain(next, u => Py.Eq(u!["update"], 6));
         Assert.True(Paid(next, 99));
-        Assert.Equal((1L, 1L, 99.0), (Count(GUEST, "kills"), Count(GUEST, "harvests"), Gm(GUEST)));
+        Assert.Equal((1L, 1L, 99.0, 1L), (Count(GUEST, "kills"), Count(GUEST, "harvests"), Gm(GUEST), Count(GUEST, "wallet_log", "summary LIKE 'CSS Reward%'")));  // paid once
         Eq("168.8186", Reply(state.HarvestReply(GUEST, 1)!)["score"]);
         var kill = Assert.Single(KillsOf(GUEST))!;
         var hit = Assert.Single(kill["hits"]!.AsArray())!;  // the shooter's weapon and distance are on the score sheet
         Assert.Equal((82500.0, 5.0, 10.0), (Py.D(hit["distance"]), Py.D(hit["weapon_id"]), Py.D(hit["ammo_id"])));
         Assert.Empty(KillsOf(HOST));
+    }
+
+    [Fact]
+    public void TestTheHarvestScreenNamesTheShooterAndTheRunningBonusAndTheHarvesterGetsTheBonusAmountButNoPayment()
+    {
+        Game(GUEST);
+        Eq("""{"taxidermy": true}""", state.HarvestScreen(HOST));  // no bonus, no harvest of a friend's: neither field
+        state.SetHarvestGmBonuses([new(2, now - 10, now + 3600, "Weekend")]);
+        Beat(GUEST, Shot(460));
+        var screen = Assert.Single(Beat(HOST, Skinned(460)), u => Py.Eq(u!["update"], 6))!;
+        Assert.Equal((132.8, 0.0), (Py.D(screen["css"]), Py.D(screen["kill_id"])));  // what the shooter is paid: round(66.4 x 2) = 133 gm$, the bonus included
+        Eq("""{"taxidermy": false, "credited_to": "guest", "bonus": {"multiplier": 2.0, "name": "Weekend"}}""", state.HarvestScreen(HOST));
+        Eq("""{"taxidermy": true, "bonus": {"multiplier": 2.0, "name": "Weekend"}}""", state.HarvestScreen(GUEST));  // every confirm-kill page shows a running bonus; the shooter's own screen has no "Shot by"
+        Beat(GUEST);
+        Assert.Equal((33.0, 0L, 33.0 + 133, 1L), (Gm(HOST), Count(HOST, "wallet_log", "summary LIKE 'CSS Reward%'"), Gm(GUEST), Count(GUEST, "wallet_log", "summary LIKE 'CSS Reward%'")));  // paid once, to the shooter
+        Beat(HOST, Skinned(461, 2));  // his own next harvest: no "Shot by", the bonus stays
+        Eq("""{"taxidermy": true, "bonus": {"multiplier": 2.0, "name": "Weekend"}}""", state.HarvestScreen(HOST));
+        state.SetHarvestGmBonuses([new(1.25, now - 10, now + 3600)]);  // a bonus with no name of its own
+        Eq("""{"taxidermy": true, "bonus": {"multiplier": 1.25, "name": null}}""", state.HarvestScreen(HOST));
+        state.SetHarvestGmBonuses([new(1, now - 10, now + 3600)]);  // x1 changes nothing: no line
+        Eq("""{"taxidermy": true}""", state.HarvestScreen(HOST));
+        state.SetHarvestGmBonuses([new(2, now - 10, now + 3600, "Weekend")]);
+        now += 7200;  // the period is over
+        Eq("""{"taxidermy": true}""", state.HarvestScreen(HOST));
     }
 
     [Fact]
