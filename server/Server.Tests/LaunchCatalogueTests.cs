@@ -511,7 +511,7 @@ public class LaunchCatalogueTests : StateTestBase
         state.NoteLaunch(ME, "reserve=1&lodge_id=11"u8.ToArray());  // the launcher's form
         state.NoteLaunch(ME, "start=102&reserve=2"u8.ToArray());  // a point of interest with a name of its own
         state.NoteLaunch(ME, "reserve=2"u8.ToArray());  // no start
-        state.NoteLaunch(ME, "start=999&reserve=2"u8.ToArray());  // a place the catalogue does not list
+        state.NoteLaunch(ME, "start=999&reserve=10"u8.ToArray());  // a place the catalogue does not list
 
         var game = JsonNode.Parse(state.ExpeditionListReply(ME, "{}"u8.ToArray(), []))!["expeditions"]!.AsArray();
         Eq("[999, null, 102, 11, 10]", new JsonArray(game.Select(e => e!["location_id"]?.DeepClone()).ToArray()));
@@ -632,8 +632,20 @@ public class LaunchCatalogueTests : StateTestBase
         Eq("[0, 503.0, 540]", T(expedition["lodge"], expedition["x"], expedition["start_time"]));
         state.NoteLaunch(ME, "start=501&loctype=TENT09&reserve=2"u8.ToArray());  // not placed in reserve 2: no start, as with any start that is nothing
         Assert.Equal("2:", Open());
-        state.NoteLaunch(ME, "start=501&loctype=LODGE&reserve=1"u8.ToArray());  // a lodge number, never an item guid
-        Assert.Equal("1:501", Open());
+        state.NoteLaunch(ME, "start=501&loctype=LODGE&reserve=6"u8.ToArray());  // a lodge number, never an item guid
+        Assert.Equal("6:501", Open());
+    }
+
+    /// <summary>The game loads the reserve of `lodge / 100` and the reply carries the animals of the launch's reserve: a lodge of another reserve (a launcher's map that still had the
+    /// previous reserve's start) made the game place animals with no map of where they may go, and it crashed while loading (#1706). The hunt starts at the reserve's first location.</summary>
+    [Theory]
+    [InlineData("reserve=2&lodge=1", "2:100")]  // the launch map's first state: reserve 2 with lodge 1 of reserve 1
+    [InlineData("reserve=5&lodge=100", "5:400")]  // a reserve picked while the map still showed the previous one's lodges
+    [InlineData("reserve=2&lodge=101", "2:101")]  // a lodge of the reserve stays
+    public async Task ALodgeOfAnotherReserveStartsTheHuntAtTheReservesFirstLocation(string form, string open)
+    {
+        Assert.Equal(200, (await Launch(form)).Status);
+        Assert.Equal(open, Open());
     }
 
     // the tent at (x, z) = (500.4, -300.6) metres; the direction is only a ratio, none (0, 0) is north
