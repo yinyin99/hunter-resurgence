@@ -29,7 +29,7 @@ public sealed class MissionsPageTests : UiContext
     public void ADeepLinkOpensItsPackAndScrollsToIt()
     {
         var shell = JSInterop.SetupModule("./_content/Resurgence.Ui/shell.js");
-        shell.SetupVoid("scrollToPack", 3);
+        shell.SetupVoid("scrollToPack", 3).SetVoidResult();
 
         var cut = Render<Missions>(p => p.Add(m => m.Group, 3));
 
