@@ -72,6 +72,24 @@ public class ProgramCommandTests : IDisposable
         holder.Rollback();
     }
 
+    /// <summary>`admin backfill-bundle-shares` (#1729) opens an existing database of this schema and never creates or migrates one: its dry run beside the live server takes no write lock, and `--apply` writes only the rows.</summary>
+    [Fact]
+    public void TheBundleBackFillCreatesNoDatabaseAndPreviewsWhileAnotherConnectionHoldsTheWriteLock()
+    {
+        var file = Path.Combine(host.Data, "state.db");
+        Assert.Equal($"no database at {file}", Fails("admin", "backfill-bundle-shares"));
+        Assert.Equal($"no database at {file}", Fails("admin", "backfill-bundle-shares", "--apply"));
+        Assert.False(File.Exists(file));
+
+        Seed();
+        using var holder = host.Open().Store.Open(Alice);
+        holder.Begin();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal(["""{"accounts":0,"payments":0,"copies":0,"em":0,"gm":0,"done":0,"noCopies":0,"doubtful":0,"applied":false}"""], Ok("admin", "backfill-bundle-shares"));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), "the dry run waited for the write lock");
+        holder.Rollback();
+    }
+
     [Fact]
     public void ReviewShotsApprovesARangeInOneCallAndExits1WhenOneIdIsRefused()
     {

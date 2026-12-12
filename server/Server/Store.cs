@@ -389,6 +389,10 @@ public sealed class Store
             PRIMARY KEY (account_id, mission_id)) WITHOUT ROWID;
         """;
 
+    // #1729: `bundle_shares` is one row: `since`, when this server first started with the rule that a bundle's copies are tied to their share of the price in `purchases` (State.Charge). `admin backfill-bundle-shares` reads only the
+    // payments before it, a later one wrote its own rows. Shared, not in PlayerTables.
+    const string BundleSharesTable = "CREATE TABLE IF NOT EXISTS bundle_shares (since INTEGER NOT NULL)";
+
     // #1473: `restore_keep` is one row: `lodge_last`, the highest lodge id the server ever granted or retired (the lodge of an item a restore refunded: State.NextLodgeId goes above it, so an id whose lodge is gone is never given again), and `since`, when this
     // server first started with the rule that a restore keeps what was bought here (a restore after it lost nothing: State.RepairRestores looks only at the ones before). Shared, not in PlayerTables. `restore_repairs` is one row per payment
     // (`wallet_log.n`) the repair of past restores (State.RepairRestores) handled, with the copies it gave back and the price it refunded, so a second run lists nothing; shared like `mission_rewards`
@@ -878,6 +882,8 @@ public sealed class Store
         con.Script(EventPrizes);  // #962, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         con.Script(MissionRewards);  // #1356, the same
         con.Script(RestoreKeeps);  // #1473, the same
+        con.Script(BundleSharesTable);  // #1729, the same
+        con.Script($"INSERT INTO bundle_shares SELECT {Now()} WHERE NOT EXISTS (SELECT 1 FROM bundle_shares)");
         con.Script(BugBountyTable);  // #1560, the same
         // the lodge counter starts at the highest lodge id any account holds now: a granted lodge a restore deletes later never gives its id back
         con.Script($"INSERT INTO restore_keep SELECT * FROM (SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0), {Now()} FROM lodges) WHERE NOT EXISTS (SELECT 1 FROM restore_keep)");
