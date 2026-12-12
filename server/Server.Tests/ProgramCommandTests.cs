@@ -85,7 +85,7 @@ public class ProgramCommandTests : IDisposable
         using var holder = host.Open().Store.Open(Alice);
         holder.Begin();
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        Assert.Equal(["""{"accounts":0,"payments":0,"copies":0,"em":0,"gm":0,"done":0,"noCopies":0,"doubtful":0,"applied":false}"""], Ok("admin", "backfill-bundle-shares"));
+        Assert.Equal(["""{"accounts":0,"payments":0,"copies":0,"em":0,"gm":0,"done":0,"doubtful":0,"applied":false}"""], Ok("admin", "backfill-bundle-shares"));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), "the dry run waited for the write lock");
         holder.Rollback();
     }

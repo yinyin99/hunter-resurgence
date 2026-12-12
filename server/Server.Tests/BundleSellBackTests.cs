@@ -19,7 +19,7 @@ public class BundleSellBackTests : StateTestBase
            {"id": 4, "name": "Test Bad Price", "subcat": {"id": 0}, "price": -50, "hidden": 0, "ownMultiple": true, "ownLimit": 5, "inventory": {}, "fit": {}},
            {"id": 8, "name": "Test Ammo", "cat": 3, "subcat": {"id": 0}, "price": 10, "silver_price": 170, "hidden": 0, "units": {"count": 10, "name": "rounds"}, "inventory": {}, "fit": {}}],
          "categories": [{"id": 1, "title": "Weapons", "subcategories": [{"id": 0, "title": "Rifles"}], "default": 0}],
-         "bundles": [{"id": 31, "name": "Test Pack", "price": 100.0, "items": [1, 2, 3, 8]}, {"id": 32, "name": "Test Odd Pack", "price": 100.0, "items": [1, 4]}]}
+         "bundles": [{"id": 31, "name": "Test Pack", "price": 100.0, "items": [1, 2, 3, 8]}, {"id": 32, "name": "Test Odd Pack", "price": 100.0, "items": [1, 4]}, {"id": 33, "name": "Test Small Pack", "price": 40.0, "items": [1, 2]}]}
         """;
 
     const string Sales = """[{"name": "Pack", "from": "2020-01-01T00:00:00Z", "until": "2100-01-01T00:00:00Z", "percent": 25, "currencies": ["gm"], "bundles": [31]}]""";
@@ -110,6 +110,7 @@ public class BundleSellBackTests : StateTestBase
         using var con = state.Store.Open(ME);
         con.Exec("DELETE FROM purchases WHERE account_id = $a AND guid > 200");
         con.Exec("UPDATE wallet_log SET ts = ts - 1000 WHERE account_id = $a AND summary = ?", State.PAYMENT);
+        con.Exec("DELETE FROM items WHERE account_id = $a AND guid = 200");  // the start kit's backpack: a copy without a row right below the bundle's first one
     }
 
     void Sql(string sql, params object[] args)
@@ -139,7 +140,7 @@ public class BundleSellBackTests : StateTestBase
     JsonNode Total(List<string> lines) => JsonNode.Parse(lines[^1])!;
 
     [Fact]
-    public void TheBackFillWritesTheSharesOfABundleBoughtBeforeOnceAndOnlyWhatItCanMatch()
+    public void TheBackFillWritesTheSharesOfABundleBoughtBeforeOnceAndASaleNeverReopensIt()
     {
         BoughtBundle(true);
         var shares = Rows();
@@ -151,66 +152,111 @@ public class BundleSellBackTests : StateTestBase
         Assert.Equal(dry, state.BackfillBundleShares(apply: false));  // and says the same twice
         var line = JsonNode.Parse(dry[0])!;
         Assert.Equal((1700L, 4), ((long)line["paid"]!, line["copies"]!.AsArray().Count));
-        var total = JsonNode.Parse(dry[^1])!;
-        Assert.Equal((1L, 1L, 4L, 1698L, 0L, false), ((long)total["accounts"]!, (long)total["payments"]!, (long)total["copies"]!, (long)total["gm"]!, (long)total["doubtful"]!, (bool)total["applied"]!));
+        Assert.Equal((1L, 1L, 4L, 1698L, 0L, false, 0L), Counts(dry));
 
         var applied = state.BackfillBundleShares(apply: true);
         Assert.Equal(dry[..^1], applied[..^1]);
         Assert.Equal(shares, Rows());  // the rows a purchase would have written
         Assert.Single(state.BackfillBundleShares(apply: true));  // a second run lists no payment, only the total
-        Assert.Equal(shares, Rows());
         Assert.Equal(377L, state.WebSell(ME, shares[0].Guid).Offer!.Refund);
+
+        Run(300, 1, 2, 3, 8);  // a copy is sold, and the same items turn up again (a reward): the payment is handled by its id, not by the rows present
+        var again = state.BackfillBundleShares(apply: true);
+        Assert.Equal((0L, 0L, 1L), (Counts(again).Accounts, Counts(again).Copies, Counts(again).Done));
+        Assert.Equal(shares.Skip(1), Rows());
     }
 
+    (long Accounts, long Payments, long Copies, long Gm, long Doubtful, bool Applied, long Done) Counts(List<string> lines)
+    {
+        var t = Total(lines);
+        return ((long)t["accounts"]!, (long)t["payments"]!, (long)t["copies"]!, (long)t["gm"]!, (long)t["doubtful"]!, (bool)t["applied"]!, (long)t["done"]!);
+    }
+
+    string[] Why(List<string> lines) => [.. lines.Select(l => JsonNode.Parse(l)!["skipped"]?.ToString()).OfType<string>()];
+
+    /// <summary>One payment, an extra run of the same items without a payment (a grant): two runs for one payment is not proof.</summary>
     [Fact]
-    public void TheBackFillLeavesWhatItCannotTellApart()
+    public void TheBackFillLeavesAPaymentWithTwoRuns()
     {
         BoughtBundle(true);
         LoseTheRows();
-        Run(205, 1, 2, 3, 8);  // the same items in the same order, no payment: two runs for one payment
+        Run(205, 1, 2, 3, 8);
         var lines = state.BackfillBundleShares(apply: true);
-        Assert.Single(lines);
-        Assert.Equal((0L, 1L), ((long)Total(lines)["copies"]!, (long)Total(lines)["doubtful"]!));
+        Assert.Equal(["runs"], Why(lines));
+        Assert.Equal((0L, 1L), (Counts(lines).Copies, Counts(lines).Doubtful));
         Assert.Empty(Rows());
     }
 
-    /// <summary>The wallet names the items, not the guids: a reward's run must not be taken for a payment whose own run is gone.</summary>
+    /// <summary>The part of a larger bundle that survives looks like a smaller bundle whose delivery is gone: neither payment is tied.</summary>
     [Fact]
-    public void ARewardsRunIsNotTakenForAPaymentWhoseCopiesAreGone()
+    public void ASurvivingPartOfALargerBundleIsNotTakenForTheSmallerOnesDelivery()
+    {
+        Pay(1000, "gm", 600, 1, 2);            // the small bundle: its copies are gone
+        Pay(1100, "gm", 1700, 1, 2, 3, 8);     // the large one: its two last copies were used up
+        Run(500, 1, 2);
+        var lines = state.BackfillBundleShares(apply: true);
+        Assert.Equal(["other delivery", "other delivery"], Why(lines));
+        Assert.Equal(0L, Counts(lines).Copies);
+        Assert.Empty(Rows());
+    }
+
+    [Fact]
+    public void ARepeatPurchaseOfTheSameBundleWithTwoRunsIsNotTiedAtRandom()
     {
         Pay(1000, "gm", 1700, 1, 2, 3, 8);
-        Run(500, 1, 2, 3, 8);  // the only run left: whose is it?
-        Sql("INSERT INTO wallet_log (account_id, ts, currency, amount, after, summary, item_ids) VALUES ($a, 2000, 'gm', 0, 0, 'Referral reward', '[1,2,3,8]')");
-        var lines = state.BackfillBundleShares(apply: true);  // a reward of the same items is in the wallet too: two deliveries, one run
-        Assert.Equal((0L, 1L), ((long)Total(lines)["copies"]!, (long)Total(lines)["doubtful"]!));
+        Pay(1100, "gm", 1275, 1, 2, 3, 8);  // on sale the second time
+        Run(500, 1, 2, 3, 8);
+        Run(600, 1, 2, 3, 8);
+        var lines = state.BackfillBundleShares(apply: true);
+        Assert.Equal(["other delivery", "other delivery"], Why(lines));
         Assert.Empty(Rows());
+    }
 
-        Sql("DELETE FROM wallet_log WHERE account_id = $a AND summary = 'Referral reward'");
-        Bought(400, 1, 1500);  // a copy bought alone after the payment, below the run: a delivery of 1000 cannot be above it
-        lines = state.BackfillBundleShares(apply: true);
-        Assert.Equal((0L, 1L), ((long)Total(lines)["copies"]!, (long)Total(lines)["doubtful"]!));
-        Assert.Single(Rows());  // the copy bought alone only
+    [Fact]
+    public void AListThatIsNotAWholeBundleAndAWalletRowOfAReward()
+    {
+        Pay(1000, "gm", 900, 1, 2, 3);  // a bundle that skipped the items the player owned (here: the ammunition): not the bundle's list
+        Run(500, 1, 2, 3);
+        Pay(2000, "gm", 1700, 1, 2, 3, 8);
+        Run(700, 1, 2, 3, 8);
+        Sql("INSERT INTO wallet_log (account_id, ts, currency, amount, after, summary, item_ids) VALUES ($a, 2500, 'gm', 0, 0, 'Referral reward', '[3]')");
+        var lines = state.BackfillBundleShares(apply: true);
+        Assert.Equal(["partial", "other delivery"], Why(lines));
+        Assert.Empty(Rows());
+    }
 
-        Sql("DELETE FROM items WHERE account_id = $a AND guid BETWEEN 500 AND 503");
-        Run(300, 1, 2, 3, 8);  // below the copy bought after (400): where a delivery of 1000 can be
-        lines = state.BackfillBundleShares(apply: true);
-        Assert.Equal((4L, 0L), ((long)Total(lines)["copies"]!, (long)Total(lines)["doubtful"]!));
+    [Fact]
+    public void ACopyWithoutARowNextToTheRunAndARunOutsideThePurchasesWindowAreLeft()
+    {
+        Pay(1000, "gm", 1700, 1, 2, 3, 8);
+        Run(500, 1, 2, 3, 8);
+        Run(504, 6);  // a copy of an unrelated item right after the run
+        Assert.Equal(["neighbour"], Why(state.BackfillBundleShares(apply: false)));
+
+        Sql("DELETE FROM items WHERE account_id = $a AND guid = 504");
+        Bought(400, 1, 1500);  // bought alone after the payment, at a lower guid
+        Assert.Equal(["window"], Why(state.BackfillBundleShares(apply: false)));
+        Sql("DELETE FROM items WHERE account_id = $a AND guid = 400");
+        Sql("DELETE FROM purchases WHERE account_id = $a AND guid = 400");
+        Bought(600, 1, 1500);  // above the run: where it can be
+        Assert.Equal(4L, Counts(state.BackfillBundleShares(apply: false)).Copies);
     }
 
     [Theory]
-    [InlineData(2000L, 0L, 1L)]  // a restore that replaced the profile after the payment: what is left is not what it delivered
-    [InlineData(500L, 4L, 0L)]   // a restore before the payment changes nothing
-    public void APaymentFromBeforeARestoreThatReplacedTheProfileIsLeft(long restoreTs, long copies, long doubtful)
+    [InlineData(2000L, 0L, "restore")]  // a restore that replaced the profile after the payment: what is left is not what it delivered
+    [InlineData(500L, 4L, null)]        // a restore before the payment changes nothing
+    public void APaymentFromBeforeARestoreThatReplacedTheProfileIsLeft(long restoreTs, long copies, string? why)
     {
         Pay(1000, "gm", 1700, 1, 2, 3, 8);
         Run(500, 1, 2, 3, 8);
         Sql("INSERT INTO restore_audit (account_id, ts, zip_sha256, mode, report) VALUES ($a, ?, 'abc', 'my-account', 'account: profile replaced')", restoreTs);
         var lines = state.BackfillBundleShares(apply: false);
-        Assert.Equal((copies, doubtful), ((long)Total(lines)["copies"]!, (long)Total(lines)["doubtful"]!));
+        Assert.Equal(copies, Counts(lines).Copies);
+        Assert.Equal(why is null ? [] : [why], Why(lines));
     }
 
     [Fact]
-    public void APurchaseMadeAfterTheRuleIsNeverReadAndTheOldOneIsFilledInAcrossReruns()
+    public void APurchaseMadeAfterTheRuleIsNeverReadAndDoesNotBlockTheOldOne()
     {
         BoughtBundle(true);  // the old purchase: its rows go
         LoseTheRows();
@@ -219,20 +265,13 @@ public class BundleSellBackTests : StateTestBase
         Assert.Equal(3, proven.Count);
 
         var applied = state.BackfillBundleShares(apply: true);
-        Assert.Equal((1L, 4L, 0L, 0L), ((long)Total(applied)["payments"]!, (long)Total(applied)["copies"]!, (long)Total(applied)["doubtful"]!, (long)Total(applied)["noCopies"]!));
+        Assert.Equal((1L, 4L, 0L), (Counts(applied).Payments, Counts(applied).Copies, Counts(applied).Doubtful));
         Assert.Equal(7, Rows().Count);
         Assert.Equal(proven, Rows().Where(r => fresh.Contains(r.Guid)));  // the new rows are the purchase's own
 
         var again = state.BackfillBundleShares(apply: true);
-        Assert.Equal((0L, 1L), ((long)Total(again)["payments"]!, (long)Total(again)["done"]!));  // the filled-in payment is done, not read again
+        Assert.Equal((0L, 1L), (Counts(again).Payments, Counts(again).Done));
         Assert.Equal(7, Rows().Count);
-
-        Sql("DELETE FROM items WHERE account_id = $a AND guid BETWEEN ? AND ?", fresh[0], fresh[^1]);  // its copies are gone (sold or lost) ...
-        Sql("DELETE FROM purchases WHERE account_id = $a AND guid BETWEEN ? AND ?", fresh[0], fresh[^1]);
-        Run(900_000, 1, 2, 3, 8);  // ... and a reward of the same items sits where nothing proves it
-        var third = state.BackfillBundleShares(apply: true);
-        Assert.Equal(0L, (long)Total(third)["copies"]!);  // a payment after the rule is never tied to it
-        Assert.Equal(4, Rows().Count);
     }
 
     [Fact]

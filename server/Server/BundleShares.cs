@@ -20,88 +20,57 @@ public sealed partial class State
     /// <summary>One bundle payment of an account and the copies it delivered that still have no `purchases` row: <see cref="Shares"/> of the amount paid, per copy in delivery order.</summary>
     sealed record BundleCopies(long Payment, long Ts, string Currency, long Paid, long[] Guids, long[] ItemIds, long[] Shares);
 
-    /// <summary>A copy of the account that has a `purchases` row: when and in what it was paid, or <c>Restored</c> 1.</summary>
-    sealed record Rowed(long Item, long Ts, string Currency, long Restored);
+    /// <summary>A payment `BundleCopiesOf` left, and why: <c>restore</c> (before the account's latest profile-replacing restore), <c>partial</c> (its items are not the full item list of one catalogue bundle, or cost more than the bundle's list
+    /// price: a bundle that skipped items the player owned looks like a smaller bundle), <c>other delivery</c> (another wallet row delivered one of its items: a larger bundle, a repeat purchase or a reward could own the copies),
+    /// <c>no run</c> (the account holds no complete run of exactly those items without a row), <c>runs</c> (more than one run: a grant or a second delivery), <c>neighbour</c> (a copy without a row sits next to the run) and <c>window</c> (the run is
+    /// not between the account's earlier and later purchases).</summary>
+    sealed record Skipped(long Payment, string Currency, long Paid, string Why);
 
-    /// <summary>What <see cref="BundleCopiesOf"/> found for an account: the copies to tie, and the payments it leaves, counted by why: <c>Done</c> (their copies have their rows already), <c>NoCopies</c> (no run of copies is left) and
-    /// <c>Doubtful</c> (a run could belong to another delivery, or the history cannot tell).</summary>
-    sealed record BundlePlan(List<BundleCopies> Found, int Done, int NoCopies, int Doubtful);
+    /// <summary>What <see cref="BundleCopiesOf"/> found for an account: the copies to tie, the payments already handled (`bundle_share_payments`) and the ones left, each with its reason.</summary>
+    sealed record BundlePlan(List<BundleCopies> Found, int Done, List<Skipped> Left);
 
-    /// <summary>The bundle payments of an account whose copies <see cref="BackfillBundleShares"/> ties to their share, and what it leaves. Only payments from before <paramref name="since"/> (when the server first started with the rule: a later
-    /// purchase wrote its rows itself) and after the account's latest restore that replaced its profile (what such a restore leaves is not what the payment delivered) are read. A payment is a bundle's when its wallet row `In-game payment.`
-    /// lists at least two different items (a purchase of one item buys that item alone), all in the catalogue, that a catalogue bundle lists too (at least as often) for no more than the bundle's list price in the currency (a sale or an owned share
-    /// only lowers it). Its copies are the account's rows with no `purchases` row at consecutive guids (a delivery takes the next guid for each item in order) holding the payment's items in the payment's order. The wallet names the items, not the
-    /// guids, so a run only counts when nothing else could own it: (1) a payment whose run already has rows with the payment's own time and currency is done, not read again; (2) the runs and the deliveries of the same items must be equal in number:
-    /// the payments and the other wallet rows that list those items (a referral, bounty or daily reward) taken in order of the wallet's `n` against the runs in order of the guid; payments only of the same amount may outnumber the runs
-    /// (copies gone), more runs than deliveries leave the payments (a grant, a mission reward); (3) a run must lie between the copies the account bought here before the payment and the ones it bought after (their `purchases` times, guids
-    /// that do not grow with time leave the payment); (4) runs that overlap each other leave their payments.</summary>
+    /// <summary>The bundle payments of an account whose copies <see cref="BackfillBundleShares"/> ties to their share, and what it leaves. Strictly without doubt: the wallet names the items of a payment, not their guids, so a payment is tied
+    /// only when (1) it is a payment (`In-game payment.`) from before <paramref name="since"/> (when the server first started with the rule: a later purchase wrote its own rows) and after the account's latest profile-replacing restore, not handled
+    /// before (`bundle_share_payments`, by payment id); (2) its item list is exactly the full item list of one catalogue bundle, in the bundle's order, at no more than the bundle's list price in the currency (a sale only lowers it); (3) no other
+    /// wallet row of the account delivers any of its items (a larger bundle could have left the same partial run; a repeat purchase or a reward could own the copies; a payment from after `since` wrote its own rows and is no doubt); (4) the account holds exactly one run of copies without a `purchases` row at
+    /// consecutive guids holding those items in order, with no copy without a row at the guid before or after it; (5) the run lies above the guid of every copy the account bought here earlier and below every one bought later (their
+    /// `purchases` times). Anything else is left unsellable, with its reason (<see cref="Skipped"/>).</summary>
     BundlePlan BundleCopiesOf(Db con, long since)
     {
         SortedDictionary<long, long> held = [];
-        Dictionary<long, Rowed> rowed = [];
-        foreach (var r in con.Rows("SELECT i.guid, i.item_id, p.guid, p.ts, p.currency, p.restored FROM items i LEFT JOIN purchases p ON p.account_id = $a AND p.guid = i.guid WHERE i.account_id = $a"))
+        List<(long Guid, long Ts)> anchors = [];
+        foreach (var r in con.Rows("SELECT i.guid, i.item_id, p.ts, p.restored FROM items i LEFT JOIN purchases p ON p.account_id = $a AND p.guid = i.guid AND p.item_id = i.item_id WHERE i.account_id = $a"))
             if (r[2] is DBNull) held[(long)r[0]] = (long)r[1];
-            else rowed[(long)r[0]] = new((long)r[1], (long)r[3], (string)r[4], (long)r[5]);
+            else if ((long)r[3] == 0) anchors.Add(((long)r[0], (long)r[2]));
         var restoredAt = con.Scalar("SELECT MAX(ts) FROM restore_audit WHERE account_id = $a AND report LIKE ?", "%account: profile replaced%") is long at ? at : 0;
-        var (done, doubt) = (0, 0);
-        var payments = new List<(long N, long Ts, string Currency, long Paid, long[] Ids)>();
-        var others = new List<(long N, long[] Ids)>();  // the other wallet rows that deliver items: a reward is one more delivery of the same items
+        var handled = con.Rows("SELECT payment FROM bundle_share_payments WHERE account_id = $a").Select(r => (long)r[0]).ToHashSet();
+        var wallet = new List<(long N, long Ts, string Currency, long Amount, bool Payment, long[] Ids)>();
         foreach (var r in con.Rows("SELECT n, ts, currency, amount, summary, item_ids FROM wallet_log WHERE account_id = $a AND item_ids <> '[]' AND summary NOT LIKE ? ORDER BY n", SOLD + "%"))
+            if (JsonNode.Parse((string)r[5]) is JsonArray a)
+                wallet.Add(((long)r[0], (long)r[1], (string)r[2], (long)Math.Round(Convert.ToDouble(r[3])), (string)r[4] == PAYMENT, [.. a.Select(Py.L)]));
+        var (found, left, done) = (new List<BundleCopies>(), new List<Skipped>(), 0);
+        foreach (var p in wallet.Where(w => w.Payment && w.Amount < 0 && w.Currency is "em" or "gm" && w.Ids.Distinct().Count() >= 2 && w.Ts < since))
         {
-            if (JsonNode.Parse((string)r[5]) is not JsonArray a) continue;
-            long[] ids = [.. a.Select(Py.L)];
-            if ((string)r[4] != PAYMENT) { others.Add(((long)r[0], ids)); continue; }
-            var (currency, amount) = ((string)r[2], Convert.ToDouble(r[3]));
-            if (amount >= 0 || currency is not ("em" or "gm") || amount != Math.Floor(amount) || ids.Distinct().Count() < 2 || !ids.All(items.ContainsKey) || !ListedByABundle(ids, currency, (long)-amount)
-                || (long)r[1] >= since)
-                continue;
-            if ((long)r[1] <= restoredAt) { doubt++; continue; }
-            if (Matches(rowed, ids, currency, (long)r[1])) { done++; continue; }
-            payments.Add(((long)r[0], (long)r[1], currency, (long)-amount, ids));
+            var paid = -p.Amount;
+            string? why = null;
+            if (handled.Contains(p.N)) { done++; continue; }
+            if (!p.Ids.All(items.ContainsKey) || !IsBundleItems(p.Ids, p.Currency, paid)) why = "partial";
+            else if (p.Ts <= restoredAt) why = "restore";
+            else if (wallet.Any(w => w.N != p.N && !(w.Payment && w.Ts >= since) && w.Ids.Intersect(p.Ids).Any())) why = "other delivery";  // a payment after `since` wrote its own rows: it owns no run
+            else
+            {
+                var starts = held.Keys.Where(g => p.Ids.Select((id, j) => held.TryGetValue(g + j, out var h) && h == id).All(x => x)).ToList();
+                var k = p.Ids.Length;
+                if (starts.Count == 0) why = "no run";
+                else if (starts.Count > 1) why = "runs";
+                else if (held.ContainsKey(starts[0] - 1) || held.ContainsKey(starts[0] + k)) why = "neighbour";
+                else if (!Between(anchors, p.Ts, starts[0], k)) why = "window";
+                else found.Add(new(p.N, p.Ts, p.Currency, paid, [.. Enumerable.Range(0, k).Select(j => starts[0] + j)], p.Ids, Shares(p.Ids, p.Currency, paid)));
+            }
+            if (why is not null) left.Add(new(p.N, p.Currency, paid, why));
         }
-        var groups = payments.GroupBy(p => string.Join(',', p.Ids)).Select(g => (List: g.ToList(), Starts: held.Keys.Where(s => Matches(held, s, g.First().Ids)).ToList())).ToList();
-        var claims = groups.SelectMany(g => g.Starts.SelectMany(s => Enumerable.Range(0, g.List[0].Ids.Length).Select(j => s + j))).GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count());
-        var anchors = rowed.Where(r => r.Value.Restored == 0).Select(r => (Guid: r.Key, r.Value.Ts)).ToList();
-        var (found, none) = (new List<BundleCopies>(), 0);
-        foreach (var (list, starts) in groups)
-        {
-            var ids = list[0].Ids;
-            var k = ids.Length;
-            if (starts.Count == 0) { none += list.Count; continue; }
-            var rewards = others.Count(o => ids.GroupBy(i => i).All(g => o.Ids.Count(x => x == g.Key) >= g.Count()));
-            var equalPaid = list.All(p => (p.Currency, p.Paid) == (list[0].Currency, list[0].Paid));
-            if (starts.Any(s => Enumerable.Range(0, k).Any(j => claims[s + j] > 1))
-                || (rewards > 0 ? starts.Count != list.Count + rewards : starts.Count > list.Count || starts.Count < list.Count && !equalPaid)
-                || !starts.All(s => list.Any(p => Between(anchors, p.Ts, s, k))))
-            {
-                doubt += list.Count;
-                continue;
-            }
-            // the deliveries in the order of the wallet, the runs in the order of the guids; a reward's run is left alone
-            var order = list.Select(p => (p.N, Pay: (long?)p.N)).Concat(others.Where(o => ids.GroupBy(i => i).All(g => o.Ids.Count(x => x == g.Key) >= g.Count())).Select(o => (o.N, Pay: (long?)null))).OrderBy(d => d.N).ToList();
-            var taken = new List<(long Start, long Payment)>();
-            if (rewards > 0) { for (var i = 0; i < starts.Count; i++) if (order[i].Pay is { } n) taken.Add((starts[i], n)); }
-            else for (var i = 0; i < starts.Count; i++) taken.Add((starts[i], starts.Count == list.Count ? list[i].N : list[0].N));
-            if (taken.Any(t => !Between(anchors, list.First(p => p.N == t.Payment).Ts, t.Start, k)))
-            {
-                doubt += list.Count;
-                continue;
-            }
-            foreach (var (start, payment) in taken)
-            {
-                var p = list.First(x => x.N == payment);
-                found.Add(new(p.N, p.Ts, p.Currency, p.Paid, [.. Enumerable.Range(0, k).Select(j => start + j)], p.Ids, Shares(p.Ids, p.Currency, p.Paid)));
-            }
-            none += list.Count - taken.Count;
-        }
-        return new([.. found.OrderBy(f => f.Guids[0])], done, none, doubt);
+        return new([.. found.OrderBy(f => f.Guids[0])], done, left);
     }
-
-    static bool Matches(SortedDictionary<long, long> held, long start, long[] ids) => ids.Select((id, j) => held.TryGetValue(start + j, out var h) && h == id).All(x => x);
-
-    /// <summary>Whether the copies from <paramref name="start"/> up are the payment's own and already have their rows: the payment's items in order, `restored` 0, its currency and its time.</summary>
-    static bool Matches(Dictionary<long, Rowed> rowed, long[] ids, string currency, long ts) =>
-        rowed.Keys.Any(s => ids.Select((id, j) => rowed.TryGetValue(s + j, out var r) && (r.Item, r.Restored, r.Currency, r.Ts) == (id, 0L, currency, ts)).All(x => x));
 
     /// <summary>Whether the run of <paramref name="k"/> copies from <paramref name="start"/> lies where a delivery at <paramref name="ts"/> can be: above the guid of every copy the account bought here earlier and below that of every one
     /// bought later (<paramref name="anchors"/>: guid and purchase time). Guids that do not grow with time (a guid taken again, a copy given back) leave no place.</summary>
@@ -112,13 +81,12 @@ public sealed partial class State
         return lo < hi && start > lo && start + k - 1 < hi;
     }
 
-    /// <summary>Whether a catalogue bundle lists every item of <paramref name="ids"/> at least as often, at a list price in the currency of at least <paramref name="paid"/>.</summary>
-    bool ListedByABundle(long[] ids, string currency, long paid) =>
-        Arr(G(application, "bundles", null)).Any(b => b is not null && Arr(b["items"]).Select(x => Py.L(x)).ToArray() is var listed
-            && ids.GroupBy(i => i).All(g => listed.Count(x => x == g.Key) >= g.Count()) && (currency == "gm" ? BundleGmList(b) : Whole(b["price"])) >= paid);
+    /// <summary>Whether <paramref name="ids"/> is the full item list of one catalogue bundle (the bundle's order: what <see cref="Offer"/> delivers when the player owns none of them) listed at a price in the currency of at least <paramref name="paid"/>.</summary>
+    bool IsBundleItems(long[] ids, string currency, long paid) =>
+        Arr(G(application, "bundles", null)).Any(b => b is not null && Arr(b["items"]).Select(x => Py.L(x)).SequenceEqual(ids) && (currency == "gm" ? BundleGmList(b) : Whole(b["price"])) >= paid);
 
     /// <summary>`admin backfill-bundle-shares` (#1729): the copies of a bundle bought before each copy had a price (a bundle's payment is in the wallet history, <see cref="BundleCopiesOf"/>) get their `purchases` row, at their share of the amount paid, so they sell back.
-    /// One JSON line per payment {account, payment, currency, paid, copies: [{guid, item, name, share}]} in account and guid order, then a total line {accounts, payments, copies, em, gm (the shares), noCopies and doubtful (payments left, see <see cref="BundleCopiesOf"/>), applied}. With
+    /// One JSON line per payment {account, payment, currency, paid, copies: [{guid, item, name, share}]} in account and guid order, then one line per payment it leaves {account, payment, currency, paid, skipped: the reason} (<see cref="Skipped"/>), then a total line {accounts, payments, copies, em, gm (the shares), done, doubtful (the payments left), applied}. With
     /// <paramref name="apply"/> each account is one transaction that judges again inside it; without it nothing is written and no write lock is taken. A second run lists nothing.</summary>
     public List<string> BackfillBundleShares(bool apply, long? only = null)
     {
@@ -127,13 +95,13 @@ public sealed partial class State
             since = shared.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE name = 'bundle_shares'") is 1L && shared.Scalar("SELECT since FROM bundle_shares") is long t
                 ? t : throw new InvalidOperationException("the database has no bundle_shares mark: start the server of this version once");
         var lines = new List<string>();
-        long accounts = 0, payments = 0, copies = 0, em = 0, gm = 0, none = 0, doubt = 0, done = 0;
+        long accounts = 0, payments = 0, copies = 0, em = 0, gm = 0, doubt = 0, done = 0;
         foreach (var account in only is { } one ? [one] : Store.AccountIds().Order().ToList())
         {
             using var con = Con(account);
             con.Begin(apply);
             var plan = BundleCopiesOf(con, since);
-            (none, doubt, done) = (none + plan.NoCopies, doubt + plan.Doubtful, done + plan.Done);
+            (doubt, done) = (doubt + plan.Left.Count, done + plan.Done);
             var found = plan.Found;
             if (found.Count > 0) accounts++;
             foreach (var f in found)
@@ -146,12 +114,17 @@ public sealed partial class State
                 (payments, copies) = (payments + 1, copies + f.Guids.Length);
                 if (f.Currency == "gm") gm += f.Shares.Sum(); else em += f.Shares.Sum();
                 if (apply)
+                {
                     for (var j = 0; j < f.Guids.Length; j++)
                         PlayerRows.MarkBought(con, f.Guids[j], f.ItemIds[j], f.Currency, f.Shares[j], f.Ts);
+                    con.Exec("INSERT INTO bundle_share_payments (account_id, payment, ts) VALUES ($a, ?, ?)", f.Payment, Store.Now());  // handled for good: a sale of a copy never reopens it
+                }
             }
+            foreach (var l in plan.Left)
+                lines.Add(new JsonObject { ["account"] = account, ["payment"] = l.Payment, ["currency"] = l.Currency, ["paid"] = l.Paid, ["skipped"] = l.Why }.ToJsonString(LineJson));
             if (apply) con.Commit();
         }
-        lines.Add(new JsonObject { ["accounts"] = accounts, ["payments"] = payments, ["copies"] = copies, ["em"] = em, ["gm"] = gm, ["done"] = done, ["noCopies"] = none, ["doubtful"] = doubt, ["applied"] = apply }.ToJsonString(LineJson));
+        lines.Add(new JsonObject { ["accounts"] = accounts, ["payments"] = payments, ["copies"] = copies, ["em"] = em, ["gm"] = gm, ["done"] = done, ["doubtful"] = doubt, ["applied"] = apply }.ToJsonString(LineJson));
         return lines;
     }
 }

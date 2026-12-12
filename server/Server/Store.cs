@@ -391,7 +391,13 @@ public sealed class Store
 
     // #1729: `bundle_shares` is one row: `since`, when this server first started with the rule that a bundle's copies are tied to their share of the price in `purchases` (State.Charge). `admin backfill-bundle-shares` reads only the
     // payments before it, a later one wrote its own rows. Shared, not in PlayerTables.
-    const string BundleSharesTable = "CREATE TABLE IF NOT EXISTS bundle_shares (since INTEGER NOT NULL)";
+    // `bundle_share_payments` is one row per payment (`wallet_log.n`) the back-fill tied, so a sale of one of its copies never reopens it; shared like `restore_repairs`.
+    const string BundleSharesTable = $"""
+        CREATE TABLE IF NOT EXISTS bundle_shares (since INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS bundle_share_payments (
+            {A}, payment INTEGER NOT NULL, ts INTEGER NOT NULL,
+            PRIMARY KEY (account_id, payment)) WITHOUT ROWID;
+        """;
 
     // #1473: `restore_keep` is one row: `lodge_last`, the highest lodge id the server ever granted or retired (the lodge of an item a restore refunded: State.NextLodgeId goes above it, so an id whose lodge is gone is never given again), and `since`, when this
     // server first started with the rule that a restore keeps what was bought here (a restore after it lost nothing: State.RepairRestores looks only at the ones before). Shared, not in PlayerTables. `restore_repairs` is one row per payment
