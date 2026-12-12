@@ -24,6 +24,7 @@ This is a public repo. The rules in [CONTRIBUTING.md](CONTRIBUTING.md#rules) app
 - Every edit and command targets the worktree by absolute path, so nothing lands in the main checkout by accident.
 - Push from the task's worktree (`git push -u origin <branch>`). The pre-push hook runs there too and scans that worktree; it prints `clean` on success. Never use `--no-verify`.
 - After the merge, remove the worktree (`git worktree remove ../<name>`) and the local branch.
+- To control a browser (open a page, click, read it, take a screenshot), agents use the omp browser relay (`browser.open({ name, app: "relay", ... })` in eval), not a headless browser, Playwright or a separate browser.
 
 ## Tasks
 
