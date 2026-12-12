@@ -152,6 +152,45 @@ public sealed class GameExitTests : UiContext
         Assert.DoesNotContain("send report exitcode", log.Seen);
     }
 
+    /// <summary>A page whose shell.js loads when <see cref="Loaded"/> is set (bUnit hands out modules at once); records the calls into it.</summary>
+    sealed class SlowShell : Microsoft.JSInterop.IJSRuntime, Microsoft.JSInterop.IJSObjectReference
+    {
+        public TaskCompletionSource Loaded { get; } = new();
+        public int Imports;
+        public volatile bool Released;
+        public System.Collections.Concurrent.ConcurrentQueue<string> Calls { get; } = new(); // the renderer may add while the test reads
+        public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            if (identifier != "import") { Calls.Enqueue(identifier); return default!; }
+            Imports++;
+            await Loaded.Task;
+            return (TValue)(object)this;
+        }
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => InvokeAsync<TValue>(identifier, args);
+        public ValueTask DisposeAsync() { Released = true; return ValueTask.CompletedTask; }
+    }
+
+    // #1482: a page built again opens at the splash with the exit dialog shown again, and the splash goes on to News (another layout) while the dialog host still loads shell.js:
+    // the host that went away must not hand its <dialog>, gone from the page, to shell.js (which threw on it, and the launcher's page then stopped for good) and releases the module; a host that stays opens it
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ADialogHostThatWentAwayWhileShellJsLoadedLeavesTheDialogAlone(bool gone)
+    {
+        var shell = new SlowShell();
+        Services.AddSingleton<Microsoft.JSInterop.IJSRuntime>(shell);
+        var modal = Services.GetRequiredService<ModalService>();
+        var host = Render<ModalHost>();
+        _ = host.InvokeAsync(() => modal.Confirm("leave?"));
+        Assert.True(SpinWait.SpinUntil(() => shell.Imports == 1, TimeSpan.FromSeconds(5)));
+        if (gone) await DisposeComponentsAsync();
+        shell.Loaded.SetResult();
+        // the host's continuation ends in one of the two: the release after the check, or the call
+        Assert.True(SpinWait.SpinUntil(() => shell.Released || shell.Calls.Count > 0, TimeSpan.FromSeconds(5)));
+        Assert.Equal(gone, shell.Released);
+        Assert.Equal(gone ? [] : ["dialog"], shell.Calls.Distinct());
+    }
+
     // a tutorial is watched like a hunt for its failures: its exit dialogs open and a direct start's failure mark is set and cleared (a normal exit stays silent: below)
     [Theory]
     [InlineData("tutorials")]
