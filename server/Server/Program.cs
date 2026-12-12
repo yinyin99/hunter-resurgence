@@ -41,6 +41,7 @@ const string AdminUsage = """
     admin ammo-fit [--apply] [--account <id or handle>] lists the ammunition stacks that sit in an equipped ammunition slot beside a weapon the catalogue says they do not fit (one line per stack: account, slot, weapon, ammunition, stack) and a total line; with --apply it moves each stack, whole, to the lodge (nothing is lost, the player can equip it under a weapon it fits).
     admin restore-repair [--apply] [--account <id or handle>] gives back the items an account bought in the store here before a restore that replaced its profile and lost them (#1473; read from the wallet history; one line per account and item, then totals by kind of restore, and a total line). It refunds nothing and takes nothing back: a copy over the item's limit, a lodge of a type the account has, a consumable, a paid service or a bundle is left and counted. Without --apply it only lists.
     A second run lists nothing; without --apply nothing is written. Run it once, with the server stopped, after `backup`.
+    admin backfill-bundle-shares [--apply] [--account <id or handle>] (#1729) lets the copies of a bundle bought before each copy had a price be sold back (docs/server.md#selling-back): from the wallet history it finds each bundle payment and the account's copies of its items that have no purchase row, and writes their rows at their share of the price paid. One JSON line per payment (account, payment, currency, paid, the copies with their guid, item and share) and a total line; a copy it cannot match without doubt stays as it is, a second run lists nothing. Without --apply nothing is written and no write lock is taken. Run it once, after `backup`.
     admin mark-restored --account <id or handle> --from <guid> --to <guid> [--apply] (#1450) lets items put into an account by hand be sold back (docs/server.md#selling-back): each copy of the account with a guid from --from to --to (inclusive) that has no purchase row gets the restored mark a restored copy has. It prints one line per copy and a total line; a copy bought here keeps its price, a second run marks nothing, other accounts are untouched, and the sale rules (start kit, equipped, ammunition...) still decide each copy. Without --apply nothing is written.
     admin weapon-skills [--apply] [--account <id or handle>] gives each weapon type one shooting skill: every account's weapon skill rows of one weapon family become one row under the family's representative, with the highest XP any of them holds (no skill is lowered).
     It prints one line per account and family that changes (the rows before and after, ascending by account, then family), one line per family (accounts that change, accounts with a row that rises, how many of them on an item the Skills tab shows, the largest and total rise in XP) and a total line. Without --apply nothing is written; --apply
@@ -641,6 +642,19 @@ void Admin(string[] a)
         if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
         if (AdminApi.ResolveAccount(loaded, name) is not { } target || !loaded.Store.AccountExists(target)) { Die($"no account {name}"); return; }
         foreach (var line in loaded.MarkRestoredRange(target, first, last, apply)) Console.WriteLine(line);
+        return;
+    }
+    if (a.Length > 0 && a[0] == "backfill-bundle-shares")
+    {
+        var apply = a.Contains("--apply");
+        var rest = a[1..].Where(x => x != "--apply").ToArray();
+        if (rest is not ([] or ["--account", _])) Die(AdminUsage);
+        Directory.CreateDirectory(settings.DataDir);
+        var loaded = Replay.LoadState(settings.Cfg, settings.DataDir, upkeep: false);
+        if (loaded == null) { Die("no connect sample in the install: nothing to seed the accounts from"); return; }
+        long? only = null;
+        if (rest.Length == 2 && (only = AdminApi.ResolveAccount(loaded, rest[1])) is null) Die($"no account {rest[1]}");
+        foreach (var line in loaded.BackfillBundleShares(apply, only)) Console.WriteLine(line);
         return;
     }
     if (a.Length > 0 && a[0] == "restore-repair")
