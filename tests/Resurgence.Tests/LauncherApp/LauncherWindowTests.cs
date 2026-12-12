@@ -48,7 +48,7 @@ public class LauncherWindowTests
             Assert.True(Task.Run(() => GameWindow.OnUi(ui, () => ran.Enqueue("end"))).Wait(TimeSpan.FromSeconds(5)));
             Assert.Equal(["start", "returned"], ran);
             busy.Set();
-            ui.Invoke(() => { }); // the queue runs in order
+            ui.Invoke(() => { }, DispatcherPriority.Normal); // behind the posted change (Invoke's default, Send, would overtake it)
             Assert.Equal(["start", "returned", "end"], ran);
         }
         finally
