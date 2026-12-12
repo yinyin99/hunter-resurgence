@@ -12,16 +12,21 @@ public sealed class GammaTests : IDisposable
         public bool Accept = true; // false: Set is refused
         public bool Ignore; // true: Set says yes and changes nothing
         public bool Unreadable; // Get fails
+        public bool Quantize; // the driver rounds a ramp to steps of 64
+        public readonly HashSet<string> Refuse = [], Hidden = [], Hdr = []; // per display: Set refused, Get fails, an HDR output
+        public Action<ushort[]>? BeforeSet; // runs before the display changes, with the ramp it is told to take
         public int Sets, SetCalls;
         public string? Display(nint window) => Where;
-        public ushort[]? Get(string display) => !Unreadable && Ramps.TryGetValue(display, out var r) ? [.. r] : null;
+        public bool AdvancedColor(string display) => Hdr.Contains(display);
+        public ushort[]? Get(string display) => !Unreadable && !Hidden.Contains(display) && Ramps.TryGetValue(display, out var r) ? [.. r] : null;
         public bool Set(string display, ushort[] ramp)
         {
             SetCalls++;
-            if (!Accept || !Ramps.ContainsKey(display)) return false;
+            BeforeSet?.Invoke(ramp);
+            if (!Accept || Refuse.Contains(display) || !Ramps.ContainsKey(display)) return false;
             if (Ignore) return true;
             Sets++;
-            Ramps[display] = [.. ramp];
+            Ramps[display] = Quantize ? [.. ramp.Select(v => (ushort)(v / 64 * 64))] : [.. ramp];
             return true;
         }
     }
@@ -339,6 +344,221 @@ public sealed class GammaTests : IDisposable
         Assert.Null(loaded.GammaOriginal);
         Assert.Equal(Ramp(100), display.Ramps["D1"]);
         Assert.NotEqual(own, display.Ramps["D1"]);
+    }
+
+    [Theory]
+    [InlineData(false)] // Windows refuses the second ramp
+    [InlineData(true)] // it says yes and changes nothing
+    public void ARefusedOrIgnoredSliderChangeKeepsTheOriginalAndTheScreensPreGameCalibrationComesBack(bool ignore)
+    {
+        var own = display.Ramps["D1"];
+        gamma.Tick(7, true, 80);
+        display.Accept = ignore;
+        display.Ignore = ignore;
+        for (var i = 0; i < 3; i++) gamma.Tick(7, true, 20); // the screen shows 80 still, and 20 is not claimed
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+        Assert.NotNull(prefs.GammaOriginal);
+        display.Accept = true;
+        display.Ignore = false;
+        gamma.Tick(7, false, 20); // Alt+Tab
+        Assert.Equal(own, display.Ramps["D1"]);
+        Assert.Null(prefs.GammaOriginal);
+        gamma.Tick(7, true, 20); // back: 20 is applied now
+        Assert.Equal(Ramp(20), display.Ramps["D1"]);
+    }
+
+    [Fact]
+    public void ARefusedSliderChangeThenGameExitRestoresThePreGameRamp()
+    {
+        var own = display.Ramps["D1"];
+        gamma.Tick(7, true, 80);
+        display.Accept = false;
+        gamma.Tick(7, true, 20);
+        display.Accept = true;
+        gamma.Restore();
+        Assert.Equal(own, display.Ramps["D1"]);
+    }
+
+    // the display and launcher.json are captured on both sides of every change of the display; a start after a kill at either point puts the pre-game ramp back
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // a driver that rounds the ramp it is given
+    public void ALauncherKilledOnEitherSideOfAnyChangeIsUndoneByTheNextStart(bool quantize)
+    {
+        var path = Path.Combine(tmp.Path, "launcher.json");
+        display.Quantize = quantize;
+        var g = new Gamma(display, prefs, () => { prefs.Save(path); return true; });
+        var own = display.Ramps["D1"];
+        var points = new List<(string Disk, ushort[] Screen)>();
+        display.BeforeSet = ramp =>
+        {
+            var disk = File.ReadAllText(path); // the journal, written before the display changes
+            points.Add((disk, display.Ramps["D1"])); // killed just before the change
+            points.Add((disk, quantize ? [.. ramp.Select(v => (ushort)(v / 64 * 64))] : ramp)); // killed just after it, before the record was finished
+        };
+        g.Tick(7, true, 80);
+        points.Add((File.ReadAllText(path), display.Ramps["D1"])); // killed after the change and its save
+        g.Tick(7, true, 20);
+        points.Add((File.ReadAllText(path), display.Ramps["D1"]));
+        Assert.Equal(6, points.Count);
+        for (var i = 0; i < points.Count; i++)
+        {
+            var d = new FakeDisplays { Quantize = quantize };
+            d.Ramps["D1"] = points[i].Screen;
+            var next = Path.Combine(tmp.Path, $"next{i}.json");
+            File.WriteAllText(next, points[i].Disk);
+            new Gamma(d, Prefs.Load(next), () => true).Restore();
+            Assert.True(own.Zip(d.Ramps["D1"]).All(p => Math.Abs(p.First - p.Second) < 64), $"killed at point {i}"); // a rounding driver gives back the rounded original
+        }
+    }
+
+    [Fact]
+    public void ALauncherKilledBetweenTheSetAndTheCommitOfASliderChangeIsUndone()
+    {
+        // the disk holds the journal written before the set (the old ramp installed, the new one pending); the display already shows the new one
+        var path = Path.Combine(tmp.Path, "launcher.json");
+        var g = new Gamma(display, prefs, () => { prefs.Save(path); return true; });
+        var own = display.Ramps["D1"];
+        g.Tick(7, true, 80);
+        Prefs? disk = null;
+        display.BeforeSet = _ => disk = Prefs.Load(path);
+        g.Tick(7, true, 20);
+        Assert.Equal(Ramp(80), Gamma_Decode(disk!.GammaOriginal!.Applied)); // what was installed
+        Assert.Equal(Ramp(20), Gamma_Decode(disk.GammaOriginal.Pending!)); // what is about to be
+        var d = new FakeDisplays();
+        d.Ramps["D1"] = Ramp(20);
+        new Gamma(d, disk, () => true).Restore();
+        Assert.Equal(own, d.Ramps["D1"]);
+    }
+
+    static ushort[] Gamma_Decode(string text) => System.Runtime.InteropServices.MemoryMarshal.Cast<byte, ushort>(Convert.FromBase64String(text)).ToArray();
+
+    [Fact]
+    public void ASliderChangeThatCannotBeJournaledDoesNotChangeTheDisplay()
+    {
+        var ok = true;
+        var g = new Gamma(display, prefs, () => ok);
+        g.Tick(7, true, 80);
+        var record = prefs.GammaOriginal;
+        var sets = display.SetCalls;
+        ok = false;
+        g.Tick(7, true, 20);
+        Assert.Equal(sets, display.SetCalls);
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+        Assert.Equal(record, prefs.GammaOriginal); // still the record of what is on the display
+        ok = true;
+        g.Tick(7, false, 20);
+        Assert.Equal(Own(), display.Ramps["D1"]);
+    }
+
+    [Fact]
+    public void AnUnreadableDisplayIsNotRestoredAndTheRecordWaitsForItUntilItCanBeRead()
+    {
+        var own = display.Ramps["D1"];
+        gamma.Tick(7, true, 80);
+        display.Hidden.Add("D1");
+        gamma.Tick(7, false, 80); // Alt+Tab with D1 unreadable
+        Assert.NotNull(prefs.GammaOriginal);
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+        gamma.Tick(7, true, 80); // back: the tinted ramp is never taken for the original
+        display.Hidden.Clear();
+        Assert.Equal(own, Gamma_Decode(prefs.GammaOriginal!.Ramp));
+        gamma.Tick(7, false, 80);
+        Assert.Equal(own, display.Ramps["D1"]);
+        Assert.Null(prefs.GammaOriginal);
+    }
+
+    [Fact]
+    public void ADisplayThatIsUnreadableWhileTheWindowMovesToAnotherWaitsAndIsRestoredFirst()
+    {
+        var own = display.Ramps["D1"];
+        gamma.Tick(7, true, 80);
+        display.Hidden.Add("D1");
+        display.Where = "D2";
+        gamma.Tick(7, true, 80);
+        Assert.Equal("D1", prefs.GammaOriginal!.Display);
+        Assert.Equal(own, display.Ramps["D2"]); // D2 is not tinted while D1's original is outstanding
+        display.Hidden.Clear();
+        gamma.Tick(7, true, 80);
+        Assert.Equal(own, display.Ramps["D1"]);
+        gamma.Tick(7, true, 80);
+        Assert.Equal(Ramp(80), display.Ramps["D2"]);
+        Assert.Equal("D2", prefs.GammaOriginal!.Display);
+    }
+
+    [Fact]
+    public void ADisplayThatStaysUnreadableIsGivenUpAfterFiveTries()
+    {
+        gamma.Tick(7, true, 80);
+        display.Hidden.Add("D1");
+        display.Where = "D2";
+        for (var i = 0; i < 4; i++) gamma.Tick(7, true, 80);
+        Assert.NotNull(prefs.GammaOriginal);
+        gamma.Tick(7, true, 80); // the fifth: the monitor is taken as gone (unplugged), and the window's display is used at once
+        Assert.Equal("D2", prefs.GammaOriginal!.Display);
+        Assert.Equal(Ramp(80), display.Ramps["D2"]);
+    }
+
+    [Fact]
+    public void ARefusalOnOneDisplayIsNotCarriedToAnotherDisplayOrTheNextRun()
+    {
+        display.Refuse.Add("D1");
+        gamma.Tick(7, true, 80);
+        gamma.Tick(7, true, 80);
+        Assert.Equal(1, display.SetCalls); // not tried every second
+        display.Where = "D2"; // the window moves on without the game losing the front
+        gamma.Tick(7, true, 80);
+        Assert.Equal(Ramp(80), display.Ramps["D2"]);
+
+        gamma.Restore(); // the run ends
+        display.Where = "D1";
+        display.Refuse.Clear();
+        gamma.Tick(7, true, 80); // the next run, the game never lost the front: D1 is tried again
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+    }
+
+    [Fact]
+    public void ARecordThatWindowsResolvedItselfDoesNotCarryItsExhaustedRetriesToTheNextOne()
+    {
+        gamma.Tick(7, true, 80);
+        display.Accept = false;
+        for (var i = 0; i < 3; i++) gamma.Tick(7, false, 80); // three failed restores
+        display.Accept = true;
+        display.Ramps["D1"] = Own(); // Windows reset it by itself
+        gamma.Tick(7, false, 80);
+        Assert.Null(prefs.GammaOriginal);
+
+        gamma.Tick(7, true, 80);
+        display.Accept = false;
+        var calls = display.SetCalls;
+        for (var i = 0; i < 20; i++) gamma.Tick(7, false, 80);
+        Assert.Equal(calls + 5, display.SetCalls); // a whole budget again
+    }
+
+    [Fact]
+    public void AnHdrOutputIsNotTouchedAndAnotherOneIs()
+    {
+        display.Hdr.Add("D1");
+        for (var i = 0; i < 3; i++) gamma.Tick(7, true, 80);
+        Assert.Equal(0, display.SetCalls);
+        Assert.Null(prefs.GammaOriginal);
+        display.Where = "D2";
+        gamma.Tick(7, true, 80);
+        Assert.Equal(Ramp(80), display.Ramps["D2"]);
+    }
+
+    [Fact]
+    public void TheEnvSaveReportsItsOwnResultNotAFlagAnotherSaveSets()
+    {
+        var path = Path.Combine(tmp.Path, "launcher.json");
+        Directory.CreateDirectory(path); // a save over a folder fails
+        var env = new LauncherEnv(path);
+        Assert.False(env.TrySave());
+        Assert.True(env.SaveFailed);
+        Directory.Delete(path);
+        Assert.True(env.TrySave());
+        Assert.False(env.SaveFailed);
+        Assert.True(File.Exists(path));
     }
 
     sealed class FakeWindow : IGameWindow
