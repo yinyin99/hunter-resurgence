@@ -62,6 +62,9 @@ public sealed class LauncherEnv
     Dxvk? dxvk;
     /// <summary>The Vulkan renderer of this PC (docs/launcher.md#vulkan-renderer-dxvk): the DLL it installs is the <c>dxvk</c> folder next to the launcher's exe, its own log and cache go to the data folder.</summary>
     public Dxvk Dxvk => dxvk ??= new(Prefs, Save, Path.Combine(AppContext.BaseDirectory, "dxvk"), Path.GetDirectoryName(PrefsPath)!, log: launcherLog.CreateLogger(typeof(Dxvk).FullName!));
+    Gamma? gamma;
+    /// <summary>The game's gamma ramp on the display (#1710), restored when the launcher closes.</summary>
+    public Gamma Gamma => gamma ??= new(Gamma.Win32, Prefs, Save, launcherLog.CreateLogger(typeof(Gamma).FullName!));
     LegacyCleanup? legacy;
     /// <summary>The launcher's window over the others, restored when minimized (it is minimized while a game runs); asynchronously, as the caller may hold a lock the window's thread waits for.</summary>
     static void BringToFront() => Application.Current?.Dispatcher.BeginInvoke((Action)(() =>

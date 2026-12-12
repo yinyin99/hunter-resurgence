@@ -66,6 +66,8 @@ public sealed class Prefs
     public WindowPlace? Window { get; set; }
     /// <summary>The launcher's browser starts without hardware acceleration (<see cref="WebViewStart.NoGpuArgument"/>): set when the player accepts the restart that is offered after a start that failed or a page that did not load (<see cref="WebViewStart"/>). Nothing clears it but the player editing launcher.json.</summary>
     public bool DisableGpu { get; set; }
+    /// <summary>#1710: the display's own gamma ramp, kept while the launcher has the game's ramp applied (<see cref="Gamma"/>); put back at the next launcher start when the launcher ended without doing it. Null: nothing applied.</summary>
+    public GammaSaved? GammaOriginal { get; set; }
     /// <summary>The removal of the old connection setup (<see cref="LegacyCleanup"/>): done, put off, what was removed and what stayed; null: never offered.</summary>
     public OldSetupCleanup? OldSetupCleanup { get; set; }
 

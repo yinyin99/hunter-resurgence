@@ -148,6 +148,22 @@ public sealed class LauncherBridgeWiringTests : IDisposable
         Assert.True(checks > 8); // the window was looked after for as long as the game ran
     }
 
+    // #1710: the launcher keeps the game's gamma ramp in Borderless and Windowed, never in Fullscreen (Exclusive), where the game's own works
+    [Theory]
+    [InlineData(DisplayMode.Borderless, true)]
+    [InlineData(DisplayMode.Windowed, true)]
+    [InlineData(DisplayMode.Fullscreen, false)]
+    public async Task TheGammaRampIsKeptForAWindowedStartOnly(DisplayMode mode, bool kept)
+    {
+        var exe = Game();
+        var started = new TaskCompletionSource();
+        var b = new LauncherBridge(() => new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, _ => new GameProcess(() => true, () => null), LauncherFakes.Signed, "123",
+            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), prefs: new() { DisplayMode = mode }, gamma: (_, running, _) => { Assert.True(running()); started.SetResult(); return Task.CompletedTask; });
+
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(kept, await Task.WhenAny(started.Task, Task.Delay(kept ? TimeSpan.FromSeconds(10) : TimeSpan.FromMilliseconds(300))) == started.Task);
+    }
+
     // the start's patches see the display mode (FramelessStart applies only in Borderless), and a later start on the same thread does not inherit it
     [Theory]
     [InlineData(true)]
