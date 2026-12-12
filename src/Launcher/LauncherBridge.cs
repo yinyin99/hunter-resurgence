@@ -397,7 +397,8 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         // the process of the last start is the one watched (a process the watch never took is let go)
         Interlocked.Exchange(ref started, game)?.Game.Dispose();
         if (borderless) _ = Task.Run(() => KeepBorderless(game.Game));
-        if (gamma is not null && Gamma.Applies(prefs?.DisplayMode)) _ = Task.Run(() => gamma(game.Game.Id, () => Alive(game.Game), poll ?? TimeSpan.FromSeconds(1)));
+        // the graphics file of the start decides, not the saved choice: a Borderless file that could not be written, or a Windowed choice over a file that says fullscreen, runs in the game's exclusive mode
+        if (gamma is not null && settings is not null && appData is not null && GameFiles.StartsWindowed(settings, appData, withSteam)) _ = Task.Run(() => gamma(game.Game.Id, () => Alive(game.Game), poll ?? TimeSpan.FromSeconds(1)));
         // the mode is told only now, once the game has really started: a start that failed says nothing of Steam
         lastStartMode = withSteam ? "steam" : "nosteam";
         StartStateChanged?.Invoke();

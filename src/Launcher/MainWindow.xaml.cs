@@ -67,7 +67,7 @@ public partial class MainWindow : Window
         env.Gamma.Restore(); // a ramp a launcher that was killed left on the display (#1710)
         Closed += (_, _) =>
         {
-            env.Gamma.Restore();
+            env.Gamma.Stop(); // the ramp back, and no worker sets it again
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
             Application.Current.Shutdown(); // App.ShutdownMode: the window decides when the launcher ends
         };

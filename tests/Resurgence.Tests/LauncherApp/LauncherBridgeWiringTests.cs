@@ -148,17 +148,21 @@ public sealed class LauncherBridgeWiringTests : IDisposable
         Assert.True(checks > 8); // the window was looked after for as long as the game ran
     }
 
-    // #1710: the launcher keeps the game's gamma ramp in Borderless and Windowed, never in Fullscreen (Exclusive), where the game's own works
+    // #1710: the launcher keeps the game's gamma ramp while the graphics file of the start says windowed (Borderless, Windowed), never when it says Exclusive fullscreen, or when it is missing or cannot be told:
+    // a Borderless choice whose file could not be written, or a Windowed choice over a file that says fullscreen, starts the game in its exclusive mode
     [Theory]
-    [InlineData(DisplayMode.Borderless, true)]
-    [InlineData(DisplayMode.Windowed, true)]
-    [InlineData(DisplayMode.Fullscreen, false)]
-    public async Task TheGammaRampIsKeptForAWindowedStartOnly(DisplayMode mode, bool kept)
+    [InlineData(false, true, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    public async Task TheGammaRampIsKeptOnlyWhenTheStartsGraphicsFileSaysWindowed(bool fullscreen, bool fileExists, bool kept)
     {
         var exe = Game();
+        var settings = new Settings("123", exe, "g.cfg", "o.bin");
+        if (fileExists) GameFiles.CreateGraphics(Path.Combine(tmp.Path, "g.cfg"), GameFiles.DefaultGraphics() with { Fullscreen = fullscreen });
         var started = new TaskCompletionSource();
         var b = new LauncherBridge(() => new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, _ => new GameProcess(() => true, () => null), LauncherFakes.Signed, "123",
-            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), prefs: new() { DisplayMode = mode }, gamma: (_, running, _) => { Assert.True(running()); started.SetResult(); return Task.CompletedTask; });
+            poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), settings: settings, appData: tmp.Path, prefs: new() { DisplayMode = DisplayMode.Borderless }, display: _ => (false, "the disk is full"),
+            gamma: (_, _, _) => { started.SetResult(); return Task.CompletedTask; });
 
         Assert.True(b.StartGame("srv://x").Ok);
         Assert.Equal(kept, await Task.WhenAny(started.Task, Task.Delay(kept ? TimeSpan.FromSeconds(10) : TimeSpan.FromMilliseconds(300))) == started.Task);
