@@ -158,10 +158,10 @@ public sealed class GameExitTests : UiContext
         public TaskCompletionSource Loaded { get; } = new();
         public int Imports;
         public volatile bool Released;
-        public List<string> Calls { get; } = [];
+        public System.Collections.Concurrent.ConcurrentQueue<string> Calls { get; } = new(); // the renderer may add while the test reads
         public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
-            if (identifier != "import") { Calls.Add(identifier); return default!; }
+            if (identifier != "import") { Calls.Enqueue(identifier); return default!; }
             Imports++;
             await Loaded.Task;
             return (TValue)(object)this;
