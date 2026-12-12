@@ -201,18 +201,18 @@ public class SpawnFuelTests
     }
 
     // every code patch of the launcher with a table of checks and its own start-up write: what it writes in the image is not in any place another patch checks, and what the others write is not in any place this one checks
-    static IEnumerable<(string Name, object Known, (uint At, string Expected)[] Checks)> CheckedPatches() =>
+    internal static IEnumerable<(string Name, object Known, (uint At, string Expected)[] Checks)> CheckedPatches() =>
         typeof(SpawnFuel).Assembly.GetTypes()
             .Select(t => (t.Name, Known: t.GetField("Known")?.GetValue(null)))
             .Where(x => x.Known is not null && x.Known.GetType().GetProperty("Checks")?.GetValue(x.Known) is (uint, string)[] && x.Known.GetType().GetMethod("Apply", [typeof(ISuspendedGame)]) is not null)
             .Select(x => (x.Name, x.Known!, (x.Known!.GetType().GetProperty("Checks")!.GetValue(x.Known) as (uint At, string Expected)[])!));
 
-    static (uint From, uint To) Range(uint at, int length) => (at, at + (uint)length);
+    internal static (uint From, uint To) Range(uint at, int length) => (at, at + (uint)length);
 
-    static bool Overlap((uint From, uint To) a, (uint From, uint To) b) => a.From < b.To && b.From < a.To;
+    internal static bool Overlap((uint From, uint To) a, (uint From, uint To) b) => a.From < b.To && b.From < a.To;
 
     // the places of the other patches that have no table of checks, read and written (the known offsets and their sizes: a call, a jump, a table, a template)
-    static IEnumerable<(string Name, (uint From, uint To) Place)> OtherPlaces()
+    internal static IEnumerable<(string Name, (uint From, uint To) Place)> OtherPlaces()
     {
         var goose = GooseCall.Known;
         yield return ("GooseCall site", Range(goose.Site, 5));
@@ -247,21 +247,28 @@ public class SpawnFuelTests
         // what every other patch writes in the image, from its own start-up write on an image of its own checks, is none of this patch's checks
         foreach (var (name, other, checks) in others)
         {
-            var memory = new byte[(int)Math.Max(Math.Max(checks.Max(c => c.At + (uint)RabbitSound.Expect(c.Expected, Image).Length), ImageSize), (other as LodgeRecount)?.TickName ?? 0) + 16]; // the remote kill patch also reads the game's code region
-            foreach (var (at, expected) in checks) RabbitSound.Expect(expected, Image).CopyTo(memory, (int)at);
-            // the lodge recount patch also checks the import of GetTickCount and its name
-            if (other is LodgeRecount recount)
-            {
-                BitConverter.GetBytes(recount.TickName).CopyTo(memory, (int)recount.Tick);
-                "GetTickCount\0"u8.ToArray().CopyTo(memory, (int)recount.TickName + 2);
-            }
-            var game = new FakeGame(Image, memory);
-            var why = (string?)other.GetType().GetMethod("Apply", [typeof(ISuspendedGame)])!.Invoke(other, [game]);
+            var game = AppliedOnItsOwnChecks(other, checks, out var why);
             Assert.True(why is null, $"{name} does not apply on an image of its own checks: {why}");
-            foreach (var w in game.Writes.Where(w => w.Address >= Image && w.Address - Image < memory.Length))
+            foreach (var w in game.Writes.Where(w => w.Address >= Image && w.Address - Image < game.Memory.Length))
                 foreach (var check in mine) Assert.False(Overlap(Range(w.Address - Image, w.Bytes.Length), check), $"{name} writes in a place this patch checks");
         }
         foreach (var (name, place) in OtherPlaces()) foreach (var check in mine) Assert.False(Overlap(place, check), $"{name} overlaps a place this patch checks");
+    }
+
+    // another patch applied on an image made of its own checks
+    internal static FakeGame AppliedOnItsOwnChecks(object other, (uint At, string Expected)[] checks, out string? why)
+    {
+        var memory = new byte[(int)Math.Max(Math.Max(checks.Max(c => c.At + (uint)RabbitSound.Expect(c.Expected, Image).Length), ImageSize), (other as LodgeRecount)?.TickName ?? 0) + 16]; // the remote kill patch also reads the game's code region
+        foreach (var (at, expected) in checks) RabbitSound.Expect(expected, Image).CopyTo(memory, (int)at);
+        // the lodge recount patch also checks the import of GetTickCount and its name
+        if (other is LodgeRecount recount)
+        {
+            BitConverter.GetBytes(recount.TickName).CopyTo(memory, (int)recount.Tick);
+            "GetTickCount\0"u8.ToArray().CopyTo(memory, (int)recount.TickName + 2);
+        }
+        var game = new FakeGame(Image, memory);
+        why = (string?)other.GetType().GetMethod("Apply", [typeof(ISuspendedGame)])!.Invoke(other, [game]);
+        return game;
     }
 
     // a start applies the patch with no condition (a kit start; the other patches are refused on this image and logged) and resumes the game
