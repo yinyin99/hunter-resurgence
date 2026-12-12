@@ -9,7 +9,7 @@
 
 @code {
     ElementReference dialog;
-    IJSObjectReference? module;
+    Task<IJSObjectReference>? module; // one import, shared by renders that come while it loads
     Action? changed;
     bool shown, gone;
     DotNetObjectReference<ModalHost>? self;
@@ -20,11 +20,11 @@
     {
         var open = Modal.Type is not null;
         if (!open && module is null) return;
-        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
+        var shell = await (module ??= JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js").AsTask());
         // #1482: the layout went away while the module loaded (the splash going on to News with the exit dialog open): its <dialog> has left the page, and shell.js
-        // would throw on the missing element, which stops the whole page in the launcher (Blazor WebView ignores the page after any unhandled exception)
-        if (gone) return;
-        await module.InvokeVoidAsync("dialog", dialog, open, Modal.Backdrop != "none", self ??= DotNetObjectReference.Create(this), Modal.ClosesOnBackdrop);
+        // would throw on the missing element, which stops the whole page in the launcher (Blazor WebView ignores the page after any unhandled exception). DisposeAsync found no module yet: released here
+        if (gone) { await Release(shell); return; }
+        await shell.InvokeVoidAsync("dialog", dialog, open, Modal.Backdrop != "none", self ??= DotNetObjectReference.Create(this), Modal.ClosesOnBackdrop);
         if (open == shown) return;
         shown = open;
         if (open) StateHasChanged();
@@ -40,7 +40,12 @@
         gone = true;
         Modal.Changed -= changed;
         self?.Dispose();
-        try { if (module is not null) await module.DisposeAsync(); }
+        if (module is { IsCompletedSuccessfully: true }) await Release(module.Result);
+    }
+
+    static async Task Release(IJSObjectReference shell)
+    {
+        try { await shell.DisposeAsync(); }
         catch (JSDisconnectedException) { } // the tab closed: the module is gone with its circuit
     }
 }

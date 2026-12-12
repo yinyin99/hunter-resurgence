@@ -157,6 +157,7 @@ public sealed class GameExitTests : UiContext
     {
         public TaskCompletionSource Loaded { get; } = new();
         public int Imports;
+        public volatile bool Released;
         public List<string> Calls { get; } = [];
         public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
@@ -166,11 +167,11 @@ public sealed class GameExitTests : UiContext
             return (TValue)(object)this;
         }
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => InvokeAsync<TValue>(identifier, args);
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        public ValueTask DisposeAsync() { Released = true; return ValueTask.CompletedTask; }
     }
 
     // #1482: a page built again opens at the splash with the exit dialog shown again, and the splash goes on to News (another layout) while the dialog host still loads shell.js:
-    // the host that went away must not hand its <dialog>, gone from the page, to shell.js (which threw on it, and the launcher's page then stopped for good); a host that stays opens it
+    // the host that went away must not hand its <dialog>, gone from the page, to shell.js (which threw on it, and the launcher's page then stopped for good) and releases the module; a host that stays opens it
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -184,7 +185,9 @@ public sealed class GameExitTests : UiContext
         Assert.True(SpinWait.SpinUntil(() => shell.Imports == 1, TimeSpan.FromSeconds(5)));
         if (gone) await DisposeComponentsAsync();
         shell.Loaded.SetResult();
-        Thread.Sleep(300); // the host's continuation
+        // the host's continuation ends in one of the two: the release after the check, or the call
+        Assert.True(SpinWait.SpinUntil(() => shell.Released || shell.Calls.Count > 0, TimeSpan.FromSeconds(5)));
+        Assert.Equal(gone, shell.Released);
         Assert.Equal(gone ? [] : ["dialog"], shell.Calls.Distinct());
     }
 
