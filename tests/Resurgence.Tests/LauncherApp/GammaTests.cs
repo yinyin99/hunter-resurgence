@@ -13,12 +13,14 @@ public sealed class GammaTests : IDisposable
         public bool Ignore; // true: Set says yes and changes nothing
         public bool Unreadable; // Get fails
         public bool Quantize; // the driver rounds a ramp to steps of 64
-        public readonly HashSet<string> Refuse = [], Hidden = [], Hdr = []; // per display: Set refused, Get fails, an HDR output
+        public readonly HashSet<string> Refuse = [], Hidden = [], Hdr = [], Unknown = []; // per display: Set refused, Get fails, an HDR output
         public Action<ushort[]>? BeforeSet; // runs before the display changes, with the ramp it is told to take
         public int Sets, SetCalls;
+        public bool HideNext; // every successful Set is followed by one failing Get
         public string? Display(nint window) => Where;
-        public bool AdvancedColor(string display) => Hdr.Contains(display);
-        public ushort[]? Get(string display) => !Unreadable && !Hidden.Contains(display) && Ramps.TryGetValue(display, out var r) ? [.. r] : null;
+        public bool? AdvancedColor(string display) => Hdr.Contains(display) ? true : Unknown.Contains(display) ? null : false;
+        public bool HideAfterSet; // the Get that follows a Set fails once
+        public ushort[]? Get(string display) => HideAfterSet && !(HideAfterSet = false) ? null : !Unreadable && !Hidden.Contains(display) && Ramps.TryGetValue(display, out var r) ? [.. r] : null;
         public bool Set(string display, ushort[] ramp)
         {
             SetCalls++;
@@ -27,6 +29,7 @@ public sealed class GammaTests : IDisposable
             if (Ignore) return true;
             Sets++;
             Ramps[display] = Quantize ? [.. ramp.Select(v => (ushort)(v / 64 * 64))] : [.. ramp];
+            HideAfterSet = HideNext;
             return true;
         }
     }
@@ -487,16 +490,137 @@ public sealed class GammaTests : IDisposable
     }
 
     [Fact]
-    public void ADisplayThatStaysUnreadableIsGivenUpAfterFiveTries()
+    public void ADisplayThatStaysUnreadableKeepsItsRecordAfterFiveTriesAndGetsItsOriginalBackWhenItCanBeRead()
     {
+        var own = display.Ramps["D1"];
         gamma.Tick(7, true, 80);
+        var record = prefs.GammaOriginal;
         display.Hidden.Add("D1");
         display.Where = "D2";
-        for (var i = 0; i < 4; i++) gamma.Tick(7, true, 80);
+        var calls = display.SetCalls;
+        for (var i = 0; i < 12; i++) gamma.Tick(7, true, 80); // polling stops after five, the record does not go
+        Assert.Equal(record, prefs.GammaOriginal);
+        Assert.Equal(Own(), display.Ramps["D2"]); // D2 is left alone meanwhile
+        Assert.Equal(calls, display.SetCalls);
+        display.Hidden.Clear();
+        gamma.Restore(); // the next start, or the close
+        Assert.Equal(own, display.Ramps["D1"]);
+        Assert.Null(prefs.GammaOriginal);
+    }
+
+    [Fact]
+    public void ASliderThatIsNearTheDisplaysOwnRampIsStillRestoredWhenItIsExactlyOurs()
+    {
+        var linear = Enumerable.Range(0, 3).SelectMany(_ => Enumerable.Range(0, 256).Select(i => (ushort)(i * 257))).ToArray();
+        display.Ramps["D1"] = linear;
+        gamma.Tick(7, true, 51);
+        Assert.Equal(Ramp(51), display.Ramps["D1"]);
+        Assert.True(Ramp(51).Zip(linear).Max(p => Math.Abs(p.First - p.Second)) is > 0 and < 256); // inside the rounding tolerance
+        var record = prefs.GammaOriginal;
+
+        var d = new FakeDisplays();
+        d.Ramps["D1"] = Ramp(51);
+        var next = new Prefs { GammaOriginal = record };
+        new Gamma(d, next, () => true).Restore(); // a fresh start
+        Assert.Equal(linear, d.Ramps["D1"]);
+        Assert.Null(next.GammaOriginal);
+
+        gamma.Tick(7, false, 51); // Alt+Tab
+        Assert.Equal(linear, display.Ramps["D1"]);
+        Assert.Null(prefs.GammaOriginal);
+        gamma.Tick(7, true, 51);
+        Assert.Equal(linear, Gamma_Decode(prefs.GammaOriginal!.Ramp)); // the original is still the linear ramp, never slider 51's
+    }
+
+    [Fact]
+    public void ASecondChangeAfterASetWhoseReadBackFailedJournalsTheObservedRampAndIsUndoneAtEveryPoint()
+    {
+        var path = Path.Combine(tmp.Path, "launcher.json");
+        var g = new Gamma(display, prefs, () => { prefs.Save(path); return true; });
+        var own = display.Ramps["D1"];
+        display.HideNext = true;
+        g.Tick(7, true, 80); // set, and the read back fails: pending 80, applied still the original
+        display.HideNext = false;
+        var points = new List<(string Disk, ushort[] Screen)>();
+        display.BeforeSet = ramp =>
+        {
+            var disk = File.ReadAllText(path);
+            points.Add((disk, display.Ramps["D1"]));
+            points.Add((disk, ramp));
+        };
+        g.Tick(7, true, 20);
+        points.Add((File.ReadAllText(path), display.Ramps["D1"]));
+        Assert.Equal(Ramp(20), display.Ramps["D1"]);
+        Assert.Equal(Ramp(20), Gamma_Decode(prefs.GammaOriginal!.Applied));
+        Assert.Equal(3, points.Count);
+        for (var i = 0; i < points.Count; i++)
+        {
+            var d = new FakeDisplays();
+            d.Ramps["D1"] = points[i].Screen;
+            var next = Path.Combine(tmp.Path, $"next{i}.json");
+            File.WriteAllText(next, points[i].Disk);
+            var loaded = Prefs.Load(next);
+            new Gamma(d, loaded, () => true).Restore();
+            Assert.Equal(own, d.Ramps["D1"]);
+            Assert.Null(loaded.GammaOriginal);
+        }
+    }
+
+    [Fact]
+    public void AnIgnoredSliderChangeLeavesTheJournalAtThePreviousRampAndHoldsTheDisplay()
+    {
+        gamma.Tick(7, true, 80);
+        display.Ignore = true;
+        gamma.Tick(7, true, 20);
+        var record = prefs.GammaOriginal!;
+        Assert.Equal(Ramp(80), Gamma_Decode(record.Applied));
+        Assert.Null(record.Pending);
+        var calls = display.SetCalls;
+        gamma.Tick(7, true, 20);
+        gamma.Tick(7, true, 20);
+        Assert.Equal(calls, display.SetCalls); // not claimed as 20 and not tried every second
+        Assert.Equal(record, prefs.GammaOriginal);
+    }
+
+    [Fact]
+    public void AnOutputThatBecomesHdrIsNotWrittenToAndKeepsItsRecordUntilItIsSdrAgain()
+    {
+        var own = display.Ramps["D1"];
+        gamma.Tick(7, true, 80);
+        display.Hdr.Add("D1");
+        var sets = display.SetCalls;
+        gamma.Tick(7, true, 20); // a slider change on an HDR output
+        gamma.Tick(7, false, 20); // and the release
+        Assert.Equal(sets, display.SetCalls);
         Assert.NotNull(prefs.GammaOriginal);
-        gamma.Tick(7, true, 80); // the fifth: the monitor is taken as gone (unplugged), and the window's display is used at once
-        Assert.Equal("D2", prefs.GammaOriginal!.Display);
-        Assert.Equal(Ramp(80), display.Ramps["D2"]);
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+
+        // a start with the record outstanding on an HDR output, and on one Windows does not answer for
+        var left = prefs.GammaOriginal;
+        foreach (var unknown in new[] { false, true })
+        {
+            var d = new FakeDisplays();
+            d.Ramps["D1"] = Ramp(80);
+            (unknown ? d.Unknown : d.Hdr).Add("D1");
+            var next = new Prefs { GammaOriginal = left };
+            new Gamma(d, next, () => true).Restore();
+            Assert.Equal(0, d.SetCalls);
+            Assert.NotNull(next.GammaOriginal);
+        }
+
+        display.Hdr.Clear();
+        gamma.Restore();
+        Assert.Equal(own, display.Ramps["D1"]);
+        Assert.Null(prefs.GammaOriginal);
+    }
+
+    [Fact]
+    public void ADisplayWindowsDoesNotAnswerForIsNotTintedAtAll()
+    {
+        display.Unknown.Add("D1");
+        gamma.Tick(7, true, 80);
+        Assert.Equal(0, display.SetCalls);
+        Assert.Null(prefs.GammaOriginal);
     }
 
     [Fact]

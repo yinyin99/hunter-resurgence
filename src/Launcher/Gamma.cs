@@ -14,8 +14,8 @@ public interface IDisplayRamp
     ushort[]? Get(string display);
     /// <summary>Sets the display's ramp; false when Windows refuses it or the display is gone.</summary>
     bool Set(string display, ushort[] ramp);
-    /// <summary>The display is an HDR (advanced colour) output: Windows documents <c>SetDeviceGammaRamp</c> as undefined there, so no ramp is set. False when Windows does not say.</summary>
-    bool AdvancedColor(string display);
+    /// <summary>Whether the display is an HDR output (advanced colour on): Windows documents <c>SetDeviceGammaRamp</c> as undefined there, so a ramp is written only to a display that says false. Null: Windows does not say.</summary>
+    bool? AdvancedColor(string display);
 }
 
 /// <summary>What launcher.json keeps while the game's ramp is applied (<see cref="Prefs.GammaOriginal"/>): the display, the ramp it had (<see cref="Ramp"/>), the ramp the launcher last installed and read back (<see cref="Applied"/>)
@@ -26,8 +26,8 @@ public sealed record GammaSaved(string Display, string Ramp, string Applied, str
 /// #1710: the game applies its Gamma slider only as a Direct3D 9 gamma ramp, which Windows ignores for a window; so while a Borderless or Windowed game runs and is in front, the launcher sets the same ramp
 /// on the display the game's window is on (GDI <c>SetDeviceGammaRamp</c>) and puts the display's own ramp back when the game is not in front (also when no window is in front: the lock screen), has ended, or the launcher closes.
 /// Every change of the display is journaled first in launcher.json (<see cref="GammaSaved"/>: the original, what is installed, what is about to be): when that cannot be written the display is not changed, and a launcher killed on either side
-/// of a change is undone by the next start, which puts the original back while the display holds (within <see cref="Tolerance"/>, a driver may round a ramp) the installed or the pending ramp, and leaves a ramp something else installed alone.
-/// A record is deleted only once the display reads back the original; a display that cannot be read, or that refused or ignored the restore, keeps it. HDR outputs (advanced colour) are not touched. Fullscreen (Exclusive) is the game's own:
+/// of a change is undone by the next start, which puts the original back while the display holds (exactly, or within <see cref="Tolerance"/> and nearer to it than to the original: a driver may round a ramp) the installed or the pending ramp, and leaves a ramp something else installed alone.
+/// A record is deleted only once the display reads back the original; a display that cannot be read, is HDR or not known to be none, or that refused or ignored the restore, keeps it. No write goes to an HDR output or one not known to be SDR. Fullscreen (Exclusive) is the game's own:
 /// the launcher does not start here for it (<see cref="GameFiles.StartsWindowed"/>). A display that refuses or ignores a ramp, or whose ramp something else changed, is left alone until the game leaves the front (or moves to another display).
 /// ponytail: a colour-temperature tool that sets its ramp at the same moment as the launcher wins or loses by timing.
 /// </summary>
@@ -38,7 +38,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
     const int RampBytes = 3 * 256 * 2;
     /// <summary>How often a restore that did not take is tried again, once a second, while the game is not in front, before it waits for the launcher's next start or close.</summary>
     const int MaxRestoreFailures = 5;
-    /// <summary>How far an entry of a ramp may be from the ramp the launcher set and still be that ramp (a driver may round it to 8 bits or fewer).</summary>
+    /// <summary>How far an entry may be from a ramp the launcher set and still be a driver-rounded copy of it (<see cref="Classify"/>).</summary>
     const int Tolerance = 256;
 
     /// <summary>The key of the game's options file: <c>&lt;value name="&lt;Product&gt;_Gamma" type="int"&gt;0 to 100&lt;/value&gt;</c>.</summary>
@@ -78,13 +78,30 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         return text is not null && Convert.TryFromBase64String(text, bytes, out var n) && n == RampBytes ? MemoryMarshal.Cast<byte, ushort>(bytes.AsSpan()).ToArray() : null;
     }
 
-    static bool Near(ushort[]? a, ushort[]? b)
+    enum Owner { Ours, Original, Foreign }
+
+    static int Dist(ushort[] a, ushort[]? b)
     {
-        if (a is null || b is null || a.Length != b.Length) return false;
-        for (var i = 0; i < a.Length; i++)
-            if (Math.Abs(a[i] - b[i]) > Tolerance) return false;
-        return true;
+        if (b is null || a.Length != b.Length) return int.MaxValue;
+        var d = 0;
+        for (var i = 0; i < a.Length; i++) d = Math.Max(d, Math.Abs(a[i] - b[i]));
+        return d;
     }
+
+    /// <summary>Whose ramp the display holds: exact matches decide first (a ramp near the original can still be exactly ours, as at slider 51); only a ramp that matches neither exactly may be a driver's rounded copy,
+    /// and it is ours when it is at least as close to what the launcher installed (or was about to install) as to the original.</summary>
+    static Owner Classify(ushort[] now, ushort[] original, ushort[]? applied, ushort[]? pending)
+    {
+        var o = Dist(now, original);
+        var u = Math.Min(Dist(now, applied), Dist(now, pending));
+        if (o == 0) return Owner.Original;
+        if (u == 0) return Owner.Ours;
+        if (Math.Min(o, u) > Tolerance) return Owner.Foreign;
+        return u <= o ? Owner.Ours : Owner.Original;
+    }
+
+    /// <summary>The display is confirmed not to be an HDR output: every write to a display needs it (unknown counts as not safe).</summary>
+    bool Safe(string display) => ramps.AdvancedColor(display) == false;
 
     ushort[]? Own(GammaSaved rec)
     {
@@ -111,38 +128,41 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
             if (made is not { } m || m.Value != value) made = m = (value!.Value, Ramp(value.Value));
             if (prefs.GammaOriginal is not { } saved)
             {
-                if (ramps.AdvancedColor(display)) { Hold(display, "it is an HDR output"); return; }
+                if (!Safe(display)) { Hold(display, "it is an HDR output, or Windows does not say"); return; }
                 if (ramps.Get(display) is not { } original) { Hold(display, "its ramp cannot be read"); return; }
                 restoreFailures = 0;
                 saved = new(display, Encode(original), Encode(original));
                 own = (saved.Ramp, original);
                 installed = original;
                 installedValue = null;
-                Install(display, original, m.Ramp, saved, null, value.Value);
+                Install(display, original, m.Ramp, saved, true, value.Value);
                 return;
             }
             if (Own(saved) is not { } orig) { TryRestore(saved, true); return; } // a damaged record: dropped
             installed ??= Decode(saved.Applied);
             if (ramps.Get(display) is not { } now) { Hold(display, "its ramp cannot be read"); return; }
             if (installedValue == value && installed is not null && now.AsSpan().SequenceEqual(installed)) return;
-            if (Near(now, installed) || Near(now, Decode(saved.Pending)) || Near(now, orig)) Install(display, orig, m.Ramp, saved, saved, value.Value); // the slider moved, or a driver reset it to the display's own ramp
-            else
+            if (Classify(now, orig, Decode(saved.Applied), Decode(saved.Pending)) == Owner.Foreign)
             {
                 // another ramp, installed by something else: not ours to change or to undo
                 Drop();
                 Hold(display, "another program changed its ramp");
             }
+            else if (!Safe(display)) Hold(display, "it is an HDR output, or Windows does not say"); // the record stays: the ramp is still ours to undo
+            else Install(display, now, m.Ramp, saved, false, value!.Value); // the slider moved, or a driver reset it to the display's own ramp
         }
     }
 
-    /// <summary>Changes the display to <paramref name="want"/>, which holds <paramref name="now"/>: the record (<paramref name="rec"/> with the pending ramp) is written first, and the display is not changed when that fails;
-    /// <paramref name="before"/> is the record to go back to (null: none yet). A refusal, or an acceptance that changed nothing, leaves the display as it was and the record as it was.</summary>
-    void Install(string display, ushort[] now, ushort[] want, GammaSaved rec, GammaSaved? before, int value)
+    /// <summary>Changes the display, which holds <paramref name="now"/> (what was just read: ours or the original), to <paramref name="want"/>. The record is written first with <paramref name="now"/> as the ramp that is installed
+    /// and <paramref name="want"/> as the pending one, so a launcher killed on either side of the change finds the display at one of the two; the display is not changed when that write fails. A refusal, or an acceptance that
+    /// changed nothing, leaves the record describing <paramref name="now"/> and holds the display.</summary>
+    void Install(string display, ushort[] now, ushort[] want, GammaSaved rec, bool first, int value)
     {
-        prefs.GammaOriginal = rec with { Pending = Encode(want) };
+        var journal = rec with { Applied = Encode(now), Pending = Encode(want) };
+        prefs.GammaOriginal = journal;
         if (!save())
         {
-            prefs.GammaOriginal = before;
+            prefs.GammaOriginal = first ? null : rec;
             Hold(display, "launcher.json cannot be written");
             return;
         }
@@ -151,21 +171,20 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         if (!set || after is not null && after.AsSpan().SequenceEqual(now) && !want.AsSpan().SequenceEqual(now))
         {
             Hold(display, set ? "it ignored the ramp" : "Windows refused the ramp");
-            if (before is null) Drop();
+            if (first) Drop();
             else
             {
-                prefs.GammaOriginal = before;
+                prefs.GammaOriginal = journal with { Pending = null };
                 save();
             }
             return;
         }
-        installed = after ?? want; // a ramp that cannot be read back is taken as set; the record still says what was about to be
+        // a ramp that cannot be read back is not claimed: the record keeps its pending ramp, and the next look sets it again
+        if (after is null) return;
+        installed = after;
         installedValue = value;
-        if (after is not null)
-        {
-            prefs.GammaOriginal = rec with { Applied = Encode(after), Pending = null };
-            save(); // a launcher killed before this one is undone by the pending ramp
-        }
+        prefs.GammaOriginal = journal with { Applied = Encode(after), Pending = null };
+        save(); // a launcher killed before this one is undone by the pending ramp
     }
 
     void Hold(string display, string why)
@@ -184,8 +203,9 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         save();
     }
 
-    /// <summary>True when no record is left outstanding: the original is back (read back from the display), or there is nothing of the launcher's to undo (a damaged record, a display that holds its own or another program's ramp,
-    /// or one that could not be read five times). A display that cannot be read once is not "restored": the record waits.</summary>
+    /// <summary>True when no record is left outstanding: the original is back (read back from the display), or there is nothing of the launcher's to undo (a damaged record, a display that holds its own or another program's ramp).
+    /// A display that cannot be read, is an HDR output (or not known to be none), refused or ignored the restore keeps the record: it is tried once a second, five times, while the game is not in front, and again at the next
+    /// start and close; it is never dropped for being unreadable (a monitor that is unreadable for a while is not an unplugged one).</summary>
     bool TryRestore(GammaSaved rec, bool force)
     {
         if (!force && restoreFailures >= MaxRestoreFailures) return false;
@@ -198,25 +218,25 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
             Drop();
             return true;
         }
-        if (ramps.Get(rec.Display) is not { } now)
-        {
-            if (++restoreFailures < MaxRestoreFailures) return false;
-            log?.LogWarning("The display {Display} cannot be read: its saved gamma ramp record is dropped", rec.Display);
-            Drop();
-            return true;
-        }
-        if (Near(now, original) || !Near(now, applied) && !Near(now, pending))
+        if (ramps.Get(rec.Display) is not { } now) return Failed(rec.Display, "it cannot be read");
+        if (Classify(now, original, applied, pending) != Owner.Ours)
         {
             Drop();
             return true;
         }
+        if (!Safe(rec.Display)) return Failed(rec.Display, "it is an HDR output, or Windows does not say");
         ramps.Set(rec.Display, original);
-        if (Near(ramps.Get(rec.Display), original))
+        if (ramps.Get(rec.Display) is { } after && Classify(after, original, applied, pending) != Owner.Ours)
         {
             Drop();
             return true;
         }
-        if (restoreFailures++ == 0) log?.LogWarning("The gamma ramp of {Display} could not be put back; it is tried again", rec.Display);
+        return Failed(rec.Display, "Windows did not take the ramp");
+    }
+
+    bool Failed(string display, string why)
+    {
+        if (restoreFailures++ == 0) log?.LogWarning("The gamma ramp of {Display} could not be put back ({Why}); it is tried again", display, why);
         return false;
     }
 
@@ -226,6 +246,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         lock (gate)
         {
             held = null;
+            restoreFailures = 0;
             if (prefs.GammaOriginal is { } rec) TryRestore(rec, true);
         }
     }
@@ -282,24 +303,28 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
 
         public bool Set(string display, ushort[] ramp) => OnDisplay(display, dc => SetDeviceGammaRamp(dc, ramp));
 
-        // QueryDisplayConfig's active paths: a path is 72 bytes (source: adapter at 0, id at 8; target: adapter at 20, id at 28), a mode 64 bytes; both are only passed through
-        public bool AdvancedColor(string display)
+        // QueryDisplayConfig's active paths: a path is 72 bytes (source: adapter at 0, id at 8; target: adapter at 20, id at 28), a mode 64 bytes; both are only passed through.
+        // True when any target of the display's source (a mirrored display has several) has advanced colour on, false when every one answered and none has, null when Windows did not answer
+        public bool? AdvancedColor(string display)
         {
             const uint ActivePaths = 2; // QDC_ONLY_ACTIVE_PATHS
             const int PathBytes = 72, ModeBytes = 64, SourceName = 1, AdvancedColorInfo = 9, EnabledBit = 2; // DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, ..._GET_ADVANCED_COLOR_INFO, advancedColorEnabled
-            if (GetDisplayConfigBufferSizes(ActivePaths, out var paths, out var modes) != 0) return false;
+            if (GetDisplayConfigBufferSizes(ActivePaths, out var paths, out var modes) != 0) return null;
             var pathBytes = new byte[paths * PathBytes];
             var modeBytes = new byte[modes * ModeBytes];
-            if (QueryDisplayConfig(ActivePaths, ref paths, pathBytes, ref modes, modeBytes, 0) != 0) return false;
+            if (QueryDisplayConfig(ActivePaths, ref paths, pathBytes, ref modes, modeBytes, 0) != 0) return null;
+            var found = false;
             for (var i = 0; i < paths; i++)
             {
                 var p = pathBytes.AsSpan(i * PathBytes);
                 var source = new SourceNameInfo { Header = new(SourceName, (uint)Marshal.SizeOf<SourceNameInfo>(), BitConverter.ToUInt32(p), BitConverter.ToInt32(p[4..]), BitConverter.ToUInt32(p[8..])) };
                 if (DisplayConfigGetDeviceInfo(ref source) != 0 || source.Name != display) continue;
                 var color = new ColorInfo { Header = new(AdvancedColorInfo, (uint)Marshal.SizeOf<ColorInfo>(), BitConverter.ToUInt32(p[20..]), BitConverter.ToInt32(p[24..]), BitConverter.ToUInt32(p[28..])) };
-                return DisplayConfigGetDeviceInfo(ref color) == 0 && (color.Value & EnabledBit) != 0;
+                if (DisplayConfigGetDeviceInfo(ref color) != 0) return null;
+                if ((color.Value & EnabledBit) != 0) return true;
+                found = true;
             }
-            return false;
+            return found ? false : null;
         }
 
         [StructLayout(LayoutKind.Sequential)] record struct InfoHeader(int Type, uint Size, uint AdapterLow, int AdapterHigh, uint Id);
