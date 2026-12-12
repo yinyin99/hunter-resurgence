@@ -299,10 +299,10 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
 
     /// <summary>
     /// Every <paramref name="step"/> while <paramref name="running"/>: looks after the game's ramp (<see cref="Tick"/>), re-reading <paramref name="value"/> each time so that a slider moved in game shows at once;
-    /// a value that cannot be read now is the last one read. The display's own ramp is back when the game has ended (the process is gone, a crash too); a restore that did not take is tried again every step
+    /// a value that cannot be read now is the last one read. Not <paramref name="windowed"/> (the game runs in its exclusive mode): nothing is looked at while it runs, but the end is handled the same way. The display's own ramp is back when the game has ended (the process is gone, a crash too); a restore that did not take is tried again every step
     /// (at <see cref="RetryEvery"/>) for <paramref name="after"/> (<see cref="AfterExit"/>) once the game has ended, and later at the next game's ticks, the next start and close.
     /// </summary>
-    public static async Task KeepAsync(IGameWindow windows, Gamma gamma, Func<int?> value, int pid, Func<bool> running, TimeSpan step, TimeSpan? after = null, int? run = null)
+    public static async Task KeepAsync(IGameWindow windows, Gamma gamma, Func<int?> value, int pid, Func<bool> running, TimeSpan step, TimeSpan? after = null, int? run = null, bool windowed = true)
     {
         int? v = null;
         var mine = run ?? gamma.Begin();
@@ -311,8 +311,11 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
             while (running())
             {
                 v = value() ?? v;
-                var w = windows.Find(pid);
-                gamma.Tick(w, w != 0 && windows.Foreground(w, out _) == true, v);
+                if (windowed)
+                {
+                    var w = windows.Find(pid);
+                    gamma.Tick(w, w != 0 && windows.Foreground(w, out _) == true, v);
+                }
                 await Task.Delay(step);
             }
         }

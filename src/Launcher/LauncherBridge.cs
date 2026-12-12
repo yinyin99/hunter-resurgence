@@ -46,7 +46,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
     Settings? settings = null, ILogger? log = null, TimeSpan? earlyWithin = null, Func<string, string, Task>? runInstaller = null, ServerClock? clock = null,
     Func<string, IReadOnlyList<ClientProcess>>? processes = null, Action<nint>? bringToFront = null, Func<string?, TimeSpan, Task<bool>>? stopClient = null, Func<bool, (bool Borderless, string? Error)>? display = null, Func<bool>? startWithSteam = null, TimeSpan? memoryEvery = null, Action? detectGame = null,
     DirectMode? direct = null, Func<ProcessStartInfo, string, GameStart>? startDirect = null, TimeSpan? connectEvery = null, Func<string>? winHttp = null, TimeSpan? leftOverWithin = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<long?>? availableMemory = null,
-    string? movedFiles = null, TimeSpan? modsWithin = null, Func<string, bool>? blocks = null, Prefs? prefs = null, Action? savePrefs = null, Func<string?, TimeSpan, bool>? legacyDue = null, Dxvk? dxvk = null, Func<string, bool>? dpiAware = null, Func<int, int, Func<bool>, TimeSpan, Task>? gamma = null, Func<int>? gammaRun = null) : ILauncherBridge
+    string? movedFiles = null, TimeSpan? modsWithin = null, Func<string, bool>? blocks = null, Prefs? prefs = null, Action? savePrefs = null, Func<string?, TimeSpan, bool>? legacyDue = null, Dxvk? dxvk = null, Func<string, bool>? dpiAware = null, Func<int, int, Func<bool>, TimeSpan, bool, Task>? gamma = null, Func<int>? gammaRun = null) : ILauncherBridge
 {
     /// <param name="cookie">The community server's session; registered only with <c>server_url</c>.</param>
     public LauncherBridge(LauncherEnv env, ILogger<MockLauncherBridge> log, ILogger<LauncherBridge> bridgeLog, LauncherUpdater? updater = null, ServerCookie? cookie = null) : this(() => env.Install, new MockLauncherBridge(log),
@@ -59,7 +59,7 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         direct: env.Direct, startDirect: (info, host) => GameProcess.StartDirect(info, env.Settings.GameWebHost!, host, env.Prefs.Compression, bridgeLog), winHttp: WinHttpSetup.Describe, availableMemory: GameMemory.AvailablePhysical,
         movedFiles: GameFolderMods.RootNextTo(env.PrefsPath), blocks: exe => GameFiles.ClientBlocks(exe, bridgeLog), prefs: env.Prefs, savePrefs: env.Save, legacyDue: env.Legacy.Due, dxvk: env.Dxvk,
         dpiAware: exe => DpiCompat.Aware(Microsoft.Win32.Registry.CurrentUser, Microsoft.Win32.Registry.LocalMachine, exe),
-        gamma: (run, pid, running, step) => Gamma.KeepAsync(Borderless.Win32, env.Gamma, () => Gamma.Read(env.Settings.OptionsFile is { } f ? Path.Combine(GameFiles.AppData, f) : null), pid, running, step, run: run), gammaRun: env.Gamma.Begin)
+        gamma: (run, pid, running, step, windowed) => Gamma.KeepAsync(Borderless.Win32, env.Gamma, () => Gamma.Read(env.Settings.OptionsFile is { } f ? Path.Combine(GameFiles.AppData, f) : null), pid, running, step, run: run, windowed: windowed), gammaRun: env.Gamma.Begin)
     { }
 
     static ProblemReporter Reporter(LauncherEnv env, ServerCookie? cookie)
@@ -382,8 +382,16 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
         }
 
         closedByLauncher = false;
+        // every start, in any mode, begins a gamma run before the game is launched: the previous run's retries stop at once (an exclusive game's own ramp is not ours to restore, also while Steam is still starting it)
+        var run = gammaRun?.Invoke() ?? 0;
+        // a run without a game (the start failed) only puts right what the previous run left outstanding
+        Result Failed(string error)
+        {
+            if (gamma is not null) _ = Task.Run(() => gamma(run, 0, () => false, poll ?? TimeSpan.FromSeconds(1), false));
+            return Result.Fail(error);
+        }
         var game = Go(withSteam);
-        if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));
+        if (game is null) return Failed(failed ?? StartFailure(GameProcess.StartError));
         // the client quit at once because Steam is not there: once more without Steam, and never again
         if (withSteam && QuitEarly(game.Game) == SteamMissing)
         {
@@ -391,16 +399,16 @@ public sealed class LauncherBridge(Func<GameInstall?> install, ILauncherBridge r
             game.Game.Dispose();
             CarryGraphics(false);
             game = Go(false) is { } retry ? retry with { Retried = true } : null;
-            if (game is null) return Result.Fail(failed ?? StartFailure(GameProcess.StartError));
+            if (game is null) return Failed(failed ?? StartFailure(GameProcess.StartError));
             withSteam = false;
         }
         // the process of the last start is the one watched (a process the watch never took is let go)
         Interlocked.Exchange(ref started, game)?.Game.Dispose();
         if (borderless) _ = Task.Run(() => KeepBorderless(game.Game));
-        // every start, in any mode, ends the previous run's gamma retries (an exclusive game's own ramp is not ours to restore); a windowed one then keeps the ramp as the new run
-        var run = gammaRun?.Invoke() ?? 0;
-        // the graphics file of the start decides, not the saved choice: a Borderless file that could not be written, or a Windowed choice over a file that says fullscreen, runs in the game's exclusive mode
-        if (gamma is not null && settings is not null && appData is not null && GameFiles.StartsWindowed(settings, appData, withSteam)) _ = Task.Run(() => gamma(run, game.Game.Id, () => Alive(game.Game), poll ?? TimeSpan.FromSeconds(1)));
+        // the graphics file of the start decides whether the run keeps the ramp, not the saved choice: a Borderless file that could not be written, or a Windowed choice over a file that says fullscreen, runs in the game's exclusive mode,
+        // where the run only watches for the game's end and then puts right what is outstanding (the monitor may be back)
+        var windowed = settings is not null && appData is not null && GameFiles.StartsWindowed(settings, appData, withSteam);
+        if (gamma is not null) _ = Task.Run(() => gamma(run, game.Game.Id, () => Alive(game.Game), poll ?? TimeSpan.FromSeconds(1), windowed));
         // the mode is told only now, once the game has really started: a start that failed says nothing of Steam
         lastStartMode = withSteam ? "steam" : "nosteam";
         StartStateChanged?.Invoke();

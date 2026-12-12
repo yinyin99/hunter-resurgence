@@ -546,6 +546,28 @@ public sealed class GammaTests : IDisposable
     }
 
     [Fact]
+    public void AnExclusiveGameTouchesNothingWhileItRunsAndOutstandingRecordsAreTriedAgainAfterItEnds()
+    {
+        var own = display.Ramps["D1"];
+        gamma.Tick(7, true, 80);
+        display.Hidden.Add("D1"); // the tinted external monitor is gone when the next game starts and ends
+        gamma.Restore();
+        Assert.NotNull(Rec(prefs));
+        var w = new FakeWindow();
+        var checks = 0;
+        var sets = display.SetCalls;
+        var task = Gamma.KeepAsync(w, gamma, () => 80, 42, () =>
+        {
+            if (checks == 2) { Assert.Equal(sets, display.SetCalls); display.Hidden.Clear(); } // nothing was written while the exclusive game ran; the monitor is back at its end
+            return ++checks < 3;
+        }, TimeSpan.Zero, TimeSpan.FromSeconds(30), gamma.Begin(), windowed: false);
+        task.Wait(TimeSpan.FromSeconds(10));
+        Assert.True(task.IsCompletedSuccessfully);
+        Assert.Equal(own, display.Ramps["D1"]);
+        Assert.Null(Rec(prefs));
+    }
+
+    [Fact]
     public void ARestoreThatFailsInGameIsTriedAgainOnLaterTicksAtABoundedRateAndNotEverySecond()
     {
         gamma.Tick(7, true, 80);
