@@ -1,3 +1,4 @@
+using System.Windows.Threading;
 using System.Windows;
 using Resurgence.Launcher;
 using Resurgence.Services;
@@ -22,11 +23,40 @@ public class LauncherWindowTests
         {
             State = state;
             Window = new(Game, () => Box, () => State, s => { Sets.Add(s); State = s; Window!.Changed(); }, () => Activated++, maximized);
-            Game.Changed += Window.Sync; // the launcher calls it on the UI thread and waits
+            Game.Changed += () => GameWindow.OnUi(Dispatcher.CurrentDispatcher, Window.Sync); // as the launcher: this thread is the UI thread
         }
     }
 
     static GameExit Early => new(0, 3, "steam", true, null);
+
+    // #1482: a change on the UI thread (a start) runs at once; one from another thread (a game's end) is posted and never waits for a busy UI thread
+    [Fact]
+    public void AChangeRunsAtOnceOnTheUiThreadAndIsOnlyPostedFromAnother()
+    {
+        var ran = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        using var ready = new ManualResetEventSlim();
+        using var busy = new ManualResetEventSlim();
+        Dispatcher ui = null!;
+        var thread = new Thread(() => { ui = Dispatcher.CurrentDispatcher; ready.Set(); Dispatcher.Run(); });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        ready.Wait();
+        try
+        {
+            ui.Invoke(() => { GameWindow.OnUi(ui, () => ran.Enqueue("start")); ran.Enqueue("returned"); });
+            ui.InvokeAsync(busy.Wait);
+            Assert.True(Task.Run(() => GameWindow.OnUi(ui, () => ran.Enqueue("end"))).Wait(TimeSpan.FromSeconds(5)));
+            Assert.Equal(["start", "returned"], ran);
+            busy.Set();
+            ui.Invoke(() => { }, DispatcherPriority.Normal); // behind the posted change (Invoke's default, Send, would overtake it)
+            Assert.Equal(["start", "returned", "end"], ran);
+        }
+        finally
+        {
+            busy.Set();
+            ui.InvokeShutdown();
+        }
+    }
 
     [Fact]
     public void AStartMinimizesOnceAndTheGameClosingBringsTheWindowBackInFront()

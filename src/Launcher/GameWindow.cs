@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Threading;
 using Resurgence.Ui.Modals;
 
 namespace Resurgence.Launcher;
@@ -6,7 +7,7 @@ namespace Resurgence.Launcher;
 /// <summary>
 /// #1271: the launcher window follows <see cref="RunningGame"/>, the one state that already covers overlapping starts (true from a start until the LATEST start's watch has ended, also when the game never appeared or its watch failed).
 /// On the edge to running the window is minimized (with the Game settings' box on); on the edge back it returns to the state it had before and comes to the front, before the exit dialogs, so they show. <see cref="Sync"/> runs on the UI thread
-/// (<see cref="MainWindow"/> calls it from <see cref="RunningGame.Changed"/> and waits for it, so the restore is done before the exit dialog opens); it reads the state, so a burst of changes is one edge or none.
+/// (<see cref="MainWindow"/> calls it from <see cref="RunningGame.Changed"/> through <see cref="OnUi"/>); it reads the state, so a burst of changes is one edge or none.
 /// </summary>
 /// <param name="enabled">The box "Minimize the launcher while the game runs", read at the edge to running.</param>
 /// <param name="get">The window's state now.</param>
@@ -47,6 +48,14 @@ public sealed class GameWindow(RunningGame game, Func<bool> enabled, Func<Window
 
     /// <summary>A minimized window goes back to the state it had before; one that is shown (restored by hand) stays as it is.</summary>
     public static WindowState Back(WindowState now, bool wasMaximized) => now != WindowState.Minimized ? now : wasMaximized ? WindowState.Maximized : WindowState.Normal;
+
+    /// <summary>How <see cref="MainWindow"/> answers <see cref="RunningGame.Changed"/>: at once on the UI thread (a start, from the page: its edge is never queued behind a quick exit's, which would read both as no change),
+    /// posted from any other thread (a game's end, from the watch's pool thread, never waits for the UI thread, #1482). The exit dialog's render is posted to the same queue after it, so the restore still comes first.</summary>
+    public static void OnUi(Dispatcher ui, Action sync)
+    {
+        if (ui.CheckAccess()) sync();
+        else ui.InvokeAsync(sync);
+    }
 
     public void Sync()
     {

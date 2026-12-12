@@ -11,6 +11,11 @@
 </head>
 <body>
     <div id="app"></div>
+    <div id="blazor-error-ui" hidden></div>
     <script src="_framework/blazor.webview.js"></script>
+    <script>
+        // Blazor shows its error marker (style display) when an unhandled exception has stopped the page: the launcher logs it (MainWindow)
+        new MutationObserver(() => chrome.webview.postMessage('page-stopped')).observe(document.getElementById('blazor-error-ui'), { attributes: true });
+    </script>
 </body>
 </html>
