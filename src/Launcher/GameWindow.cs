@@ -6,7 +6,7 @@ namespace Resurgence.Launcher;
 /// <summary>
 /// #1271: the launcher window follows <see cref="RunningGame"/>, the one state that already covers overlapping starts (true from a start until the LATEST start's watch has ended, also when the game never appeared or its watch failed).
 /// On the edge to running the window is minimized (with the Game settings' box on); on the edge back it returns to the state it had before and comes to the front, before the exit dialogs, so they show. <see cref="Sync"/> runs on the UI thread
-/// (<see cref="MainWindow"/> calls it from <see cref="RunningGame.Changed"/> and waits for it, so the restore is done before the exit dialog opens); it reads the state, so a burst of changes is one edge or none.
+/// (<see cref="MainWindow"/> posts it from <see cref="RunningGame.Changed"/> ahead of the exit dialog's render, so the restore is done before the dialog opens); it reads the state, so a burst of changes is one edge or none.
 /// </summary>
 /// <param name="enabled">The box "Minimize the launcher while the game runs", read at the edge to running.</param>
 /// <param name="get">The window's state now.</param>
