@@ -16,11 +16,12 @@ public sealed class GammaTests : IDisposable
         public readonly HashSet<string> Refuse = [], Hidden = [], Hdr = [], Unknown = []; // per display: Set refused, Get fails, an HDR output
         public Action<ushort[]>? BeforeSet; // runs before the display changes, with the ramp it is told to take
         public int Sets, SetCalls;
+        public int FailReads; // the next so many Gets fail
         public bool HideNext; // every successful Set is followed by one failing Get
         public string? Display(nint window) => Where;
         public bool? AdvancedColor(string display) => Hdr.Contains(display) ? true : Unknown.Contains(display) ? null : false;
         public bool HideAfterSet; // the Get that follows a Set fails once
-        public ushort[]? Get(string display) => HideAfterSet && !(HideAfterSet = false) ? null : !Unreadable && !Hidden.Contains(display) && Ramps.TryGetValue(display, out var r) ? [.. r] : null;
+        public ushort[]? Get(string display) => FailReads > 0 && FailReads-- > 0 ? null : HideAfterSet && !(HideAfterSet = false) ? null : !Unreadable && !Hidden.Contains(display) && Ramps.TryGetValue(display, out var r) ? [.. r] : null;
         public bool Set(string display, ushort[] ramp)
         {
             SetCalls++;
@@ -37,12 +38,19 @@ public sealed class GammaTests : IDisposable
     // the display's own ramp: not a plain gamma curve, so that a restore of the wrong ramp shows
     static ushort[] Own() { var r = Gamma.Ramp(50); r[10] = 9; return r; }
 
+    static GammaSaved? Rec(Prefs p) => p.GammaOriginals?.SingleOrDefault();
+
+    // the launcher's clock: every look at it is Step later
+    DateTime clockNow = new(2030, 1, 1);
+    TimeSpan clockStep = TimeSpan.FromSeconds(10);
+    DateTime Clock() => clockNow += clockStep;
+
     readonly TempDir tmp = new("gamma-");
     readonly FakeDisplays display = new();
     readonly Prefs prefs = new();
     readonly Gamma gamma;
 
-    public GammaTests() => gamma = new(display, prefs, () => true);
+    public GammaTests() => gamma = new(display, prefs, () => true, clock: Clock);
     public void Dispose() => tmp.Dispose();
 
     [Fact]
@@ -95,14 +103,14 @@ public sealed class GammaTests : IDisposable
         gamma.Tick(7, true, 100);
         Assert.Equal(Ramp(100), display.Ramps["D1"]);
         Assert.Equal(own, display.Ramps["D2"]); // the other display is left alone
-        Assert.Equal("D1", prefs.GammaOriginal!.Display);
+        Assert.Equal("D1", Rec(prefs)!.Display);
 
         gamma.Tick(7, true, 100);
         Assert.Equal(1, display.Sets); // nothing again while it is as wanted
 
         gamma.Tick(7, false, 100); // Alt+Tab
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
 
         gamma.Tick(7, true, 100); // and back: the original is the display's own, not our ramp
         Assert.Equal(Ramp(100), display.Ramps["D1"]);
@@ -123,7 +131,7 @@ public sealed class GammaTests : IDisposable
         Assert.Equal(2, display.Sets); // an unchanged slider changes nothing
         gamma.Tick(7, true, 50);
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
         gamma.Tick(7, true, 30);
         gamma.Tick(7, true, null); // no value at all: no correction either
         Assert.Equal(own, display.Ramps["D1"]);
@@ -145,7 +153,7 @@ public sealed class GammaTests : IDisposable
         for (var i = 0; i < 3; i++) gamma.Tick(7, true, 80);
         Assert.Equal(sets, display.Sets);
         Assert.Equal(third, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal); // not ours: nothing to put back
+        Assert.Null(Rec(prefs)); // not ours: nothing to put back
         gamma.Tick(7, false, 80);
         gamma.Restore();
         Assert.Equal(third, display.Ramps["D1"]); // neither at Alt+Tab nor at the end
@@ -166,7 +174,7 @@ public sealed class GammaTests : IDisposable
         gamma.Tick(7, true, 80);
         Assert.Equal(own, display.Ramps["D1"]);
         Assert.Equal(Ramp(80), display.Ramps["D2"]);
-        Assert.Equal("D2", prefs.GammaOriginal!.Display);
+        Assert.Equal("D2", Rec(prefs)!.Display);
     }
 
     [Fact]
@@ -196,7 +204,7 @@ public sealed class GammaTests : IDisposable
         var own = display.Ramps["D1"];
         for (var i = 0; i < 3; i++) g.Tick(7, true, 80);
         Assert.Equal(0, display.SetCalls);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
 
         g.Tick(7, false, 80); // out of front and back in front, with the file writable now
         Directory.Delete(path);
@@ -214,19 +222,19 @@ public sealed class GammaTests : IDisposable
     {
         var own = display.Ramps["D1"];
         gamma.Tick(7, true, 80);
-        var original = prefs.GammaOriginal;
+        var original = Rec(prefs);
 
         display.Accept = false;
         gamma.Tick(7, false, 80); // Alt+Tab, and the display refuses the restore
         Assert.Equal(Ramp(80), display.Ramps["D1"]);
-        Assert.Equal(original, prefs.GammaOriginal);
+        Assert.Equal(original, Rec(prefs));
         gamma.Tick(7, true, 80); // back in front: the record is still the original
-        Assert.Equal(original, prefs.GammaOriginal);
+        Assert.Equal(original, Rec(prefs));
 
         display.Accept = true;
         gamma.Tick(7, false, 80);
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
     }
 
     [Fact]
@@ -236,49 +244,31 @@ public sealed class GammaTests : IDisposable
         gamma.Tick(7, true, 80);
         display.Ignore = true;
         gamma.Restore();
-        Assert.NotNull(prefs.GammaOriginal);
+        Assert.NotNull(Rec(prefs));
         Assert.Equal(Ramp(80), display.Ramps["D1"]);
         display.Ignore = false;
         gamma.Restore();
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
     }
 
     [Fact]
-    public void AWindowThatMovesToAnotherDisplayWaitsForTheFirstRestoreAndARestoreThatKeepsFailingStopsBeingTried()
+    public void AWindowThatMovesToAnotherDisplayIsNotHeldByTheFirstDisplaysOutstandingRestore()
     {
+        var own = display.Ramps["D1"];
         gamma.Tick(7, true, 80);
-        display.Accept = false;
+        display.Refuse.Add("D1");
         display.Where = "D2";
-        var calls = display.SetCalls;
-        for (var i = 0; i < 20; i++) gamma.Tick(7, true, 80);
-        Assert.Equal("D1", prefs.GammaOriginal!.Display); // D1 is not abandoned, D2 is not tinted
+        gamma.Tick(7, true, 80);
+        Assert.Equal(Ramp(80), display.Ramps["D2"]); // D2 is applied at once
+        Assert.Equal(["D1", "D2"], prefs.GammaOriginals!.Select(r => r!.Display).Order().ToArray());
+        gamma.Restore(); // the run ends: D2 is back, D1 refuses and keeps its record
         Assert.Equal(Own(), display.Ramps["D2"]);
-        Assert.Equal(calls + 5, display.SetCalls); // five tries, once a second, then it waits for the next start or the close
-        display.Accept = true;
+        Assert.Equal("D1", Rec(prefs)!.Display);
+        display.Refuse.Clear();
         gamma.Restore();
-        Assert.Null(prefs.GammaOriginal);
-        Assert.Equal(Own(), display.Ramps["D1"]);
-    }
-
-    [Theory]
-    [InlineData(false, false)] // Windows refuses the ramp
-    [InlineData(true, false)] // it says yes and changes nothing
-    [InlineData(false, true)] // the display's ramp cannot be read
-    public void ADisplayThatRefusesIgnoresOrCannotBeReadIsLeftAloneAndNotTriedEverySecond(bool ignore, bool unreadable)
-    {
-        display.Accept = ignore;
-        display.Ignore = ignore;
-        display.Unreadable = unreadable;
-        for (var i = 0; i < 5; i++) gamma.Tick(7, true, 80);
-        Assert.True(display.SetCalls <= 1);
-        Assert.Equal(Own(), display.Ramps["D1"]);
-        if (!unreadable) Assert.Null(prefs.GammaOriginal); // nothing of the launcher's is on the display
-        gamma.Tick(7, false, 80);
-        display.Accept = true;
-        display.Ignore = display.Unreadable = false;
-        gamma.Tick(7, true, 80); // the game leaves the front and comes back: tried again
-        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+        Assert.Equal(own, display.Ramps["D1"]);
+        Assert.Null(Rec(prefs));
     }
 
     [Fact]
@@ -290,7 +280,7 @@ public sealed class GammaTests : IDisposable
         Assert.Equal(own, display.Ramps["D1"]);
         gamma.Tick(7, true, 80); // a worker that had looked at the foreground before the close
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
     }
 
     [Fact]
@@ -299,26 +289,26 @@ public sealed class GammaTests : IDisposable
         var own = display.Ramps["D1"];
         gamma.Tick(7, true, 100);
         // the launcher is killed here: its launcher.json has the record, the display has the tinted ramp
-        var left = prefs.GammaOriginal;
-        new Gamma(display, new Prefs { GammaOriginal = left }, () => true).Restore();
+        var left = Rec(prefs);
+        new Gamma(display, new Prefs { GammaOriginals = [left] }, () => true).Restore();
         Assert.Equal(own, display.Ramps["D1"]);
 
         // the display was recalibrated while the launcher was down: that ramp is not ours to change
         var third = Gamma.Ramp(10);
         display.Ramps["D1"] = third;
-        var next = new Prefs { GammaOriginal = left };
+        var next = new Prefs { GammaOriginals = [left] };
         var sets = display.Sets;
         new Gamma(display, next, () => true).Restore();
         Assert.Equal(third, display.Ramps["D1"]);
         Assert.Equal(sets, display.Sets);
-        Assert.Null(next.GammaOriginal);
+        Assert.Null(Rec(next));
 
         // reset by Windows to its own meanwhile: nothing to write, and nothing left over
         display.Ramps["D1"] = own;
-        next = new Prefs { GammaOriginal = left };
+        next = new Prefs { GammaOriginals = [left] };
         new Gamma(display, next, () => true).Restore();
         Assert.Equal(sets, display.Sets);
-        Assert.Null(next.GammaOriginal);
+        Assert.Null(Rec(next));
     }
 
     [Theory]
@@ -332,7 +322,7 @@ public sealed class GammaTests : IDisposable
         File.WriteAllText(path, json);
         var loaded = Prefs.Load(path);
         new Gamma(display, loaded, () => true).Restore();
-        Assert.Null(loaded.GammaOriginal);
+        Assert.Null(Rec(loaded));
         Assert.Equal(0, display.SetCalls);
     }
 
@@ -341,10 +331,10 @@ public sealed class GammaTests : IDisposable
     {
         var own = display.Ramps["D1"];
         gamma.Tick(7, true, 100);
-        var good = prefs.GammaOriginal!;
-        var loaded = new Prefs { GammaOriginal = good with { Display = null! } };
+        var good = Rec(prefs)!;
+        var loaded = new Prefs { GammaOriginals = [good with { Display = null! }] };
         new Gamma(display, loaded, () => true).Restore();
-        Assert.Null(loaded.GammaOriginal);
+        Assert.Null(Rec(loaded));
         Assert.Equal(Ramp(100), display.Ramps["D1"]);
         Assert.NotEqual(own, display.Ramps["D1"]);
     }
@@ -360,12 +350,12 @@ public sealed class GammaTests : IDisposable
         display.Ignore = ignore;
         for (var i = 0; i < 3; i++) gamma.Tick(7, true, 20); // the screen shows 80 still, and 20 is not claimed
         Assert.Equal(Ramp(80), display.Ramps["D1"]);
-        Assert.NotNull(prefs.GammaOriginal);
+        Assert.NotNull(Rec(prefs));
         display.Accept = true;
         display.Ignore = false;
         gamma.Tick(7, false, 20); // Alt+Tab
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
         gamma.Tick(7, true, 20); // back: 20 is applied now
         Assert.Equal(Ramp(20), display.Ramps["D1"]);
     }
@@ -426,8 +416,8 @@ public sealed class GammaTests : IDisposable
         Prefs? disk = null;
         display.BeforeSet = _ => disk = Prefs.Load(path);
         g.Tick(7, true, 20);
-        Assert.Equal(Ramp(80), Gamma_Decode(disk!.GammaOriginal!.Applied)); // what was installed
-        Assert.Equal(Ramp(20), Gamma_Decode(disk.GammaOriginal.Pending!)); // what is about to be
+        Assert.Equal(Ramp(80), Gamma_Decode(Rec(disk)!.Applied)); // what was installed
+        Assert.Equal(Ramp(20), Gamma_Decode(Rec(disk).Pending!)); // what is about to be
         var d = new FakeDisplays();
         d.Ramps["D1"] = Ramp(20);
         new Gamma(d, disk, () => true).Restore();
@@ -442,13 +432,13 @@ public sealed class GammaTests : IDisposable
         var ok = true;
         var g = new Gamma(display, prefs, () => ok);
         g.Tick(7, true, 80);
-        var record = prefs.GammaOriginal;
+        var record = Rec(prefs);
         var sets = display.SetCalls;
         ok = false;
         g.Tick(7, true, 20);
         Assert.Equal(sets, display.SetCalls);
         Assert.Equal(Ramp(80), display.Ramps["D1"]);
-        Assert.Equal(record, prefs.GammaOriginal); // still the record of what is on the display
+        Assert.Equal(record, Rec(prefs)); // still the record of what is on the display
         ok = true;
         g.Tick(7, false, 20);
         Assert.Equal(Own(), display.Ramps["D1"]);
@@ -461,51 +451,93 @@ public sealed class GammaTests : IDisposable
         gamma.Tick(7, true, 80);
         display.Hidden.Add("D1");
         gamma.Tick(7, false, 80); // Alt+Tab with D1 unreadable
-        Assert.NotNull(prefs.GammaOriginal);
+        Assert.NotNull(Rec(prefs));
         Assert.Equal(Ramp(80), display.Ramps["D1"]);
         gamma.Tick(7, true, 80); // back: the tinted ramp is never taken for the original
         display.Hidden.Clear();
-        Assert.Equal(own, Gamma_Decode(prefs.GammaOriginal!.Ramp));
+        Assert.Equal(own, Gamma_Decode(Rec(prefs)!.Ramp));
         gamma.Tick(7, false, 80);
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
     }
 
     [Fact]
-    public void ADisplayThatIsUnreadableWhileTheWindowMovesToAnotherWaitsAndIsRestoredFirst()
+    public void ADisplayThatIsUnreadableWhileTheWindowMovesToAnotherIsRestoredAsSoonAsItCanBeRead()
     {
         var own = display.Ramps["D1"];
         gamma.Tick(7, true, 80);
         display.Hidden.Add("D1");
         display.Where = "D2";
-        gamma.Tick(7, true, 80);
-        Assert.Equal("D1", prefs.GammaOriginal!.Display);
-        Assert.Equal(own, display.Ramps["D2"]); // D2 is not tinted while D1's original is outstanding
-        display.Hidden.Clear();
-        gamma.Tick(7, true, 80);
-        Assert.Equal(own, display.Ramps["D1"]);
         gamma.Tick(7, true, 80);
         Assert.Equal(Ramp(80), display.Ramps["D2"]);
-        Assert.Equal("D2", prefs.GammaOriginal!.Display);
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+        display.Hidden.Clear();
+        gamma.Tick(7, true, 80); // the retry at a later tick, while the game stays in front on D2
+        Assert.Equal(own, display.Ramps["D1"]);
+        Assert.Equal("D2", Rec(prefs)!.Display);
     }
 
     [Fact]
-    public void ADisplayThatStaysUnreadableKeepsItsRecordAfterFiveTriesAndGetsItsOriginalBackWhenItCanBeRead()
+    public void AnUnpluggedTintedMonitorKeepsItsRecordAcrossRestartsWithoutBlockingTheOthers()
+    {
+        var path = Path.Combine(tmp.Path, "launcher.json");
+        var d1Own = display.Ramps["D1"];
+        var g = new Gamma(display, prefs, () => { prefs.Save(path); return true; }, clock: Clock);
+        g.Tick(7, true, 80);
+        display.Hidden.Add("D1"); // unplugged while tinted; the launcher is closed and started again
+        for (var run = 0; run < 2; run++)
+        {
+            var loaded = Prefs.Load(path);
+            var next = new Gamma(display, loaded, () => { loaded.Save(path); return true; }, clock: Clock);
+            next.Restore(); // the start: D1 cannot be read, its record stays
+            display.Where = "D2";
+            next.Tick(7, true, 80);
+            Assert.Equal(Ramp(80), display.Ramps["D2"]); // the laptop screen is not blocked
+            next.Tick(7, false, 80);
+            Assert.Equal(Own(), display.Ramps["D2"]); // and gets its own back
+            Assert.Equal("D1", Prefs.Load(path).GammaOriginals!.Single()!.Display);
+        }
+        display.Hidden.Clear(); // D1 returns
+        var back = Prefs.Load(path);
+        new Gamma(display, back, () => true, clock: Clock).Restore();
+        Assert.Equal(d1Own, display.Ramps["D1"]);
+        Assert.Null(Rec(back));
+    }
+
+    [Fact]
+    public void ARestoreThatFailedAtGameExitIsTriedAgainWhileTheLauncherStaysOpen()
     {
         var own = display.Ramps["D1"];
-        gamma.Tick(7, true, 80);
-        var record = prefs.GammaOriginal;
-        display.Hidden.Add("D1");
-        display.Where = "D2";
-        var calls = display.SetCalls;
-        for (var i = 0; i < 12; i++) gamma.Tick(7, true, 80); // polling stops after five, the record does not go
-        Assert.Equal(record, prefs.GammaOriginal);
-        Assert.Equal(Own(), display.Ramps["D2"]); // D2 is left alone meanwhile
-        Assert.Equal(calls, display.SetCalls);
-        display.Hidden.Clear();
-        gamma.Restore(); // the next start, or the close
+        var w = new FakeWindow();
+        var checks = 0;
+        var task = Gamma.KeepAsync(w, gamma, () => 80, 42, () =>
+        {
+            if (checks == 2) display.FailReads = 2; // the first reads after the game ended fail
+            return ++checks < 3;
+        }, TimeSpan.Zero, TimeSpan.FromSeconds(30));
+        task.Wait(TimeSpan.FromSeconds(10));
+        Assert.True(task.IsCompletedSuccessfully);
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
+    }
+
+    [Fact]
+    public void ARestoreThatFailsInGameIsTriedAgainOnLaterTicksAtABoundedRateAndNotEverySecond()
+    {
+        gamma.Tick(7, true, 80);
+        display.Hidden.Add("D1");
+        clockStep = TimeSpan.FromSeconds(1);
+        for (var i = 0; i < 30; i++) gamma.Tick(7, false, 80); // Alt+Tab with the display unreadable: no give-up, a probe every few seconds
+        display.Hidden.Clear();
+        for (var i = 0; i < 8 && Rec(prefs) is not null; i++) gamma.Tick(7, false, 80); // it works again: back within a few ticks
+        Assert.Null(Rec(prefs));
+        Assert.Equal(Own(), display.Ramps["D1"]);
+
+        gamma.Tick(7, true, 80);
+        display.Accept = false;
+        var calls = display.SetCalls;
+        for (var i = 0; i < 30; i++) gamma.Tick(7, false, 80);
+        Assert.InRange(display.SetCalls - calls, 2, 12);
     }
 
     [Fact]
@@ -516,20 +548,20 @@ public sealed class GammaTests : IDisposable
         gamma.Tick(7, true, 51);
         Assert.Equal(Ramp(51), display.Ramps["D1"]);
         Assert.True(Ramp(51).Zip(linear).Max(p => Math.Abs(p.First - p.Second)) is > 0 and < 256); // inside the rounding tolerance
-        var record = prefs.GammaOriginal;
+        var record = Rec(prefs);
 
         var d = new FakeDisplays();
         d.Ramps["D1"] = Ramp(51);
-        var next = new Prefs { GammaOriginal = record };
+        var next = new Prefs { GammaOriginals = [record] };
         new Gamma(d, next, () => true).Restore(); // a fresh start
         Assert.Equal(linear, d.Ramps["D1"]);
-        Assert.Null(next.GammaOriginal);
+        Assert.Null(Rec(next));
 
         gamma.Tick(7, false, 51); // Alt+Tab
         Assert.Equal(linear, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
         gamma.Tick(7, true, 51);
-        Assert.Equal(linear, Gamma_Decode(prefs.GammaOriginal!.Ramp)); // the original is still the linear ramp, never slider 51's
+        Assert.Equal(linear, Gamma_Decode(Rec(prefs)!.Ramp)); // the original is still the linear ramp, never slider 51's
     }
 
     [Fact]
@@ -551,7 +583,7 @@ public sealed class GammaTests : IDisposable
         g.Tick(7, true, 20);
         points.Add((File.ReadAllText(path), display.Ramps["D1"]));
         Assert.Equal(Ramp(20), display.Ramps["D1"]);
-        Assert.Equal(Ramp(20), Gamma_Decode(prefs.GammaOriginal!.Applied));
+        Assert.Equal(Ramp(20), Gamma_Decode(Rec(prefs)!.Applied));
         Assert.Equal(3, points.Count);
         for (var i = 0; i < points.Count; i++)
         {
@@ -562,7 +594,7 @@ public sealed class GammaTests : IDisposable
             var loaded = Prefs.Load(next);
             new Gamma(d, loaded, () => true).Restore();
             Assert.Equal(own, d.Ramps["D1"]);
-            Assert.Null(loaded.GammaOriginal);
+            Assert.Null(Rec(loaded));
         }
     }
 
@@ -572,14 +604,14 @@ public sealed class GammaTests : IDisposable
         gamma.Tick(7, true, 80);
         display.Ignore = true;
         gamma.Tick(7, true, 20);
-        var record = prefs.GammaOriginal!;
+        var record = Rec(prefs)!;
         Assert.Equal(Ramp(80), Gamma_Decode(record.Applied));
         Assert.Null(record.Pending);
         var calls = display.SetCalls;
         gamma.Tick(7, true, 20);
         gamma.Tick(7, true, 20);
         Assert.Equal(calls, display.SetCalls); // not claimed as 20 and not tried every second
-        Assert.Equal(record, prefs.GammaOriginal);
+        Assert.Equal(record, Rec(prefs));
     }
 
     [Fact]
@@ -592,26 +624,26 @@ public sealed class GammaTests : IDisposable
         gamma.Tick(7, true, 20); // a slider change on an HDR output
         gamma.Tick(7, false, 20); // and the release
         Assert.Equal(sets, display.SetCalls);
-        Assert.NotNull(prefs.GammaOriginal);
+        Assert.NotNull(Rec(prefs));
         Assert.Equal(Ramp(80), display.Ramps["D1"]);
 
         // a start with the record outstanding on an HDR output, and on one Windows does not answer for
-        var left = prefs.GammaOriginal;
+        var left = Rec(prefs);
         foreach (var unknown in new[] { false, true })
         {
             var d = new FakeDisplays();
             d.Ramps["D1"] = Ramp(80);
             (unknown ? d.Unknown : d.Hdr).Add("D1");
-            var next = new Prefs { GammaOriginal = left };
+            var next = new Prefs { GammaOriginals = [left] };
             new Gamma(d, next, () => true).Restore();
             Assert.Equal(0, d.SetCalls);
-            Assert.NotNull(next.GammaOriginal);
+            Assert.NotNull(Rec(next));
         }
 
         display.Hdr.Clear();
         gamma.Restore();
         Assert.Equal(own, display.Ramps["D1"]);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
     }
 
     [Fact]
@@ -620,7 +652,7 @@ public sealed class GammaTests : IDisposable
         display.Unknown.Add("D1");
         gamma.Tick(7, true, 80);
         Assert.Equal(0, display.SetCalls);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
     }
 
     [Fact]
@@ -642,21 +674,17 @@ public sealed class GammaTests : IDisposable
     }
 
     [Fact]
-    public void ARecordThatWindowsResolvedItselfDoesNotCarryItsExhaustedRetriesToTheNextOne()
+    public void ARecordThatWindowsResolvedItselfIsDroppedAndTheNextTintStartsClean()
     {
         gamma.Tick(7, true, 80);
         display.Accept = false;
-        for (var i = 0; i < 3; i++) gamma.Tick(7, false, 80); // three failed restores
+        for (var i = 0; i < 3; i++) gamma.Tick(7, false, 80);
         display.Accept = true;
         display.Ramps["D1"] = Own(); // Windows reset it by itself
         gamma.Tick(7, false, 80);
-        Assert.Null(prefs.GammaOriginal);
-
+        Assert.Null(Rec(prefs));
         gamma.Tick(7, true, 80);
-        display.Accept = false;
-        var calls = display.SetCalls;
-        for (var i = 0; i < 20; i++) gamma.Tick(7, false, 80);
-        Assert.Equal(calls + 5, display.SetCalls); // a whole budget again
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
     }
 
     [Fact]
@@ -665,7 +693,7 @@ public sealed class GammaTests : IDisposable
         display.Hdr.Add("D1");
         for (var i = 0; i < 3; i++) gamma.Tick(7, true, 80);
         Assert.Equal(0, display.SetCalls);
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
         display.Where = "D2";
         gamma.Tick(7, true, 80);
         Assert.Equal(Ramp(80), display.Ramps["D2"]);
@@ -712,7 +740,7 @@ public sealed class GammaTests : IDisposable
         }, TimeSpan.Zero);
         Assert.Equal([false, true, true, true], seen); // applied at the first look, from the second check on
         Assert.Equal(own, display.Ramps["D1"]); // the game ended: back
-        Assert.Null(prefs.GammaOriginal);
+        Assert.Null(Rec(prefs));
     }
 
     [Fact]

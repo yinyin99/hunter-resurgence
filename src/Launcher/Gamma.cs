@@ -18,7 +18,7 @@ public interface IDisplayRamp
     bool? AdvancedColor(string display);
 }
 
-/// <summary>What launcher.json keeps while the game's ramp is applied (<see cref="Prefs.GammaOriginal"/>): the display, the ramp it had (<see cref="Ramp"/>), the ramp the launcher last installed and read back (<see cref="Applied"/>)
+/// <summary>What launcher.json keeps while the game's ramp is applied (<see cref="Prefs.GammaOriginals"/>): the display, the ramp it had (<see cref="Ramp"/>), the ramp the launcher last installed and read back (<see cref="Applied"/>)
 /// and, while a change is under way, the ramp it is about to install (<see cref="Pending"/>: written before the display is changed), each ramp as base64 of 1536 bytes. A record with a missing or malformed part is dropped when it is read (<see cref="Gamma.Restore"/>).</summary>
 public sealed record GammaSaved(string Display, string Ramp, string Applied, string? Pending = null);
 
@@ -31,13 +31,15 @@ public sealed record GammaSaved(string Display, string Ramp, string Applied, str
 /// the launcher does not start here for it (<see cref="GameFiles.StartsWindowed"/>). A display that refuses or ignores a ramp, or whose ramp something else changed, is left alone until the game leaves the front (or moves to another display).
 /// ponytail: a colour-temperature tool that sets its ramp at the same moment as the launcher wins or loses by timing.
 /// </summary>
-public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILogger? log = null)
+public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILogger? log = null, Func<DateTime>? clock = null)
 {
     /// <summary>The slider value that is no correction (gamma 1.0): the display is left alone, so a colour profile survives a game that has the slider in the middle.</summary>
     const int Neutral = 50;
     const int RampBytes = 3 * 256 * 2;
-    /// <summary>How often a restore that did not take is tried again, once a second, while the game is not in front, before it waits for the launcher's next start or close.</summary>
-    const int MaxRestoreFailures = 5;
+    /// <summary>The wait between tries of a restore that did not take (a display that cannot be read, an HDR output, a refusal).</summary>
+    static readonly TimeSpan RetryEvery = TimeSpan.FromSeconds(5);
+    /// <summary>How long after the game has ended a restore that did not take is tried again.</summary>
+    static readonly TimeSpan AfterExit = TimeSpan.FromMinutes(2);
     /// <summary>How far an entry may be from a ramp the launcher set and still be a driver-rounded copy of it (<see cref="Classify"/>).</summary>
     const int Tolerance = 256;
 
@@ -46,8 +48,11 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
 
     readonly object gate = new();
     bool stopped, warned;
+    string? active; // the display the caches below belong to
+    readonly Dictionary<string, DateTime> retryAt = []; // per record: not tried before
+    readonly HashSet<string> logged = [];
+    DateTime Now => (clock ?? (() => DateTime.UtcNow))();
     string? held; // the display that refused, ignored or cannot give its ramp, or is HDR: left alone until the game leaves the front
-    int restoreFailures; // of the record that is outstanding
     (int Value, ushort[] Ramp)? made; // the ramp of the last slider value seen
     (string Key, ushort[] Ramp)? own; // the decoded original of the active record, keyed by its text
     ushort[]? installed; // what the display held after the launcher's last set
@@ -111,9 +116,16 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         return d;
     }
 
+    // the records, one per display: a record of a display that is not there waits for it and holds no other display
+    List<GammaSaved> Records() => prefs.GammaOriginals?.OfType<GammaSaved>().ToList() ?? [];
+    GammaSaved? Record(string display) => Records().FirstOrDefault(r => r.Display == display);
+    void Put(GammaSaved rec) => prefs.GammaOriginals = [.. Records().Where(r => r.Display != rec.Display), rec];
+    void Remove(string display) => prefs.GammaOriginals = Records().Where(r => (r.Display ?? "") != display) is var rest && rest.Any() ? [.. rest] : null;
+
     /// <summary>
     /// One look at the game: <paramref name="window"/> is its window (0 for none), <paramref name="foreground"/> whether it is in front (a lock screen or secure desktop is not), <paramref name="value"/> the slider value
     /// (null: unknown). The ramp is applied while the window is in front on its display and the value is not <see cref="Neutral"/>, and the display's own is put back otherwise or when the window moved to another display.
+    /// Records of other displays that are still outstanding are tried again (<see cref="RetryEvery"/>); they never keep this display from being applied.
     /// </summary>
     public void Tick(nint window, bool foreground, int? value)
     {
@@ -122,19 +134,18 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
             if (stopped) return;
             var display = foreground && window != 0 && value is not (null or Neutral) ? ramps.Display(window) : null;
             if (display is null) held = null;
-            // a record that is still there is put back first, and no new original is taken while it is outstanding
-            if (prefs.GammaOriginal is { } rec && rec.Display != display && !TryRestore(rec, false)) return;
+            foreach (var r in Records())
+                if (r.Display != display) TryRestore(r, false);
             if (display is null || held == display) return;
+            if (active != display) (active, installed, installedValue, own) = (display, null, null, null);
             if (made is not { } m || m.Value != value) made = m = (value!.Value, Ramp(value.Value));
-            if (prefs.GammaOriginal is not { } saved)
+            if (Record(display) is not { } saved)
             {
                 if (!Safe(display)) { Hold(display, "it is an HDR output, or Windows does not say"); return; }
                 if (ramps.Get(display) is not { } original) { Hold(display, "its ramp cannot be read"); return; }
-                restoreFailures = 0;
                 saved = new(display, Encode(original), Encode(original));
                 own = (saved.Ramp, original);
                 installed = original;
-                installedValue = null;
                 Install(display, original, m.Ramp, saved, true, value.Value);
                 return;
             }
@@ -145,7 +156,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
             if (Classify(now, orig, Decode(saved.Applied), Decode(saved.Pending)) == Owner.Foreign)
             {
                 // another ramp, installed by something else: not ours to change or to undo
-                Drop();
+                Drop(display);
                 Hold(display, "another program changed its ramp");
             }
             else if (!Safe(display)) Hold(display, "it is an HDR output, or Windows does not say"); // the record stays: the ramp is still ours to undo
@@ -159,10 +170,10 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
     void Install(string display, ushort[] now, ushort[] want, GammaSaved rec, bool first, int value)
     {
         var journal = rec with { Applied = Encode(now), Pending = Encode(want) };
-        prefs.GammaOriginal = journal;
+        Put(journal);
         if (!save())
         {
-            prefs.GammaOriginal = first ? null : rec;
+            if (first) Remove(display); else Put(rec);
             Hold(display, "launcher.json cannot be written");
             return;
         }
@@ -171,10 +182,10 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         if (!set || after is not null && after.AsSpan().SequenceEqual(now) && !want.AsSpan().SequenceEqual(now))
         {
             Hold(display, set ? "it ignored the ramp" : "Windows refused the ramp");
-            if (first) Drop();
+            if (first) Drop(display);
             else
             {
-                prefs.GammaOriginal = journal with { Pending = null };
+                Put(journal with { Pending = null });
                 save();
             }
             return;
@@ -183,7 +194,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         if (after is null) return;
         installed = after;
         installedValue = value;
-        prefs.GammaOriginal = journal with { Applied = Encode(after), Pending = null };
+        Put(journal with { Applied = Encode(after), Pending = null });
         save(); // a launcher killed before this one is undone by the pending ramp
     }
 
@@ -193,79 +204,91 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         if (!warned) { warned = true; log?.LogWarning("The game's gamma ramp is not applied on {Display}: {Why}", display, why); }
     }
 
-    void Drop()
+    void Drop(string display)
     {
-        prefs.GammaOriginal = null;
-        installed = null;
-        installedValue = null;
-        own = null;
-        restoreFailures = 0;
+        Remove(display);
+        retryAt.Remove(display);
+        logged.Remove(display);
+        if (active == display) (installed, installedValue, own) = (null, null, null);
         save();
     }
 
-    /// <summary>True when no record is left outstanding: the original is back (read back from the display), or there is nothing of the launcher's to undo (a damaged record, a display that holds its own or another program's ramp).
-    /// A display that cannot be read, is an HDR output (or not known to be none), refused or ignored the restore keeps the record: it is tried once a second, five times, while the game is not in front, and again at the next
-    /// start and close; it is never dropped for being unreadable (a monitor that is unreadable for a while is not an unplugged one).</summary>
+    /// <summary>True when the record is settled: the original is back (read back from the display), or there is nothing of the launcher's to undo (a damaged record, a display that holds its own or another program's ramp).
+    /// A display that cannot be read (also one that is not there), is an HDR output (or not known to be none), refused or ignored the restore keeps the record, tried again every <see cref="RetryEvery"/> and at the next start and close;
+    /// it is never dropped for being unreadable. <paramref name="force"/> ignores the wait.</summary>
     bool TryRestore(GammaSaved rec, bool force)
     {
-        if (!force && restoreFailures >= MaxRestoreFailures) return false;
-        var original = rec.Display is { Length: > 0 } ? Decode(rec.Ramp) : null;
+        var key = rec.Display ?? "";
+        if (!force && retryAt.TryGetValue(key, out var next) && Now < next) return false;
+        var original = key.Length > 0 ? Decode(rec.Ramp) : null;
         var applied = Decode(rec.Applied);
         var pending = Decode(rec.Pending);
         if (original is null || applied is null || rec.Pending is not null && pending is null)
         {
             log?.LogWarning("The saved gamma ramp record is damaged and dropped");
-            Drop();
+            Drop(key);
             return true;
         }
-        if (ramps.Get(rec.Display) is not { } now) return Failed(rec.Display, "it cannot be read");
+        if (ramps.Get(key) is not { } now) return Failed(key, "it cannot be read");
         if (Classify(now, original, applied, pending) != Owner.Ours)
         {
-            Drop();
+            Drop(key);
             return true;
         }
-        if (!Safe(rec.Display)) return Failed(rec.Display, "it is an HDR output, or Windows does not say");
-        ramps.Set(rec.Display, original);
-        if (ramps.Get(rec.Display) is { } after && Classify(after, original, applied, pending) != Owner.Ours)
+        if (!Safe(key)) return Failed(key, "it is an HDR output, or Windows does not say");
+        ramps.Set(key, original);
+        if (ramps.Get(key) is { } after && Classify(after, original, applied, pending) != Owner.Ours)
         {
-            Drop();
+            Drop(key);
             return true;
         }
-        return Failed(rec.Display, "Windows did not take the ramp");
+        return Failed(key, "Windows did not take the ramp");
     }
 
     bool Failed(string display, string why)
     {
-        if (restoreFailures++ == 0) log?.LogWarning("The gamma ramp of {Display} could not be put back ({Why}); it is tried again", display, why);
+        retryAt[display] = Now + RetryEvery;
+        if (logged.Add(display)) log?.LogWarning("The gamma ramp of {Display} could not be put back ({Why}); it is tried again", display, why);
         return false;
     }
 
-    /// <summary>Puts the display's own ramp back, if one was applied (the game ended) or a launcher left one (its start). The record stays, for the next try, until the display is read back as it was.</summary>
+    /// <summary>Puts the display's own ramp back wherever one was applied (the game ended) or a launcher left one (its start). A record stays, for the next try, until its display is read back as it was.</summary>
     public void Restore()
     {
         lock (gate)
         {
             held = null;
-            restoreFailures = 0;
-            if (prefs.GammaOriginal is { } rec) TryRestore(rec, true);
+            foreach (var r in Records()) TryRestore(r, true);
         }
     }
 
-    /// <summary>The launcher closes: the ramp is put back and nothing is written again, whatever a worker still looks at.</summary>
+    /// <summary>The records that are still outstanding are tried again (at the pace of <see cref="RetryEvery"/>); false when none is left, or the launcher has closed.</summary>
+    public bool Retry()
+    {
+        lock (gate)
+        {
+            if (stopped) return false;
+            foreach (var r in Records()) TryRestore(r, false);
+            return Records().Count > 0;
+        }
+    }
+
+    /// <summary>The launcher closes: the ramps are put back and nothing is written again, whatever a worker still looks at.</summary>
     public void Stop()
     {
         lock (gate)
         {
             stopped = true;
-            if (prefs.GammaOriginal is { } rec) TryRestore(rec, true);
+            foreach (var r in Records()) TryRestore(r, true);
         }
     }
 
     /// <summary>
     /// Every <paramref name="step"/> while <paramref name="running"/>: looks after the game's ramp (<see cref="Tick"/>), re-reading <paramref name="value"/> each time so that a slider moved in game shows at once;
-    /// a value that cannot be read now is the last one read. The display's own ramp is back when the game has ended (the process is gone, a crash too).
+    /// a value that cannot be read now is the last one read. The display's own ramp is back when the game has ended (the process is gone, a crash too); a restore that did not take is tried again every step
+    /// (at <see cref="RetryEvery"/>) for <paramref name="after"/> (<see cref="AfterExit"/>) once the game has ended, and later at the next game's ticks, the next start and close.
     /// </summary>
-    public static async Task KeepAsync(IGameWindow windows, Gamma gamma, Func<int?> value, int pid, Func<bool> running, TimeSpan step)
+    public static async Task KeepAsync(IGameWindow windows, Gamma gamma, Func<int?> value, int pid, Func<bool> running, TimeSpan step, TimeSpan? after = null)
     {
         int? v = null;
         try
@@ -279,6 +302,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
             }
         }
         finally { gamma.Restore(); }
+        for (var until = DateTime.UtcNow + (after ?? AfterExit); gamma.Retry() && DateTime.UtcNow < until;) await Task.Delay(step);
     }
 
     public static readonly IDisplayRamp Win32 = new Win32Ramp();
