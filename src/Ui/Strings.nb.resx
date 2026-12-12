@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>Invitasjonskoden {0} kan ikke brukes: en kode kan bare skrives inn én gang, kort tid etter registreringen.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Henvisningssiden din kunne ikke lastes.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Rekruttene dine</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>En rekrutt kvalifiserer seg etter {0} t spilt på denne serveren og {1} HunterScore opptjent, begge regnet fra koden ble skrevet inn.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>En rekrutt kvalifiserer seg etter {0} spilt på denne serveren og {1} HunterScore opptjent, begge regnet fra koden ble skrevet inn.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Ingen har skrevet inn koden din ennå.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Kvalifisert</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord koblet</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Spilletid</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>Opptjent HunterScore</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} av {1} t</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} av {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} av {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Belønningsnivåer</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Alle nivåer er nådd.</value></data>

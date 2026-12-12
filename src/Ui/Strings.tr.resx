@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>{0} davet kodu kullanılamaz: bir kod yalnızca bir kez ve kayıttan kısa süre sonra girilebilir.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Davet sayfanız yüklenemedi.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Davet ettikleriniz</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Bir davetli, bu sunucuda {0} saat oynayıp {1} HunterScore kazandığında koşulu sağlar; ikisi de kodun girildiği andan itibaren sayılır.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Bir davetli, bu sunucuda {0} oynayıp {1} HunterScore kazandığında koşulu sağlar; ikisi de kodun girildiği andan itibaren sayılır.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Henüz kimse kodunuzu girmedi.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Koşulu sağladı</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord bağlı</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Oynama süresi</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>Kazanılan HunterScore</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} / {1} saat</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Ödül seviyeleri</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Tüm seviyelere ulaşıldı.</value></data>

@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>The invitation code {0} can not be used: a code can only be entered once, soon after registering.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Your referral page could not be loaded.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Your recruits</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>A recruit qualifies after {0} h played on this server and {1} HunterScore gained, both counted from the moment the code was entered.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>A recruit qualifies after {0} played on this server and {1} HunterScore gained, both counted from the moment the code was entered.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Nobody has entered your code yet.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Qualified</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord linked</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Time played</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>HunterScore gained</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} of {1} h</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Reward levels</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Every level is reached.</value></data>
