@@ -79,7 +79,8 @@ public class RabbitSoundTests
         Assert.Equal(0x7E, code[dec + 7]);
         var play = At("C705");
         Assert.Equal(dec + 9 + code[dec + 8], play);
-        Assert.Equal("C20800", Convert.ToHexString(code[(dec + 9)..(dec + 12)]));
+        // the skip removes both arguments, like the handler's own return (check 8)
+        Assert.Equal(RabbitSound.Expect(known.Checks[7].Expected, image), code[(dec + 9)..(dec + 12)]);
         Assert.Equal(cell, Dword(play + 2));
         Assert.Equal(23u, Dword(play + 6));
         Assert.Equal(exit, play + 10); // the reset's last byte is followed by the game's own code

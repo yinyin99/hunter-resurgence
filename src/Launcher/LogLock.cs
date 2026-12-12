@@ -189,8 +189,8 @@ public sealed record RabbitSound(string ExeSha256, uint Site, uint Profile, (uin
         (6747379, "8B 45 0C 8B 48 04"),
         (6747820, "83 C2 14"),
         (6747854, "C2 08 00"),
-        // the places the function reaches the animal and the table of sounds through
-        (6945702, "8B 08 8B 44 24 3C 8B 11 8B 52 04 50 53 FF D2"),
+        // the places the function reaches the animal and the table of sounds through (the first: the listener call and the dispatcher's code after it, which neither reads what a listener leaves in eax nor keeps anything there: a skipped honk returns early)
+        (6945702, "8B 08 8B 44 24 3C 8B 11 8B 52 04 50 53 FF D2 45 3B EE 75 E1 80 7B 1B 00 C6 43 1A 00 0F 84 BB 00 00 00 8B 57 04 8B 07"),
         (6944776, "8D 70 10 38 5C 24 20 74 64 8B 50 0C 8B 44 24 18 89 16"),
         (2510786, "8B 80 6C 12 00 00 8B 50 0C 3B 51 04"),
         (2636364, "8B 83 6C 12 00 00 8B 40 0C 85 C0 75 08 33 FF 89 7C 24 20 EB 0B 05 4C FF FF FF 89 44 24 20 8B F8 57 89 9F 74 04 00 00"),
