@@ -163,10 +163,13 @@ public sealed record GooseCall(string ExeSha256, uint Site, uint Args, uint Cate
 
 /// <summary>
 /// In the current game one of a rabbit's nervous standing animations plays a loud honk where the game before played a quiet stomp, so a dozen rabbits around make constant noise; the honk belongs to the event's possessed rabbits only.
+/// A snow goose in flight raises its call sound about three times a second and each raise starts a recording about half the time, so a flock that has turned real makes dozens of overlapping calls (#1595).
 /// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the start of the game's function that plays an animal's sounds at a small function in a page of the game's memory.
-/// The small function looks at the sound about to play. For every sound but the rabbit's honk it runs the game's own code unchanged. For the honk it looks at the animal that makes it: an animal whose behaviour profile is one of the event's keeps the honk;
+/// The small function looks at the sound about to play. For every sound but the rabbit's honk and the snow goose's flight honk it runs the game's own code unchanged. For the rabbit's honk it looks at the animal that makes it: an animal whose behaviour profile is one of the event's keeps the honk;
 /// any other animal, and any case that cannot be identified (every step to the profile is guarded), gets the rabbit's quiet stomp instead, which the function finds in the game's own table of sounds and hands over in place of the honk
-/// (a game whose table has no stomp plays the honk as before). It uses absolute addresses for two values only, so it is built for the image base; it does not depend on the page's address, only the jump written at the site does.
+/// (a game whose table has no stomp plays the honk as before). For the goose's flight honk it keeps a count in its own page and lets one in <c>23</c> through to the game's code; the others return at once, as if the game had decided not to play it
+/// (23 is prime, so that the goose heard rotates through a flock). Magpie geese and every other sound are not counted.
+/// It uses absolute addresses for the image base's values and for the count's place, so it is built for the image base and for the page's address; the page is writable for the count, which is the only thing the function ever writes.
 /// Every value is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
 /// </summary>
 /// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
@@ -200,11 +203,16 @@ public sealed record RabbitSound(string ExeSha256, uint Site, uint Profile, (uin
         (231233, "83 7E 14 10 72 02 8B 36"),
     ]);
 
-    /// <summary>The function for an image loaded at <paramref name="image"/>: 177 bytes, to be written at the start of a page of the game's memory.</summary>
-    public byte[] Code(uint image) => [
-        // mov eax, [esp+4] (the sound); cmp [eax], the honk's id; je to the honk's case
-        .. H("8B442404 81388A6B39B2 740D"),
-        // the game's own first six bytes of the function, then mov eax, the rest of the function; jmp eax: every other sound, and a possessed rabbit's honk, go this way
+    /// <summary>The size of the function and its count, in bytes.</summary>
+    public const int Size = 212;
+
+    /// <summary>The function for an image loaded at <paramref name="image"/>, to be written at the start of a writable page of the game's memory at <paramref name="page"/>: <see cref="Size"/> bytes, the last four of them the goose honk's count.</summary>
+    public byte[] Code(uint image, uint page) => [
+        // mov eax, [esp+4] (the sound); mov eax, [eax] (its id); the rabbit's honk: je to its case; not the goose's flight honk: jne to the game's own code
+        .. H("8B442404 8B00 3D8A6B39B2 742A 3DB6DE2550 7516"),
+        // the goose's flight honk: lock dec the count; at zero or below play it and start the next round, else ret 8 without playing
+        .. H("F0FF0D"), .. D(page + 208), .. H("7E03 C20800 C705"), .. D(page + 208), .. D(23),
+        // the game's own first six bytes of the function, then mov eax, the rest of the function; jmp eax: every other sound, a played goose honk and a possessed rabbit's honk go this way
         .. H("558BEC83E4F8 B8"), .. D(image + Site + 6), .. H("FFE0"),
         // the honk's case: mov eax, [esp+8] (the animal); then its first field must be the value that marks a kind of animal with a behaviour profile, each link tested for null on the way (null: the stomp)
         .. H("8B442408 85C0 7456 8B4004 85C0 744F 8138"), .. D(image + Profile), .. H("7547"),
@@ -216,6 +224,8 @@ public sealed record RabbitSound(string ExeSha256, uint Site, uint Profile, (uin
         .. H("53 56 8B511C 3B5120 7329 8B32 85F6 741A 8B06 3B4604 7313 8B18 85DB 7408 813B3BB5DCC2 740A 83C004 EBE8 83C214 EBD6"),
         // found: mov [esp+12], it (the sound the game plays); pop esi, ebx; jmp back to the game's own first six bytes above
         .. H("895C240C 5E 5B E95BFFFFFF"),
+        // a filler, then the count (1: the first honk after the start plays)
+        .. H("CC"), .. D(1),
     ];
 
     internal static byte[] Expect(string expected, uint image) =>
@@ -232,10 +242,9 @@ public sealed record RabbitSound(string ExeSha256, uint Site, uint Profile, (uin
             if (game.Read(image + Checks[i].At, expected.Length) is not { } found) return $"check {i + 1} could not be read";
             if (!found.AsSpan().SequenceEqual(expected)) return $"check {i + 1} holds other values";
         }
-        var code = Code(image);
-        var page = game.Allocate(code.Length);
+        var page = game.Allocate(Size, writable: true);
         if (page == 0) return "no memory could be allocated in the game";
-        if (!game.Write(page, code)) return "the sound function could not be written";
+        if (!game.Write(page, Code(image, page))) return "the sound function could not be written";
         // jmp to the page, then a filler for the sixth byte
         return game.Write(image + Site, [.. H("E9"), .. D(unchecked(page - (image + Site + 5))), .. H("90")]) ? null : "the jump to the sound function could not be written";
     }
