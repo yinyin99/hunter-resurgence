@@ -1,4 +1,3 @@
-@implements IDisposable
 @implements IAsyncDisposable
 @inject ModalService Modal
 @inject IJSRuntime JS
@@ -12,7 +11,7 @@
     ElementReference dialog;
     IJSObjectReference? module;
     Action? changed;
-    bool shown;
+    bool shown, gone;
     DotNetObjectReference<ModalHost>? self;
 
     protected override void OnInitialized() => Modal.Changed += changed = () => InvokeAsync(StateHasChanged);
@@ -22,6 +21,9 @@
         var open = Modal.Type is not null;
         if (!open && module is null) return;
         module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Resurgence.Ui/shell.js");
+        // #1482: the layout went away while the module loaded (the splash going on to News with the exit dialog open): its <dialog> has left the page, and shell.js
+        // would throw on the missing element, which stops the whole page in the launcher (Blazor WebView ignores the page after any unhandled exception)
+        if (gone) return;
         await module.InvokeVoidAsync("dialog", dialog, open, Modal.Backdrop != "none", self ??= DotNetObjectReference.Create(this), Modal.ClosesOnBackdrop);
         if (open == shown) return;
         shown = open;
@@ -32,14 +34,12 @@
     [JSInvokable]
     public void Dismiss() => Modal.Close();
 
-    public void Dispose()
-    {
-        Modal.Changed -= changed;
-        self?.Dispose();
-    }
-
+    // one DisposeAsync: the renderer calls only that on a component that has both
     public async ValueTask DisposeAsync()
     {
+        gone = true;
+        Modal.Changed -= changed;
+        self?.Dispose();
         try { if (module is not null) await module.DisposeAsync(); }
         catch (JSDisconnectedException) { } // the tab closed: the module is gone with its circuit
     }
