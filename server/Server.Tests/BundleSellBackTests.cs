@@ -310,16 +310,18 @@ public class BundleSellBackTests : StateTestBase
         Assert.Empty(state.BackfillBundleShares(apply: false, exclude: new HashSet<long> { ME })[..^1]);  // excluded: not even a line
         Assert.Equal(0L, Counts(state.BackfillBundleShares(apply: true, only: ME)).Copies);
 
-        Assert.Throws<InvalidOperationException>(() => state.BackfillBundleShares(apply: true, force: true));  // for one account only
-        var forced = state.BackfillBundleShares(apply: true, only: ME, force: true);
+        long First() { using var con = state.Store.Open(ME); return (long)con.Scalar("SELECT MIN(n) FROM wallet_log WHERE account_id = $a AND summary = ?", State.PAYMENT)!; }
+        var first = First();
+        Assert.Throws<InvalidOperationException>(() => state.BackfillBundleShares(apply: true, forced: first));  // for one account only
+        var forced = state.BackfillBundleShares(apply: true, only: ME, forced: first);
         Assert.Equal((4L, 1L), (Counts(forced).Copies, Counts(forced).Payments));
         Assert.Equal([(500L, 1L, "gm", 944L, 0L), (501L, 2L, "gm", 472L, 0L), (502L, 3L, "gm", 188L, 0L), (503L, 8L, "gm", 94L, 0L)], Rows());  // the computed shares
-        Assert.Equal(1L, Counts(state.BackfillBundleShares(apply: true, only: ME, force: true)).Done);
+        Assert.Equal(1L, Counts(state.BackfillBundleShares(apply: true, only: ME, forced: first)).Done);
 
         Pay(2000, "gm", 1700, 1, 2, 3, 8);  // force never drops the other rules: another delivery of the same items
         Run(700, 1, 2, 3, 8);
         Sql("DELETE FROM bundle_share_payments WHERE account_id = $a");
-        Assert.Equal(["other delivery", "other delivery"], Why(state.BackfillBundleShares(apply: false, only: ME, force: true)));
+        Assert.Equal(["other delivery"], Why(state.BackfillBundleShares(apply: false, only: ME, forced: first)));  // and judges that payment alone: the second one is not listed
     }
 
     [Fact]

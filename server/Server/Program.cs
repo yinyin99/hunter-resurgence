@@ -41,7 +41,7 @@ const string AdminUsage = """
     admin ammo-fit [--apply] [--account <id or handle>] lists the ammunition stacks that sit in an equipped ammunition slot beside a weapon the catalogue says they do not fit (one line per stack: account, slot, weapon, ammunition, stack) and a total line; with --apply it moves each stack, whole, to the lodge (nothing is lost, the player can equip it under a weapon it fits).
     admin restore-repair [--apply] [--account <id or handle>] gives back the items an account bought in the store here before a restore that replaced its profile and lost them (#1473; read from the wallet history; one line per account and item, then totals by kind of restore, and a total line). It refunds nothing and takes nothing back: a copy over the item's limit, a lodge of a type the account has, a consumable, a paid service or a bundle is left and counted. Without --apply it only lists.
     A second run lists nothing; without --apply nothing is written. Run it once, with the server stopped, after `backup`.
-    admin backfill-bundle-shares [--apply] [--account <id or handle> [--force-run]] [--exclude <id or handle>]... (#1729) lets the copies of a bundle bought before each copy had a price be sold back (docs/server.md#selling-back): from the wallet history it finds each bundle payment and the account's copies of its items that have no purchase row, and writes their rows at their share of the price paid. One JSON line per payment (account, payment, currency, paid, the copies with their guid, item and share) and a total line; it ties a payment only when its items are one catalogue bundle's whole list, no other wallet row delivers one of them and exactly one run of copies without a purchase row holds them (every other payment is left with a `skipped` line giving the reason), and records the payment so a second run lists nothing. --exclude leaves an account out (repeatable); --force-run (with --account only) drops the neighbour and window tests for an account whose history the operator has read. It opens an existing database of this schema and never creates or migrates one; without --apply nothing is written and no write lock is taken. Run it once, after `backup` and one start of this version.
+    admin backfill-bundle-shares [--apply] [--account <id or handle> --force-run --payment <wallet id>] [--exclude <id or handle>]... (#1729) lets the copies of a bundle bought before each copy had a price be sold back (docs/server.md#selling-back): from the wallet history it finds each bundle payment and the account's copies of its items that have no purchase row, and writes their rows at their share of the price paid. One JSON line per payment (account, payment, currency, paid, the copies with their guid, item and share) and a total line; it ties a payment only when its items are one catalogue bundle's whole list, no other wallet row delivers one of them and exactly one run of copies without a purchase row holds them (every other payment is left with a `skipped` line giving the reason), and records the payment so a second run lists nothing. --exclude leaves an account out (repeatable); --force-run (with --account and --payment only) judges that one payment alone and drops the neighbour and window tests for it, for an account whose history the operator has read. An empty value is refused. It opens an existing database of this schema and never creates or migrates one; without --apply nothing is written and no write lock is taken. Run it once, after `backup` and one start of this version.
     admin mark-restored --account <id or handle> --from <guid> --to <guid> [--apply] (#1450) lets items put into an account by hand be sold back (docs/server.md#selling-back): each copy of the account with a guid from --from to --to (inclusive) that has no purchase row gets the restored mark a restored copy has. It prints one line per copy and a total line; a copy bought here keeps its price, a second run marks nothing, other accounts are untouched, and the sale rules (start kit, equipped, ammunition...) still decide each copy. Without --apply nothing is written.
     admin weapon-skills [--apply] [--account <id or handle>] gives each weapon type one shooting skill: every account's weapon skill rows of one weapon family become one row under the family's representative, with the highest XP any of them holds (no skill is lowered).
     It prints one line per account and family that changes (the rows before and after, ascending by account, then family), one line per family (accounts that change, accounts with a row that rises, how many of them on an item the Skills tab shows, the largest and total rise in XP) and a total line. Without --apply nothing is written; --apply
@@ -648,7 +648,8 @@ void Admin(string[] a)
     {
         var apply = a.Contains("--apply");
         var force = a.Contains("--force-run");
-        string? pick = null;
+        long forcedPayment = 0;
+        string? pick = null, pay = null;
         List<string> excluded = [];
         var rest = a[1..].Where(x => x is not ("--apply" or "--force-run")).ToArray();
         for (var i = 0; i < rest.Length; i += 2)
@@ -656,8 +657,12 @@ void Admin(string[] a)
             if (i + 1 >= rest.Length) Die(AdminUsage);
             else if (rest[i] == "--account" && pick is null) pick = rest[i + 1];
             else if (rest[i] == "--exclude") excluded.Add(rest[i + 1]);
+            else if (rest[i] == "--payment" && pay is null) pay = rest[i + 1];
             else Die(AdminUsage);
         }
+        if (rest.Where((x, k) => k % 2 == 1).Any(string.IsNullOrWhiteSpace)) Die("an empty value: --account, --exclude and --payment take an id or handle, never nothing (an empty one would read as the local account)");
+        if (force != (pay is not null) || force && pick is null) Die("--force-run needs --account and --payment <wallet id>, and --payment only goes with --force-run");
+        if (pay is not null && !long.TryParse(pay, out forcedPayment)) Die($"--payment {pay}: a wallet row number");
         State? loaded;
         try { loaded = Replay.LoadState(settings.Cfg, settings.DataDir, readOnly: true, upkeep: false, migrate: false); }  // an existing database of this schema: nothing is created or migrated, and the schema step's write lock is not taken
         catch (InvalidOperationException e) { Die(e.Message); return; }
@@ -667,7 +672,7 @@ void Admin(string[] a)
         HashSet<long> skip = [];
         foreach (var name in excluded)
             if (AdminApi.ResolveAccount(loaded, name) is { } id) skip.Add(id); else Die($"no account {name}");
-        try { foreach (var line in loaded.BackfillBundleShares(apply, only, skip, force)) Console.WriteLine(line); }
+        try { foreach (var line in loaded.BackfillBundleShares(apply, only, skip, force ? forcedPayment : null)) Console.WriteLine(line); }
         catch (InvalidOperationException e) { Die(e.Message); }
         return;
     }
