@@ -86,7 +86,7 @@ public sealed partial class State
         Arr(G(application, "bundles", null)).Any(b => b is not null && Arr(b["items"]).Select(x => Py.L(x)).SequenceEqual(ids) && (currency == "gm" ? BundleGmList(b) : Whole(b["price"])) >= paid);
 
     /// <summary>`admin backfill-bundle-shares` (#1729): the copies of a bundle bought before each copy had a price (a bundle's payment is in the wallet history, <see cref="BundleCopiesOf"/>) get their `purchases` row, at their share of the amount paid, so they sell back.
-    /// One JSON line per payment {account, payment, currency, paid, copies: [{guid, item, name, share}]} in account and guid order, then one line per payment it leaves {account, payment, currency, paid, skipped: the reason} (<see cref="Skipped"/>), then a total line {accounts, payments, copies, em, gm (the shares), done, doubtful (the payments left), applied}. With
+    /// One JSON line per payment {account, payment, ts, currency, paid, copies: [{guid, item, name, share}]} in account and guid order, then one line per payment it leaves {account, payment, currency, paid, skipped: the reason} (<see cref="Skipped"/>), then a total line {accounts, payments, copies, em, gm (the shares), done, doubtful (the payments left), applied}. With
     /// <paramref name="exclude"/> accounts are skipped, <paramref name="forced"/> (one wallet payment of the one account, judged alone) is <see cref="BundleCopiesOf"/>'s. With <paramref name="apply"/> each account is one transaction that judges again inside it; without it nothing is written and no write lock is taken. A second run lists nothing.</summary>
     public List<string> BackfillBundleShares(bool apply, long? only = null, IReadOnlySet<long>? exclude = null, long? forced = null)
     {
@@ -95,6 +95,12 @@ public sealed partial class State
         using (var shared = Store.Open())
             since = shared.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE name = 'bundle_shares'") is 1L && shared.Scalar("SELECT since FROM bundle_shares") is long t
                 ? t : throw new InvalidOperationException("the database has no bundle_shares mark: start the server of this version once");
+        if (forced is { } wanted)
+        {
+            using var check = Con(only!.Value);
+            if (check.Scalar("SELECT 1 FROM wallet_log WHERE account_id = $a AND n = ? AND summary = ? AND amount < 0 AND ts < ?", wanted, PAYMENT, since) is null)
+                throw new InvalidOperationException($"--payment {wanted} is not a payment of that account from before the rule (bundle_shares.since)");
+        }
         var lines = new List<string>();
         long accounts = 0, payments = 0, copies = 0, em = 0, gm = 0, doubt = 0, done = 0;
         foreach (var account in only is { } one ? [one] : Store.AccountIds().Order().ToList())
@@ -110,7 +116,7 @@ public sealed partial class State
             {
                 lines.Add(new JsonObject
                 {
-                    ["account"] = account, ["payment"] = f.Payment, ["currency"] = f.Currency, ["paid"] = f.Paid,
+                    ["account"] = account, ["payment"] = f.Payment, ["ts"] = f.Ts, ["currency"] = f.Currency, ["paid"] = f.Paid,
                     ["copies"] = new JsonArray([.. f.Guids.Select((g, j) => (JsonNode?)new JsonObject { ["guid"] = g, ["item"] = f.ItemIds[j], ["name"] = ItemName(f.ItemIds[j]), ["share"] = f.Shares[j] })]),
                 }.ToJsonString(LineJson));
                 (payments, copies) = (payments + 1, copies + f.Guids.Length);

@@ -317,11 +317,23 @@ public class BundleSellBackTests : StateTestBase
         Assert.Equal((4L, 1L), (Counts(forced).Copies, Counts(forced).Payments));
         Assert.Equal([(500L, 1L, "gm", 944L, 0L), (501L, 2L, "gm", 472L, 0L), (502L, 3L, "gm", 188L, 0L), (503L, 8L, "gm", 94L, 0L)], Rows());  // the computed shares
         Assert.Equal(1L, Counts(state.BackfillBundleShares(apply: true, only: ME, forced: first)).Done);
+        Assert.Contains("\"ts\":", forced[0]);
 
         Pay(2000, "gm", 1700, 1, 2, 3, 8);  // force never drops the other rules: another delivery of the same items
         Run(700, 1, 2, 3, 8);
         Sql("DELETE FROM bundle_share_payments WHERE account_id = $a");
         Assert.Equal(["other delivery"], Why(state.BackfillBundleShares(apply: false, only: ME, forced: first)));  // and judges that payment alone: the second one is not listed
+    }
+
+    [Fact]
+    public void AForcedPaymentThatIsNotAPreRulePaymentOfTheAccountIsRefused()
+    {
+        BoughtBundle(true);  // after the rule: its payment is not one the back-fill reads
+        long N() { using var con = state.Store.Open(ME); return (long)con.Scalar("SELECT MAX(n) FROM wallet_log WHERE account_id = $a AND summary = ?", State.PAYMENT)!; }
+        Assert.Contains("not a payment of that account", Assert.Throws<InvalidOperationException>(() => state.BackfillBundleShares(apply: false, only: ME, forced: N())).Message);
+        Assert.Contains("not a payment of that account", Assert.Throws<InvalidOperationException>(() => state.BackfillBundleShares(apply: false, only: ME, forced: 987654L)).Message);
+        LoseTheRows();  // now its payment is from before the rule
+        Assert.Equal(4L, Counts(state.BackfillBundleShares(apply: false, only: ME, forced: N())).Copies);
     }
 
     [Fact]

@@ -105,7 +105,7 @@ public class ProgramCommandTests : IDisposable
             Assert.Contains("an empty value", Fails("admin", "backfill-bundle-shares", "--exclude", empty));
         }
         Assert.Equal(["""{"accounts":0,"payments":0,"copies":0,"em":0,"gm":0,"done":0,"doubtful":0,"applied":false}"""], Ok("admin", "backfill-bundle-shares", "--exclude", "alice", "--exclude", "bob"));
-        Assert.Equal(["""{"accounts":0,"payments":0,"copies":0,"em":0,"gm":0,"done":0,"doubtful":0,"applied":false}"""], Ok("admin", "backfill-bundle-shares", "--account", "alice", "--force-run", "--payment", "5"));
+        Assert.Contains("not a payment of that account", Fails("admin", "backfill-bundle-shares", "--account", "alice", "--force-run", "--payment", "5"));  // exit 1, no zero total
     }
 
     [Fact]
