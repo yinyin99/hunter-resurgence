@@ -1890,7 +1890,7 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>Kód pozvánky {0} nelze použít: kód lze zadat jen jednou, brzy po registraci.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Stránku pozvánek se nepodařilo načíst.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Vaši rekruti</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Rekrut se kvalifikuje po {0} odehraných na tomto serveru a {1} získaných bodech HunterScore, obojí počítáno od zadání kódu.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Rekrut se kvalifikuje po odehrání {0} na tomto serveru a {1} získaných bodech HunterScore, obojí počítáno od zadání kódu.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Váš kód zatím nikdo nezadal.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Kvalifikován</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord propojen</value></data>

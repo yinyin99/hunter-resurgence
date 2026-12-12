@@ -83,8 +83,8 @@
 </div>
 
 @code {
-    /// <summary>Hours played as hours and minutes ("2h 45m", "0m"), never decimal hours or seconds.</summary>
-    string Played(double hours) => (int)Math.Round(hours * 60) is var m and > 0 ? L.Playtime(m * 60) : L["Fmt.Minutes", 0].Value;
+    /// <summary>Hours played as hours and minutes ("24h 45m", "2h", "0m"), never decimal hours, days or seconds.</summary>
+    string Played(double hours) => L.HoursMinutes((int)Math.Round(hours * 60));
 
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }

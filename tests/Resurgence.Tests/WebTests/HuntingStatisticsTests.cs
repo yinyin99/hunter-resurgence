@@ -100,7 +100,7 @@ public sealed class HuntingStatisticsTests : UiContext
     }
 
     const string Fixture = """
-        {"reserves":[{"reserve":"Reserve A","hours":120.4,"gmPerHour":1234.6,"gmPerHarvest":310.4,"comparableGmPerHour":617.4,"comparableGmPerHarvest":155.2,"harvestsPerHour":5.84,"players":12},
+        {"reserves":[{"reserve":"Reserve A","hours":120.5,"gmPerHour":1234.6,"gmPerHarvest":310.4,"comparableGmPerHour":617.4,"comparableGmPerHarvest":155.2,"harvestsPerHour":5.84,"players":12},
                      {"reserve":"Reserve B","hours":60.25,"gmPerHour":800,"gmPerHarvest":200,"comparableGmPerHour":400,"comparableGmPerHarvest":100,"harvestsPerHour":4,"players":7}],
          "species":[{"species":"Fox","hours":40,"gmPerHour":900.6,"gmPerHarvest":150,"comparableGmPerHour":450.4,"comparableGmPerHarvest":75,"harvestsPerHour":6,"players":9,"bestReserve":"Reserve B"}],
          "since":1700000000,
@@ -127,7 +127,7 @@ public sealed class HuntingStatisticsTests : UiContext
         var tables = cut.FindAll(".hunting table");
         Assert.Equal(["Reserve", "gm$ per hour", "gm$ per harvest", "Harvests per hour", "Hours hunted", "Hunters"], tables[0].QuerySelectorAll("thead th").Select(h => h.TextContent));
         var reserves = tables[0].QuerySelectorAll("tbody tr");
-        Assert.Equal(["Reserve A", "617", "155", "5.8", "120", "12"], Row(reserves[0]));  // the comparable figures, not the paid ones; the best rate first
+        Assert.Equal(["Reserve A", "617", "155", "5.8", "121", "12"], Row(reserves[0]));  // the comparable figures, not the paid ones; the best rate first
         Assert.Equal(["Reserve B", "400", "100", "4.0", "60", "7"], Row(reserves[1]));
         Assert.Equal(["Species", "gm$ per hour", "gm$ per harvest", "Harvests per hour", "Hours hunted", "Hunters", "Best reserve"], tables[1].QuerySelectorAll("thead th").Select(h => h.TextContent));
         Assert.Equal(["Fox", "450", "75", "6.0", "40", "9", "Reserve B"], Row(Assert.Single(tables[1].QuerySelectorAll("tbody tr"))));

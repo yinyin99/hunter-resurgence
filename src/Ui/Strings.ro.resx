@@ -1890,7 +1890,7 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>Codul de invitație {0} nu poate fi folosit: un cod se poate introduce o singură dată, la scurt timp după înregistrare.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Pagina dumneavoastră de recomandări nu a putut fi încărcată.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Recruții dumneavoastră</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Un recrut se califică după {0} jucate pe acest server și {1} HunterScore câștigat, ambele numărate din momentul introducerii codului.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Un recrut se califică după {0} de joc pe acest server și {1} HunterScore câștigat, ambele numărate din momentul introducerii codului.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Nimeni nu a introdus încă codul dumneavoastră.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Calificat</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord asociat</value></data>

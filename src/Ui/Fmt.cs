@@ -162,7 +162,7 @@ public static class Fmt
     /// <summary>37d 15h, 3h 12m, 12m 5s: the two largest units (a zero second unit is left out), each unit text glued with a no-break space so a number never parts from its unit.</summary>
     public static string Playtime(this IStringLocalizer l, int seconds)
     {
-        string Unit(string key, int n) => l[key, n.ToString(English)].Value.Replace(' ', '\u00A0');
+        string Unit(string key, int n) => l.Unit(key, n);
         string Part(string key, int n) => n > 0 ? Unit(key, n) : "";
         var (big, small) = seconds switch
         {
@@ -173,6 +173,12 @@ public static class Fmt
         };
         return (big + " " + small).TrimEnd();
     }
+
+    /// <summary>25h 45m, 3h, 12m, 0m: whole minutes as hours and minutes only (never days or seconds), for a time that is compared with an hours setting.</summary>
+    public static string HoursMinutes(this IStringLocalizer l, int minutes) =>
+        minutes < 60 ? l.Unit("Fmt.Minutes", minutes) : l.Unit("Fmt.Hours", minutes / 60) + (minutes % 60 > 0 ? " " + l.Unit("Fmt.Minutes", minutes % 60) : "");
+
+    static string Unit(this IStringLocalizer l, string key, int n) => l[key, n.ToString(English)].Value.Replace(' ', '\u00A0');
 
     /// <summary>79.31%: always with a point, in every language.</summary>
     public static string Pct(double v) => v.ToString("0.00", English) + "%";

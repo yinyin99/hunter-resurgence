@@ -274,6 +274,8 @@ public sealed class ReferralTests : UiContext
     [InlineData(0.0, "0m of 3h")]
     [InlineData(0.004, "0m of 3h")]
     [InlineData(0.5, "30m of 3h")]
+    [InlineData(0.51, "31m of 3h")]
+    [InlineData(24.75, "24h 45m of 3h")]
     [InlineData(2.75, "2h 45m of 3h")]
     [InlineData(3.0, "3h of 3h")]
     public void ARecruitsPlayTimeIsInHoursAndMinutesNotDecimalHours(double hours, string expected)

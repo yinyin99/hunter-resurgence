@@ -1890,7 +1890,7 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>O código de convite {0} não pode ser usado: um código só pode ser digitado uma vez, logo após o cadastro.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Não foi possível carregar sua página de indicações.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Seus convidados</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Um convidado se qualifica após {0} jogadas neste servidor e {1} de HunterScore ganho, ambos contados a partir do momento em que o código foi digitado.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Um convidado se qualifica após {0} de jogo neste servidor e {1} de HunterScore ganho, ambos contados a partir do momento em que o código foi digitado.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Ninguém digitou seu código ainda.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Qualificado</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord vinculado</value></data>
