@@ -169,7 +169,7 @@ public sealed record GooseCall(string ExeSha256, uint Site, uint Args, uint Cate
 /// any other animal, and any case that cannot be identified (every step to the profile is guarded), gets the rabbit's quiet stomp instead, which the function finds in the game's own table of sounds and hands over in place of the honk
 /// (a game whose table has no stomp plays the honk as before). For the goose's flight honk it keeps a count in its own page and lets one in <c>23</c> through to the game's code; the others return at once, as if the game had decided not to play it
 /// (23 is prime, so that the goose heard rotates through a flock). Magpie geese and every other sound are not counted.
-/// It uses absolute addresses for the image base's values and for the count's place, so it is built for the image base and for the page's address; the page is writable for the count, which is the only thing the function ever writes.
+/// It uses absolute addresses for the image base's values and for the count's place, so it is built for the image base and for the page's address; the page is writable for the count, which is the only game memory the goose's path writes (the rabbit's path only replaces the sound argument on the stack with the stomp).
 /// Every value is checked before anything is written; on any other exe or any other value nothing is written and the game starts as it is. Nothing on disk changes.
 /// </summary>
 /// <param name="ExeSha256">The SHA-256 of the exe this applies to (lowercase hex).</param>
@@ -180,8 +180,8 @@ public sealed record RabbitSound(string ExeSha256, uint Site, uint Profile, (uin
 {
     /// <summary>The same exe as the log lock.</summary>
     public static readonly RabbitSound Known = new(LogLock.Known.ExeSha256, Site: 6747264, Profile: 10909564, Checks: [
-        // the start of the function (the site's six bytes, then the push of its handler's address) and the places in and around it the function relies on
-        (6747264, "55 8B EC 83 E4 F8 6A FF 68 @8952384"),
+        // the start of the function (the site's six bytes, then the push of its handler's address and the next instruction, which overwrites eax) and the places in and around it the function relies on
+        (6747264, "55 8B EC 83 E4 F8 6A FF 68 @8952384 64 A1 00 00 00 00"),
         (6747308, "8B F9 89 7C 24 18 8B 57 1C 89 54 24 14 3B 57 20"),
         (6747330, "8B 0A 85 C9"),
         (6747340, "8B 01 8B 49 04 3B C1"),
@@ -189,8 +189,8 @@ public sealed record RabbitSound(string ExeSha256, uint Site, uint Profile, (uin
         (6747379, "8B 45 0C 8B 48 04"),
         (6747820, "83 C2 14"),
         (6747854, "C2 08 00"),
-        // the places the function reaches the animal and the table of sounds through (the first: the listener call and the dispatcher's code after it, which neither reads what a listener leaves in eax nor keeps anything there: a skipped honk returns early)
-        (6945702, "8B 08 8B 44 24 3C 8B 11 8B 52 04 50 53 FF D2 45 3B EE 75 E1 80 7B 1B 00 C6 43 1A 00 0F 84 BB 00 00 00 8B 57 04 8B 07"),
+        // the places the function reaches the animal and the table of sounds through (the first: the dispatcher's loop, the listener call and the code after it, which neither reads what a listener leaves in eax nor keeps anything there: a skipped honk returns early)
+        (6945691, "8B 0F 83 3C A9 00 8D 04 A9 74 0F 8B 08 8B 44 24 3C 8B 11 8B 52 04 50 53 FF D2 45 3B EE 75 E1 80 7B 1B 00 C6 43 1A 00 0F 84 BB 00 00 00 8B 57 04 8B 07"),
         (6944776, "8D 70 10 38 5C 24 20 74 64 8B 50 0C 8B 44 24 18 89 16"),
         (2510786, "8B 80 6C 12 00 00 8B 50 0C 3B 51 04"),
         (2636364, "8B 83 6C 12 00 00 8B 40 0C 85 C0 75 08 33 FF 89 7C 24 20 EB 0B 05 4C FF FF FF 89 44 24 20 8B F8 57 89 9F 74 04 00 00"),
@@ -201,6 +201,8 @@ public sealed record RabbitSound(string ExeSha256, uint Site, uint Profile, (uin
         (2614235, "8D 4F 0C E8"),
         (10752268, "A0 A5 75 A3"),
         (231233, "83 7E 14 10 72 02 8B 36"),
+        // the dispatcher's other exit after the listener call (the loop's end): restores its frame and returns, reading nothing a listener leaves in eax
+        (6945923, "8B 4C 24 28 64 89 0D 00 00 00 00 59 5F 5E 5D 5B 83 C4 20 C2 08 00"),
     ]);
 
     /// <summary>The size of the function and its count, in bytes.</summary>

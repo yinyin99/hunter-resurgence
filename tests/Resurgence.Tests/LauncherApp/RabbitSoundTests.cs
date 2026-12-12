@@ -6,9 +6,9 @@ namespace Resurgence.Tests.LauncherApp;
 
 public class RabbitSoundTests
 {
-    // a synthetic exe: the 19 places below, beside the goose call patch's places and the log lock's table (all below 400); the first is the site; the rest is zero
+    // a synthetic exe: the 20 places below, beside the goose call patch's places and the log lock's table (all below 400); the first is the site; the rest is zero
     static readonly RabbitSound Rabbit = new("synthetic", Site: 1000, Profile: 7000, Checks: [
-        (1000, "55 8B EC 83 E4 F8 6A FF 68 @4000"),
+        (1000, "55 8B EC 83 E4 F8 6A FF 68 @4000 64 A1 00 00 00 00"),
         (1100, "8B F9 89 7C 24 18"),
         (1200, "8B 0A 85 C9"),
         (1300, "8B 01 8B 49 04 3B C1"),
@@ -27,10 +27,11 @@ public class RabbitSoundTests
         (2600, "8D 4F 0C E8"),
         (4100, "A0 A5 75 A3"),
         (2700, "83 7E 14 10 72 02 8B 36"),
+        (2800, "8B 4C 24 28 64 89 0D"),
     ]);
 
     static byte[] Bytes(string expected, uint image) =>
-        Convert.FromHexString(Regex.Replace(expected.Replace(" ", ""), @"@(\d+)", m => Convert.ToHexString(Le(image + uint.Parse(m.Groups[1].Value)))));
+        Convert.FromHexString(Regex.Replace(expected, @"@(\d+)", m => Convert.ToHexString(Le(image + uint.Parse(m.Groups[1].Value)))).Replace(" ", ""));
 
     static FakeGame Game(uint image = Image)
     {
@@ -39,7 +40,7 @@ public class RabbitSoundTests
         return game;
     }
 
-    public static IEnumerable<object[]> CheckNumbers => Enumerable.Range(1, 19).Select(n => new object[] { n });
+    public static IEnumerable<object[]> CheckNumbers => Enumerable.Range(1, 20).Select(n => new object[] { n });
     public static IEnumerable<object[]> EveryCheckFirstAndLastByte => CheckNumbers.SelectMany(n => new[] { false, true }.Select(last => new[] { n[0], last }));
 
     [Fact]
@@ -52,7 +53,7 @@ public class RabbitSoundTests
         Assert.Equal(RabbitSound.Size, RabbitSound.Known.Code(0, 0).Length);
         Assert.Equal(212, RabbitSound.Size);
         Assert.Equal(LogLock.Known.ExeSha256, RabbitSound.Known.ExeSha256);
-        Assert.Equal(19, RabbitSound.Known.Checks.Length);
+        Assert.Equal(20, RabbitSound.Known.Checks.Length);
         Assert.Equal(RabbitSound.Known.Site, RabbitSound.Known.Checks[0].At);
     }
 
@@ -206,7 +207,7 @@ public class RabbitSoundTests
         Assert.Contains("The game's rabbit sound patch is applied", log.Seen);
     }
 
-    // the patch's site and its checks are not read or written by any other patch, in either direction
+    // the places this patch writes (its site) are not checked or written by another patch, and the places it checks are not written by another patch; overlapping reads of other places are not tested
     [Fact]
     public void ItNeverOverlapsAnotherCodePatch()
     {
