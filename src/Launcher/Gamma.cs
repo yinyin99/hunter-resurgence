@@ -302,10 +302,10 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
     /// a value that cannot be read now is the last one read. The display's own ramp is back when the game has ended (the process is gone, a crash too); a restore that did not take is tried again every step
     /// (at <see cref="RetryEvery"/>) for <paramref name="after"/> (<see cref="AfterExit"/>) once the game has ended, and later at the next game's ticks, the next start and close.
     /// </summary>
-    public static async Task KeepAsync(IGameWindow windows, Gamma gamma, Func<int?> value, int pid, Func<bool> running, TimeSpan step, TimeSpan? after = null)
+    public static async Task KeepAsync(IGameWindow windows, Gamma gamma, Func<int?> value, int pid, Func<bool> running, TimeSpan step, TimeSpan? after = null, int? run = null)
     {
         int? v = null;
-        var mine = gamma.Begin();
+        var mine = run ?? gamma.Begin();
         try
         {
             while (running())

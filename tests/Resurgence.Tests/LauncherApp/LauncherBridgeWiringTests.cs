@@ -160,11 +160,13 @@ public sealed class LauncherBridgeWiringTests : IDisposable
         var settings = new Settings("123", exe, "g.cfg", "o.bin");
         if (fileExists) GameFiles.CreateGraphics(Path.Combine(tmp.Path, "g.cfg"), GameFiles.DefaultGraphics() with { Fullscreen = fullscreen });
         var started = new TaskCompletionSource();
+        var begun = 0;
         var b = new LauncherBridge(() => new(Path.GetDirectoryName(exe)!, exe), rest, _ => false, _ => new GameProcess(() => true, () => null), LauncherFakes.Signed, "123",
             poll: TimeSpan.FromMilliseconds(1), quitWithin: TimeSpan.FromMilliseconds(20), settings: settings, appData: tmp.Path, prefs: new() { DisplayMode = DisplayMode.Borderless }, display: _ => (false, "the disk is full"),
-            gamma: (_, _, _) => { started.SetResult(); return Task.CompletedTask; });
+            gamma: (_, _, _, _) => { started.SetResult(); return Task.CompletedTask; }, gammaRun: () => ++begun);
 
         Assert.True(b.StartGame("srv://x").Ok);
+        Assert.Equal(1, begun); // a new run begins at every start, whatever the mode: the previous run stops restoring
         Assert.Equal(kept, await Task.WhenAny(started.Task, Task.Delay(kept ? TimeSpan.FromSeconds(10) : TimeSpan.FromMilliseconds(300))) == started.Task);
     }
 
