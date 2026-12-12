@@ -42,12 +42,11 @@ public partial class MainWindow : Window
         }
         else Loaded += (_, _) => { Width += 1280 - Blazor.ActualWidth; Height += 760 - Blazor.ActualHeight; };
         // the close-game answer minimizes before closing: the last state that was not minimized is the one to keep
-        // #1271: the window follows the one RunningGame (minimized from a start until the game has closed). Posted, never waited for (#1482: the game's end comes on a pool thread); the exit dialog's
-        // render is posted to the same queue after it, so the restore is still done before the dialog opens
+        // #1271: the window follows the one RunningGame (minimized from a start until the game has closed), see GameWindow.OnUi
         running = services.GetRequiredService<RunningGame>();
         gameWindow = new(running, () => env.Prefs.MinimizeWhileRunning, () => WindowState, s => WindowState = s, () => Activate(), WindowState == WindowState.Maximized);
         StateChanged += (_, _) => gameWindow.Changed();
-        running.Changed += () => Dispatcher.InvokeAsync(() => { gameWindow.Sync(); RedrawSoon(); });
+        running.Changed += () => GameWindow.OnUi(Dispatcher, () => { gameWindow.Sync(); RedrawSoon(); });
         // #1171: the page control (WebView2CompositionControl) keeps drawing a minimized window's page and copying every frame; hidden, the browser stops drawing it (document.hidden) until the window is shown again.
         // A control built while minimized (the busy-start retry, the browser-process recovery) starts hidden too (NewBlazor)
         StateChanged += (_, _) => { if (Content is UIElement page) page.Visibility = PageVisibility; RedrawSoon(); };
@@ -126,7 +125,8 @@ public partial class MainWindow : Window
             e.WebView.CoreWebView2.ProcessFailed += (_, f) => OnProcessFailed(f.ProcessFailedKind, f.Reason.ToString(), f.ExitCode);
             e.WebView.CoreWebView2.NavigationCompleted += (_, n) => pageLoaded |= n.IsSuccess;
             // #1482: after an unhandled exception Blazor stops the page for good (it answers nothing, a still picture); index.html tells when Blazor shows its error marker. The exception itself is logged later, with its stack, as an unobserved task's
-            e.WebView.CoreWebView2.WebMessageReceived += (s, m) => { if (m.TryGetWebMessageAsString() == "page-stopped") log.LogError("The page stopped after an unhandled exception at {Page}", ((CoreWebView2)s!).Source); };
+            // the page that sent it, without its query (a sign-in link's code)
+            e.WebView.CoreWebView2.WebMessageReceived += (_, m) => { if (m.TryGetWebMessageAsString() == "page-stopped") log.LogError("The page stopped after an unhandled exception at {Page}", new Uri(m.Source).AbsolutePath); };
             // the browser process outlives its control: the restart waits for it (a new environment with other browser arguments fails while it still runs)
             var exited = new TaskCompletionSource();
             e.WebView.CoreWebView2.Environment.BrowserProcessExited += (_, _) => exited.TrySetResult();
