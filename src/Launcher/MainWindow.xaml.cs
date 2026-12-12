@@ -124,6 +124,9 @@ public partial class MainWindow : Window
         {
             e.WebView.CoreWebView2.ProcessFailed += (_, f) => OnProcessFailed(f.ProcessFailedKind, f.Reason.ToString(), f.ExitCode);
             e.WebView.CoreWebView2.NavigationCompleted += (_, n) => pageLoaded |= n.IsSuccess;
+            // #1482: after an unhandled exception Blazor stops the page for good (it answers nothing, a still picture); index.html tells when Blazor shows its error marker. The exception itself is logged later, with its stack, as an unobserved task's
+            e.WebView.CoreWebView2.WebMessageReceived += (s, m) => { if (m.TryGetWebMessageAsString() == "page-stopped") log.LogError("The page stopped after an unhandled exception at {Page}", ((CoreWebView2)s!).Source); };
+
             // the browser process outlives its control: the restart waits for it (a new environment with other browser arguments fails while it still runs)
             var exited = new TaskCompletionSource();
             e.WebView.CoreWebView2.Environment.BrowserProcessExited += (_, _) => exited.TrySetResult();
