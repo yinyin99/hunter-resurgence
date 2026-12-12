@@ -48,6 +48,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
 
     readonly object gate = new();
     bool stopped, warned;
+    int run; // the latest game run (Begin)
     string? active; // the display the caches below belong to
     readonly Dictionary<string, DateTime> retryAt = []; // per record: not tried before
     readonly HashSet<string> logged = [];
@@ -262,12 +263,25 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         }
     }
 
-    /// <summary>The records that are still outstanding are tried again (at the pace of <see cref="RetryEvery"/>); false when none is left, or the launcher has closed.</summary>
-    public bool Retry()
+    /// <summary>A game's run starts and owns the display from now on: the end-of-run restore and the retries of an older run (<see cref="Restore(int)"/>, <see cref="Retry"/>) do nothing any more, the new run's ticks look after any record still outstanding.</summary>
+    public int Begin()
+    {
+        lock (gate) return ++run;
+    }
+
+    /// <summary>The end of run <paramref name="mine"/> (<see cref="Begin"/>): <see cref="Restore()"/>, unless a newer run has begun.</summary>
+    public void Restore(int mine)
+    {
+        lock (gate)
+            if (run == mine) Restore();
+    }
+
+    /// <summary>The records that are still outstanding are tried again (at the pace of <see cref="RetryEvery"/>); false when none is left, the launcher has closed, or a newer run than <paramref name="mine"/> has begun.</summary>
+    public bool Retry(int mine)
     {
         lock (gate)
         {
-            if (stopped) return false;
+            if (stopped || run != mine) return false;
             foreach (var r in Records()) TryRestore(r, false);
             return Records().Count > 0;
         }
@@ -291,6 +305,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
     public static async Task KeepAsync(IGameWindow windows, Gamma gamma, Func<int?> value, int pid, Func<bool> running, TimeSpan step, TimeSpan? after = null)
     {
         int? v = null;
+        var mine = gamma.Begin();
         try
         {
             while (running())
@@ -301,8 +316,8 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
                 await Task.Delay(step);
             }
         }
-        finally { gamma.Restore(); }
-        for (var until = DateTime.UtcNow + (after ?? AfterExit); gamma.Retry() && DateTime.UtcNow < until;) await Task.Delay(step);
+        finally { gamma.Restore(mine); }
+        for (var until = DateTime.UtcNow + (after ?? AfterExit); gamma.Retry(mine) && DateTime.UtcNow < until;) await Task.Delay(step);
     }
 
     public static readonly IDisplayRamp Win32 = new Win32Ramp();

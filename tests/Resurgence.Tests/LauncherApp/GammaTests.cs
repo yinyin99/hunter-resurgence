@@ -522,6 +522,30 @@ public sealed class GammaTests : IDisposable
     }
 
     [Fact]
+    public void ANewGameTakesOverFromThePreviousRunsRetriesAndEndOfRunRestore()
+    {
+        var a = gamma.Begin();
+        gamma.Tick(7, true, 80);
+        display.Accept = false;
+        gamma.Restore(a); // run A ends and its restore fails: the record is kept for retries
+        Assert.NotNull(Rec(prefs));
+        display.Accept = true;
+
+        var b = gamma.Begin(); // a new game within the 2 minutes (after undocking, say)
+        gamma.Tick(7, true, 80);
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+        var sets = display.SetCalls;
+        Assert.False(gamma.Retry(a)); // A's worker no longer undoes B's tint, however often it asks
+        gamma.Restore(a); // nor does a late end of run A
+        Assert.Equal(Ramp(80), display.Ramps["D1"]);
+        Assert.Equal(sets, display.SetCalls);
+
+        gamma.Restore(b);
+        Assert.Equal(Own(), display.Ramps["D1"]);
+        Assert.Null(Rec(prefs));
+    }
+
+    [Fact]
     public void ARestoreThatFailsInGameIsTriedAgainOnLaterTicksAtABoundedRateAndNotEverySecond()
     {
         gamma.Tick(7, true, 80);
