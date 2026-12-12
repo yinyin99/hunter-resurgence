@@ -72,6 +72,42 @@ public class ProgramCommandTests : IDisposable
         holder.Rollback();
     }
 
+    /// <summary>`admin backfill-bundle-shares` (#1729) opens an existing database of this schema and never creates or migrates one: its dry run beside the live server takes no write lock, and `--apply` writes only the rows.</summary>
+    [Fact]
+    public void TheBundleBackFillCreatesNoDatabaseAndPreviewsWhileAnotherConnectionHoldsTheWriteLock()
+    {
+        var file = Path.Combine(host.Data, "state.db");
+        Assert.Equal($"no database at {file}", Fails("admin", "backfill-bundle-shares"));
+        Assert.Equal($"no database at {file}", Fails("admin", "backfill-bundle-shares", "--apply"));
+        Assert.False(File.Exists(file));
+
+        Seed();
+        using var holder = host.Open().Store.Open(Alice);
+        holder.Begin();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal(["""{"accounts":0,"payments":0,"copies":0,"em":0,"gm":0,"done":0,"doubtful":0,"applied":false}"""], Ok("admin", "backfill-bundle-shares"));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), "the dry run waited for the write lock");
+        holder.Rollback();
+    }
+
+    [Fact]
+    public void TheBundleBackFillTakesExcludeAndForceRunOnlyWithAnAccountAndAPaymentAndNeverAnEmptyValue()
+    {
+        Seed();
+        Assert.Contains("--force-run needs --account and --payment", Fails("admin", "backfill-bundle-shares", "--force-run"));
+        Assert.Contains("--force-run needs --account and --payment", Fails("admin", "backfill-bundle-shares", "--force-run", "--account", "alice"));
+        Assert.Contains("only goes with --force-run", Fails("admin", "backfill-bundle-shares", "--account", "alice", "--payment", "5"));
+        Assert.Contains("a wallet row number", Fails("admin", "backfill-bundle-shares", "--account", "alice", "--force-run", "--payment", "x"));
+        Assert.Equal("no account nobody", Fails("admin", "backfill-bundle-shares", "--exclude", "nobody"));
+        foreach (var empty in new[] { "", "  " })
+        {
+            Assert.Contains("an empty value", Fails("admin", "backfill-bundle-shares", "--account", empty));
+            Assert.Contains("an empty value", Fails("admin", "backfill-bundle-shares", "--exclude", empty));
+        }
+        Assert.Equal(["""{"accounts":0,"payments":0,"copies":0,"em":0,"gm":0,"done":0,"doubtful":0,"applied":false}"""], Ok("admin", "backfill-bundle-shares", "--exclude", "alice", "--exclude", "bob"));
+        Assert.Contains("not a payment of that account", Fails("admin", "backfill-bundle-shares", "--account", "alice", "--force-run", "--payment", "5"));  // exit 1, no zero total
+    }
+
     [Fact]
     public void ReviewShotsApprovesARangeInOneCallAndExits1WhenOneIdIsRefused()
     {

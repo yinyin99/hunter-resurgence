@@ -131,8 +131,6 @@ public class SellBackTests : StateTestBase
 
         Assert.True(state.GrantItems(ME, 1));  // a grant is not a purchase
         Refused(LastGuid(), "no_proof");
-        Assert.NotNull(state.WebBuy(ME, 21, true, 1));  // nor is a bundle's copy: its price has no share per item
-        Refused(LastGuid(), "no_proof");
         Refused(100, "no_proof");  // the start kit is not a purchase
         Refused(999_999, "unknown");
 

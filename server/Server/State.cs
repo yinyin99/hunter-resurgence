@@ -2200,10 +2200,9 @@ public sealed partial class State
         else
         {
             var guids = Give(con, ids);
-            if (bundle is null)  // each copy of an item bought alone is tied to what it cost (SellBack.cs); a bundle's price has no share per item, so its copies are not
-                for (var k = 0; k < guids.Length; k++)
-                    con.Exec("INSERT OR REPLACE INTO purchases (account_id, guid, item_id, currency, paid, ts, restored) VALUES ($a, ?, ?, ?, ?, ?, 0)",
-                             guids[k], ids[k], currency, price / ids.Length, (long)Py.Now());
+            var shares = Shares(ids, currency, price);  // each copy is tied to what it cost (SellBack.cs): a bundle's price split over its items by their own prices
+            for (var k = 0; k < guids.Length; k++)
+                PlayerRows.MarkBought(con, guids[k], ids[k], currency, shares[k], (long)Py.Now());
         }
         con.Exec("INSERT INTO pending (account_id, body) VALUES ($a, ?)", Py.Dumps(new JsonObject { ["amount"] = C(balance), ["type"] = currency, ["update"] = 15 }));
         con.Commit();
