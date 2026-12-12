@@ -274,6 +274,32 @@ public class BundleSellBackTests : StateTestBase
         Assert.Equal(7, Rows().Count);
     }
 
+    /// <summary>A purchase row on a guid of another item (a stale mark) is not "no row": the copy is no candidate, the row is never replaced, and it is no anchor.</summary>
+    [Fact]
+    public void ACopyWhoseGuidHasARowOfAnotherItemIsNotACandidateAndItsRowStaysUntouched()
+    {
+        Pay(1000, "gm", 1700, 1, 2, 3, 8);
+        Run(500, 1, 2, 3, 8);
+        Sql("INSERT INTO purchases (account_id, guid, item_id, currency, paid, ts, restored) VALUES ($a, 502, 99, 'em', 7, 5, 0)");
+        var lines = state.BackfillBundleShares(apply: true);
+        Assert.Equal(["no run"], Why(lines));
+        Assert.Equal([(502L, 99L, "em", 7L, 0L)], Rows());
+    }
+
+    [Fact]
+    public void TheLedgerHasNoForeignKeyAndAStartDropsTheRowsOfAnIdNoAccountHas()
+    {
+        using (var con = state.Store.Open(ME))
+        {
+            Assert.Empty(con.Rows("SELECT * FROM pragma_foreign_key_list('bundle_share_payments')"));
+            con.Exec("INSERT INTO bundle_share_payments (account_id, payment, ts) VALUES (?, 1, 1)", 987654321L);  // an older server's restore moved the account
+            con.Exec("INSERT INTO bundle_share_payments (account_id, payment, ts) VALUES ($a, 2, 1)");
+        }
+        _ = new Store(Db, null, upkeep: false);
+        using var after = state.Store.Open(ME);
+        Assert.Equal([(long)ME], after.Rows("SELECT account_id FROM bundle_share_payments").Select(r => (long)r[0]));
+    }
+
     [Fact]
     public void AnItemWithoutAPositivePriceHasNoShareAndTheSharesNeverPassThePricePaid()
     {

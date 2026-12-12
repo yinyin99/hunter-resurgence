@@ -39,9 +39,9 @@ public sealed partial class State
     {
         SortedDictionary<long, long> held = [];
         List<(long Guid, long Ts)> anchors = [];
-        foreach (var r in con.Rows("SELECT i.guid, i.item_id, p.ts, p.restored FROM items i LEFT JOIN purchases p ON p.account_id = $a AND p.guid = i.guid AND p.item_id = i.item_id WHERE i.account_id = $a"))
-            if (r[2] is DBNull) held[(long)r[0]] = (long)r[1];
-            else if ((long)r[3] == 0) anchors.Add(((long)r[0], (long)r[2]));
+        foreach (var r in con.Rows("SELECT i.guid, i.item_id, p.item_id, p.ts, p.restored FROM items i LEFT JOIN purchases p ON p.account_id = $a AND p.guid = i.guid WHERE i.account_id = $a"))
+            if (r[2] is DBNull) held[(long)r[0]] = (long)r[1];  // any row on the guid, even a stale one of another item, is a proof or a mark that is not ours to replace
+            else if ((long)r[2] == (long)r[1] && (long)r[4] == 0) anchors.Add(((long)r[0], (long)r[3]));
         var restoredAt = con.Scalar("SELECT MAX(ts) FROM restore_audit WHERE account_id = $a AND report LIKE ?", "%account: profile replaced%") is long at ? at : 0;
         var handled = con.Rows("SELECT payment FROM bundle_share_payments WHERE account_id = $a").Select(r => (long)r[0]).ToHashSet();
         var wallet = new List<(long N, long Ts, string Currency, long Amount, bool Payment, long[] Ids)>();

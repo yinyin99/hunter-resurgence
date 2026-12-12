@@ -391,11 +391,11 @@ public sealed class Store
 
     // #1729: `bundle_shares` is one row: `since`, when this server first started with the rule that a bundle's copies are tied to their share of the price in `purchases` (State.Charge). `admin backfill-bundle-shares` reads only the
     // payments before it, a later one wrote its own rows. Shared, not in PlayerTables.
-    // `bundle_share_payments` is one row per payment (`wallet_log.n`) the back-fill tied, so a sale of one of its copies never reopens it; shared like `restore_repairs`.
+    // `bundle_share_payments` is one row per payment (`wallet_log.n`) the back-fill tied, so a sale of one of its copies never reopens it. No foreign key (like `bug_bounty`): an older server after a rollback cannot know to move the rows when its restore gives an account another id, and a deferred key would fail its commit; this server deletes the rows with the account and drops the ones of an id no account has at start.
     const string BundleSharesTable = $"""
         CREATE TABLE IF NOT EXISTS bundle_shares (since INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS bundle_share_payments (
-            {A}, payment INTEGER NOT NULL, ts INTEGER NOT NULL,
+            account_id INTEGER NOT NULL, payment INTEGER NOT NULL, ts INTEGER NOT NULL,
             PRIMARY KEY (account_id, payment)) WITHOUT ROWID;
         """;
 
@@ -890,6 +890,7 @@ public sealed class Store
         con.Script(RestoreKeeps);  // #1473, the same
         con.Script(BundleSharesTable);  // #1729, the same
         con.Script($"INSERT INTO bundle_shares SELECT {Now()} WHERE NOT EXISTS (SELECT 1 FROM bundle_shares)");
+        con.Exec("DELETE FROM bundle_share_payments WHERE account_id NOT IN (SELECT id FROM accounts)");  // an older server's restore moved the account under another id
         con.Script(BugBountyTable);  // #1560, the same
         // the lodge counter starts at the highest lodge id any account holds now: a granted lodge a restore deletes later never gives its id back
         con.Script($"INSERT INTO restore_keep SELECT * FROM (SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0), {Now()} FROM lodges) WHERE NOT EXISTS (SELECT 1 FROM restore_keep)");
@@ -1206,6 +1207,7 @@ public sealed class Store
         con.Exec("DELETE FROM message_reports WHERE reporter = ?1 OR sender = ?1", id);
         con.Exec("DELETE FROM bug_bounty WHERE account_id = ?", id);  // no foreign key (the table's comment); bug_bounty_paid stays
         con.Exec("DELETE FROM local_shots WHERE account_id = ?", id);
+        con.Exec("DELETE FROM bundle_share_payments WHERE account_id = ?", id);  // no foreign key (the table's comment)
         con.Exec("DELETE FROM daily_link_claims WHERE account_id = ?", id);
         con.Exec("DELETE FROM accounts WHERE id = ?", id);
         Aggregates.Rebuild(con, id);  // no account: its aggregate rows go
