@@ -30,6 +30,7 @@ public sealed class ReferralTests : UiContext
         }
     }
 
+    string Time(int seconds) => Services.GetRequiredService<IStringLocalizer<Strings>>().Playtime(seconds);
 
     string T(string key, params object[] args) => Services.GetRequiredService<IStringLocalizer<Strings>>()[key, args].Value;
 
@@ -261,12 +262,37 @@ public sealed class ReferralTests : UiContext
         var first = cut.Find(".recruits li");
         // one bar for both goals: the mean of 88 % of the hours and 80 % of the score
         Assert.Equal(["width:84%"], first.QuerySelectorAll(".bar i").Select(i => i.GetAttribute("style")));
-        Assert.Equal([T("Referral.OfHours", "1.75", "2"), T("Referral.OfScore", 8, 10)], first.QuerySelectorAll(".nums b").Select(b => b.TextContent));
+        Assert.Equal([T("Referral.OfHours", Time(6300), Time(7200)), T("Referral.OfScore", 8, 10)], first.QuerySelectorAll(".nums b").Select(b => b.TextContent));
         // more than asked for fills the bar and no more
         Assert.Equal(["width:100%"], cut.FindAll(".recruits li").Last().QuerySelectorAll(".bar i").Select(i => i.GetAttribute("style")));
         // the qualified are marked, the others are not
         Assert.Equal([T("Referral.Qualified"), T("Referral.Qualified")], cut.FindAll(".recruits .tag.done").Select(t => t.TextContent));
-        Assert.Equal(T("Referral.Qualification", "2", 10), cut.Find("h4 + p.note").TextContent);
+        Assert.Equal(T("Referral.Qualification", Time(7200), 10), cut.Find("h4 + p.note").TextContent);
+    }
+
+    [Theory]
+    [InlineData(0.0, "0m of 3h")]
+    [InlineData(0.004, "0m of 3h")]
+    [InlineData(0.5, "30m of 3h")]
+    [InlineData(0.51, "31m of 3h")]
+    [InlineData(24.75, "24h 45m of 3h")]
+    [InlineData(2.75, "2h 45m of 3h")]
+    [InlineData(3.0, "3h of 3h")]
+    public void ARecruitsPlayTimeIsInHoursAndMinutesNotDecimalHours(double hours, string expected)
+    {
+        var old = System.Globalization.CultureInfo.CurrentUICulture;
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+        try
+        {
+            var page = new MockReferralService().GetAsync().Result!;
+            Services.AddSingleton<IReferralService>(new Fixed(page with { Qualification = new(3, 10), Recruits = [page.Recruits[0] with { Hours = hours }] }));
+            Shell();
+            var cut = Render<ReferralProgress>();
+
+            Assert.Equal(expected, cut.Find(".recruits li .nums b").TextContent.Replace("\u00A0", " "));
+            Assert.Contains("after 3h played", cut.Find("h4 + p.note").TextContent);
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = old; }
     }
 
     [Fact]

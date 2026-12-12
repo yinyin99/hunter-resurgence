@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>De uitnodigingscode {0} kan niet worden gebruikt: een code kan maar één keer worden ingevoerd, kort na de registratie.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Je uitnodigingspagina kon niet worden geladen.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Je uitgenodigden</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Een uitgenodigde kwalificeert zich na {0} uur spelen op deze server en {1} verdiende HunterScore, beide geteld vanaf het moment dat de code werd ingevoerd.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Een uitgenodigde kwalificeert zich na {0} spelen op deze server en {1} verdiende HunterScore, beide geteld vanaf het moment dat de code werd ingevoerd.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Niemand heeft je code nog ingevoerd.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Gekwalificeerd</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord gekoppeld</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Speeltijd</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>Verdiende HunterScore</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} van {1} uur</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} van {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} van {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Beloningsniveaus</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Alle niveaus zijn bereikt.</value></data>

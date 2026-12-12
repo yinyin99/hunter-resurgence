@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>Kutsukoodia {0} ei voi käyttää: koodin voi syöttää vain kerran, pian rekisteröitymisen jälkeen.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Kutsusivua ei voitu ladata.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Kutsumasi kaverit</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Kaveri hyväksytään, kun hän on pelannut tällä palvelimella {0} h ja ansainnut {1} HunterScorea, molemmat laskettuna koodin syöttämisestä.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Kaveri hyväksytään, kun hän on pelannut tällä palvelimella {0} ja ansainnut {1} HunterScorea, molemmat laskettuna koodin syöttämisestä.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Kukaan ei ole vielä syöttänyt koodiasi.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Hyväksytty</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord yhdistetty</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Peliaika</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>Ansaittu HunterScore</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} / {1} h</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Palkintotasot</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Kaikki tasot on saavutettu.</value></data>

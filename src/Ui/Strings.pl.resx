@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>Kodu zaproszenia {0} nie można użyć: kod można wpisać tylko raz, wkrótce po rejestracji.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Nie udało się wczytać strony poleceń.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Twoi zaproszeni</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Zaproszony spełnia warunki po {0} h gry na tym serwerze i zdobyciu {1} HunterScore, oba liczone od chwili wpisania kodu.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Zaproszony spełnia warunki po {0} gry na tym serwerze i zdobyciu {1} HunterScore, oba liczone od chwili wpisania kodu.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Nikt jeszcze nie wpisał Twojego kodu.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Warunki spełnione</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord połączony</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Czas gry</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>Zdobyty HunterScore</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} z {1} h</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} z {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} z {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Poziomy nagród</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Osiągnięto wszystkie poziomy.</value></data>
