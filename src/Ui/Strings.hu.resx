@@ -1890,7 +1890,7 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>A(z) {0} meghívókód nem használható: kódot csak egyszer, a regisztráció után hamarosan lehet beírni.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>A meghívók oldala nem tölthető be.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Meghívottaid</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Egy meghívott akkor teljesít, ha {0} játszott ezen a szerveren és {1} HunterScore-t szerzett, mindkettőt a kód beírásától számítva.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Egy meghívott akkor teljesít, ha ezen a szerveren {0} játékidőt ért el és {1} HunterScore-t szerzett, mindkettőt a kód beírásától számítva.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Még senki sem írta be a kódodat.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Teljesítette</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord összekapcsolva</value></data>
