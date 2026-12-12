@@ -137,32 +137,29 @@ public sealed class GammaTests : IDisposable
         Assert.Equal(own, display.Ramps["D1"]);
     }
 
-    [Fact]
-    public void ARampResetToTheDisplaysOwnIsAppliedAgainButAnotherCalibrationIsNeverFoughtOrUndone()
+    [Theory]
+    [InlineData(false)] // the display goes back to its own ramp (a driver, Night Light switching off)
+    [InlineData(true)] // another program installs its own profile
+    public void WhenTheDisplayNoLongerHoldsOurRampTheLauncherLetsGoUntilTheGameLeavesTheFrontAndComesBack(bool thirdRamp)
     {
         var own = display.Ramps["D1"];
         gamma.Tick(7, true, 80);
-        display.Ramps["D1"] = own; // a driver or a display change reset it
-        gamma.Tick(7, true, 80);
-        Assert.Equal(Ramp(80), display.Ramps["D1"]);
-
-        // a colour tool installs its own profile: a third ramp, neither ours nor the original
-        var third = Gamma.Ramp(10);
-        display.Ramps["D1"] = third;
+        var other = thirdRamp ? Gamma.Ramp(10) : own;
+        display.Ramps["D1"] = other;
         var sets = display.Sets;
-        for (var i = 0; i < 3; i++) gamma.Tick(7, true, 80);
+        for (var i = 0; i < 5; i++) gamma.Tick(7, true, 80); // not fought at every tick
         Assert.Equal(sets, display.Sets);
-        Assert.Equal(third, display.Ramps["D1"]);
-        Assert.Null(Rec(prefs)); // not ours: nothing to put back
+        Assert.Equal(other, display.Ramps["D1"]);
+        Assert.Null(Rec(prefs)); // nothing of ours to put back
         gamma.Tick(7, false, 80);
         gamma.Restore();
-        Assert.Equal(third, display.Ramps["D1"]); // neither at Alt+Tab nor at the end
+        Assert.Equal(other, display.Ramps["D1"]); // neither at Alt+Tab nor at the end
         Assert.Equal(sets, display.Sets);
 
-        gamma.Tick(7, true, 80); // back in front: the third ramp is the display's now
+        gamma.Tick(7, true, 80); // back in front: applied again, over what the display holds now
         Assert.Equal(Ramp(80), display.Ramps["D1"]);
         gamma.Restore();
-        Assert.Equal(third, display.Ramps["D1"]);
+        Assert.Equal(other, display.Ramps["D1"]);
     }
 
     [Fact]
@@ -312,17 +309,19 @@ public sealed class GammaTests : IDisposable
     }
 
     [Theory]
-    [InlineData("{\"gamma_original\":{}}")]
-    [InlineData("{\"gamma_original\":{\"display\":\"D1\"}}")]
-    [InlineData("{\"gamma_original\":{\"display\":\"D1\",\"ramp\":\"AAAA\",\"applied\":\"AAAA\"}}")]
-    [InlineData("{\"gamma_original\":{\"display\":\"D1\",\"ramp\":null,\"applied\":\"x\"}}")]
+    [InlineData("{\"gamma_originals\":[null]}")]
+    [InlineData("{\"gamma_originals\":[{}]}")]
+    [InlineData("{\"gamma_originals\":[{\"display\":\"D1\"}]}")]
+    [InlineData("{\"gamma_originals\":[{\"display\":\"D1\",\"ramp\":\"AAAA\",\"applied\":\"AAAA\"}]}")]
+    [InlineData("{\"gamma_originals\":[{\"display\":\"D1\",\"ramp\":null,\"applied\":\"x\"}]}")]
     public void AMalformedRecordInLauncherJsonIsDroppedWithoutTouchingTheDisplayOrFailingTheStart(string json)
     {
         var path = Path.Combine(tmp.Path, "launcher.json");
         File.WriteAllText(path, json);
         var loaded = Prefs.Load(path);
+        Assert.NotNull(loaded.GammaOriginals); // the key is read, so the record below is what was loaded
         new Gamma(display, loaded, () => true).Restore();
-        Assert.Null(Rec(loaded));
+        Assert.Empty(loaded.GammaOriginals?.OfType<GammaSaved>() ?? []);
         Assert.Equal(0, display.SetCalls);
     }
 
@@ -568,6 +567,17 @@ public sealed class GammaTests : IDisposable
     }
 
     [Fact]
+    public void TheLogSaysWhenARampIsSetAndWhenItIsPutBack()
+    {
+        var log = new GooseCallTests.Lines();
+        var g = new Gamma(display, prefs, () => true, log, Clock);
+        g.Tick(7, true, 80);
+        g.Tick(7, false, 80);
+        Assert.Contains(log.Seen, l => l.Contains("Gamma ramp for the slider value 80 set on D1"));
+        Assert.Contains(log.Seen, l => l.Contains("Gamma ramp of D1 put back"));
+    }
+
+    [Fact]
     public void ARestoreThatFailsInGameIsTriedAgainOnLaterTicksAtABoundedRateAndNotEverySecond()
     {
         gamma.Tick(7, true, 80);
@@ -651,8 +661,8 @@ public sealed class GammaTests : IDisposable
         display.Ignore = true;
         gamma.Tick(7, true, 20);
         var record = Rec(prefs)!;
-        Assert.Equal(Ramp(80), Gamma_Decode(record.Applied));
-        Assert.Null(record.Pending);
+        Assert.Equal(Ramp(80), Gamma_Decode(record.Applied)); // the journal as written: 80 on the display, 20 pending
+        Assert.Equal(Ramp(20), Gamma_Decode(record.Pending!));
         var calls = display.SetCalls;
         gamma.Tick(7, true, 20);
         gamma.Tick(7, true, 20);

@@ -154,11 +154,11 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
             installed ??= Decode(saved.Applied);
             if (ramps.Get(display) is not { } now) { Hold(display, "its ramp cannot be read"); return; }
             if (installedValue == value && installed is not null && now.AsSpan().SequenceEqual(installed)) return;
-            if (Classify(now, orig, Decode(saved.Applied), Decode(saved.Pending)) == Owner.Foreign)
+            if (Classify(now, orig, Decode(saved.Applied), Decode(saved.Pending)) != Owner.Ours)
             {
-                // another ramp, installed by something else: not ours to change or to undo
+                // the display no longer holds what was installed (another program, a driver, Windows): let go until the game leaves the front and comes back, never fight it
                 Drop(display);
-                Hold(display, "another program changed its ramp");
+                Hold(display, "the display no longer holds the ramp that was installed");
             }
             else if (!Safe(display)) Hold(display, "it is an HDR output, or Windows does not say"); // the record stays: the ramp is still ours to undo
             else Install(display, now, m.Ramp, saved, false, value!.Value); // the slider moved, or a driver reset it to the display's own ramp
@@ -167,7 +167,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
 
     /// <summary>Changes the display, which holds <paramref name="now"/> (what was just read: ours or the original), to <paramref name="want"/>. The record is written first with <paramref name="now"/> as the ramp that is installed
     /// and <paramref name="want"/> as the pending one, so a launcher killed on either side of the change finds the display at one of the two; the display is not changed when that write fails. A refusal, or an acceptance that
-    /// changed nothing, leaves the record describing <paramref name="now"/> and holds the display.</summary>
+    /// changed nothing holds the display (the record stays as journaled).</summary>
     void Install(string display, ushort[] now, ushort[] want, GammaSaved rec, bool first, int value)
     {
         var journal = rec with { Applied = Encode(now), Pending = Encode(want) };
@@ -182,17 +182,12 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         var after = set ? ramps.Get(display) : null;
         if (!set || after is not null && after.AsSpan().SequenceEqual(now) && !want.AsSpan().SequenceEqual(now))
         {
-            Hold(display, set ? "it ignored the ramp" : "Windows refused the ramp");
-            if (first) Drop(display);
-            else
-            {
-                Put(journal with { Pending = null });
-                save();
-            }
+            Hold(display, set ? "it ignored the ramp" : "Windows refused the ramp"); // the journal stays as written: the display holds its ramp from before, which a restore recognises
             return;
         }
         // a ramp that cannot be read back is not claimed: the record keeps its pending ramp, and the next look sets it again
         if (after is null) return;
+        log?.LogInformation("Gamma ramp for the slider value {Value} set on {Display}", value, display);
         installed = after;
         installedValue = value;
         Put(journal with { Applied = Encode(after), Pending = null });
@@ -240,6 +235,7 @@ public sealed class Gamma(IDisplayRamp ramps, Prefs prefs, Func<bool> save, ILog
         ramps.Set(key, original);
         if (ramps.Get(key) is { } after && Classify(after, original, applied, pending) != Owner.Ours)
         {
+            log?.LogInformation("Gamma ramp of {Display} put back", key);
             Drop(key);
             return true;
         }
