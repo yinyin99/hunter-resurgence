@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>Codul de invitație {0} nu poate fi folosit: un cod se poate introduce o singură dată, la scurt timp după înregistrare.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Pagina dumneavoastră de recomandări nu a putut fi încărcată.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Recruții dumneavoastră</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Un recrut se califică după {0} h jucate pe acest server și {1} HunterScore câștigat, ambele numărate din momentul introducerii codului.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Un recrut se califică după {0} jucate pe acest server și {1} HunterScore câștigat, ambele numărate din momentul introducerii codului.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Nimeni nu a introdus încă codul dumneavoastră.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Calificat</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord asociat</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Timp jucat</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>HunterScore câștigat</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} din {1} h</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} din {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} din {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Niveluri de recompensă</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Toate nivelurile au fost atinse.</value></data>

@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>Kode vabila {0} ni mogoče uporabiti: kodo je mogoče vnesti samo enkrat, kmalu po registraciji.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Strani priporočil ni bilo mogoče naložiti.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Tvoji povabljenci</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Povabljenec se kvalificira po {0} h igranja na tem strežniku in {1} pridobljenih točkah HunterScore, oboje šteto od vnosa kode.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Povabljenec se kvalificira po {0} igranja na tem strežniku in {1} pridobljenih točkah HunterScore, oboje šteto od vnosa kode.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Tvoje kode še nihče ni vnesel.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Kvalificiran</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord povezan</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Čas igranja</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>Pridobljeni HunterScore</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} od {1} h</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} od {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} od {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Stopnje nagrad</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Vse stopnje so dosežene.</value></data>

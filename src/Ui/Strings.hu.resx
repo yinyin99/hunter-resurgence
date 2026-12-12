@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>A(z) {0} meghívókód nem használható: kódot csak egyszer, a regisztráció után hamarosan lehet beírni.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>A meghívók oldala nem tölthető be.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Meghívottaid</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Egy meghívott akkor teljesít, ha {0} órát játszott ezen a szerveren és {1} HunterScore-t szerzett, mindkettőt a kód beírásától számítva.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Egy meghívott akkor teljesít, ha {0} játszott ezen a szerveren és {1} HunterScore-t szerzett, mindkettőt a kód beírásától számítva.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Még senki sem írta be a kódodat.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Teljesítette</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord összekapcsolva</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Játékidő</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>Szerzett HunterScore</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} / {1} óra</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Jutalomszintek</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Minden szint elérve.</value></data>
