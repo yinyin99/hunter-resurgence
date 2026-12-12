@@ -301,6 +301,50 @@ public class BundleSellBackTests : StateTestBase
     }
 
     [Fact]
+    public void AnExcludedAccountIsLeftOutAndForceRunDropsOnlyTheNeighbourAndWindowTestsForOneAccount()
+    {
+        Pay(1000, "gm", 1700, 1, 2, 3, 8);
+        Run(500, 1, 2, 3, 8);
+        Run(504, 6);  // a row-less copy right after the run: left
+        Assert.Equal(["neighbour"], Why(state.BackfillBundleShares(apply: false)));
+        Assert.Empty(state.BackfillBundleShares(apply: false, exclude: new HashSet<long> { ME })[..^1]);  // excluded: not even a line
+        Assert.Equal(0L, Counts(state.BackfillBundleShares(apply: true, only: ME)).Copies);
+
+        Assert.Throws<InvalidOperationException>(() => state.BackfillBundleShares(apply: true, force: true));  // for one account only
+        var forced = state.BackfillBundleShares(apply: true, only: ME, force: true);
+        Assert.Equal((4L, 1L), (Counts(forced).Copies, Counts(forced).Payments));
+        Assert.Equal([(500L, 1L, "gm", 944L, 0L), (501L, 2L, "gm", 472L, 0L), (502L, 3L, "gm", 188L, 0L), (503L, 8L, "gm", 94L, 0L)], Rows());  // the computed shares
+        Assert.Equal(1L, Counts(state.BackfillBundleShares(apply: true, only: ME, force: true)).Done);
+
+        Pay(2000, "gm", 1700, 1, 2, 3, 8);  // force never drops the other rules: another delivery of the same items
+        Run(700, 1, 2, 3, 8);
+        Sql("DELETE FROM bundle_share_payments WHERE account_id = $a");
+        Assert.Equal(["other delivery", "other delivery"], Why(state.BackfillBundleShares(apply: false, only: ME, force: true)));
+    }
+
+    [Fact]
+    public void TheCommandRefusesADatabaseWithoutTheMark()
+    {
+        Sql("DELETE FROM bundle_shares");
+        Assert.Contains("bundle_shares mark", Assert.Throws<InvalidOperationException>(() => state.BackfillBundleShares(apply: false)).Message);
+    }
+
+    [Fact]
+    public void TheLedgerMovesWithTheAccountWhenARestoreGivesItAnotherId()
+    {
+        Sql("INSERT INTO bundle_share_payments (account_id, payment, ts) VALUES ($a, 5, 1)");
+        using (var con = state.Store.Open(ME))
+        {
+            con.Begin();
+            Restorer.Adopt(con, ME, 99);
+            con.Commit();
+        }
+        using var moved = state.Store.Open(99);
+        Assert.Equal([5L], moved.Rows("SELECT payment FROM bundle_share_payments WHERE account_id = $a").Select(r => (long)r[0]));
+        Assert.Equal(0L, moved.Scalar("SELECT COUNT(*) FROM bundle_share_payments WHERE account_id = ?", (long)ME));
+    }
+
+    [Fact]
     public void AnItemWithoutAPositivePriceHasNoShareAndTheSharesNeverPassThePricePaid()
     {
         Assert.NotNull(state.WebBuy(ME, 32, true, 1, gms: false));  // 100 em$: item 1 weighs 100, item 4 weighs -50

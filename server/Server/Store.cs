@@ -193,7 +193,7 @@ public sealed class Store
         """;
 
     // schema 46 (#928): the copies State.WebSell can sell back, one row per item copy (`guid`, `item_id`). A copy a store purchase of one item delivered has the `currency` paid (em or gm) and the whole `paid` price of that copy
-    // (the discounted one on a sale); a copy a restore or an archive claim brought has `restored` 1, `currency` gm and `paid` 0: it sells at the catalogue's gm$ price. `ts` is unix seconds. A bundle's items, a grant, a reward and the
+    // (the discounted one on a sale); a copy a restore or an archive claim brought has `restored` 1, `currency` gm and `paid` 0: it sells at the catalogue's gm$ price. `ts` is unix seconds. A bundle's items have a row at their share of its price (#1729, State.Charge; `admin backfill-bundle-shares` for the ones bought before); a grant, a reward and the
     // start kit have no row: no proof of what they cost, so they are not sold back. Deliver drops the row of a guid it reuses; a restore clears the rows with the items (PlayerRows.ClearModel)
     const string Purchases = $"""
         CREATE TABLE IF NOT EXISTS purchases (

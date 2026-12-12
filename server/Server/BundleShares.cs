@@ -34,8 +34,8 @@ public sealed partial class State
     /// before (`bundle_share_payments`, by payment id); (2) its item list is exactly the full item list of one catalogue bundle, in the bundle's order, at no more than the bundle's list price in the currency (a sale only lowers it); (3) no other
     /// wallet row of the account delivers any of its items (a larger bundle could have left the same partial run; a repeat purchase or a reward could own the copies; a payment from after `since` wrote its own rows and is no doubt); (4) the account holds exactly one run of copies without a `purchases` row at
     /// consecutive guids holding those items in order, with no copy without a row at the guid before or after it; (5) the run lies above the guid of every copy the account bought here earlier and below every one bought later (their
-    /// `purchases` times). Anything else is left unsellable, with its reason (<see cref="Skipped"/>).</summary>
-    BundlePlan BundleCopiesOf(Db con, long since)
+    /// `purchases` times). Anything else is left unsellable, with its reason (<see cref="Skipped"/>). <paramref name="force"/> (an operator who has read the account's history, `--force-run`) drops (4)'s neighbour test and (5): the other rules stay.</summary>
+    BundlePlan BundleCopiesOf(Db con, long since, bool force = false)
     {
         SortedDictionary<long, long> held = [];
         List<(long Guid, long Ts)> anchors = [];
@@ -63,8 +63,8 @@ public sealed partial class State
                 var k = p.Ids.Length;
                 if (starts.Count == 0) why = "no run";
                 else if (starts.Count > 1) why = "runs";
-                else if (held.ContainsKey(starts[0] - 1) || held.ContainsKey(starts[0] + k)) why = "neighbour";
-                else if (!Between(anchors, p.Ts, starts[0], k)) why = "window";
+                else if (!force && (held.ContainsKey(starts[0] - 1) || held.ContainsKey(starts[0] + k))) why = "neighbour";
+                else if (!force && !Between(anchors, p.Ts, starts[0], k)) why = "window";
                 else found.Add(new(p.N, p.Ts, p.Currency, paid, [.. Enumerable.Range(0, k).Select(j => starts[0] + j)], p.Ids, Shares(p.Ids, p.Currency, paid)));
             }
             if (why is not null) left.Add(new(p.N, p.Currency, paid, why));
@@ -87,9 +87,10 @@ public sealed partial class State
 
     /// <summary>`admin backfill-bundle-shares` (#1729): the copies of a bundle bought before each copy had a price (a bundle's payment is in the wallet history, <see cref="BundleCopiesOf"/>) get their `purchases` row, at their share of the amount paid, so they sell back.
     /// One JSON line per payment {account, payment, currency, paid, copies: [{guid, item, name, share}]} in account and guid order, then one line per payment it leaves {account, payment, currency, paid, skipped: the reason} (<see cref="Skipped"/>), then a total line {accounts, payments, copies, em, gm (the shares), done, doubtful (the payments left), applied}. With
-    /// <paramref name="apply"/> each account is one transaction that judges again inside it; without it nothing is written and no write lock is taken. A second run lists nothing.</summary>
-    public List<string> BackfillBundleShares(bool apply, long? only = null)
+    /// <paramref name="exclude"/> accounts are skipped, <paramref name="force"/> is <see cref="BundleCopiesOf"/>'s. With <paramref name="apply"/> each account is one transaction that judges again inside it; without it nothing is written and no write lock is taken. A second run lists nothing.</summary>
+    public List<string> BackfillBundleShares(bool apply, long? only = null, IReadOnlySet<long>? exclude = null, bool force = false)
     {
+        if (force && only is null) throw new InvalidOperationException("--force-run needs --account: it is for one account whose history the operator has read");
         long since;
         using (var shared = Store.Open())
             since = shared.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE name = 'bundle_shares'") is 1L && shared.Scalar("SELECT since FROM bundle_shares") is long t
@@ -98,9 +99,10 @@ public sealed partial class State
         long accounts = 0, payments = 0, copies = 0, em = 0, gm = 0, doubt = 0, done = 0;
         foreach (var account in only is { } one ? [one] : Store.AccountIds().Order().ToList())
         {
+            if (exclude?.Contains(account) == true) continue;
             using var con = Con(account);
             con.Begin(apply);
-            var plan = BundleCopiesOf(con, since);
+            var plan = BundleCopiesOf(con, since, force);
             (doubt, done) = (doubt + plan.Left.Count, done + plan.Done);
             var found = plan.Found;
             if (found.Count > 0) accounts++;
