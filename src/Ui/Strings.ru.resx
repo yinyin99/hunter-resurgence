@@ -1890,13 +1890,13 @@
   <data name="Referral.JoinClosed" xml:space="preserve"><value>Код приглашения {0} нельзя использовать: код вводится один раз, вскоре после регистрации.</value></data>
   <data name="Referral.LoadFailed" xml:space="preserve"><value>Не удалось загрузить страницу приглашений.</value></data>
   <data name="Referral.Recruits" xml:space="preserve"><value>Ваши приглашённые</value></data>
-  <data name="Referral.Qualification" xml:space="preserve"><value>Приглашённый выполняет условия после {0} ч игры на этом сервере и {1} заработанных очков HunterScore; оба значения считаются с момента ввода кода.</value></data>
+  <data name="Referral.Qualification" xml:space="preserve"><value>Приглашённый выполняет условия после {0} игры на этом сервере и {1} заработанных очков HunterScore; оба значения считаются с момента ввода кода.</value></data>
   <data name="Referral.NoRecruits" xml:space="preserve"><value>Ваш код пока никто не ввёл.</value></data>
   <data name="Referral.Qualified" xml:space="preserve"><value>Условия выполнены</value></data>
   <data name="Referral.DiscordLinked" xml:space="preserve"><value>Discord привязан</value></data>
   <data name="Referral.Played" xml:space="preserve"><value>Время игры</value></data>
   <data name="Referral.Gained" xml:space="preserve"><value>Заработано HunterScore</value></data>
-  <data name="Referral.OfHours" xml:space="preserve"><value>{0} из {1} ч</value></data>
+  <data name="Referral.OfHours" xml:space="preserve"><value>{0} из {1}</value></data>
   <data name="Referral.OfScore" xml:space="preserve"><value>{0} из {1}</value></data>
   <data name="Referral.Rewards" xml:space="preserve"><value>Уровни наград</value></data>
   <data name="Referral.TierAll" xml:space="preserve"><value>Все уровни достигнуты.</value></data>

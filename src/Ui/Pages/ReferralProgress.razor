@@ -61,7 +61,7 @@
         @if (!FormFirst) { @Join() }
 
         <h4>@L["Referral.Recruits"]</h4>
-        <p class="note">@L["Referral.Qualification", Fmt.Num(data.Qualification.Hours, "0.##"), data.Qualification.Score]</p>
+        <p class="note">@L["Referral.Qualification", Played(data.Qualification.Hours), data.Qualification.Score]</p>
         @if (data.Recruits.Length == 0)
         {
             <p class="note">@L["Referral.NoRecruits"]</p>
@@ -83,6 +83,9 @@
 </div>
 
 @code {
+    /// <summary>Hours played as hours and minutes ("24h 45m", "2h", "0m"), never decimal hours, days or seconds.</summary>
+    string Played(double hours) => L.HoursMinutes((int)Math.Round(hours * 60));
+
     /// <summary>The zone the times are shown in (<see cref="Fmt.Zone"/>, cascaded by the shell); UTC without one.</summary>
     [CascadingParameter(Name = "Zone")] TimeZoneInfo? Zone { get; set; }
     [CascadingParameter(Name = "DateFormat")] string? DateFormat { get; set; }
@@ -126,7 +129,7 @@
         @foreach (var r in recruits)
         {
             var q = data!.Qualification;
-            var played = L["Referral.OfHours", Fmt.Num(r.Hours, "0.##"), Fmt.Num(q.Hours, "0.##")].Value;
+            var played = L["Referral.OfHours", Played(r.Hours), Played(q.Hours)].Value;
             var gained = L["Referral.OfScore", r.Score, q.Score].Value;
             var percent = (ReferralBar.Of(r.Hours, q.Hours) + ReferralBar.Of(r.Score, q.Score)) / 2;
             var text = $"{L["Referral.Played"]}: {played}; {L["Referral.Gained"]}: {gained}";
