@@ -238,9 +238,12 @@ public partial class MainWindow : Window
     /// <summary>The route the page shows (<c>/store</c>); null when the browser is gone or the page has not loaded.</summary>
     static string? PageRoute(BlazorWebView page)
     {
-        try { return page.WebView.Source is { IsAbsoluteUri: true, Host: "0.0.0.0" } u ? u.PathAndQuery : null; }
+        try { return Route(page.WebView.Source); }
         catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.COMException or ObjectDisposedException) { return null; }
     }
+
+    /// <summary>The route of an address of the app (<c>https://0.0.0.1/store</c>: BlazorWebView's origin since .NET 8); null for any other address.</summary>
+    public static string? Route(Uri? source) => source is { IsAbsoluteUri: true, Host: "0.0.0.1" } ? source.PathAndQuery : null;
 
     bool ending, closing;
     CleanClose clean = null!;
