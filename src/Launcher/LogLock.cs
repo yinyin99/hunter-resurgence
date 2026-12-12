@@ -163,7 +163,7 @@ public sealed record GooseCall(string ExeSha256, uint Site, uint Args, uint Cate
 
 /// <summary>
 /// In the current game one of a rabbit's nervous standing animations plays a loud honk where the game before played a quiet stomp, so a dozen rabbits around make constant noise; the honk belongs to the event's possessed rabbits only.
-/// A snow goose in flight raises its call sound about three times a second and each raise starts a recording about half the time, so a flock that has turned real starts dozens of recordings every two seconds (measured in the game, #1595).
+/// A snow goose in flight raises its call sound about three times a second and each raise starts a recording about half the time, so a flock that has turned real asks for dozens of honk sounds every two seconds (measured in the game, #1595).
 /// At each start of the known exe (the one of <see cref="LogLock.Known"/>), while the game is suspended, the launcher points the start of the game's function that plays an animal's sounds at a small function in a page of the game's memory.
 /// The small function looks at the sound about to play. For every sound but the rabbit's honk and the snow goose's flight honk it runs the game's own code unchanged. For the rabbit's honk it looks at the animal that makes it: an animal whose behaviour profile is one of the event's keeps the honk;
 /// any other animal, and any case that cannot be identified (every step to the profile is guarded), gets the rabbit's quiet stomp instead, which the function finds in the game's own table of sounds and hands over in place of the honk
