@@ -38,7 +38,7 @@ public static class ServerLaunchApi
     public const string Payload = "/auth/payload/";
 }
 
-/// <summary>The reply of <see cref="ServerLaunchApi.Launch"/>. <c>Seed</c> (32 hex digits), <c>LaunchId</c> (at most 63 ASCII characters) and <c>Payload</c> are sent only by a server that serves a payload; all null otherwise. <c>HostContent</c> (<c>host_content</c>, a join's reply): the host's game got the event's content; null from a server that does not say.
+/// <summary>The reply of <see cref="ServerLaunchApi.Launch"/>. <c>Seed</c> (32 hex digits), <c>LaunchId</c> (at most 63 ASCII characters) and <c>Payload</c> are optional: the community server sends the first two with every launch and the payload while its <c>launch_payload</c> setting names one; null otherwise (an older server). <c>HostContent</c> (<c>host_content</c>, a join's reply): the host's game got the event's content; null from a server that does not say.
 public sealed record ServerLaunch(string Url, string? Seed = null, string? LaunchId = null, ServerPayload? Payload = null, [property: System.Text.Json.Serialization.JsonPropertyName("host_content")] bool? HostContent = null);
 
 /// <summary>The payload of a launch: its version and the SHA-256 of its blob (lowercase hex), which <see cref="ServerLaunchApi.Payload"/> serves.</summary>
