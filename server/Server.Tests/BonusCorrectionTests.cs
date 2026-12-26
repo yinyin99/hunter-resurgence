@@ -72,11 +72,11 @@ public class BonusCorrectionTests : StateTestBase
         return [.. con.Rows("SELECT bonus_event FROM wallet_log WHERE account_id = $a AND base = 100 ORDER BY n").Select(r => (long)r[0])];
     }
 
-    /// <summary>The highest bonus of each day on the statistics' timeline (what the band draws).</summary>
+    /// <summary>The highest harvest bonus of each day on the statistics' timeline (the band draws a mission bonus of those days too, which is left out here).</summary>
     double[] Band(string from, int days)
     {
         var first = DateOnly.Parse(from, System.Globalization.CultureInfo.InvariantCulture);
-        var markers = state.HuntingDays(new(first, first.AddDays(days - 1))).Markers.Where(m => m.Kind == "bonus").ToList();
+        var markers = state.HuntingDays(new(first, first.AddDays(days - 1))).Markers.Where(m => m.Kind == "bonus" && !m.Title.StartsWith("Mission rewards", StringComparison.Ordinal)).ToList();
         return [.. Enumerable.Range(0, days).Select(i => first.AddDays(i).ToDateTime(default, DateTimeKind.Utc))
             .Select(day => markers.Where(m => m.At < day.AddDays(1) && m.End > day).Select(m => m.Multiplier ?? 1).DefaultIfEmpty(1).Max())];
     }
@@ -200,6 +200,74 @@ public class BonusCorrectionTests : StateTestBase
         Start("2026-12-23T14:00:00Z", "[]");
         Assert.Equal(["gm_bonus x2 12-20 00:00:00 .. 12-22 00:00:01"], Events());
         Assert.Equal([id], PaidEvents());
+    }
+
+    /// <summary>Every column of every row, by id.</summary>
+    Dictionary<long, string> Rows()
+    {
+        using var con = state.Store.Open();
+        return con.Rows("SELECT id, name, kind, start_ts, end_ts, multiplier, applies_to FROM events_log ORDER BY id").ToDictionary(r => (long)r[0], r => string.Join('|', r));
+    }
+
+    // a server that kept every row: the long x2 has the multiplier and end of the last weekend still to come, so that period's row is the long one. Corrected before the weekend, or only once it runs
+    [Theory]
+    [InlineData(false, "2026-12-26T21:00:00Z")]
+    [InlineData(true, "2026-12-26T21:00:00Z")]
+    [InlineData(false, "2027-01-02T12:00:00Z")]
+    [InlineData(true, "2027-01-02T12:00:00Z")]
+    public void ALeftOverRowWithTheMultiplierAndEndOfALaterWeekendStartsWithThatWeekend(bool reload, string at)
+    {
+        const string bonuses = """
+            [{"multiplier": 1.25, "from": "2026-12-14T07:00:00Z", "until": "2026-12-18T15:00:00Z"},
+             {"multiplier": 2, "from": "2026-12-18T15:00:00Z", "until": "2026-12-21T07:00:00Z"},
+             {"multiplier": 1.25, "from": "2026-12-21T07:00:00Z", "until": "2026-12-25T15:00:00Z"},
+             {"multiplier": 2, "from": "2026-12-25T15:00:00Z", "until": "2026-12-28T07:00:00Z"},
+             {"multiplier": 1.25, "from": "2026-12-28T07:00:00Z", "until": "2027-01-01T15:00:00Z"},
+             {"multiplier": 2, "from": "2027-01-01T15:00:00Z", "until": "2027-01-04T07:00:00Z"}]
+            """;
+        const string missions = """[{"multiplier": 2, "from": "2026-12-20T13:00:00Z", "until": "2027-01-10T23:00:00Z"}]""";
+        var late = T(at) > T("2027-01-01T15:00:00Z");
+        Start(at, "[]", serving: false);
+        long Row(string kind, double multiplier, string start, string end)
+        {
+            using var con = state.Store.Open();
+            var harvest = kind == RewardEvents.GmBonus;
+            return RewardEvents.Record(con, harvest ? "Harvest gm$" : "Mission rewards", kind, T(start), T(end), multiplier, harvest ? RewardEvents.HarvestGm : RewardEvents.MissionReward);
+        }
+        Row(RewardEvents.GmBonus, 1.25, "2026-12-14T07:00:00Z", "2026-12-18T15:00:00Z");
+        var leftOver = Row(RewardEvents.GmBonus, 2, "2026-12-18T15:00:00Z", "2027-01-04T07:00:00Z");
+        Row(RewardEvents.GmBonus, 2, "2026-12-18T15:00:00Z", "2026-12-21T07:00:00Z");
+        Row(RewardEvents.GmBonus, 1.25, "2026-12-21T07:00:00Z", "2026-12-25T15:00:00Z");
+        var weekend = Row(RewardEvents.GmBonus, 2, "2026-12-25T15:00:00Z", "2026-12-28T07:00:00Z");
+        Row(RewardEvents.GmBonus, 1.25, "2026-12-28T07:00:00Z", "2027-01-01T15:00:00Z");
+        var mission = Row(RewardEvents.MissionBonus, 2, "2026-12-20T13:00:00Z", "2027-01-10T23:00:00Z");
+        using (var con = state.Store.Open(ME))
+            foreach (var (paidAt, id) in new[] { ("2026-12-26T10:00:00Z", weekend), ("2026-12-26T11:00:00Z", mission) }
+                         .Concat(late ? [("2027-01-01T16:00:00Z", leftOver), ("2027-01-02T10:00:00Z", leftOver)] : []))
+                con.Exec("INSERT INTO wallet_log (account_id, ts, currency, amount, after, summary, item_ids, base, bonus_event) VALUES ($a, ?, 'gm', 200, 0, 'CSS Reward (Animal Id: 1)', '[]', 100, ?)", T(paidAt), id);
+        var before = Rows();
+
+        if (reload)
+        {
+            state.CorrectsBonusRows = true;  // the rows were not in force in this process
+            var watch = Watch();
+            Reload(watch, at, $$"""{"harvest_gm_bonus": {{bonuses}}, "mission_reward_bonus": {{missions}}}""");
+        }
+        else Start(at, bonuses, missions: missions);
+
+        var after = Rows();
+        var changed = before.Keys.Union(after.Keys).Where(id => before.GetValueOrDefault(id) != after.GetValueOrDefault(id)).ToArray();
+        Assert.Contains(leftOver, changed);
+        Assert.Equal(late ? 1 : 2, changed.Length);  // late: the same row moves; else it goes and the coming weekend gets a row of its own
+        Assert.Single(log);
+        Assert.Equal(["gm_bonus x1.25 12-14 07:00:00 .. 12-18 15:00:00", "gm_bonus x2 12-18 15:00:00 .. 12-21 07:00:00", "mission_bonus x2 12-20 13:00:00 .. 01-10 23:00:00",
+                      "gm_bonus x1.25 12-21 07:00:00 .. 12-25 15:00:00", "gm_bonus x2 12-25 15:00:00 .. 12-28 07:00:00", "gm_bonus x1.25 12-28 07:00:00 .. 01-01 15:00:00",
+                      "gm_bonus x2 01-01 15:00:00 .. 01-04 07:00:00"], Events());
+        if (late) Assert.Equal([1.25, 2, 1.25, 2, 1.25, 2], new[] { "12-17", "12-19", "12-23", "12-26", "12-30", "01-02" }.Select(d => Band($"{(d[0] == '1' ? 2026 : 2027)}-{d}", 1)[0]).ToArray());
+
+        Start(at, bonuses, missions: missions);
+        Assert.Equal(after, Rows());
+        Assert.Single(log);
     }
 
     // a payment in a transaction that is open when the settings are put in force is seen: the correction waits for the write lock

@@ -1210,6 +1210,7 @@ public sealed partial class State
                         : con.Scalar("SELECT MAX(end_ts) FROM events_log WHERE kind = ? AND applies_to = ? AND multiplier IS NOT NULL AND end_ts > ? AND end_ts <= ?", kind, appliesTo, from, now) as long? ?? from;
                 var id = RewardEvents.Record(con, Named(b, namePrefix), kind, from, (long)b.Until, b.Multiplier, appliesTo);
                 if (correct) con.Exec("UPDATE events_log SET start_ts = ? WHERE id = ? AND start_ts > ?", from, id, now);  // a coming period whose start was moved
+                if (correct && (long)b.From <= now && now < (long)b.Until) RewardEvents.StartAtPeriod(con, id, (long)b.From, lines);
                 return id;
             }
         }
