@@ -59,7 +59,7 @@ The other `*_host` keys are optional; one left out is a placeholder no client as
 - **A good file** is in force within 5 seconds. A hunt in progress keeps the event it started with (until a server restart).
 - **A wrong file** changes nothing: the log says `settings: not applied, every setting in force stays: <key>: <why>`, and the same goes to `review_webhook`. **Fix it at once:** the refused file stays on disk, so it stops the next start, the next deploy and also the rollback of that deploy.
 - After each edit, wait for its log line (`<key>: ...` or `settings: not applied, ...`). A few keys log none (`client_pages`).
-- An item, species, coat or weapon the catalogue lacks, in `referral`, `bug_bounty`, `daily_links` or `competitions`, is refused for that block alone: `<key>: not applied, ...`. At a start, an unknown one in `competitions` stops the server.
+- An item, species, reserve, coat or weapon the catalogue lacks, in `stats_markers`, `referral`, `bug_bounty`, `daily_links` or `competitions`, is refused for that block alone: `<key>: not applied, ...`. At a start, an unknown one in `competitions` stops the server.
 - Some keys need a restart and log `<key>: changed, needs a restart`. The list, with the reasons, is in [the settings watcher's source](../server/Server/GmBonusWatch.cs). `attestation_keep_days` needs one too and logs nothing.
 
 <a id="admin-commands-lock"></a>
