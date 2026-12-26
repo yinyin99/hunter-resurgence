@@ -449,12 +449,13 @@ To correct an English text, add `en.fix.json` there with the same keys as the ot
 
 ## Page texts
 
-Words of the in-game web pages that the original left in English are filled from our translations; the original's own always wins. The game's own files (menus, HUD lines) cannot be changed from the server.
+Words of the in-game web pages that the original left in English are filled from our translations, and the operator can correct any of them. A label shows as `<lang>.fix.json` has it, else as the original translated it, else as `<lang>.mt.json` has it, else in English. The game's own files (menus, HUD lines) cannot be changed from the server.
 
 <a id="page-texts-scripts"></a>Fixed English words in the page scripts are replaced too ([`FixedTexts.cs`](../server/Server/FixedTexts.cs)).
 
 <a id="page-texts-files"></a>The files are in `page_texts_dir`, not in the repository. Run `page-texts <folder> build <locale folder> [<english catalogue.json> <apps folder>]`, `todo`, `check`; add to `<lang>.mt.json`, upload and restart.
 
+- `<lang>.fix.json` is written by hand, optional, with the keys of `<lang>.mt.json`. It also wins over the labels the server itself fixes or adds (the lodge page's show button, the Players tab). `check` reports a key without an English text, an empty one, and placeholders or tags that differ from the English text's; the server leaves those entries out (one log line for the placeholders and tags), so the page stays as it was. A file it cannot read is logged and ignored. Trophy shots are still matched by the original's species and reserve names.
 - A text the original left identical to English (a name, "OK") stays in `todo` until `<lang>.mt.json` has it.
 - A folder made before #1554 can hold a `hun_web_gui_show` translation of the original's double label "Hide/Show Lodge in Multiplayer" (cs, da, nl, ro, tr). It would be served again and `todo` does not list it: put the word for "Show" there, or delete it.
 - For a native speaker's review, list key, English and ours from `en.json` and `<lang>.mt.json`; corrections go into `<lang>.mt.json`.
