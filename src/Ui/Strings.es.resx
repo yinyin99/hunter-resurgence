@@ -1104,12 +1104,12 @@
   <data name="Stat.Best" xml:space="preserve"><value>Récords personales</value></data>
   <data name="Stat.Misc" xml:space="preserve"><value>Varios</value></data>
   <data name="Stat.Antlers" xml:space="preserve"><value>Cornamentas coleccionables</value></data>
-  <data name="Stat.Kills" xml:space="preserve"><value>Muertes confirmadas</value></data>
+  <data name="Stat.Kills" xml:space="preserve"><value>Capturas confirmadas</value></data>
   <data name="Stat.Weapon" xml:space="preserve"><value>Arma</value></data>
   <data name="Stat.Ammo" xml:space="preserve"><value>Munición</value></data>
   <data name="Stat.Shots" xml:space="preserve"><value>Disparos</value></data>
   <data name="Stat.Accuracy" xml:space="preserve"><value>Precisión de tiro</value></data>
-  <data name="Stat.PerHit" xml:space="preserve"><value>Muertes por tiro</value></data>
+  <data name="Stat.PerHit" xml:space="preserve"><value>Capturas por impacto</value></data>
   <data name="Stat.Longest" xml:space="preserve"><value>Tiro más largo</value></data>
   <data name="Stat.Species" xml:space="preserve"><value>Especies</value></data>
   <data name="Stat.Spotted" xml:space="preserve"><value>Marcado</value></data>
@@ -1126,14 +1126,14 @@
   <data name="Stat.NoShotsExp" xml:space="preserve"><value>No se efectuaron disparos durante esta expedición.</value></data>
   <data name="Stat.NoAnimalsExp" xml:space="preserve"><value>Sin interacción con animales durante esta expedición.</value></data>
   <data name="Stat.Carcass" xml:space="preserve"><value>Carroña encontrada: no cuenta como pieza cobrada.</value></data>
-  <data name="Stat.NoKillsExp" xml:space="preserve"><value>Ninguna muerte confirmada durante esta expedición.</value></data>
+  <data name="Stat.NoKillsExp" xml:space="preserve"><value>No hay capturas confirmadas durante esta expedición.</value></data>
   <data name="Stat.NoExpeditions" xml:space="preserve"><value>Este cazador no ha realizado ninguna expedición.</value></data>
   <data name="Stat.Start" xml:space="preserve"><value>Inicio</value></data>
   <data name="Stat.Dur" xml:space="preserve"><value>Duración</value></data>
   <data name="Stat.Reserve" xml:space="preserve"><value>Reserva</value></data>
   <data name="Stat.Lodge" xml:space="preserve"><value>Refugio</value></data>
   <data name="Stat.CollectablesCol" xml:space="preserve"><value>Coleccionables</value></data>
-  <data name="Stat.KillsCol" xml:space="preserve"><value>Muertes</value></data>
+  <data name="Stat.KillsCol" xml:space="preserve"><value>Capturas</value></data>
   <data name="Stat.AllTime" xml:space="preserve"><value>Histórico</value></data>
   <data name="Stat.Season" xml:space="preserve"><value>Temporada {0}</value></data>
   <data name="Stat.BestDisabled" xml:space="preserve"><value>La función de récords personales está desactivada actualmente.</value></data>
@@ -1618,12 +1618,12 @@
   <data name="Restore.UploadAnother" xml:space="preserve"><value>Subir otra copia de seguridad</value></data>
   <data name="Restore.NoRoom" xml:space="preserve"><value>Ahora no puedes subir otra copia de seguridad: se alcanzó el límite de zips guardados para el operador, o las subidas están en pausa. Inténtalo de nuevo cuando un operador los haya revisado.</value></data>
   <data name="Shots.Title" xml:space="preserve"><value>Añade tus fotos de trofeo</value></data>
-  <data name="Shots.Text" xml:space="preserve"><value>El juego guardó cada foto de trofeo como imagen en este PC. Envíalas: un operador revisa cada una antes de que aparezca en tu muerte. Una foto sin ninguna muerte tuya que encaje puede ir igualmente a tu galería, sin puntuación, cuando un operador la haya revisado.</value></data>
+  <data name="Shots.Text" xml:space="preserve"><value>El juego guardó cada foto de trofeo como imagen en este PC. Envíalas: un operador revisa cada una antes de que aparezca en tu captura. Una foto sin ninguna captura tuya que encaje puede ir igualmente a tu galería, sin puntuación, cuando un operador la haya revisado.</value></data>
   <data name="Shots.Choose" xml:space="preserve"><value>Imágenes de fotos de trofeo</value></data>
   <data name="Shots.Find" xml:space="preserve"><value>Buscarlas en este PC</value></data>
   <data name="Shots.Working" xml:space="preserve"><value>Enviando {0} de {1}…</value></data>
   <data name="Shots.Summary" xml:space="preserve"><value>{0} de {1} imágenes enviadas para revisión.</value></data>
-  <data name="Shots.has_picture" xml:space="preserve"><value>Esa muerte ya tiene una imagen</value></data>
+  <data name="Shots.has_picture" xml:space="preserve"><value>Esa captura ya tiene una imagen</value></data>
   <data name="Shots.review" xml:space="preserve"><value>Enviada para revisión: aparece cuando un operador la apruebe</value></data>
   <data name="Shots.already" xml:space="preserve"><value>Ya enviada</value></data>
   <data name="Shots.invalid" xml:space="preserve"><value>No es una foto de trofeo del juego</value></data>
@@ -2238,7 +2238,7 @@ Desactivado: el launcher lo inicia directamente.</value></data>
   <data name="Sheet.statistics_trophy_integrity" xml:space="preserve"><value>Integridad del trofeo:</value></data>
   <data name="Sheet.score_locality" xml:space="preserve"><value>Lugar donde se realizó el tiro del jugador:</value></data>
   <data name="Sheet.statistics_weapon_stats_column_shots" xml:space="preserve"><value>Disparos:</value></data>
-  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Tiempo de Captura:</value></data>
+  <data name="Sheet.score_harvest_time" xml:space="preserve"><value>Fecha de captura:</value></data>
   <data name="Sheet.score_hunter" xml:space="preserve"><value>Cazador:</value></data>
   <data name="Sheet.statistics_harvest_value" xml:space="preserve"><value>Valor de la captura:</value></data>
   <data name="Sheet.trophy_shot" xml:space="preserve"><value>Foto del trofeo</value></data>
