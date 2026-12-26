@@ -92,8 +92,8 @@ public sealed class GmBonusWatch(State state, string file, Settings? loaded = nu
                 appliedEvent = eventText;
                 foreach (var line in state.EventMissionLines()) Log(line);
             }
-            Apply("harvest_gm_bonus", "bonuses", cfg, state.LoadHarvestGmBonuses, ref applied);
-            Apply("mission_reward_bonus", "mission bonuses", cfg, state.LoadMissionBonuses, ref appliedMissions);
+            Apply("harvest_gm_bonus", "bonuses", cfg, n => { foreach (var line in state.LoadHarvestGmBonuses(n)) Log(line); }, ref applied);
+            Apply("mission_reward_bonus", "mission bonuses", cfg, n => { foreach (var line in state.LoadMissionBonuses(n)) Log(line); }, ref appliedMissions);
             // before the sales and the rewards, which price what is in force
             Apply("store_items", "store items", cfg, n => { foreach (var line in state.LoadStoreItems(n)) Log(line); }, ref appliedStoreItems,
                 n => $"store_items: {(n?["items"] as JsonObject)?.Count ?? 0} items and {(n?["bundles"] as JsonObject)?.Count ?? 0} bundles set, read from {file}");

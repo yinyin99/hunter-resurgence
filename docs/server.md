@@ -628,7 +628,7 @@ The game's and website's wallet pages list the restored backup's rows and every 
 
 ## Reward bases and events
 
-A payment under a bonus keeps its amount without it (`base`) and the event that changed it, in `events_log`. Bonuses of `settings.json` are recorded by themselves; add others with `admin event add <name> <start> <end> [--kind seasonal]` and see `admin event list`. Referral and daily-link rewards are never multiplied.
+A payment under a bonus keeps its amount without it (`base`) and the event that changed it, in `events_log`. Bonuses of `settings.json` are recorded by themselves, and the server corrects a row that no longer matches a period of its settings and has not ended: one not begun is removed, a running one ends at the reload (at a start, with its last payment; with none it is removed); add others with `admin event add <name> <start> <end> [--kind seasonal]` and see `admin event list`. Referral and daily-link rewards are never multiplied.
 
 For payments made before the log existed: with the server stopped, after `backup`, run `admin backfill-rewards --events <file>` (the command's usage text says what the file holds; dry run), check the lines, then add `--apply`.
 

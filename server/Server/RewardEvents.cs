@@ -32,6 +32,25 @@ public static class RewardEvents
             : con.Insert("INSERT INTO events_log (name, kind, start_ts, end_ts, multiplier, applies_to) VALUES (?, ?, ?, ?, ?, ?)", name, kind, start, end, multiplier, appliesTo);
     }
 
+    /// <summary>Corrects the rows of one bonus kind that have not ended at `now` and stand for none of `periods`, the settings being put in force (the match of <see cref="Record"/>: multiplier and end; a row already
+    /// begun also needs its period to have begun). A row that has not begun and has no payment is removed. A begun one that was in force until this moment (`inForce`, a reload) ends now; of any other the time
+    /// it left the settings is not known: it ends with its last payment, and with none it is removed. A row a payment points to is never removed and an ended row never touched; one line per row. Call inside a write transaction.</summary>
+    public static void Correct(Db con, string kind, string appliesTo, IReadOnlyCollection<State.GmBonus> periods, IReadOnlySet<long> inForce, long now, List<string> lines)
+    {
+        foreach (var r in con.Rows("SELECT id, name, start_ts, end_ts, multiplier FROM events_log WHERE kind = ? AND applies_to = ? AND multiplier IS NOT NULL AND end_ts > ? ORDER BY start_ts, id", kind, appliesTo, now))
+        {
+            var (id, start, end, multiplier) = ((long)r[0], (long)r[2], (long)r[3], (double)r[4]);
+            if (periods.Any(p => p.Multiplier == multiplier && (long)p.Until == end && (start > now || (long)p.From <= now))) continue;
+            var paid = con.UncheckedRows($"SELECT MAX(ts) FROM wallet_log WHERE bonus_event = {id}")[0][0] as long?;  // every account's
+            long? until = inForce.Contains(id) ? (paid is null && start >= now ? null : now)
+                : paid is long last ? Math.Min(end, Math.Max(last, start) + 1)  // the end is excluded: the last payment stays inside
+                : null;
+            if (until is long ends) con.Exec("UPDATE events_log SET end_ts = ? WHERE id = ?", ends, id);
+            else con.Exec("DELETE FROM events_log WHERE id = ?", id);
+            lines.Add($"events log: {(string)r[1]} (event {id}, x{multiplier.ToString(CultureInfo.InvariantCulture)}, {Iso(start)} .. {Iso(end)}) is no period of the settings: {(until is long at ? $"ends {Iso(at)}" : "removed")}");
+        }
+    }
+
     public static string Iso(long unix) => DateTimeOffset.FromUnixTimeSeconds(unix).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
     /// <summary>An ISO time (no zone means UTC) as Unix seconds; null when it is not one.</summary>
