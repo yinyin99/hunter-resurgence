@@ -1646,7 +1646,7 @@
   <data name="Restore.Delete.Title" xml:space="preserve"><value>Elimina i miei dati</value></data>
   <data name="Restore.Delete.Text" xml:space="preserve"><value>Questo elimina il tuo account su questo server: il tuo nome, i dati di gioco, gli zip di backup e le tue immagini.</value></data>
   <data name="Restore.Delete.SignedOut" xml:space="preserve"><value>Verrai disconnesso. Non può essere annullato.</value></data>
-  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ho capito, elimina tutto</value></data>
+  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ho capito, elimina i miei dati</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Elimina i miei dati</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Impossibile eliminare i dati. Riprova.</value></data>
   <data name="Restore.Deleted.Title" xml:space="preserve"><value>Il tuo account è chiuso</value></data>
@@ -1682,7 +1682,7 @@
   <data name="Data.Stored.Cookies" xml:space="preserve"><value>I cookie mantengono il tuo accesso e ricordano le tue impostazioni. Non ne usiamo per il tracciamento.</value></data>
   <data name="Data.Delete.Title" xml:space="preserve"><value>Eliminare i tuoi dati</value></data>
   <data name="Data.Delete.Text" xml:space="preserve"><value>Accedi, apri Ripristina il tuo backup e usa Elimina i miei dati.</value></data>
-  <data name="Data.Delete.Records" xml:space="preserve"><value>Alcune registrazioni restano: il tuo id Steam per 24 ore, o per sempre se hai mai inserito un codice di invito; contrassegni senza il tuo nome, perché nessuna ricompensa venga pagata due volte; le registrazioni di sicurezza; e gli avvisi su Discord con il tuo nome e il tuo id Steam, finché l’operatore non li elimina. Un’immagine che hai scattato all’animale di un altro giocatore resta a quel giocatore, senza il tuo nome. I dati di un account bannato o sorvegliato possono essere conservati come prova, solo per l’operatore. I backup e le copie di prova contengono ancora i tuoi dati finché non vengono sostituiti o eliminati.</value></data>
+  <data name="Data.Delete.Records" xml:space="preserve"><value>Alcune registrazioni restano: il tuo id Steam per 24 ore, o per sempre se hai mai inserito un codice di invito; contrassegni senza il tuo nome, perché nessuna ricompensa venga pagata due volte; le registrazioni di sicurezza; i log del server con il tuo nome, per un massimo di 30 giorni; e gli avvisi su Discord con il tuo nome e il tuo id Steam, finché l’operatore non li elimina. Un’immagine che hai scattato all’animale di un altro giocatore resta a quel giocatore, senza il tuo nome. I dati di un account bannato o sorvegliato possono essere conservati come prova, solo per l’operatore. I backup e le copie di prova contengono ancora i tuoi dati finché non vengono sostituiti o eliminati.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Termini di utilizzo</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Hunter Resurgence è un progetto di fan gratuito e non ufficiale. Non è affiliato all’editore del gioco.</value></data>
   <data name="Terms.AsIs" xml:space="preserve"><value>Il servizio è fornito così com’è, senza alcuna garanzia che funzioni, resti disponibile o conservi i tuoi dati.</value></data>

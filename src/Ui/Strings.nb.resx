@@ -1646,7 +1646,7 @@
   <data name="Restore.Delete.Title" xml:space="preserve"><value>Slett dataene mine</value></data>
   <data name="Restore.Delete.Text" xml:space="preserve"><value>Dette sletter kontoen din på denne serveren: navnet ditt, spilldataene dine, sikkerhetskopi-zipene og bildene dine.</value></data>
   <data name="Restore.Delete.SignedOut" xml:space="preserve"><value>Du blir logget ut. Det kan ikke angres.</value></data>
-  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Jeg forstår, slett alt</value></data>
+  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Jeg forstår, slett dataene mine</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Slett dataene mine</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Dataene kunne ikke slettes. Prøv igjen.</value></data>
   <data name="Restore.Deleted.Title" xml:space="preserve"><value>Kontoen din er stengt</value></data>
@@ -1682,7 +1682,7 @@
   <data name="Data.Stored.Cookies" xml:space="preserve"><value>Informasjonskapsler holder deg innlogget og husker innstillingene dine. Vi bruker ingen til sporing.</value></data>
   <data name="Data.Delete.Title" xml:space="preserve"><value>Sletting av dataene dine</value></data>
   <data name="Data.Delete.Text" xml:space="preserve"><value>Logg inn, åpne Gjenopprett sikkerhetskopien din og bruk Slett dataene mine.</value></data>
-  <data name="Data.Delete.Records" xml:space="preserve"><value>Noen poster blir værende: Steam-ID-en din i 24 timer, eller for alltid hvis du noen gang har skrevet inn en henvisningskode; merker uten navnet ditt, slik at ingen belønning utbetales to ganger; sikkerhetsposter; og varsler på Discord med navnet og Steam-ID-en din, til operatøren sletter dem. Et bilde du har tatt av en annen spillers dyr, blir hos den spilleren, uten navnet ditt. Data fra en utestengt eller overvåket konto kan beholdes som bevis, kun for operatøren. Sikkerhetskopier og testkopier inneholder fortsatt dataene dine til de blir erstattet eller slettet.</value></data>
+  <data name="Data.Delete.Records" xml:space="preserve"><value>Noen poster blir værende: Steam-ID-en din i 24 timer, eller for alltid hvis du noen gang har skrevet inn en henvisningskode; merker uten navnet ditt, slik at ingen belønning utbetales to ganger; sikkerhetsposter; serverlogger med navnet ditt, i opptil 30 dager; og varsler på Discord med navnet og Steam-ID-en din, til operatøren sletter dem. Et bilde du har tatt av en annen spillers dyr, blir hos den spilleren, uten navnet ditt. Data fra en utestengt eller overvåket konto kan beholdes som bevis, kun for operatøren. Sikkerhetskopier og testkopier inneholder fortsatt dataene dine til de blir erstattet eller slettet.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Bruksvilkår</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Hunter Resurgence er et gratis, uoffisielt fanprosjekt. Det er ikke tilknyttet utgiveren av spillet.</value></data>
   <data name="Terms.AsIs" xml:space="preserve"><value>Tjenesten leveres som den er, uten garanti for at den fungerer, forblir tilgjengelig eller beholder dataene dine.</value></data>

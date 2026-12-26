@@ -1646,7 +1646,7 @@
   <data name="Restore.Delete.Title" xml:space="preserve"><value>Meine Daten löschen</value></data>
   <data name="Restore.Delete.Text" xml:space="preserve"><value>Dadurch wird Ihr Konto auf diesem Server gelöscht: Ihr Name, Ihre Spieldaten, Ihre Backup-Zips und Ihre Bilder.</value></data>
   <data name="Restore.Delete.SignedOut" xml:space="preserve"><value>Sie werden abgemeldet. Das lässt sich nicht rückgängig machen.</value></data>
-  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ich habe verstanden, alles löschen</value></data>
+  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ich habe verstanden, meine Daten löschen</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Meine Daten löschen</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Die Daten konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.</value></data>
   <data name="Restore.Deleted.Title" xml:space="preserve"><value>Ihr Konto ist geschlossen</value></data>
@@ -1682,7 +1682,7 @@
   <data name="Data.Stored.Cookies" xml:space="preserve"><value>Cookies halten Sie angemeldet und merken sich Ihre Einstellungen. Zum Tracking verwenden wir keine.</value></data>
   <data name="Data.Delete.Title" xml:space="preserve"><value>Ihre Daten löschen</value></data>
   <data name="Data.Delete.Text" xml:space="preserve"><value>Melden Sie sich an, öffnen Sie „Ihr Backup wiederherstellen“ und wählen Sie „Meine Daten löschen“.</value></data>
-  <data name="Data.Delete.Records" xml:space="preserve"><value>Einige Einträge bleiben erhalten: Ihre Steam-ID für 24 Stunden oder dauerhaft, wenn Sie jemals einen Empfehlungscode eingegeben haben; Vermerke ohne Ihren Namen, damit keine Belohnung zweimal ausgezahlt wird; Sicherheitseinträge; und Warnmeldungen auf Discord mit Ihrem Namen und Ihrer Steam-ID, bis der Betreiber sie löscht. Ein Bild, das Sie vom Tier eines anderen Spielers aufgenommen haben, bleibt bei diesem Spieler, ohne Ihren Namen. Die Daten eines gesperrten oder beobachteten Kontos können als Beweismittel aufbewahrt werden, ausschließlich für den Betreiber. Sicherungskopien und Testkopien enthalten Ihre Daten noch, bis sie ersetzt oder gelöscht werden.</value></data>
+  <data name="Data.Delete.Records" xml:space="preserve"><value>Einige Einträge bleiben erhalten: Ihre Steam-ID für 24 Stunden oder dauerhaft, wenn Sie jemals einen Empfehlungscode eingegeben haben; Vermerke ohne Ihren Namen, damit keine Belohnung zweimal ausgezahlt wird; Sicherheitseinträge; Serverprotokolle mit Ihrem Namen, bis zu 30 Tage lang; und Warnmeldungen auf Discord mit Ihrem Namen und Ihrer Steam-ID, bis der Betreiber sie löscht. Ein Bild, das Sie vom Tier eines anderen Spielers aufgenommen haben, bleibt bei diesem Spieler, ohne Ihren Namen. Die Daten eines gesperrten oder beobachteten Kontos können als Beweismittel aufbewahrt werden, ausschließlich für den Betreiber. Sicherungskopien und Testkopien enthalten Ihre Daten noch, bis sie ersetzt oder gelöscht werden.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Hunter Resurgence ist ein kostenloses, inoffizielles Fanprojekt. Es steht in keiner Verbindung zum Herausgeber des Spiels.</value></data>
   <data name="Terms.AsIs" xml:space="preserve"><value>Der Dienst wird so bereitgestellt, wie er ist, ohne Garantie, dass er funktioniert, verfügbar bleibt oder Ihre Daten behält.</value></data>

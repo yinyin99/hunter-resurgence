@@ -1646,7 +1646,7 @@
   <data name="Restore.Delete.Title" xml:space="preserve"><value>Poista tietoni</value></data>
   <data name="Restore.Delete.Text" xml:space="preserve"><value>Tämä poistaa tilisi tältä palvelimelta: nimesi, pelitietosi, varmuuskopio-zipit ja kuvasi.</value></data>
   <data name="Restore.Delete.SignedOut" xml:space="preserve"><value>Sinut kirjataan ulos. Tätä ei voi perua.</value></data>
-  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ymmärrän, poista kaikki</value></data>
+  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ymmärrän, poista tietoni</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Poista tietoni</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Tietoja ei voitu poistaa. Yritä uudelleen.</value></data>
   <data name="Restore.Deleted.Title" xml:space="preserve"><value>Tilisi on suljettu</value></data>
@@ -1682,7 +1682,7 @@
   <data name="Data.Stored.Cookies" xml:space="preserve"><value>Evästeet pitävät sinut kirjautuneena ja muistavat asetuksesi. Emme käytä niitä seurantaan.</value></data>
   <data name="Data.Delete.Title" xml:space="preserve"><value>Tietojesi poistaminen</value></data>
   <data name="Data.Delete.Text" xml:space="preserve"><value>Kirjaudu sisään, avaa Palauta varmuuskopiosi ja käytä Poista tietoni.</value></data>
-  <data name="Data.Delete.Records" xml:space="preserve"><value>Joitakin tallenteita jää: Steam-tunnuksesi 24 tunniksi, tai pysyvästi, jos olet joskus syöttänyt kutsukoodin; merkinnät ilman nimeäsi, jotta samaa palkkiota ei makseta kahdesti; turvallisuustallenteet; sekä Discordiin lähetetyt hälytykset, joissa on nimesi ja Steam-tunnuksesi, kunnes operaattori poistaa ne. Toisen pelaajan eläimestä ottamasi kuva jää kyseiselle pelaajalle ilman nimeäsi. Estetyn tai seurannassa olevan tilin tietoja voidaan säilyttää todisteina, vain operaattorin käyttöön. Varmuuskopioissa ja testikopioissa tietosi ovat yhä, kunnes ne korvataan tai poistetaan.</value></data>
+  <data name="Data.Delete.Records" xml:space="preserve"><value>Joitakin tallenteita jää: Steam-tunnuksesi 24 tunniksi, tai pysyvästi, jos olet joskus syöttänyt kutsukoodin; merkinnät ilman nimeäsi, jotta samaa palkkiota ei makseta kahdesti; turvallisuustallenteet; palvelimen lokit, joissa on nimesi, enintään 30 päivän ajan; sekä Discordiin lähetetyt hälytykset, joissa on nimesi ja Steam-tunnuksesi, kunnes operaattori poistaa ne. Toisen pelaajan eläimestä ottamasi kuva jää kyseiselle pelaajalle ilman nimeäsi. Estetyn tai seurannassa olevan tilin tietoja voidaan säilyttää todisteina, vain operaattorin käyttöön. Varmuuskopioissa ja testikopioissa tietosi ovat yhä, kunnes ne korvataan tai poistetaan.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Käyttöehdot</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Hunter Resurgence on ilmainen, epävirallinen fanien projekti. Se ei ole sidoksissa pelin julkaisijaan.</value></data>
   <data name="Terms.AsIs" xml:space="preserve"><value>Palvelu tarjotaan sellaisenaan ilman takuuta siitä, että se toimii, pysyy saatavilla tai säilyttää tietosi.</value></data>

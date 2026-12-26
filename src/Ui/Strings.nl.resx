@@ -1646,7 +1646,7 @@
   <data name="Restore.Delete.Title" xml:space="preserve"><value>Mijn gegevens verwijderen</value></data>
   <data name="Restore.Delete.Text" xml:space="preserve"><value>Dit verwijdert je account op deze server: je naam, je spelgegevens, je back-upzips en je afbeeldingen.</value></data>
   <data name="Restore.Delete.SignedOut" xml:space="preserve"><value>Je wordt uitgelogd. Dit kan niet ongedaan worden gemaakt.</value></data>
-  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ik begrijp het, verwijder alles</value></data>
+  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Ik begrijp het, verwijder mijn gegevens</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Mijn gegevens verwijderen</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>De gegevens konden niet worden verwijderd. Probeer het opnieuw.</value></data>
   <data name="Restore.Deleted.Title" xml:space="preserve"><value>Je account is gesloten</value></data>
@@ -1682,7 +1682,7 @@
   <data name="Data.Stored.Cookies" xml:space="preserve"><value>Cookies houden je ingelogd en onthouden je instellingen. We gebruiken er geen om je te volgen.</value></data>
   <data name="Data.Delete.Title" xml:space="preserve"><value>Je gegevens verwijderen</value></data>
   <data name="Data.Delete.Text" xml:space="preserve"><value>Log in, open Je back-up herstellen en gebruik Mijn gegevens verwijderen.</value></data>
-  <data name="Data.Delete.Records" xml:space="preserve"><value>Sommige records blijven bewaard: je Steam-id 24 uur, of voorgoed als je ooit een uitnodigingscode hebt ingevoerd; markeringen zonder je naam, zodat geen beloning twee keer wordt uitbetaald; beveiligingsrecords; en waarschuwingen op Discord met je naam en Steam-id, tot de beheerder ze verwijdert. Een foto die je van het dier van een andere speler hebt gemaakt, blijft bij die speler, zonder je naam. De gegevens van een geblokkeerd of bewaakt account kunnen als bewijs worden bewaard, alleen voor de beheerder. Back-ups en testkopieën bevatten je gegevens nog tot ze worden vervangen of verwijderd.</value></data>
+  <data name="Data.Delete.Records" xml:space="preserve"><value>Sommige records blijven bewaard: je Steam-id 24 uur, of voorgoed als je ooit een uitnodigingscode hebt ingevoerd; markeringen zonder je naam, zodat geen beloning twee keer wordt uitbetaald; beveiligingsrecords; serverlogbestanden met je naam, maximaal 30 dagen lang; en waarschuwingen op Discord met je naam en Steam-id, tot de beheerder ze verwijdert. Een foto die je van het dier van een andere speler hebt gemaakt, blijft bij die speler, zonder je naam. De gegevens van een geblokkeerd of bewaakt account kunnen als bewijs worden bewaard, alleen voor de beheerder. Back-ups en testkopieën bevatten je gegevens nog tot ze worden vervangen of verwijderd.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Hunter Resurgence is een gratis, onofficieel fanproject. Het is niet gelieerd aan de uitgever van het spel.</value></data>
   <data name="Terms.AsIs" xml:space="preserve"><value>De dienst wordt geleverd zoals hij is, zonder garantie dat hij werkt, beschikbaar blijft of je gegevens bewaart.</value></data>

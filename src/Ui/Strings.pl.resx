@@ -1646,7 +1646,7 @@
   <data name="Restore.Delete.Title" xml:space="preserve"><value>Usuń moje dane</value></data>
   <data name="Restore.Delete.Text" xml:space="preserve"><value>To usuwa Twoje konto na tym serwerze: Twoją nazwę, dane z gry, zipy kopii zapasowych i Twoje obrazy.</value></data>
   <data name="Restore.Delete.SignedOut" xml:space="preserve"><value>Zostaniesz wylogowany. Tego nie można cofnąć.</value></data>
-  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Rozumiem, usuń wszystko</value></data>
+  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Rozumiem, usuń moje dane</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Usuń moje dane</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Nie udało się usunąć danych. Spróbuj ponownie.</value></data>
   <data name="Restore.Deleted.Title" xml:space="preserve"><value>Twoje konto zostało zamknięte</value></data>
@@ -1682,7 +1682,7 @@
   <data name="Data.Stored.Cookies" xml:space="preserve"><value>Pliki cookie utrzymują Twoje zalogowanie i pamiętają ustawienia. Żadnych nie używamy do śledzenia.</value></data>
   <data name="Data.Delete.Title" xml:space="preserve"><value>Usuwanie Twoich danych</value></data>
   <data name="Data.Delete.Text" xml:space="preserve"><value>Zaloguj się, otwórz Przywróć kopię zapasową i użyj Usuń moje dane.</value></data>
-  <data name="Data.Delete.Records" xml:space="preserve"><value>Niektóre zapisy zostają: Twój identyfikator Steam na 24 godziny albo na zawsze, jeśli kiedykolwiek wpisałeś kod polecający; oznaczenia bez Twojej nazwy, aby żadna nagroda nie została wypłacona dwa razy; zapisy bezpieczeństwa; oraz alerty na Discordzie z Twoją nazwą i identyfikatorem Steam, dopóki operator ich nie usunie. Zdjęcie zwierzęcia innego gracza, które zrobiłeś, zostaje u tego gracza, bez Twojej nazwy. Dane zablokowanego lub obserwowanego konta mogą być przechowywane jako dowód, wyłącznie dla operatora. Kopie zapasowe i kopie testowe nadal zawierają Twoje dane, dopóki nie zostaną zastąpione lub usunięte.</value></data>
+  <data name="Data.Delete.Records" xml:space="preserve"><value>Niektóre zapisy zostają: Twój identyfikator Steam na 24 godziny albo na zawsze, jeśli kiedykolwiek wpisałeś kod polecający; oznaczenia bez Twojej nazwy, aby żadna nagroda nie została wypłacona dwa razy; zapisy bezpieczeństwa; logi serwera z Twoją nazwą, przez maksymalnie 30 dni; oraz alerty na Discordzie z Twoją nazwą i identyfikatorem Steam, dopóki operator ich nie usunie. Zdjęcie zwierzęcia innego gracza, które zrobiłeś, zostaje u tego gracza, bez Twojej nazwy. Dane zablokowanego lub obserwowanego konta mogą być przechowywane jako dowód, wyłącznie dla operatora. Kopie zapasowe i kopie testowe nadal zawierają Twoje dane, dopóki nie zostaną zastąpione lub usunięte.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Warunki korzystania</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Hunter Resurgence to bezpłatny, nieoficjalny projekt fanów. Nie jest powiązany z wydawcą gry.</value></data>
   <data name="Terms.AsIs" xml:space="preserve"><value>Usługa jest udostępniana w stanie, w jakim jest, bez gwarancji, że działa, pozostanie dostępna lub zachowa Twoje dane.</value></data>

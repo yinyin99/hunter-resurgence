@@ -1646,7 +1646,7 @@
   <data name="Restore.Delete.Title" xml:space="preserve"><value>Radera mina uppgifter</value></data>
   <data name="Restore.Delete.Text" xml:space="preserve"><value>Detta raderar ditt konto på den här servern: ditt namn, dina speldata, dina backup-zip och dina bilder.</value></data>
   <data name="Restore.Delete.SignedOut" xml:space="preserve"><value>Du loggas ut. Det går inte att ångra.</value></data>
-  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Jag förstår, radera allt</value></data>
+  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Jag förstår, radera mina uppgifter</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Radera mina uppgifter</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Uppgifterna kunde inte raderas. Försök igen.</value></data>
   <data name="Restore.Deleted.Title" xml:space="preserve"><value>Ditt konto är stängt</value></data>
@@ -1682,7 +1682,7 @@
   <data name="Data.Stored.Cookies" xml:space="preserve"><value>Kakor håller dig inloggad och kommer ihåg dina inställningar. Vi använder inga för spårning.</value></data>
   <data name="Data.Delete.Title" xml:space="preserve"><value>Radera dina uppgifter</value></data>
   <data name="Data.Delete.Text" xml:space="preserve"><value>Logga in, öppna Återställ din säkerhetskopia och använd Radera mina uppgifter.</value></data>
-  <data name="Data.Delete.Records" xml:space="preserve"><value>Vissa poster finns kvar: ditt Steam-id i 24 timmar, eller för alltid om du någon gång har angett en hänvisningskod; märken utan ditt namn, så att ingen belöning betalas ut två gånger; säkerhetsposter; och varningar på Discord med ditt namn och Steam-id, tills operatören raderar dem. En bild som du har tagit av en annan spelares djur stannar hos den spelaren, utan ditt namn. Uppgifter om ett avstängt eller övervakat konto kan sparas som bevis, endast för operatören. Säkerhetskopior och testkopior innehåller fortfarande dina uppgifter tills de ersätts eller raderas.</value></data>
+  <data name="Data.Delete.Records" xml:space="preserve"><value>Vissa poster finns kvar: ditt Steam-id i 24 timmar, eller för alltid om du någon gång har angett en hänvisningskod; märken utan ditt namn, så att ingen belöning betalas ut två gånger; säkerhetsposter; serverloggar med ditt namn, i upp till 30 dagar; och varningar på Discord med ditt namn och Steam-id, tills operatören raderar dem. En bild som du har tagit av en annan spelares djur stannar hos den spelaren, utan ditt namn. Uppgifter om ett avstängt eller övervakat konto kan sparas som bevis, endast för operatören. Säkerhetskopior och testkopior innehåller fortfarande dina uppgifter tills de ersätts eller raderas.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Användarvillkor</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Hunter Resurgence är ett gratis, inofficiellt fanprojekt. Det har ingen koppling till spelets utgivare.</value></data>
   <data name="Terms.AsIs" xml:space="preserve"><value>Tjänsten tillhandahålls i befintligt skick, utan garanti för att den fungerar, förblir tillgänglig eller behåller dina uppgifter.</value></data>

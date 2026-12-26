@@ -1646,7 +1646,7 @@
   <data name="Restore.Delete.Title" xml:space="preserve"><value>Удалить мои данные</value></data>
   <data name="Restore.Delete.Text" xml:space="preserve"><value>Это удалит ваш аккаунт на этом сервере: ваше имя, игровые данные, zip-архивы резервных копий и изображения.</value></data>
   <data name="Restore.Delete.SignedOut" xml:space="preserve"><value>Вы выйдете из аккаунта. Это нельзя отменить.</value></data>
-  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Я понимаю, удалить всё</value></data>
+  <data name="Restore.Delete.Confirm" xml:space="preserve"><value>Я понимаю, удалить мои данные</value></data>
   <data name="Restore.Delete.Button" xml:space="preserve"><value>Удалить мои данные</value></data>
   <data name="Restore.Delete.Failed" xml:space="preserve"><value>Не удалось удалить данные. Попробуйте ещё раз.</value></data>
   <data name="Restore.Deleted.Title" xml:space="preserve"><value>Ваш аккаунт закрыт</value></data>
@@ -1682,7 +1682,7 @@
   <data name="Data.Stored.Cookies" xml:space="preserve"><value>Файлы cookie сохраняют ваш вход и запоминают настройки. Для слежки мы их не используем.</value></data>
   <data name="Data.Delete.Title" xml:space="preserve"><value>Удаление ваших данных</value></data>
   <data name="Data.Delete.Text" xml:space="preserve"><value>Войдите, откройте «Восстановить резервную копию» и нажмите «Удалить мои данные».</value></data>
-  <data name="Data.Delete.Records" xml:space="preserve"><value>Некоторые записи остаются: ваш Steam ID на 24 часа или навсегда, если вы когда-либо вводили реферальный код; отметки без вашего имени, чтобы ни одна награда не выплачивалась дважды; защитные записи; и оповещения в Discord с вашим именем и Steam ID, пока оператор их не удалит. Снимок чужого животного, сделанный вами, остаётся у того игрока, без вашего имени. Данные заблокированного или находящегося под наблюдением аккаунта могут храниться как доказательство, только для оператора. Резервные и тестовые копии содержат ваши данные, пока их не заменят или не удалят.</value></data>
+  <data name="Data.Delete.Records" xml:space="preserve"><value>Некоторые записи остаются: ваш Steam ID на 24 часа или навсегда, если вы когда-либо вводили реферальный код; отметки без вашего имени, чтобы ни одна награда не выплачивалась дважды; защитные записи; журналы сервера с вашим именем — до 30 дней; и оповещения в Discord с вашим именем и Steam ID, пока оператор их не удалит. Снимок чужого животного, сделанный вами, остаётся у того игрока, без вашего имени. Данные заблокированного или находящегося под наблюдением аккаунта могут храниться как доказательство, только для оператора. Резервные и тестовые копии содержат ваши данные, пока их не заменят или не удалят.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Условия использования</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Hunter Resurgence — бесплатный неофициальный проект фанатов. Он не связан с издателем игры.</value></data>
   <data name="Terms.AsIs" xml:space="preserve"><value>Сервис предоставляется «как есть», без гарантии, что он работает, остаётся доступным или сохранит ваши данные.</value></data>
