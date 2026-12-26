@@ -8,7 +8,7 @@ namespace Resurgence.Server.Tests;
 public class PageTextTests : IDisposable
 {
     readonly string tmp = Directory.CreateTempSubdirectory("pagetexts").FullName;
-    public void Dispose() => Directory.Delete(tmp, true);
+    public void Dispose() => Fixtures.DeleteDir(tmp);
 
     const string English = "hunterSetLocale({\n\"hun_web_gui_show\": \"Hide/Show Lodge in Multiplayer\",\n\"filter\": \"Filter\",\n\"done\": \"Hide completed\",\n\"ok\": \"OK\",\n\"link\": \"Visit <a href=\\\"%s\\\">the Test Deer page</a> {name}<br>\",\n\"num\": \"12\",\n\"avail\": \"Available\",\n\"kit\": \"Test Rifle, Test Mount, Test Pose, Dog\"\n});\n";
     const string French = "hunterSetLocale({\n\"hun_web_gui_show\": \"Masquer/Afficher la loge en multijoueur\",\n\"filter\": \"Filter\",\n\"done\": \"Cach\\u00e9s\",\n\"ok\": \"OK\",\n\"link\": \"Link\",\n\"num\": \"12\",\n\"kit\": \"Trousse\"\n});\n";
@@ -205,11 +205,11 @@ public class PageTextTests : IDisposable
     [Fact]
     public void TestACorrectionWinsOverTheOriginalAndOursAndChangesOnlyItsKeys()
     {
-        const string Mt = """{"done": "Fini", "avail": "Libre"}""";
+        const string Mt = """{"done": "Fini", "avail": "Libre"}""";  // `avail`: the script lacks it, and both files have it
         var plain = PageTexts.Load(FixFolder(null, Mt)).Merge("fr_fr", FixScript);
-        var fixedTexts = PageTexts.Load(FixFolder("""{"filter": "Choisir", "done": "Masqués", "hr_players_lodges": "Cabanes"}""", Mt)).Merge("fr_fr", FixScript);
-        // the original's "Trier" and our "Fini" give way; the lacked label is added after our lacked one, and every other byte stays
-        Assert.Equal(plain.Replace("\"Trier\"", "\"Choisir\"").Replace("\"Fini\"", "\"Masqu\\u00e9s\"").Replace("\"Libre\",\n", "\"Libre\",\n\"hr_players_lodges\": \"Cabanes\",\n"), fixedTexts);
+        var fixedTexts = PageTexts.Load(FixFolder("""{"filter": "Choisir", "done": "Masqués", "hr_players_lodges": "Cabanes", "avail": "Dispo"}""", Mt)).Merge("fr_fr", FixScript);
+        // the original's "Trier", our "Fini" and our lacked "Libre" give way; the lacked label of the corrections alone is added after ours, and every other byte stays
+        Assert.Equal(plain.Replace("\"Trier\"", "\"Choisir\"").Replace("\"Fini\"", "\"Masqu\\u00e9s\"").Replace("\"Libre\",\n", "\"Dispo\",\n\"hr_players_lodges\": \"Cabanes\",\n"), fixedTexts);
         // the server's own labels come after and leave the correction
         Assert.Equal("Cabanes", PageTexts.ReadScript(Replay.TimerFix.Labelled("fr_fr", fixedTexts))["hr_players_lodges"]);
         // without a file the script is as before, with our translation or with none of ours
@@ -234,12 +234,12 @@ public class PageTextTests : IDisposable
     [Fact]
     public void TestACorrectionThatWouldBreakThePageIsLeftOutWithOneLineAndCheckReportsIt()
     {
-        var dir = FixFolder("""{"link": "Voir <a href=\"%s\">ici</a></script>", "kit": "%1$s %2$s %3$s", "done": "<b>Fini</b>", "nope": "x", "avail": " ", "filter": "Choisir"}""");
+        var dir = FixFolder("""{"link": "Voir <a href=\"%s\">ici</a></script>", "kit": "%1$s %2$s %3$s", "done": "<b>Fini</b>", "nope": "x", "avail": " ", "hun_web_gui_show": "<b Voir", "filter": "Choisir"}""");
         var log = new StringWriter();
         var served = PageTexts.Load(dir, log).Merge("fr_fr", FixScript);
         Assert.Equal(FixScript.Replace("\"Trier\"", "\"Choisir\""), served);  // only the sound one
         var line = Assert.Single(log.ToString().Split('\n'), l => l.Contains("fr.fix.json"));
-        Assert.EndsWith("link, kit, done", line.TrimEnd());  // lost {name}, added %3$s, added tag
+        Assert.EndsWith("link, kit, done, hun_web_gui_show", line.TrimEnd());  // lost {name}, added %3$s, added tag, a tag left open
         Assert.Equal(
             [
                 "fr.fix link: placeholders or markup differ: expected </a> </script> <a href=\"%s\"> {name}, found </a> </script> <a href=\"%s\">",
@@ -247,6 +247,7 @@ public class PageTextTests : IDisposable
                 "fr.fix done: placeholders or markup differ: expected , found </b> <b>",
                 "fr.fix nope: no such text",
                 "fr.fix avail: empty",
+                "fr.fix hun_web_gui_show: placeholders or markup differ: expected , found <b Voir",
             ], PageTextsTool.Check(dir));
     }
 

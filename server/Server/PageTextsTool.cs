@@ -19,8 +19,8 @@ public static class PageTextsTool
         <lang>.fix.json (the operator's corrections: the same but for the names); it prints one line per problem and exits 1 when there is one.
         """;
 
-    // what a translation must keep as it is: `%s`, `%1$s`, `{name}`, tags with their attributes
-    static readonly Regex Keep = new(@"%(?:\d+\$)?[sd]|\{\w+\}|</?[A-Za-z][^>]*>", RegexOptions.CultureInvariant);
+    // what a translation must keep as it is: `%s`, `%1$s`, `{name}`, tags with their attributes (one left open too: it would swallow what follows it)
+    static readonly Regex Keep = new(@"%(?:\d+\$)?[sd]|\{\w+\}|</?[A-Za-z][^>]*>?", RegexOptions.CultureInvariant);
 
     /// <summary>Runs the command (the words after `page-texts`: the folder, the command and its arguments); 0 when it did what was asked.</summary>
     public static int Run(string[] args, TextWriter output, TextWriter error)
