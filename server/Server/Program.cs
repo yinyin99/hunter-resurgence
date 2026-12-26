@@ -1636,7 +1636,7 @@ async Task Serve()
     start.Step("server lock");
     Console.WriteLine($"archives: {ArcList.ArchiveIndex((string)settings.Cfg["install_dir"]!).Count} entries");
     start.Step("archive index");
-    var state = Replay.LoadState(settings.Cfg, settings.DataDir, Console.Out, recount: false, start: start);  // the recount is one of the start passes (StartPasses)
+    var state = Replay.LoadState(settings.Cfg, settings.DataDir, Console.Out, recount: false, start: start, serving: true);  // the recount is one of the start passes (StartPasses)
     Console.WriteLine("player state: " + (state != null ? Path.Combine(settings.DataDir, "state.db") : "off (no connect sample in the install)"));
     if (state != null) Console.WriteLine(PhotoStores.StartLine(settings.Cfg, settings.DataDir));
     if (state is { Online: true })

@@ -1170,20 +1170,55 @@ public sealed partial class State
     sealed record ScheduledBonus(GmBonus Bonus, long? Event);
 
     /// <summary>settings.json `harvest_gm_bonus`, periods that do not overlap. Setting them (at the start, and again by <see cref="GmBonusWatch"/> when the file changes) records each one that has not ended
-    /// in the events log (<see cref="RewardEvents"/>) as soon as it is known, a coming one too, once per distinct bonus, so the payments made under it name it. The list is swapped whole.</summary>
-    public void SetHarvestGmBonuses(IEnumerable<GmBonus> bonuses, string? text = null)
-    {
-        var items = Schedule(bonuses, "Harvest gm$", RewardEvents.GmBonus, RewardEvents.HarvestGm, endedToo: false);
-        text ??= string.Join(';', items.Select(s => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{s.Bonus.Multiplier}/{s.Bonus.From}/{s.Bonus.Until}/{s.Bonus.Name}/{s.Bonus.Community}/{s.Bonus.DailiesOnly}")));
-        scheduled = new(items, text, Stamp(settingsStart, text));
-    }
+    /// in the events log (<see cref="RewardEvents"/>) as soon as it is known, a coming one too, once per distinct bonus, so the payments made under it name it. The list is swapped whole.
+    /// Returns a line per row of the log it corrected (<see cref="CorrectsBonusRows"/>).</summary>
+    public List<string> SetHarvestGmBonuses(IEnumerable<GmBonus> bonuses, string? text = null) =>
+        Schedule(bonuses, "Harvest gm$", RewardEvents.GmBonus, RewardEvents.HarvestGm, endedToo: false, scheduled.Loaded ? scheduled.Items : null, items =>
+        {
+            var version = text ?? string.Join(';', items.Select(s => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{s.Bonus.Multiplier}/{s.Bonus.From}/{s.Bonus.Until}/{s.Bonus.Name}/{s.Bonus.Community}/{s.Bonus.DailiesOnly}")));
+            scheduled = new(items, version, Stamp(settingsStart, version), Loaded: true);
+        });
 
-    /// <summary>`endedToo`: a period already over is recorded too, unless it has no `from` and so no known start (a mission completion confirmed at a start pays by the time of its harvest, which may lie in a period that ended before the start).</summary>
-    ScheduledBonus[] Schedule(IEnumerable<GmBonus> bonuses, string namePrefix, string kind, string appliesTo, bool endedToo)
+    /// <summary>Set for the state that serves (<see cref="Replay.LoadState"/>): putting bonus settings in force then also corrects the rows of the events log that stand for no period of them
+    /// (<see cref="RewardEvents.Correct"/>). Never for an admin command, which may read another settings file than the server's.</summary>
+    public bool CorrectsBonusRows { get; set; }
+
+    /// <summary>Records the periods and hands them to `publish`. `endedToo`: a period already over is recorded too, unless it has no `from` and so no known start (a mission completion confirmed at a start pays by the time of its harvest, which may lie in a period that ended before the start).
+    /// `was`: the periods in force until now, null at the start.</summary>
+    List<string> Schedule(IEnumerable<GmBonus> bonuses, string namePrefix, string kind, string appliesTo, bool endedToo, ScheduledBonus[]? was, Action<ScheduledBonus[]> publish)
     {
-        using var con = Store.Open();
-        return [.. bonuses.Select(b => new ScheduledBonus(b, b.Multiplier != 1 && b.From < b.Until && (endedToo || b.Until > Clock())
-            ? RewardEvents.Record(con, Named(b, namePrefix), kind, (long)b.From, (long)b.Until, b.Multiplier, appliesTo) : null))];
+        GmBonus[] periods = [.. bonuses.Where(b => b.From < b.Until)];
+        var lines = new List<string>();
+        var correct = CorrectsBonusRows;
+        if (correct) Monitor.Enter(harvestGate);  // a harvest decides its bonus before its transaction: none is between the two while a row goes
+        try
+        {
+            using var con = Store.Open();
+            if (correct) con.Begin();
+            var now = (long)Clock();
+            if (correct)
+                RewardEvents.Correct(con, kind, appliesTo, periods, (was ?? []).Select(s => s.Event).OfType<long>().ToHashSet(), now, lines);
+            publish([.. bonuses.Select(b => new ScheduledBonus(b, b.Multiplier != 1 && b.From < b.Until && (endedToo || b.Until > Clock()) ? RecordPeriod(b) : null))]);  // before the commit: a payment that waits for the lock reads the new periods
+            if (correct) con.Commit();
+
+            long RecordPeriod(GmBonus b)
+            {
+                var from = (long)b.From;
+                // a running period that gets a new row starts where it came into force, so it does not overlap the row it replaces: now at a reload; at the start, after the end of a corrected one
+                if (correct && from <= now && now < (long)b.Until)
+                    from = was is not null ? now
+                        : con.Scalar("SELECT MAX(end_ts) FROM events_log WHERE kind = ? AND applies_to = ? AND multiplier IS NOT NULL AND end_ts > ? AND end_ts <= ?", kind, appliesTo, from, now) as long? ?? from;
+                var id = RewardEvents.Record(con, Named(b, namePrefix), kind, from, (long)b.Until, b.Multiplier, appliesTo);
+                if (correct) con.Exec("UPDATE events_log SET start_ts = ? WHERE id = ? AND start_ts > ?", from, id, now);  // a coming period whose start was moved
+                if (correct && (long)b.From <= now && now < (long)b.Until) RewardEvents.StartAtPeriod(con, id, (long)b.From, lines);
+                return id;
+            }
+        }
+        finally
+        {
+            if (correct) Monitor.Exit(harvestGate);
+        }
+        return lines;
     }
 
     /// <summary>The name of a bonus: the setting's `name`, else `Harvest gm$ x` and the multiplier; what a sale's `event` calls it.</summary>
@@ -1192,9 +1227,9 @@ public sealed partial class State
     static string Named(GmBonus b, string prefix) => b.Name ?? $"{prefix} x{b.Multiplier.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
     /// <summary>The harvest gm$ bonuses in force with the settings text they were read from, one value: a decision reads the bonus and the version of the settings that gave it from the same snapshot (<see cref="GmAt"/>).</summary>
-    sealed record Bonuses(ScheduledBonus[] Items, string Text, string? Stamp);
+    sealed record Bonuses(ScheduledBonus[] Items, string Text, string? Stamp, bool Loaded);
 
-    volatile Bonuses scheduled = new([], "", null);
+    volatile Bonuses scheduled = new([], "", null, Loaded: false);
 
     string settingsStart = "";
 
@@ -1239,7 +1274,7 @@ public sealed partial class State
     public volatile int RenameCooldownDays = DefaultRenameCooldownDays;
 
     /// <summary>Sets the bonuses from the settings' `harvest_gm_bonus` (Settings.cs); a period with no `from` starts now.</summary>
-    public void LoadHarvestGmBonuses(JsonNode? cfg) => SetHarvestGmBonuses(Periods(cfg), cfg?.ToJsonString() ?? "");
+    public List<string> LoadHarvestGmBonuses(JsonNode? cfg) => SetHarvestGmBonuses(Periods(cfg), cfg?.ToJsonString() ?? "");
 
     GmBonus[] Periods(JsonNode? cfg) =>
         [.. (cfg as JsonArray ?? []).Select(n => new GmBonus(Py.D(n!["multiplier"]), n["from"] is { } start ? Py.D(start) : Clock(), Py.D(n["until"]), (string?)n["name"], (bool?)n["community"] ?? false, (bool?)n["dailies_only"] ?? false,

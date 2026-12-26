@@ -59,7 +59,7 @@ The other `*_host` keys are optional; one left out is a placeholder no client as
 - **A good file** is in force within 5 seconds. A hunt in progress keeps the event it started with (until a server restart).
 - **A wrong file** changes nothing: the log says `settings: not applied, every setting in force stays: <key>: <why>`, and the same goes to `review_webhook`. **Fix it at once:** the refused file stays on disk, so it stops the next start, the next deploy and also the rollback of that deploy.
 - After each edit, wait for its log line (`<key>: ...` or `settings: not applied, ...`). A few keys log none (`client_pages`).
-- An item, species, coat or weapon the catalogue lacks, in `referral`, `bug_bounty`, `daily_links` or `competitions`, is refused for that block alone: `<key>: not applied, ...`. At a start, an unknown one in `competitions` stops the server.
+- An item, species, reserve, coat or weapon the catalogue lacks, in `stats_markers`, `referral`, `bug_bounty`, `daily_links` or `competitions`, is refused for that block alone: `<key>: not applied, ...`. At a start, an unknown one in `competitions` stops the server.
 - Some keys need a restart and log `<key>: changed, needs a restart`. The list, with the reasons, is in [the settings watcher's source](../server/Server/GmBonusWatch.cs). `attestation_keep_days` needs one too and logs nothing.
 
 <a id="admin-commands-lock"></a>
@@ -521,7 +521,7 @@ Signed-in players also see the figures per UTC day, the last week against the we
 - **Cache.** A day that is over is computed once and kept in memory; today is computed again at most once an hour. A ban or a removed account counts everything again. gm$ paid later for an old harvest (`admin rescore`) shows after the server restarts.
 - **The operator** reads the daily figures without the floor at `GET /admin/hunting/daily`, or writes them to a file for a spreadsheet: `admin hunting daily --csv <file>` (`--help` lists the filters).
 
-**Markers** are the changes drawn on the timeline so that their effect can be judged. Every bonus period, event and [store sale](#store-sales) of the settings appears by itself. A change that nothing records, such as a species' payout or behaviour that ships with a deploy, is an entry in `stats_markers` of `settings.json`, read again while the server runs:
+**Markers** are the changes drawn on the timeline so that their effect can be judged. Every harvest bonus period, event and [store sale](#store-sales) of the settings appears by itself (a [mission reward bonus](#mission-reward-bonus) does not: the figures count no mission reward). A change that nothing records, such as a species' payout or behaviour that ships with a deploy, is an entry in `stats_markers` of `settings.json`, read again while the server runs:
 
 ```json
 "stats_markers": [
@@ -628,7 +628,7 @@ The game's and website's wallet pages list the restored backup's rows and every 
 
 ## Reward bases and events
 
-A payment under a bonus keeps its amount without it (`base`) and the event that changed it, in `events_log`. Bonuses of `settings.json` are recorded by themselves; add others with `admin event add <name> <start> <end> [--kind seasonal]` and see `admin event list`. Referral and daily-link rewards are never multiplied.
+A payment under a bonus keeps its amount without it (`base`) and the event that changed it, in `events_log`. Bonuses of `settings.json` are recorded by themselves, and the server corrects a row that no longer matches a period of its settings and has not ended: one not begun is removed, a running one ends at the reload (at a start, with its last payment; with none it is removed), and a running period's row that an older, longer bonus left behind starts with that period; add others with `admin event add <name> <start> <end> [--kind seasonal]` and see `admin event list`. Referral and daily-link rewards are never multiplied.
 
 For payments made before the log existed: with the server stopped, after `backup`, run `admin backfill-rewards --events <file>` (the command's usage text says what the file holds; dry run), check the lines, then add `--apply`.
 
