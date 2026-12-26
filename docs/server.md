@@ -521,7 +521,7 @@ Signed-in players also see the figures per UTC day, the last week against the we
 - **Cache.** A day that is over is computed once and kept in memory; today is computed again at most once an hour. A ban or a removed account counts everything again. gm$ paid later for an old harvest (`admin rescore`) shows after the server restarts.
 - **The operator** reads the daily figures without the floor at `GET /admin/hunting/daily`, or writes them to a file for a spreadsheet: `admin hunting daily --csv <file>` (`--help` lists the filters).
 
-**Markers** are the changes drawn on the timeline so that their effect can be judged. Every bonus period, event and [store sale](#store-sales) of the settings appears by itself. A change that nothing records, such as a species' payout or behaviour that ships with a deploy, is an entry in `stats_markers` of `settings.json`, read again while the server runs:
+**Markers** are the changes drawn on the timeline so that their effect can be judged. Every harvest bonus period, event and [store sale](#store-sales) of the settings appears by itself (a [mission reward bonus](#mission-reward-bonus) does not: the figures count no mission reward). A change that nothing records, such as a species' payout or behaviour that ships with a deploy, is an entry in `stats_markers` of `settings.json`, read again while the server runs:
 
 ```json
 "stats_markers": [

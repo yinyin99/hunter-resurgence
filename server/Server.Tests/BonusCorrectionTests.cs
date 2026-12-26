@@ -72,11 +72,11 @@ public class BonusCorrectionTests : StateTestBase
         return [.. con.Rows("SELECT bonus_event FROM wallet_log WHERE account_id = $a AND base = 100 ORDER BY n").Select(r => (long)r[0])];
     }
 
-    /// <summary>The highest harvest bonus of each day on the statistics' timeline (the band draws a mission bonus of those days too, which is left out here).</summary>
+    /// <summary>The highest bonus of each day on the statistics' timeline (what the band draws).</summary>
     double[] Band(string from, int days)
     {
         var first = DateOnly.Parse(from, System.Globalization.CultureInfo.InvariantCulture);
-        var markers = state.HuntingDays(new(first, first.AddDays(days - 1))).Markers.Where(m => m.Kind == "bonus" && !m.Title.StartsWith("Mission rewards", StringComparison.Ordinal)).ToList();
+        var markers = state.HuntingDays(new(first, first.AddDays(days - 1))).Markers.Where(m => m.Kind == "bonus").ToList();
         return [.. Enumerable.Range(0, days).Select(i => first.AddDays(i).ToDateTime(default, DateTimeKind.Utc))
             .Select(day => markers.Where(m => m.At < day.AddDays(1) && m.End > day).Select(m => m.Multiplier ?? 1).DefaultIfEmpty(1).Max())];
     }
@@ -263,7 +263,8 @@ public class BonusCorrectionTests : StateTestBase
         Assert.Equal(["gm_bonus x1.25 12-14 07:00:00 .. 12-18 15:00:00", "gm_bonus x2 12-18 15:00:00 .. 12-21 07:00:00", "mission_bonus x2 12-20 13:00:00 .. 01-10 23:00:00",
                       "gm_bonus x1.25 12-21 07:00:00 .. 12-25 15:00:00", "gm_bonus x2 12-25 15:00:00 .. 12-28 07:00:00", "gm_bonus x1.25 12-28 07:00:00 .. 01-01 15:00:00",
                       "gm_bonus x2 01-01 15:00:00 .. 01-04 07:00:00"], Events());
-        if (late) Assert.Equal([1.25, 2, 1.25, 2, 1.25, 2], new[] { "12-17", "12-19", "12-23", "12-26", "12-30", "01-02" }.Select(d => Band($"{(d[0] == '1' ? 2026 : 2027)}-{d}", 1)[0]).ToArray());
+        Assert.Equal([1.25, 2], new[] { "2026-12-23", "2026-12-26" }.Select(d => Band(d, 1)[0]));  // the mission x2 runs on both days
+        if (late) Assert.Equal([1.25, 2, 1.25, 2], new[] { "2026-12-17", "2026-12-19", "2026-12-30", "2027-01-02" }.Select(d => Band(d, 1)[0]));
 
         Start(at, bonuses, missions: missions);
         Assert.Equal(after, Rows());

@@ -304,7 +304,7 @@ public sealed partial class State
     }
 
     /// <summary>The markers of the days <paramref name="from"/> to <paramref name="to"/>, up to now: the operator's (the settings' `stats_markers`; with a filter, those for everyone or for that species or reserve),
-    /// every bonus period and event (`events_log`) and every store sale of the settings that overlaps them.</summary>
+    /// every harvest bonus period and event (`events_log`) and every store sale of the settings that overlaps them.</summary>
     List<StatsMarker> StatsMarkersIn(long from, long to, long? reserve, long? species)
     {
         long start = from * DaySeconds, end = Math.Min((to + 1) * DaySeconds, (long)Clock() + 1);
@@ -314,7 +314,8 @@ public sealed partial class State
             .Select(m => new StatsMarker(At(m.At), null, m.Kind, m.Title, null, m.Species, m.Reserve, m.Issue, m.Id)));
         using (var con = Store.Open())
         {
-            markers.AddRange(con.Rows("SELECT name, start_ts, end_ts, multiplier FROM events_log WHERE end_ts > ? AND start_ts < ?", start, end)
+            // a mission reward bonus is no marker: the figures count no mission reward, and the bonus band would draw it as what harvests paid
+            markers.AddRange(con.Rows("SELECT name, start_ts, end_ts, multiplier FROM events_log WHERE end_ts > ? AND start_ts < ? AND (multiplier IS NULL OR applies_to = ?)", start, end, RewardEvents.HarvestGm)
                 .Select(r => new StatsMarker(At((long)r[1]), At((long)r[2]), "bonus", (string)r[0], r[3] as double?)));
         }
         markers.AddRange(sales.Sales.SelectMany(sale => sale.Runs(EventWindows).Where(run => run.Start < end && run.End > start)
