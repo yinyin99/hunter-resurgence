@@ -521,15 +521,20 @@ Signed-in players also see the figures per UTC day, the last week against the we
 - **Cache.** A day that is over is computed once and kept in memory; today is computed again at most once an hour. A ban or a removed account counts everything again. gm$ paid later for an old harvest (`admin rescore`) shows after the server restarts.
 - **The operator** reads the daily figures without the floor at `GET /admin/hunting/daily`, or writes them to a file for a spreadsheet: `admin hunting daily --csv <file>` (`--help` lists the filters).
 
-**Markers** are the changes drawn on the timeline so that their effect can be judged. Every bonus period, event and [store sale](#store-sales) of the settings appears by itself. Add one for a change that nothing records, such as a species' payout or behaviour that ships with a deploy:
+**Markers** are the changes drawn on the timeline so that their effect can be judged. Every bonus period, event and [store sale](#store-sales) of the settings appears by itself. A change that nothing records, such as a species' payout or behaviour that ships with a deploy, is an entry in `stats_markers` of `settings.json`, read again while the server runs:
 
-```
-admin stats-marker add <YYYY-MM-DD[THH:MM]> <kind> "<title>" [--species <id>] [--reserve <id>] [--issue <number>]
-admin stats-marker list
-admin stats-marker remove <id>
+```json
+"stats_markers": [
+  {"id": 1, "at": "2026-12-01T14:30:00Z", "kind": "payout", "title": "Deer pay more", "species": 1, "issue": 100}
+]
 ```
 
-The kind is `payout` (a species' reward, the base rewards, a new reward source), `behaviour`, `missions`, `store` or `other`, and players read the title as written (English). The time is UTC; with a time other than 00:00 the 7 days after the change start on the next day, and the day itself counts on neither side. `--species` and `--reserve` take ids of the server's catalogue. A marker for one species or reserve is left out when a player looks at another one. A running server shows a change at once.
+- **`id`**: a whole number you pick, 1 or more, unique in the list; links to a change use it, so keep it when you edit an entry.
+- **`at`**: an ISO time, no zone means UTC; a date alone is 00:00. With a time other than 00:00 the 7 days after the change start on the next day, and the day itself counts on neither side. A marker shows once its time has come.
+- **`kind`**: `payout` (a species' reward, the base rewards, a new reward source), `behaviour`, `missions`, `store` or `other`.
+- **`title`**: 1 to 200 characters, shown to players as written (English).
+- **`species`, `reserve`** (optional): ids of the server's catalogue. A marker for one species or reserve is left out when a player looks at another one.
+- **`issue`** (optional): the number of the issue about the change.
 
 ## Achievements
 
