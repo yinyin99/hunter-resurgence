@@ -403,6 +403,8 @@ public static class Replay
         catch (InvalidDataException bad) { Console.WriteLine($"store_items: not applied, the catalogue's own prices are in force: {bad.Message}"); }
         foreach (var line in state.LoadStoreSales(cfg["store_sales"])) Console.WriteLine(line);
         // a block the catalogue refuses (an item or a bundle it lacks) is logged and nothing is paid; the refusal is kept on the state so that `admin referral` and `admin bounty` stop with it (they would otherwise say "nothing to pay" and hide the mistake)
+        try { state.LoadStatsMarkers(cfg["stats_markers"]); }
+        catch (InvalidDataException bad) { Console.WriteLine($"stats_markers: not applied, no markers are shown: {bad.Message}"); }
         try { state.LoadReferral(cfg["referral"]); }
         catch (InvalidDataException bad) { state.ReferralRefusal = bad.Message; Console.WriteLine($"referral: not applied, the defaults (no reward) are in force: {bad.Message}"); }
         try { state.LoadBugBounty(cfg["bug_bounty"]); }
